@@ -196,7 +196,13 @@ function footer(lang) {
 }
 
 const playHref = (lang, ex) => `/?play=${ex.id}&amp;lang=${lang}`;
-const storeHref = (lang) => `${PLAY_STORE}&amp;hl=${lang}`;
+/**
+ * The Google Play page in the page's language, tagged so that Play Console's acquisition reports show how many installs
+ * the site brings: utm_source=sito, utm_campaign = kind of page, utm_content = its language. Google Play wants the UTM
+ * fields inside one `referrer` parameter, URL-encoded.
+ */
+const storeHref = (lang, campaign) =>
+  `${PLAY_STORE}&amp;hl=${lang}&amp;referrer=${encodeURIComponent(`utm_source=sito&utm_medium=web&utm_campaign=${campaign}&utm_content=${lang}`)}`;
 const app = (lang) => ({
   '@type': 'WebApplication',
   name: 'Synapse Dojo',
@@ -238,7 +244,7 @@ function gamePage(lang, ex) {
             <p>${esc(t(lang, `ex.${ex.id}.why`))}</p>
           </section>
           <p class="seo-part muted">${esc(t(lang, 'seo.part'))}</p>
-          <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang)}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
+          <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang, 'pagina-gioco')}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
         </article>
         <section class="seo-related">
           <h2>${esc(t(lang, 'seo.related'))}</h2>
@@ -297,7 +303,7 @@ function hubPage(lang) {
           <p class="seo-lead">${esc(t(lang, 'seo.hubLead'))}</p>
           <a class="btn primary big seo-play" href="/?lang=${lang}">🚀 ${esc(t(lang, 'guide.ctaBtn'))}</a>
           <a class="btn" href="${dailyPath(lang)}">🔓 ${esc(t(lang, 'daily.pageTitle'))}</a>
-          <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang)}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
+          <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang, 'indice-giochi')}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
         </header>
         ${sections.join('\n        ')}
         ${langLinks(lang, gamesPath)}
@@ -353,7 +359,7 @@ function dailyPage(lang) {
             <p>${esc(t(lang, 'ex.crackTheCode.why'))}</p>
           </section>
           <p class="seo-part muted">${esc(t(lang, 'seo.part'))}</p>
-          <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang)}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
+          <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang, 'sfida-del-giorno')}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
         </article>
         <p class="center"><a class="btn" href="${gamesPath(lang)}">${esc(t(lang, 'seo.all'))}</a></p>
         ${langLinks(lang, dailyPath)}
