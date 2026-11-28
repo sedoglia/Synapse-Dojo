@@ -6,11 +6,11 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
-## [Unreleased]
+## [0.28.0] - 2026-11-28
 
 ### Added
 
-- **Press kit** (`/press` in English, `/it/press` in Italian; `scripts/build-seo-pages.mjs`, `public/press-kit/`): a page for journalists and bloggers with a short description, a fact sheet, what makes the game different, links, contact, the icon, the feature graphic and the 8 store screenshots in English and Italian, light and dark (light WebP previews, full-size PNG files). The build also packs everything, with the fact sheet as `README.txt`, into `press-kit/synapse-dojo-press-kit.zip`. Both pages are in the sitemap.
+- **Press kit** (`/press` in English, `/it/press` in Italian; `scripts/build-seo-pages.mjs`, `public/press-kit/`): a page for journalists and bloggers with a short description, a fact sheet, what makes the game different, links, contact, the icon, the feature graphic and the 8 store screenshots in English and Italian, light and dark (light WebP previews, full-size PNG files). The build also packs everything, with the fact sheet as `README.txt`, into `press-kit/synapse-dojo-press-kit.zip`. Both pages are in the sitemap (#143).
 
 ## [0.27.1] - 2026-11-28
 
