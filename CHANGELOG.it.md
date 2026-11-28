@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [Non pubblicato]
+
+### Modificato
+
+- **Link a Google Play delle pagine dei giochi con le etichette UTM** (`scripts/build-seo-pages.mjs`): i pulsanti «Disponibile su Google Play» delle pagine dei giochi, degli indici e della sfida del giorno portano `utm_source=sito`, `utm_medium=web`, il tipo di pagina come `utm_campaign` (`pagina-gioco`, `indice-giochi`, `sfida-del-giorno`) e la lingua come `utm_content`, dentro il parametro `referrer` di Google Play, così nei rapporti sulle acquisizioni di Play Console si vede quante installazioni porta il sito.
+
 ## [0.27.0] - 2026-11-28
 
 ### Aggiunto
