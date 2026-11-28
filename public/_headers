@@ -55,6 +55,13 @@ https://:version.:project.pages.dev/*
   Cache-Control: no-cache
 /:lang/press
   Cache-Control: no-cache
+
+# The press kit ZIP has no .zip ending, which the Cloudflare firewall blocks (scripts/build-seo-pages.mjs): these give
+# it back its type and file name.
+/press-kit/download
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="synapse-dojo-press-kit.zip"
+  Cache-Control: no-cache
 /404.html
   Cache-Control: no-cache
 /manifest.json
