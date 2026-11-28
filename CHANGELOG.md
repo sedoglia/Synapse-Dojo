@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [Unreleased]
+
+### Changed
+
+- **Game page titles in five more languages** (`scripts/build-seo-pages.mjs`): Spanish, Portuguese, French, German and Indonesian pages now use the terms people search for, from DataForSEO volumes of 28 November 2026 (for example "Memorama: juego de memoria", "Jogo da memória", "Reaktionstest", "Test de Stroop"). Hindi keeps the app's names, since India searches these games in English.
+
 ## [0.28.1] - 2026-11-28
 
 ### Fixed

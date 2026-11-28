@@ -122,6 +122,47 @@ const SEARCH_NAMES = {
     vault: 'Test di memoria delle parole',
     reading: 'Test di lettura veloce',
   },
+  // Volumes from DataForSEO on 28/11/2026 (Spanish: Mexico; Portuguese: Brazil), in docs/piano-marketing.md §14.
+  // India searches these games in English, so Hindi keeps the app's names.
+  es: {
+    reaction: 'Test de reacción',
+    clash: 'Test de Stroop',
+    memoria: 'Memorama: juego de memoria',
+    math: 'Cálculo mental',
+    towers: 'Torre de Londres',
+    echo: 'Dual N-Back',
+  },
+  pt: {
+    reaction: 'Teste de reflexo',
+    clash: 'Teste de Stroop',
+    memoria: 'Jogo da memória',
+    math: 'Cálculo mental',
+    towers: 'Torre de Londres',
+    reading: 'Leitura dinâmica',
+    echo: 'Dual N-Back',
+  },
+  fr: {
+    reaction: 'Test de réaction',
+    clash: 'Test de Stroop',
+    memoria: 'Jeu de memory',
+    math: 'Calcul mental',
+    towers: 'Test de la tour de Londres',
+    echo: 'Dual N-Back',
+  },
+  de: {
+    reaction: 'Reaktionstest',
+    clash: 'Stroop-Test',
+    memoria: 'Memory-Spiel',
+    math: 'Kopfrechnen üben',
+    towers: 'Turm-von-London-Test',
+    anagrams: 'Anagramme',
+    echo: 'Dual N-Back',
+  },
+  id: {
+    reaction: 'Tes refleks',
+    memoria: 'Game memori',
+    math: 'Hitung cepat',
+  },
 };
 const exName = (lang, ex) => t(lang, `ex.${ex.id}.name`);
 const heading = (lang, ex) => SEARCH_NAMES[lang]?.[ex.id] ?? exName(lang, ex);
