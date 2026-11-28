@@ -6,11 +6,11 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
-## [Unreleased]
+## [0.27.1] - 2026-11-28
 
 ### Changed
 
-- **Google Play links on the game pages tagged with UTM** (`scripts/build-seo-pages.mjs`): the "Get it on Google Play" buttons of the game pages, the game indexes and the daily challenge page now carry `utm_source=sito`, `utm_medium=web`, the kind of page as `utm_campaign` (`pagina-gioco`, `indice-giochi`, `sfida-del-giorno`) and the language as `utm_content`, inside Google Play's `referrer` parameter, so Play Console's acquisition reports show how many installs the site brings.
+- **Google Play links on the game pages tagged with UTM** (`scripts/build-seo-pages.mjs`): the "Get it on Google Play" buttons of the game pages, the game indexes and the daily challenge page now carry `utm_source=sito`, `utm_medium=web`, the kind of page as `utm_campaign` (`pagina-gioco`, `indice-giochi`, `sfida-del-giorno`) and the language as `utm_content`, inside Google Play's `referrer` parameter, so Play Console's acquisition reports show how many installs the site brings (#141).
 
 ## [0.27.0] - 2026-11-28
 
