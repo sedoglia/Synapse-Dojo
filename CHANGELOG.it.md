@@ -6,11 +6,11 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
-## [Non pubblicato]
+## [0.28.1] - 2026-11-28
 
 ### Corretto
 
-- **ZIP del kit stampa bloccato su synapsedojo.com** (`scripts/build-seo-pages.mjs`, `public/_headers`): la regola firewall di Cloudflare contro le scansioni blocca ogni percorso che finisce in `.zip`, quindi il download rispondeva 403. Ora lo ZIP è servito da `/press-kit/download`, con tipo ZIP e nome `synapse-dojo-press-kit.zip` dati da `_headers`; la regola firewall resta com'è.
+- **ZIP del kit stampa bloccato su synapsedojo.com** (`scripts/build-seo-pages.mjs`, `public/_headers`): la regola firewall di Cloudflare contro le scansioni blocca ogni percorso che finisce in `.zip`, quindi il download rispondeva 403. Ora lo ZIP è servito da `/press-kit/download`, con tipo ZIP e nome `synapse-dojo-press-kit.zip` dati da `_headers`; la regola firewall resta com'è (#145).
 
 ## [0.28.0] - 2026-11-28
 
