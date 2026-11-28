@@ -143,13 +143,13 @@ const template = readFileSync(join(DIST, 'game.html'), 'utf8')
   .replace(/(href|src)="\.\//g, '$1="/');
 if (!template.includes('<!--seo-head-->') || !template.includes('<!--seo-body-->')) fail('placeholders missing in dist/game.html');
 
-function pageHtml({ lang, title, description, path, alternates, ld, body }) {
+function pageHtml({ lang, title, description, path, alternates, ld, body, langs = LANGS }) {
   const { rtl } = LANGS.find((l) => l.code === lang);
   const head = [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
     `<link rel="canonical" href="${abs(path)}" />`,
-    ...LANGS.map((l) => `<link rel="alternate" hreflang="${tag(l.code)}" href="${abs(alternates(l.code))}" />`),
+    ...langs.map((l) => `<link rel="alternate" hreflang="${tag(l.code)}" href="${abs(alternates(l.code))}" />`),
     `<link rel="alternate" hreflang="x-default" href="${abs(alternates('en'))}" />`,
     `<meta property="og:site_name" content="Synapse Dojo" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
@@ -175,8 +175,8 @@ function topbar(lang, back) {
       </header>`;
 }
 
-function langLinks(lang, pathOf) {
-  const items = LANGS.map((l) =>
+function langLinks(lang, pathOf, langs = LANGS) {
+  const items = langs.map((l) =>
     l.code === lang
       ? `<li><b lang="${tag(l.code)}">${esc(l.name)}</b></li>`
       : `<li><a href="${pathOf(l.code)}" hreflang="${tag(l.code)}" lang="${tag(l.code)}">${esc(l.name)}</a></li>`,
@@ -380,6 +380,283 @@ function dailyPage(lang) {
   });
 }
 
+// ---------- the press kit (English and Italian), with its images in one ZIP ----------
+
+const PRESS_LANGS = LANGS.filter((l) => l.code === 'en' || l.code === 'it');
+const pressPath = (lang) => (lang === 'en' ? '/press' : `/${lang}/press`);
+const KIT = '/press-kit';
+const KIT_DIR = join(ROOT, 'public', 'press-kit');
+const VARIANTS = ['en-light', 'en-dark', 'it-light', 'it-dark'];
+const SHOTS = ['01-home', '02-game-colors', '03-progress', '04-skills', '05-consistency', '06-gym', '07-game-math', '08-game-towers'];
+const APPGALLERY = 'https://appgallery.huawei.com/app/C119904513';
+const GITHUB = 'https://github.com/sedoglia/Synapse-Dojo';
+const VERSION = JSON.parse(read('package.json')).version;
+
+/** Texts of the press kit: only English and Italian, the languages journalists will be written to in. */
+const PRESS = {
+  en: {
+    title: 'Press kit',
+    lead: 'Everything you need to write about Synapse Dojo: facts, images and contacts.',
+    zip: 'Download the press kit (ZIP)',
+    shortH: 'In short',
+    short: `Synapse Dojo is a free set of ${EXERCISES.length} short brain games inspired by classic cognitive-science tasks, such as the Stroop test, the N-back and the Tower of London. It runs in the browser and on Android, in ${LANGS.length} languages, with no account, no ads and nothing to buy. Every exercise says which study it is based on, and what the research does not show.`,
+    factsH: 'Facts',
+    facts: [
+      ['Name', 'Synapse Dojo'],
+      ['Developer', 'Sergio Dogliani, Italy (independent)'],
+      ['Platforms', 'Web (installable app that also works offline); Android on Google Play and Huawei AppGallery'],
+      ['On Google Play since', '28 November 2026'],
+      ['Price', 'Free: no ads, no in-app purchases, no subscription'],
+      ['Content', `${EXERCISES.length} exercises in 9 areas, a daily workout, a daily challenge and an optional weekly leaderboard`],
+      ['Languages', `${LANGS.length}, including Arabic, Persian and Urdu (right to left) and five Indian languages`],
+      ['Privacy', 'No account and no cookies; progress stays on the device'],
+      ['Source code', 'Source-available under the PolyForm Noncommercial 1.0.0 licence'],
+      ['Current version', VERSION],
+    ],
+    diffH: 'What makes it different',
+    diff: [
+      'Free for real: no premium tier, unlike most brain-training apps.',
+      'Scientific transparency: each exercise names the paradigm and the study behind it, and the documentation says what the evidence does and does not show.',
+      'Difficulty that adapts in real time, keeping players between 70% and 85% correct answers.',
+      'Two-handed coordination games, such as tapping in time with an audio-visual metronome.',
+      'A daily challenge, the same lock for everyone, shared as a line of squares.',
+      'Built by one developer in plain TypeScript, without a UI framework.',
+    ],
+    imagesH: 'Images',
+    imagesNote: 'You may use these images to write about Synapse Dojo. Screenshots are 1080×1920 PNG files: tap one to open it at full size.',
+    icon: 'Icon, 512×512 PNG',
+    iconSvg: 'Icon, SVG',
+    feature: 'Feature graphic, 1024×500 PNG',
+    variants: { 'en-light': 'English, light theme', 'en-dark': 'English, dark theme', 'it-light': 'Italian, light theme', 'it-dark': 'Italian, dark theme' },
+    shots: ['Home screen', 'Color clash (Stroop)', 'Progress', 'Skills', 'Consistency', 'Free gym', 'Math sprint', 'Towers (Tower of London)'],
+    linksH: 'Links',
+    links: [
+      ['Website', `${SITE}/`],
+      ['All the games', `${SITE}/games/`],
+      ['Daily challenge', `${SITE}/daily`],
+      ['Scientific foundations', `${GITHUB}/blob/main/docs/scientific-foundations.md`],
+      ['Source code', GITHUB],
+    ],
+    contactH: 'Contact',
+    contact: 'For interviews, questions or other images, write to Sergio Dogliani:',
+  },
+  it: {
+    title: 'Kit stampa',
+    lead: 'Tutto quello che serve per scrivere di Synapse Dojo: dati, immagini e contatti.',
+    zip: 'Scarica il kit stampa (ZIP)',
+    shortH: 'In breve',
+    short: `Synapse Dojo è una raccolta gratuita di ${EXERCISES.length} brevi giochi per la mente ispirati a prove classiche delle scienze cognitive, come il test di Stroop, l'N-back e la Torre di Londra. Funziona nel browser e su Android, in ${LANGS.length} lingue, senza account, senza pubblicità e senza niente da comprare. Ogni esercizio dice su quale studio si basa e che cosa la ricerca non dimostra.`,
+    factsH: 'Scheda',
+    facts: [
+      ['Nome', 'Synapse Dojo'],
+      ['Sviluppatore', 'Sergio Dogliani, Italia (indipendente)'],
+      ['Piattaforme', 'Web (app installabile che funziona anche offline); Android su Google Play e Huawei AppGallery'],
+      ['Su Google Play dal', '28 novembre 2026'],
+      ['Prezzo', 'Gratis: niente pubblicità, acquisti in app o abbonamenti'],
+      ['Contenuti', `${EXERCISES.length} esercizi in 9 aree, un allenamento quotidiano, la sfida del giorno e una classifica settimanale facoltativa`],
+      ['Lingue', `${LANGS.length}, tra cui arabo, persiano e urdu (da destra a sinistra) e cinque lingue indiane`],
+      ['Privacy', 'Niente account e niente cookie; i progressi restano sul dispositivo'],
+      ['Codice sorgente', 'Consultabile, con licenza PolyForm Noncommercial 1.0.0'],
+      ['Versione attuale', VERSION],
+    ],
+    diffH: 'Cosa lo distingue',
+    diff: [
+      'Gratis per davvero: nessuna versione a pagamento, a differenza della maggior parte delle app di allenamento mentale.',
+      'Trasparenza scientifica: ogni esercizio indica il paradigma e lo studio da cui nasce, e la documentazione spiega che cosa le prove mostrano e che cosa no.',
+      'Difficoltà che si adatta in tempo reale e tiene chi gioca tra il 70% e l’85% di risposte giuste.',
+      'Giochi di coordinazione a due mani, come i tocchi a tempo con un metronomo audio-visivo.',
+      'Una sfida del giorno, lo stesso lucchetto per tutti, da condividere come una riga di quadratini.',
+      'Realizzato da un solo sviluppatore in TypeScript, senza framework per l’interfaccia.',
+    ],
+    imagesH: 'Immagini',
+    imagesNote: 'Puoi usare queste immagini per scrivere di Synapse Dojo. Gli screenshot sono file PNG 1080×1920: toccane uno per aprirlo a grandezza piena.',
+    icon: 'Icona, PNG 512×512',
+    iconSvg: 'Icona, SVG',
+    feature: 'Immagine in evidenza, PNG 1024×500',
+    variants: { 'en-light': 'Inglese, tema chiaro', 'en-dark': 'Inglese, tema scuro', 'it-light': 'Italiano, tema chiaro', 'it-dark': 'Italiano, tema scuro' },
+    shots: ['Schermata iniziale', 'Scontro di colori (Stroop)', 'Progressi', 'Abilità', 'Costanza', 'Palestra', 'Calcolo veloce', 'Torri (Torre di Londra)'],
+    linksH: 'Link',
+    links: [
+      ['Sito', `${SITE}/`],
+      ['Tutti i giochi', `${SITE}/it/games/`],
+      ['Sfida del giorno', `${SITE}/it/daily`],
+      ['Basi scientifiche', `${GITHUB}/blob/main/docs/basi-scientifiche.md`],
+      ['Codice sorgente', GITHUB],
+    ],
+    contactH: 'Contatti',
+    contact: 'Per interviste, domande o altre immagini, scrivi a Sergio Dogliani:',
+  },
+};
+const CONTACT_EMAIL = /([\w.+-]+@[\w-]+\.[\w.]+)/.exec(read('src/config.ts'))?.[1];
+if (!CONTACT_EMAIL) fail('contact e-mail not found in src/config.ts');
+const ZIP_NAME = 'synapse-dojo-press-kit.zip';
+
+function pressPage(lang) {
+  const p = PRESS[lang];
+  const path = pressPath(lang);
+  const link = (href, text) => `<a href="${href}" rel="noopener">${esc(text)}</a>`;
+  const shots = VARIANTS.map(
+    (v) => `<section class="press-variant">
+            <h3>${esc(p.variants[v])}</h3>
+            <ul class="press-grid">${SHOTS.map(
+              (s, i) =>
+                `<li><a href="${KIT}/screenshots/${v}/${s}.png"><img src="${KIT}/thumbs/${v}-${s}.webp" width="180" height="320" loading="lazy" alt="${esc(p.shots[i])}" /></a><small>${esc(p.shots[i])}</small></li>`,
+            ).join('')}</ul>
+          </section>`,
+  );
+  const body = `<div id="app"><div class="page seo-page press-page">
+      ${topbar(lang, '/')}
+      <main class="content">
+        <header class="card seo-game">
+          <img class="press-icon" src="${KIT}/synapse-dojo-icon-512.png" width="96" height="96" alt="" />
+          <h1>${esc(p.title)}</h1>
+          <p class="seo-lead">${esc(p.lead)}</p>
+          <a class="btn primary big seo-play" href="${KIT}/${ZIP_NAME}" download>⬇️ ${esc(p.zip)}</a>
+          <p class="row"><a class="btn" href="${storeHref(lang, 'kit-stampa')}" rel="noopener">▶ Google Play</a> <a class="btn" href="${APPGALLERY}" rel="noopener">▶ AppGallery</a></p>
+        </header>
+        <section class="card press-section">
+          <h2>${esc(p.shortH)}</h2>
+          <p>${esc(p.short)}</p>
+        </section>
+        <section class="card press-section">
+          <h2>${esc(p.factsH)}</h2>
+          <dl class="press-facts">${p.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        </section>
+        <section class="card press-section">
+          <h2>${esc(p.diffH)}</h2>
+          <ul>${p.diff.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+        </section>
+        <section class="card press-section">
+          <h2>${esc(p.imagesH)}</h2>
+          <p class="muted">${esc(p.imagesNote)}</p>
+          <ul class="press-files">
+            <li>${link(`${KIT}/synapse-dojo-icon-512.png`, p.icon)}</li>
+            <li>${link('/icon.svg', p.iconSvg)}</li>
+            <li>${link(`${KIT}/synapse-dojo-feature-graphic-1024x500.png`, p.feature)}</li>
+          </ul>
+          <a href="${KIT}/synapse-dojo-feature-graphic-1024x500.png"><img class="press-feature" src="${KIT}/synapse-dojo-feature-graphic-1024x500.png" width="1024" height="500" loading="lazy" alt="${esc(p.feature)}" /></a>
+          ${shots.join('\n          ')}
+        </section>
+        <section class="card press-section">
+          <h2>${esc(p.linksH)}</h2>
+          <ul>${p.links.map(([k, v]) => `<li>${esc(k)}: ${link(v, v.replace(/^https:\/\//, ''))}</li>`).join('')}<li>Google Play: ${link(storeHref(lang, 'kit-stampa'), 'play.google.com/store/apps/details?id=com.synapsedojo.app')}</li><li>AppGallery: ${link(APPGALLERY, APPGALLERY.replace(/^https:\/\//, ''))}</li></ul>
+        </section>
+        <section class="card press-section">
+          <h2>${esc(p.contactH)}</h2>
+          <p>${esc(p.contact)} <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+        </section>
+        ${langLinks(lang, pressPath, PRESS_LANGS)}
+        ${footer(lang)}
+      </main>
+    </div></div>`;
+  return pageHtml({
+    lang,
+    title: `${p.title} | Synapse Dojo`,
+    description: p.lead,
+    path,
+    alternates: pressPath,
+    langs: PRESS_LANGS,
+    ld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: p.title, url: abs(path), inLanguage: tag(lang), about: app(lang) }] },
+    body,
+  });
+}
+
+/** CRC-32 of a buffer, as ZIP files want it. */
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (const b of buf) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** A ZIP of the given files, stored without compression (PNG files are already compressed). */
+function zip(files) {
+  const date = ((2026 - 1980) << 9) | (11 << 5) | 28; // fixed, so every build makes the same file
+  const locals = [];
+  const central = [];
+  let offset = 0;
+  for (const { name, data } of files) {
+    const n = Buffer.from(name, 'utf8');
+    const crc = crc32(data);
+    const head = Buffer.alloc(30);
+    head.writeUInt32LE(0x04034b50, 0);
+    head.writeUInt16LE(20, 4);
+    head.writeUInt16LE(0x0800, 6); // UTF-8 names
+    head.writeUInt16LE(0, 8); // stored
+    head.writeUInt16LE(0, 10);
+    head.writeUInt16LE(date, 12);
+    head.writeUInt32LE(crc, 14);
+    head.writeUInt32LE(data.length, 18);
+    head.writeUInt32LE(data.length, 22);
+    head.writeUInt16LE(n.length, 26);
+    head.writeUInt16LE(0, 28);
+    locals.push(head, n, data);
+    const dir = Buffer.alloc(46);
+    dir.writeUInt32LE(0x02014b50, 0);
+    dir.writeUInt16LE(20, 4);
+    dir.writeUInt16LE(20, 6);
+    dir.writeUInt16LE(0x0800, 8);
+    dir.writeUInt16LE(0, 10);
+    dir.writeUInt16LE(0, 12);
+    dir.writeUInt16LE(date, 14);
+    dir.writeUInt32LE(crc, 16);
+    dir.writeUInt32LE(data.length, 20);
+    dir.writeUInt32LE(data.length, 24);
+    dir.writeUInt16LE(n.length, 28);
+    dir.writeUInt32LE(offset, 42);
+    central.push(dir, n);
+    offset += head.length + n.length + data.length;
+  }
+  const cd = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(files.length, 8);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(cd.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, cd, end]);
+}
+
+/** The fact sheet as plain text, first file in the ZIP. */
+function factSheet() {
+  return ['en', 'it']
+    .map((lang) => {
+      const p = PRESS[lang];
+      return [
+        `${p.title.toUpperCase()} · SYNAPSE DOJO`,
+        '',
+        p.short,
+        '',
+        ...p.facts.map(([k, v]) => `${k}: ${v}`),
+        '',
+        `${p.diffH}:`,
+        ...p.diff.map((d) => `- ${d}`),
+        '',
+        ...p.links.map(([k, v]) => `${k}: ${v}`),
+        `Google Play: ${PLAY_STORE}`,
+        `AppGallery: ${APPGALLERY}`,
+        '',
+        `${p.contact} ${CONTACT_EMAIL}`,
+      ].join('\r\n');
+    })
+    .join('\r\n\r\n----------------------------------------\r\n\r\n');
+}
+
+function pressZip() {
+  const files = [
+    { name: 'synapse-dojo/README.txt', data: Buffer.from(`﻿${factSheet()}`, 'utf8') /* BOM: Windows Notepad then reads it as UTF-8 */ },
+    { name: 'synapse-dojo/icon-512.png', data: readFileSync(join(KIT_DIR, 'synapse-dojo-icon-512.png')) },
+    { name: 'synapse-dojo/icon.svg', data: readFileSync(join(ROOT, 'public', 'icon.svg')) },
+    { name: 'synapse-dojo/feature-graphic-1024x500.png', data: readFileSync(join(KIT_DIR, 'synapse-dojo-feature-graphic-1024x500.png')) },
+    ...VARIANTS.flatMap((v) => SHOTS.map((s) => ({ name: `synapse-dojo/screenshots/${v}/${s}.png`, data: readFileSync(join(KIT_DIR, 'screenshots', v, `${s}.png`)) }))),
+  ];
+  writeFileSync(join(DIST, 'press-kit', ZIP_NAME), zip(files));
+}
+
 // ---------- write the pages and the sitemap ----------
 
 /** URL path → file in dist: "/it/games/" → it/games/index.html, "/games/stroop-test" → games/stroop-test.html. */
@@ -401,6 +678,11 @@ for (const { code } of LANGS) {
     urls.push(gamePath(code, ex.id));
   }
 }
+for (const { code } of PRESS_LANGS) {
+  write(pressPath(code), pressPage(code));
+  urls.push(pressPath(code));
+}
+pressZip();
 rmSync(join(DIST, 'game.html'));
 
 /** The last change to what the pages are made of, as the sitemap's date (today if git is not available). */
@@ -419,4 +701,4 @@ const entries = urls
 if (!sitemap.includes('</urlset>')) fail('dist/sitemap.xml has no </urlset>');
 writeFileSync(sitemapFile, sitemap.replace('</urlset>', `${entries}\n</urlset>`));
 
-console.log(`build-seo-pages: ${urls.length} pages (${EXERCISES.length} games × ${LANGS.length} languages + indexes and daily challenge), sitemap updated.`);
+console.log(`build-seo-pages: ${urls.length} pages (${EXERCISES.length} games × ${LANGS.length} languages + indexes, daily challenge and press kit), sitemap updated.`);

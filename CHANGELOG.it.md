@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [Non pubblicato]
+
+### Aggiunto
+
+- **Kit stampa** (`/press` in inglese, `/it/press` in italiano; `scripts/build-seo-pages.mjs`, `public/press-kit/`): una pagina per giornalisti e blogger con descrizione breve, scheda dei dati, cosa distingue il gioco, link, contatti, l'icona, l'immagine in evidenza e gli 8 screenshot dello store in inglese e italiano, tema chiaro e scuro (anteprime WebP leggere, file PNG a grandezza piena). La build mette tutto, con la scheda come `README.txt`, in `press-kit/synapse-dojo-press-kit.zip`. Entrambe le pagine sono nella sitemap.
+
 ## [0.27.1] - 2026-11-28
 
 ### Modificato
