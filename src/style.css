@@ -7763,3 +7763,66 @@ html {
   gap: 12px;
   text-align: center;
 }
+
+/* ---------- press kit (/press) ---------- */
+.press-icon {
+  border-radius: 22%;
+}
+.press-section h2 {
+  margin-bottom: 10px;
+}
+.press-section ul {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  line-height: 1.5;
+}
+.press-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+.press-facts dt {
+  font-weight: 800;
+}
+.press-facts dd {
+  margin: 0;
+}
+.press-feature {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.press-variant h3 {
+  font-size: 0.95rem;
+  margin: 14px 0 8px;
+}
+.press-section .press-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.press-grid li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.75rem;
+  text-align: center;
+}
+.press-grid img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+@media (max-width: 420px) {
+  .press-section .press-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .press-facts {
+    grid-template-columns: 1fr;
+  }
+}
