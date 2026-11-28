@@ -6,11 +6,11 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
-## [Non pubblicato]
+## [0.28.2] - 2026-11-28
 
 ### Modificato
 
-- **Titoli delle pagine dei giochi in altre cinque lingue** (`scripts/build-seo-pages.mjs`): le pagine in spagnolo, portoghese, francese, tedesco e indonesiano usano i termini che la gente cerca, dai volumi DataForSEO del 28 novembre 2026 (per esempio «Memorama: juego de memoria», «Jogo da memória», «Reaktionstest», «Test de Stroop»). L'hindi tiene i nomi dell'app, perché in India questi giochi si cercano in inglese.
+- **Titoli delle pagine dei giochi in altre cinque lingue** (`scripts/build-seo-pages.mjs`): le pagine in spagnolo, portoghese, francese, tedesco e indonesiano usano i termini che la gente cerca, dai volumi DataForSEO del 28 novembre 2026 (per esempio «Memorama: juego de memoria», «Jogo da memória», «Reaktionstest», «Test de Stroop»). L'hindi tiene i nomi dell'app, perché in India questi giochi si cercano in inglese (#147).
 
 ## [0.28.1] - 2026-11-28
 
