@@ -489,7 +489,12 @@ const PRESS = {
 };
 const CONTACT_EMAIL = /([\w.+-]+@[\w-]+\.[\w.]+)/.exec(read('src/config.ts'))?.[1];
 if (!CONTACT_EMAIL) fail('contact e-mail not found in src/config.ts');
+/**
+ * The ZIP is published without the .zip ending: the Cloudflare firewall blocks every path ending in .zip (scanners
+ * looking for backups). public/_headers gives it the ZIP type and its file name, so it is still saved as a .zip.
+ */
 const ZIP_NAME = 'synapse-dojo-press-kit.zip';
+const ZIP_PATH = 'download';
 
 function pressPage(lang) {
   const p = PRESS[lang];
@@ -511,7 +516,7 @@ function pressPage(lang) {
           <img class="press-icon" src="${KIT}/synapse-dojo-icon-512.png" width="96" height="96" alt="" />
           <h1>${esc(p.title)}</h1>
           <p class="seo-lead">${esc(p.lead)}</p>
-          <a class="btn primary big seo-play" href="${KIT}/${ZIP_NAME}" download>⬇️ ${esc(p.zip)}</a>
+          <a class="btn primary big seo-play" href="${KIT}/${ZIP_PATH}" download="${ZIP_NAME}">⬇️ ${esc(p.zip)}</a>
           <p class="row"><a class="btn" href="${storeHref(lang, 'kit-stampa')}" rel="noopener">▶ Google Play</a> <a class="btn" href="${APPGALLERY}" rel="noopener">▶ AppGallery</a></p>
         </header>
         <section class="card press-section">
@@ -654,7 +659,7 @@ function pressZip() {
     { name: 'synapse-dojo/feature-graphic-1024x500.png', data: readFileSync(join(KIT_DIR, 'synapse-dojo-feature-graphic-1024x500.png')) },
     ...VARIANTS.flatMap((v) => SHOTS.map((s) => ({ name: `synapse-dojo/screenshots/${v}/${s}.png`, data: readFileSync(join(KIT_DIR, 'screenshots', v, `${s}.png`)) }))),
   ];
-  writeFileSync(join(DIST, 'press-kit', ZIP_NAME), zip(files));
+  writeFileSync(join(DIST, 'press-kit', ZIP_PATH), zip(files));
 }
 
 // ---------- write the pages and the sitemap ----------

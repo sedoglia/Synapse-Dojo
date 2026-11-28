@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [Unreleased]
+
+### Fixed
+
+- **Press kit ZIP blocked on synapsedojo.com** (`scripts/build-seo-pages.mjs`, `public/_headers`): the Cloudflare firewall rule that stops scanners blocks every path ending in `.zip`, so the download answered 403. The ZIP is now served at `/press-kit/download`, with the ZIP type and the file name `synapse-dojo-press-kit.zip` given by `_headers`; the firewall rule is unchanged.
+
 ## [0.28.0] - 2026-11-28
 
 ### Added
