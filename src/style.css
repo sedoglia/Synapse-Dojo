@@ -5820,16 +5820,29 @@ html.big-text {
 
 /* Board sizing per grid dimension */
 .nonogram-board.size-4 {
+  --nono-n: 4;
   --nono-cell-size: min(52px, calc((100vw - 110px) / 4));
 }
 .nonogram-board.size-5 {
+  --nono-n: 5;
   --nono-cell-size: min(46px, calc((100vw - 110px) / 5));
 }
 .nonogram-board.size-6 {
+  --nono-n: 6;
   --nono-cell-size: min(40px, calc((100vw - 110px) / 6));
 }
 .nonogram-board.size-7 {
+  --nono-n: 7;
   --nono-cell-size: min(36px, calc((100vw - 110px) / 7));
+}
+/* The row clues sit on the left only: a matching space on the right, as wide as the screen allows,
+   keeps the grid itself in the middle of the screen. */
+.nonogram-board[class*='size-'] {
+  padding-right: clamp(
+    0px,
+    calc(100vw - 32px - 58px - var(--nono-n) * var(--nono-cell-size) - (var(--nono-n) - 1) * 2px),
+    58px
+  );
 }
 
 /* Solved state: picture reveal */
