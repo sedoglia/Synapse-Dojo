@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [Unreleased]
+
+### Changed
+
+- **The daily challenge in the guide** (`src/screens/guide.ts`, `src/locales`): the "App" tab explains the daily lock in all 25 languages: the same for everyone, easier on Monday and hardest on Saturday, shared as a line of squares with the time and a link, nothing about the player. It ends with "it is a puzzle, not a measure of your mind".
+- **Documentation** (`README.md`, `README.it.md`, `docs/scientific-foundations.md`, `docs/basi-scientifiche.md`): the README lists the daily challenge, the `/daily` page, the press kit and the official social profiles. Section 2.7 of the scientific foundations explains that the daily challenge shares only the puzzle result, never the Neuro Score, the age or the name, and that sharing earns no XP.
+
 ## [0.29.0] - 2026-11-29
 
 ### Added
