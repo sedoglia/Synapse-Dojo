@@ -7,6 +7,8 @@
 [![Languages](https://img.shields.io/badge/Languages-25-orange)](https://synapsedojo.com/)
 
 > *Read this in [English](README.md).*
+>
+> Segui Synapse Dojo su [Instagram](https://www.instagram.com/synapsedojo), [TikTok](https://www.tiktok.com/@synapsedojo) e [YouTube](https://www.youtube.com/@SynapseDojoApp).
 
 Gioco gratuito di allenamento cognitivo e coordinazione bilaterale (source-available per uso personale): pochi minuti al giorno, direttamente nel browser, su smartphone o PC.  
 *Free brain-training and bilateral coordination game (source-available for noncommercial use) — a few minutes a day, in any browser.*
@@ -21,6 +23,7 @@ Gioco gratuito di allenamento cognitivo e coordinazione bilaterale (source-avail
 - **📏 Misura il Neuro Score**: prova quotidiana che tocca tutte le **9 aree cognitive e motorie** (selezionando ogni giorno a rotazione un esercizio per area) e calcola un **Neuro Score** da 0 a 1000 per seguire il proprio andamento in questi esercizi. Va letto come tendenza su più settimane: non è ancora validato su giocatori reali, non è un test clinico e non è confrontabile con norme cliniche.
 - **🥋 Palestra Libera**: catalogo completo di **40 esercizi** suddivisi in **9 aree cognitive e motorie**. Ogni esercizio, Lettura veloce compresa, dispone di un **motore adattivo continuo** che calibra la difficoltà in tempo reale per restare vicino alla tua soglia, né troppo facile né troppo difficile, salvando il livello raggiunto tra una sessione e l'altra.
 - **🏆 Classifica Settimanale e Gruppi di Amici** (facoltativa, disattivata di default): ogni settimana confronta la **costanza** (10 punti per giorno di allenamento più 1 per esercizio, fino a 12 al giorno), il **miglioramento** rispetto al proprio punto di partenza e il **livello migliore** per esercizio, con fasce d'età facoltative e una classifica separata per chi usa il ritmo rilassato. Si azzera ogni lunedì, mostra la top 3 e i giocatori vicini a te, e si può giocare tra tutti o in **gruppi privati** a cui si entra con un link o un codice. Si usa con un nickname casuale e si esce in qualsiasi momento cancellando tutti i dati. Nell'app per Android non viene offerta a chi ha meno di 18 anni quando Google Play ne comunica l'età (obbligatorio in alcuni luoghi, come California e Brasile dal 2027).
+- **🔓 Sfida del giorno**: un lucchetto di Crack the code al giorno, uguale per tutti (generato dalla data), più facile il lunedì e più difficile il sabato. Il risultato si salva una volta al giorno e si condivide come una riga di quadratini (🟥 sbagliato, 🟩 giusto) con il tempo e un link, senza nulla sul giocatore. Ha una propria pagina pubblica, [`/it/daily`](https://synapsedojo.com/it/daily).
 
 ### Le 9 Aree e i 40 Esercizi
 
@@ -55,6 +58,7 @@ Gioco gratuito di allenamento cognitivo e coordinazione bilaterale (source-avail
   - [`privacy.html`](privacy.html): informativa su privacy, zero tracciamento e assenza di cookie.
   - [`license.html`](license.html): dettagli ufficiali della licenza PolyForm Noncommercial 1.0.0.
   - **Pagine dei giochi** (`/games/<slug>` in inglese, `/<lingua>/games/<slug>` nelle altre 24 lingue, più un indice in `/games/` e `/<lingua>/games/`): una pagina HTML semplice per ogni esercizio, con le regole, lo studio da cui nasce e un pulsante che lo apre nel gioco (`/?play=<id>`). Le scrive [`scripts/build-seo-pages.mjs`](scripts/build-seo-pages.mjs) dopo `vite build`, partendo dai testi dell'app e dal modello [`game.html`](game.html), e le aggiunge alla sitemap; gli slug sono in [`src/seoPages.ts`](src/seoPages.ts).
+  - **Pagina della sfida del giorno** (`/daily`, `/<lingua>/daily`) e **kit stampa** (`/press` in inglese, `/it/press` in italiano): descrizione, scheda, immagini e contatti per i giornalisti, con tutte le immagini in uno ZIP in `/press-kit/download` (il firewall di Cloudflare blocca i percorsi che finiscono in `.zip`, quindi `public/_headers` dà al file tipo e nome).
 
 ---
 

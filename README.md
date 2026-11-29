@@ -7,6 +7,8 @@
 [![Languages](https://img.shields.io/badge/Languages-25-orange)](https://synapsedojo.com/)
 
 > *Read this in [Italiano](README.it.md).*
+>
+> Follow Synapse Dojo on [Instagram](https://www.instagram.com/synapsedojo), [TikTok](https://www.tiktok.com/@synapsedojo) and [YouTube](https://www.youtube.com/@SynapseDojoApp).
 
 Free cognitive training and bilateral coordination web application (source-available for noncommercial use): a few minutes a day, directly in your browser on phone, tablet, or desktop.
 
@@ -20,6 +22,7 @@ Free cognitive training and bilateral coordination web application (source-avail
 - **📏 Measure Neuro Score**: Daily battery covering all **9 cognitive and motor domains** (selecting one rotating exercise per domain daily) to calculate a **Neuro Score** from 0 to 1000, for following your own trend in these exercises. Read it as a trend over several weeks: it has not yet been validated on real players, is not a clinical test, and cannot be compared with clinical norms.
 - **🥋 Free Gym**: Full catalog of **40 exercises** categorized into **9 cognitive and bilateral coordination domains**. Every exercise, Speed reading included, features a **continuous adaptive difficulty engine** that calibrates in real-time to stay near your own threshold, neither too easy nor too hard, saving your progress across sessions.
 - **🏆 Weekly Leaderboard & Friend Groups** (optional, off by default): each week compare **consistency** (10 points per training day plus 1 per exercise, up to 12 a day), **improvement** against your own starting point and **best level** per exercise, with optional age groups and a separate board for relaxed-pace players. It resets every Monday, shows the top 3 and the players near you, and works for everyone or in **private groups** joined with a link or a code. It uses a random nickname, and leaving at any time deletes all data. In the Android app it is not offered to people under 18 when Google Play reports their age (mandatory in some places, such as California and Brazil from 2027).
+- **🔓 Daily Challenge**: one Crack the code lock a day, the same for every player (drawn from the date), easier on Monday and hardest on Saturday. The result is saved once a day and can be shared as a line of squares (🟥 wrong, 🟩 right) with the time and a link, and nothing about the player. It has its own public page, [`/daily`](https://synapsedojo.com/daily).
 
 ### The 9 Domains and 40 Exercises
 
@@ -54,6 +57,7 @@ Free cognitive training and bilateral coordination web application (source-avail
   - [`privacy.html`](privacy.html): Privacy policy, local data terms, and zero-cookie statement.
   - [`license.html`](license.html): Official PolyForm Noncommercial 1.0.0 license terms and copyright notices.
   - **Game pages** (`/games/<slug>` in English, `/<lang>/games/<slug>` in the other 24 languages, plus an index at `/games/` and `/<lang>/games/`): one plain-HTML page per exercise with its rules, the study behind it and a button that opens it in the game (`/?play=<id>`). They are written after `vite build` by [`scripts/build-seo-pages.mjs`](scripts/build-seo-pages.mjs) from the app's own texts and the [`game.html`](game.html) template, and added to the sitemap; the slugs are in [`src/seoPages.ts`](src/seoPages.ts).
+  - **Daily challenge page** (`/daily`, `/<lang>/daily`) and **press kit** (`/press` in English, `/it/press` in Italian): description, fact sheet, images and contacts for journalists, with every image in one ZIP at `/press-kit/download` (the Cloudflare firewall blocks paths ending in `.zip`, so `public/_headers` gives the file its type and name).
 
 ---
 
