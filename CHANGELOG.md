@@ -6,11 +6,11 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
-## [Unreleased]
+## [0.29.0] - 2026-11-29
 
 ### Added
 
-- **Official social profiles** (`src/seoPages.ts`, `src/ui.ts`, `scripts/build-seo-pages.mjs`, `index.html`): links to Instagram (@synapsedojo), TikTok (@synapsedojo) and YouTube (@SynapseDojoApp) in the footer of the first screen and of Settings, on every game page, the daily challenge page and the press kit (also in the README of its ZIP), in the no-JavaScript home page and as `sameAs` in the structured data.
+- **Official social profiles** (`src/seoPages.ts`, `src/ui.ts`, `scripts/build-seo-pages.mjs`, `index.html`): links to Instagram (@synapsedojo), TikTok (@synapsedojo) and YouTube (@SynapseDojoApp) in the footer of the first screen and of Settings, on every game page, the daily challenge page and the press kit (also in the README of its ZIP), in the no-JavaScript home page and as `sameAs` in the structured data (#149).
 
 ## [0.28.2] - 2026-11-28
 
