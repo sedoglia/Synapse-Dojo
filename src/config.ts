@@ -7,6 +7,8 @@ export const STORAGE_KEY = 'synapse-dojo/v1';
 export const SITE_URL = 'https://synapsedojo.com';
 /** Read from package.json, so it can't fall behind the published version. */
 export const VERSION = version;
+/** The official social profiles (defined in seoPages.ts, which the build script reads too). */
+export { SOCIAL } from './seoPages';
 /** Official GitHub repository URL. */
 export const GITHUB_REPO = 'https://github.com/sedoglia/Synapse-Dojo';
 /** Shown on the privacy page: who to write to about the game or its data. */
