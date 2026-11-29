@@ -6,12 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
-## [Non pubblicato]
+## [0.29.1] - 2026-11-29
 
 ### Modificato
 
-- **La sfida del giorno nella guida** (`src/screens/guide.ts`, `src/locales`): la scheda «App» spiega il lucchetto del giorno in tutte le 25 lingue: uguale per tutti, più facile il lunedì e più difficile il sabato, condiviso come riga di quadratini con il tempo e un link, senza nulla sul giocatore. Chiude con «è un rompicapo, non una misura della tua mente».
-- **Documentazione** (`README.md`, `README.it.md`, `docs/scientific-foundations.md`, `docs/basi-scientifiche.md`): il README cita la sfida del giorno, la pagina `/daily`, il kit stampa e i profili social ufficiali. Il §2.7 delle basi scientifiche spiega che la sfida del giorno condivide solo il risultato del rompicapo, mai il Neuro Score, l'età o il nome, e che condividere non dà XP.
+- **La sfida del giorno nella guida** (`src/screens/guide.ts`, `src/locales`): la scheda «App» spiega il lucchetto del giorno in tutte le 25 lingue: uguale per tutti, più facile il lunedì e più difficile il sabato, condiviso come riga di quadratini con il tempo e un link, senza nulla sul giocatore. Chiude con «è un rompicapo, non una misura della tua mente». (#151)
+- **Documentazione** (`README.md`, `README.it.md`, `docs/scientific-foundations.md`, `docs/basi-scientifiche.md`): il README cita la sfida del giorno, la pagina `/daily`, il kit stampa e i profili social ufficiali. Il §2.7 delle basi scientifiche spiega che la sfida del giorno condivide solo il risultato del rompicapo, mai il Neuro Score, l'età o il nome, e che condividere non dà XP. (#151)
 
 ## [0.29.0] - 2026-11-29
 
