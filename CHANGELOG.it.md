@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.29.2] - 2026-11-29
+
+### Corretto
+
+- **Griglia del Nonogram non centrata sul telefono** (`src/style.css`): gli indizi delle righe stanno solo a sinistra della griglia, quindi le caselle apparivano spostate di circa 29 px a destra del centro dello schermo. Il tabellone ha ora uno spazio uguale a destra, ridotto quando lo schermo è troppo piccolo, così la griglia sta al centro senza rimpicciolire le caselle (1c25b86).
+
 ## [0.29.1] - 2026-11-29
 
 ### Modificato

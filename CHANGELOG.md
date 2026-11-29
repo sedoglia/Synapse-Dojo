@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.29.2] - 2026-11-29
+
+### Fixed
+
+- **Nonogram grid off-centre on phones** (`src/style.css`): the row clues sit only on the left of the grid, so the cells looked about 29 px to the right of the screen centre. The board now has a matching space on the right, narrowed when the screen is too small, so the grid sits in the middle without shrinking the cells (1c25b86).
+
 ## [0.29.1] - 2026-11-29
 
 ### Changed
