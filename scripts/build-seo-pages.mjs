@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SEO_SLUGS, dailyPath, gamePath, gamesPath } from '../src/seoPages.ts';
+import { SEO_SLUGS, SOCIAL, dailyPath, gamePath, gamesPath } from '../src/seoPages.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -233,6 +233,7 @@ function footer(lang) {
         </aside>
         <footer class="landing-footer center small">
           <p><a class="link-btn" href="/guide${q}">${esc(t(lang, 'guide.title'))}</a> · <a class="link-btn" href="/privacy${q}">${esc(t(lang, 'privacy.title'))}</a> · <a class="link-btn" href="/license${q}">${esc(t(lang, 'license.title'))}</a></p>
+          <p>${SOCIAL.map((s) => `<a class="link-btn" href="${s.url}" rel="noopener">${s.name}</a>`).join(' · ')}</p>
         </footer>`;
 }
 
@@ -253,6 +254,7 @@ const app = (lang) => ({
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
   inLanguage: tag(lang),
+  sameAs: SOCIAL.map((s) => s.url),
 });
 
 // ---------- one page per exercise ----------
@@ -585,7 +587,7 @@ function pressPage(lang) {
         </section>
         <section class="card press-section">
           <h2>${esc(p.linksH)}</h2>
-          <ul>${p.links.map(([k, v]) => `<li>${esc(k)}: ${link(v, v.replace(/^https:\/\//, ''))}</li>`).join('')}<li>Google Play: ${link(storeHref(lang, 'kit-stampa'), 'play.google.com/store/apps/details?id=com.synapsedojo.app')}</li><li>AppGallery: ${link(APPGALLERY, APPGALLERY.replace(/^https:\/\//, ''))}</li></ul>
+          <ul>${p.links.map(([k, v]) => `<li>${esc(k)}: ${link(v, v.replace(/^https:\/\//, ''))}</li>`).join('')}<li>Google Play: ${link(storeHref(lang, 'kit-stampa'), 'play.google.com/store/apps/details?id=com.synapsedojo.app')}</li><li>AppGallery: ${link(APPGALLERY, APPGALLERY.replace(/^https:\/\//, ''))}</li>${SOCIAL.map((s) => `<li>${s.name}: ${link(s.url, s.url.replace(/^https:\/\/(www\.)?/, ''))}</li>`).join('')}</ul>
         </section>
         <section class="card press-section">
           <h2>${esc(p.contactH)}</h2>
@@ -685,6 +687,7 @@ function factSheet() {
         ...p.links.map(([k, v]) => `${k}: ${v}`),
         `Google Play: ${PLAY_STORE}`,
         `AppGallery: ${APPGALLERY}`,
+        ...SOCIAL.map((s) => `${s.name}: ${s.url}`),
         '',
         `${p.contact} ${CONTACT_EMAIL}`,
       ].join('\r\n');

@@ -2,7 +2,7 @@ import { h } from '../dom';
 import { store } from '../storage';
 import { t, type I18nKey } from '../i18n';
 import { APP_NAME, GITHUB_REPO } from '../config';
-import { render, langPicker } from '../ui';
+import { render, langPicker, socialLinks } from '../ui';
 import { DOMAINS } from '../exercises';
 import { communityLine, showHome } from './home';
 import { showPrivacy } from './privacy';
@@ -224,6 +224,7 @@ export function showOnboarding() {
               'GitHub',
             ),
           ),
+          socialLinks(),
           h('p', { class: 'muted' }, t('landing.footerTagline')),
         ),
       ),

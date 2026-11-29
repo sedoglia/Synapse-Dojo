@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [Non pubblicato]
+
+### Aggiunto
+
+- **Profili social ufficiali** (`src/seoPages.ts`, `src/ui.ts`, `scripts/build-seo-pages.mjs`, `index.html`): link a Instagram (@synapsedojo), TikTok (@synapsedojo) e YouTube (@SynapseDojoApp) nel piè di pagina della prima schermata e delle Impostazioni, in ogni pagina dei giochi, nella pagina della sfida del giorno e nel kit stampa (anche nel README dello ZIP), nella home senza JavaScript e come `sameAs` nei dati strutturati.
+
 ## [0.28.2] - 2026-11-28
 
 ### Modificato

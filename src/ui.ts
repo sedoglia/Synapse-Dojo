@@ -2,6 +2,7 @@
 import { t, LANGS, loadLang, meta, type Lang, type I18nKey } from './i18n';
 import { store } from './storage';
 import { setBack } from './nav';
+import { SOCIAL } from './config';
 
 /** Reflects language and accessibility settings on the document. */
 export function applySettings() {
@@ -58,6 +59,16 @@ export function render(view: HTMLElement) {
 }
 
 /** Standard page: a top bar with a back button and a title, then content. */
+/** "Instagram · TikTok · YouTube": the official profiles, opened outside the game. */
+export function socialLinks(): HTMLElement {
+  const links: (HTMLElement | string)[] = [];
+  SOCIAL.forEach((s, i) => {
+    if (i) links.push(' · ');
+    links.push(h('a', { class: 'link-btn', href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.name));
+  });
+  return h('p', { class: 'center small social-links' }, ...links);
+}
+
 export function page(title: string, back: (() => void) | null, ...content: (HTMLElement | null)[]): HTMLElement {
   const view = h(
     'div',

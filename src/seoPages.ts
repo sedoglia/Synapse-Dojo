@@ -49,6 +49,13 @@ export const SEO_SLUGS: Record<string, string> = {
   dualTask: 'dual-task-game',
 };
 
+/** The official social profiles, shown in the footers, on the game pages and in the press kit. */
+export const SOCIAL = [
+  { name: 'Instagram', url: 'https://www.instagram.com/synapsedojo' },
+  { name: 'TikTok', url: 'https://www.tiktok.com/@synapsedojo' },
+  { name: 'YouTube', url: 'https://www.youtube.com/@SynapseDojoApp' },
+] as const;
+
 /** The path of a language's game pages: "/games/" for English, "/it/games/", "/zh-tw/games/". */
 export function gamesPath(lang: string): string {
   return lang === 'en' ? '/games/' : `/${lang.toLowerCase()}/games/`;
