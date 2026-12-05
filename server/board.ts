@@ -1,5 +1,5 @@
 // Shared code for the leaderboard API in functions/api/ (kept outside functions/ so it isn't a route).
-import { statsBeforeCleanup } from './duelStats';
+import { statsBeforeCleanup } from './duelStats.ts';
 
 export interface Env {
   DB: D1Database;
