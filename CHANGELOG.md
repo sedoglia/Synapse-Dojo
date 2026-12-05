@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.29.3] - 2026-12-05
+
+### Fixed
+
+- **Search engines indexed the "Play" links instead of the game pages** (`src/main.ts`, `scripts/build-seo-pages.mjs`): Google listed addresses like `/?play=anagrams&lang=en` as separate pages, because they show a game and not the home page whose canonical they carried. When the app opens from `?play=<id>` or `?daily`, the canonical now points at that game's page (or the daily challenge page) in the link's language, and the "Play" buttons of the game, index and daily pages are `rel="nofollow"` (3d604e6).
+
 ## [0.29.2] - 2026-11-29
 
 ### Fixed
