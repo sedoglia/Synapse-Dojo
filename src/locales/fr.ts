@@ -1511,7 +1511,7 @@ const ui: Locale['ui'] = {
   'duel.posted': 'Le premier qui accepte joue les mêmes épreuves. Si personne n’accepte sous {h} heures, tu affrontes un fantôme : le vrai résultat de quelqu’un qui a joué ces mêmes épreuves. Tu trouveras le résultat ici.',
   'duel.otherLang': 'Ce défi contient des jeux de mots en {lang} : il ne se joue que dans cette langue.',
   'duel.ghostIntro': 'Personne n’a accepté à temps : voici le fantôme de {name}, qui a joué ces mêmes épreuves. Un vrai résultat, pas un bot.',
-  'duel.previewTitle': '{name} te défie à {game}',
+  'duel.previewTitle': '{name} te défie : {game}',
   'duel.previewSeries': '{name} te défie à une série : {game}',
   'duel.previewDesc': 'Les mêmes épreuves pour les deux, un seul essai. On joue dans le navigateur, rien à télécharger.',
   'privacy.openDuelsH': 'Défis ouverts et fantômes',

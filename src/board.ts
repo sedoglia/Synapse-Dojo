@@ -48,7 +48,20 @@ export interface BoardQuery {
   group?: string;
 }
 
-type ErrorCode = 'offline' | 'human_check' | 'server' | 'not_member' | 'not_found' | 'limit' | 'full' | 'bad_name' | 'banned';
+type ErrorCode =
+  | 'offline'
+  | 'human_check'
+  | 'server'
+  | 'not_member'
+  | 'not_found'
+  | 'limit'
+  | 'full'
+  | 'bad_name'
+  | 'banned'
+  // Duels: someone else accepted first, too late, three open challenges already today.
+  | 'taken'
+  | 'expired'
+  | 'open_limit';
 
 /** `offline`: no connection; `human_check`: Turnstile failed; group errors; `server`: anything else. */
 export class BoardError extends Error {
@@ -69,6 +82,9 @@ export function nickname(code: number): string {
 export function boardErrorText(e: unknown): string {
   const code = e instanceof BoardError ? e.code : 'server';
   if (code === 'offline' || code === 'human_check' || code === 'server') return t(`board.err.${code}`);
+  if (code === 'taken') return t('duel.taken');
+  if (code === 'expired') return t('duel.expiredLink');
+  if (code === 'open_limit') return t('duel.openNone');
   return t(`groups.err.${code}`);
 }
 

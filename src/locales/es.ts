@@ -1511,7 +1511,7 @@ const ui: Locale['ui'] = {
   'duel.posted': 'Quien acepte primero juega las mismas pruebas. Si nadie acepta en {h} horas, te enfrentas a un fantasma: el resultado real de alguien que jugó estas mismas pruebas. Encontrarás el resultado aquí.',
   'duel.otherLang': 'Este reto tiene juegos de palabras en {lang}: solo se puede jugar en ese idioma.',
   'duel.ghostIntro': 'Nadie aceptó a tiempo: aquí está el fantasma de {name}, que jugó estas mismas pruebas. Un resultado real, no un bot.',
-  'duel.previewTitle': '{name} te reta a {game}',
+  'duel.previewTitle': '{name} te reta: {game}',
   'duel.previewSeries': '{name} te reta a una serie: {game}',
   'duel.previewDesc': 'Las mismas pruebas para los dos, un solo intento. Se juega en el navegador, sin descargar nada.',
   'privacy.openDuelsH': 'Retos abiertos y fantasmas',

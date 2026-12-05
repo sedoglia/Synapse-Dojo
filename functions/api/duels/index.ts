@@ -14,6 +14,7 @@ import {
   newDuelCode,
   parseGames,
   pickGhost,
+  seenBy,
   tooMany,
   touch,
 } from '../../../server/duels';
@@ -47,6 +48,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   if (games.some((g) => LANG_GAMES.includes(g.ex)) && !lang) return fail(400, 'bad_lang');
 
   let seed = randomSecret().slice(0, 16);
+  const owner = await ghostOwner(env, me.id);
   let ghost: string | null = null;
   if (body.kind === 'open') {
     if (me.guest) return fail(403, 'members_only');
@@ -57,7 +59,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
       .bind(me.id, now - 24 * 3_600_000)
       .first<{ n: number }>();
     if ((today?.n ?? 0) >= OPEN_PER_DAY) return fail(429, 'open_limit');
-    const picked = await pickGhost(env, games[0], duelLang(games, lang), await ghostOwner(env, me.id), now);
+    const picked = await pickGhost(env, games[0], duelLang(games, lang), owner, now);
     if (picked) ({ id: ghost, seed } = picked);
   }
 
@@ -74,6 +76,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
       .bind(id, code, body.kind, JSON.stringify(games), seed, now, now + CHALLENGER_TIME, net, lang, ghost),
     db.prepare('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, ?, ?)')
       .bind(id, 'a', me.id, me.nameCode, now),
+    seenBy(env, seed, games, lang, owner, me.nameCode, now),
   ]);
   await touch(env, me);
   return json({ code, seed }, 201);

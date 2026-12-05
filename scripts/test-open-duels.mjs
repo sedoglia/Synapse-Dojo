@@ -129,6 +129,24 @@ assert.strictEqual(mineA.status, 'expired');
 assert.strictEqual(mineA.ghost, false);
 console.log('✓ no ghost available: the challenge expires without penalty');
 
+// Someone who quits, or answers nothing right, leaves no ghost; but having seen those trials, never gets them again.
+const q1 = await open(D, 'math', 4);
+await play(q1.data.code, D, [trials(0, 12)]);
+const quitter = await member();
+assert.strictEqual((await api('POST', `/api/duels/${q1.data.code}/start`, quitter, { lang: 'it' })).status, 200);
+await play(q1.data.code, quitter, [{ m: 'trials', ok: 0, n: 0, ms: 0, marks: [] }]);
+assert.strictEqual(sql(`SELECT COUNT(*) AS n FROM duel_ghosts WHERE seed = '${q1.data.seed}' AND results IS NOT NULL`)[0].n, 0, 'no ghost from nothing right or a give-up');
+assert.strictEqual(sql(`SELECT COUNT(*) AS n FROM duel_ghosts WHERE seed = '${q1.data.seed}'`)[0].n, 2, 'both have seen the trials');
+const q2 = await open(D, 'math', 4);
+assert.notStrictEqual(q2.data.seed, q1.data.seed);
+const q3 = await open(quitter, 'math', 4);
+assert.notStrictEqual(q3.data.seed, q1.data.seed, 'never the trials one quit');
+// A real ghost on another seed, from someone who played it well: it is offered to the quitter, not the trials seen.
+await play(q2.data.code, D, [trials(9, 12)]);
+const q4 = await open(C, 'math', 4);
+assert.strictEqual(q4.data.seed, q2.data.seed, 'the only real ghost of that game and level');
+console.log('✓ a give-up or a game with nothing right is never a ghost, and its trials are never offered again');
+
 // D has played nothing on that seed but sees no challenge from C (closed by its ghost).
 assert.strictEqual((await board(D, 'flanker.5')).data.open.length, 0);
 
@@ -169,7 +187,7 @@ assert.strictEqual((await api('GET', `/d/${fresh.data.code}`, null)).status, 302
 await play(fresh.data.code, A, [trials(11)]);
 const html = await api('GET', `/d/${fresh.data.code}`, null);
 assert.strictEqual(html.status, 200);
-assert.match(html.data, /og:title" content="⚔️ [^"]+ ti sfida a [^"]*Flanker"/);
+assert.match(html.data, /og:title" content="⚔️ [^"]+ ti sfida: [^"]*Flanker"/);
 assert.match(html.data, /url=\/\?duel=/);
 assert.doesNotMatch(html.data, /11/, 'no result in the preview');
 console.log('✓ link preview with nickname and game, in the challenger’s language');

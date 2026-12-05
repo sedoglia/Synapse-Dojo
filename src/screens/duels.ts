@@ -14,6 +14,7 @@ import { XP, addXp } from '../rewards';
 import { isMinor } from '../ageSignal';
 import { BoardError, boardErrorText, nickname } from '../board';
 import { clock } from '../daily';
+import { showBoardJoin } from './boardJoin';
 import {
   DUEL_HOURS,
   couchGames,
@@ -123,7 +124,13 @@ export function showDuels(onBack: () => void = showHome) {
               h('span', { class: 'chev' }, '›'),
             )
           : online
-            ? h('p', { class: 'muted small' }, t('duel.openJoin'))
+            ? h(
+                'button',
+                { class: 'menu-card', onClick: () => showBoardJoin(() => showDuels(onBack), () => showDuels(onBack)) },
+                h('span', { class: 'menu-icon' }, '🌍'),
+                h('span', { class: 'menu-text' }, h('b', {}, t('duel.open')), h('small', {}, t('duel.openJoin'))),
+                h('span', { class: 'chev' }, '›'),
+              )
             : null,
         isMinor() ? h('p', { class: 'muted small' }, t('duel.minorNote')) : null,
       ),
@@ -147,7 +154,7 @@ export function showDuels(onBack: () => void = showHome) {
       if (!duels.length) return list.replaceChildren(h('p', { class: 'muted small' }, t('duel.none')));
       list.replaceChildren(...duels.map((d) => duelRow(d, () => showDuels(onBack))));
     })
-    .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, boardErrorText(e))));
+    .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, duelErrorText(e))));
 }
 
 /** A duel in the list: games, opponent and where it stands. */
@@ -473,7 +480,7 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void) {
       await ensureIdentity(box);
       created = await createDuel(kind, games);
     } catch (e) {
-      error.textContent = boardErrorText(e);
+      error.textContent = duelErrorText(e);
       go.disabled = false;
       return;
     }
@@ -494,8 +501,11 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void) {
   });
 }
 
+/** What went wrong: a missing duel in the duels' own words, the rest as the leaderboard says it. */
+const duelErrorText = (e: unknown) => (e instanceof BoardError && e.code === 'not_found' ? t('duel.gone') : boardErrorText(e));
+
 function showFailure(e: unknown, back: () => void) {
-  render(page(t('duel.title'), back, h('section', { class: 'card' }, h('p', { class: 'board-error' }, boardErrorText(e)), h('button', { class: 'btn', onClick: back }, t('common.menu')))));
+  render(page(t('duel.title'), back, h('section', { class: 'card' }, h('p', { class: 'board-error' }, duelErrorText(e)), h('button', { class: 'btn', onClick: back }, t('common.menu')))));
 }
 
 /** After playing first: the result is saved, now the link goes to whoever is challenged. */
@@ -545,7 +555,7 @@ export async function showDuelLink(code: string, next: () => void) {
     info = await previewDuel(code);
   } catch (e) {
     const gone = e instanceof BoardError && e.code === 'not_found';
-    return message(gone ? t('duel.gone') : boardErrorText(e), next);
+    return message(gone ? t('duel.gone') : duelErrorText(e), next);
   }
   // A minor in the Android app does not duel online, but can still play the game alone.
   if (!onlineDuelsAvailable()) {
@@ -600,8 +610,9 @@ export async function showDuelLink(code: string, next: () => void) {
       await ensureIdentity(box);
       ({ seed } = await startDuel(code));
     } catch (e) {
-      error.textContent = boardErrorText(e);
-      accept.disabled = false;
+      error.textContent = duelErrorText(e);
+      // Taken by someone else or expired: there is nothing left to accept.
+      accept.disabled = e instanceof BoardError && (e.code === 'taken' || e.code === 'expired');
       return;
     }
     const { scores, complete } = await playGames(info.games, seed, null);

@@ -135,8 +135,8 @@ export function compareScores(a: DuelScore, b: DuelScore): number {
   if (a.m === 'lock' && a.n !== b.n) return sign(b.n - a.n);
   // Same right answers: fewer mistakes wins (in these games the number of answers is not fixed).
   if (a.m === 'solve' && a.n !== b.n) return sign(b.n - a.n);
-  // With no right answer there is no time to compare.
-  if (a.m === 'trials' && a.ok === 0) return 0;
+  // With no right answer there is no time to compare (in the puzzles it would only add up the timers that ran out).
+  if ((a.m === 'trials' || a.m === 'solve') && a.ok === 0) return 0;
   // A time of 0 means no right answer was timed (only held back in Go/No-Go): it never beats a measured time.
   if (a.m === 'trials' && (a.ms === 0 || b.ms === 0)) return a.ms === b.ms ? 0 : a.ms === 0 ? -1 : 1;
   return sign(b.ms - a.ms);
@@ -286,7 +286,7 @@ async function failure(res: Response): Promise<BoardError> {
   const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
   if (res.status === 403 && code === 'human_check') return new BoardError('human_check');
   if (res.status === 404) return new BoardError('not_found');
-  if (res.status === 429 || code === 'taken' || code === 'expired' || code === 'limit') return new BoardError('limit');
+  if (code === 'taken' || code === 'expired' || code === 'open_limit') return new BoardError(code);
   return new BoardError('server');
 }
 

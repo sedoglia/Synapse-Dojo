@@ -11,8 +11,10 @@ ALTER TABLE duels ADD COLUMN ghost TEXT;
 
 CREATE INDEX duels_board ON duels (kind, expires);
 
--- Ghosts: anonymous results of the first game of finished duels, so that a later open challenge can reuse the same
+-- Ghosts: anonymous results of the first game of online duels, so that a later open challenge can reuse the same
 -- trials (same seed, game and level) and be answered by a real person's play if nobody takes it in time.
+-- A row is written as soon as someone starts a duel, with results NULL: the trials they have seen, so that they never
+-- get them again even if they quit. Their result fills it when they finish; a game given up stays NULL, never a ghost.
 -- No player id: owner is a keyed hash of it, only so that nobody ever meets their own ghost or plays the same
 -- trials twice, and so that "Delete all data" deletes them too. name_code: the nickname shown ("the ghost of
 -- Patient Owl 7"). lang: only for the word games. results: JSON, one DuelScore (see src/duel.ts).
@@ -25,11 +27,11 @@ CREATE TABLE duel_ghosts (
   lang TEXT,
   owner TEXT NOT NULL,
   name_code INTEGER NOT NULL,
-  results TEXT NOT NULL,
+  results TEXT,
   created INTEGER NOT NULL
 );
 
 CREATE INDEX duel_ghosts_game ON duel_ghosts (ex, level, created);
 CREATE INDEX duel_ghosts_seed ON duel_ghosts (seed);
-CREATE INDEX duel_ghosts_owner ON duel_ghosts (owner);
+CREATE UNIQUE INDEX duel_ghosts_owner_seed ON duel_ghosts (owner, seed);
 CREATE INDEX duel_ghosts_created ON duel_ghosts (created);

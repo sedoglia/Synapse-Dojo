@@ -231,7 +231,7 @@ export async function loadDuel(env: Env, code: string, now = Date.now()): Promis
   const { duel, players } = found;
   const a = players.find((p) => p.role === 'a');
   if (duel.kind !== 'open' || !duel.ghost || duel.closed || !a?.finished || players.some((p) => p.role === 'b') || now < duel.expires) return found;
-  const ghost = await env.DB.prepare('SELECT id, name_code, results FROM duel_ghosts WHERE id = ?')
+  const ghost = await env.DB.prepare('SELECT id, name_code, results FROM duel_ghosts WHERE id = ? AND results IS NOT NULL')
     .bind(duel.ghost)
     .first<{ id: string; name_code: number; results: string }>();
   if (!ghost) return found; // deleted in the meantime: the challenge simply expired
@@ -307,7 +307,7 @@ export const ghostOwner = async (env: Env, playerId: string) => (await sha256(`g
 export async function pickGhost(env: Env, game: Game, lang: string | null, owner: string, now = Date.now()) {
   return env.DB.prepare(
     `SELECT id, seed FROM duel_ghosts
-      WHERE ex = ?1 AND level = ?2 AND (?3 IS NULL OR lang = ?3) AND owner != ?4 AND created > ?5
+      WHERE ex = ?1 AND level = ?2 AND (?3 IS NULL OR lang = ?3) AND owner != ?4 AND created > ?5 AND results IS NOT NULL
         AND seed NOT IN (SELECT seed FROM duel_ghosts WHERE owner = ?4)
       ORDER BY RANDOM() LIMIT 1`,
   )
@@ -315,12 +315,25 @@ export async function pickGhost(env: Env, game: Game, lang: string | null, owner
     .first<{ id: string; seed: string }>();
 }
 
-/** A finished player's first game becomes a ghost, unless it was given up (no answers) or played against a ghost. */
+/**
+ * Someone starts a duel: its first game's trials are now seen by them (a ghost row without results), so no open
+ * challenge ever gives them those trials again, even if they quit. Their result fills it in at the end (ghostOf).
+ */
+export function seenBy(env: Env, seed: string, games: Game[], lang: string | null, owner: string, nameCode: number, now = Date.now()) {
+  return env.DB.prepare('INSERT OR IGNORE INTO duel_ghosts (id, ex, level, seed, lang, owner, name_code, results, created) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)')
+    .bind(crypto.randomUUID(), games[0].ex, games[0].level, seed, duelLang(games.slice(0, 1), lang), owner, nameCode, now);
+}
+
+/** A finished player's first game becomes a ghost, unless it was given up or got no answer right. */
 export function ghostOf(env: Env, duel: DuelRow, games: Game[], results: Score[], owner: string, nameCode: number, now = Date.now()) {
   const first = results[0];
-  if (!first || first.n === 0) return null;
-  return env.DB.prepare('INSERT INTO duel_ghosts (id, ex, level, seed, lang, owner, name_code, results, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(crypto.randomUUID(), games[0].ex, games[0].level, duel.seed, duelLang(games.slice(0, 1), duel.lang), owner, nameCode, JSON.stringify(first), now);
+  // A game given up, or left to run out without a single right answer, is nobody to play against. A lock that
+  // stayed shut after every attempt is a real game, though.
+  if (!first || first.n === 0 || (first.ok === 0 && first.m !== 'lock')) return null;
+  return env.DB.prepare(
+    `INSERT INTO duel_ghosts (id, ex, level, seed, lang, owner, name_code, results, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (owner, seed) DO UPDATE SET results = excluded.results, name_code = excluded.name_code, created = excluded.created`,
+  ).bind(crypto.randomUUID(), games[0].ex, games[0].level, duel.seed, duelLang(games.slice(0, 1), duel.lang), owner, nameCode, JSON.stringify(first), now);
 }
 
 export const tooMany = () => json({ error: 'limit' }, 429, { 'Retry-After': '3600' });

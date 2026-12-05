@@ -1,5 +1,19 @@
 import { readBody, type Handler } from '../../../../server/board';
-import { authenticateDueler, cleanLang, duelLang, fail, isDuelCode, json, loadDuel, normalizeDuelCode, status, touch, type Game } from '../../../../server/duels';
+import {
+  authenticateDueler,
+  cleanLang,
+  duelLang,
+  fail,
+  ghostOwner,
+  isDuelCode,
+  json,
+  loadDuel,
+  normalizeDuelCode,
+  seenBy,
+  status,
+  touch,
+  type Game,
+} from '../../../../server/duels';
 
 /**
  * POST /api/duels/:code/start — the first person other than the challenger takes the duel: their clock starts and
@@ -17,7 +31,8 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   const { duel, players } = found;
   if (players.some((p) => p.player_id === me.id)) return fail(409, 'taken');
   if (duel.kind === 'open' && me.guest) return fail(403, 'members_only');
-  if (duelLang(JSON.parse(duel.games) as Game[], duel.lang)) {
+  const games = JSON.parse(duel.games) as Game[];
+  if (duelLang(games, duel.lang)) {
     const body = await readBody(request);
     if (cleanLang(body?.lang) !== duel.lang) return fail(409, 'lang');
   }
@@ -25,10 +40,12 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   if (st === 'open') return fail(404, 'not_found');
   if (st !== 'waiting' || players.some((p) => p.role === 'b')) return fail(409, st === 'expired' ? 'expired' : 'taken');
   // The primary key (duel, role) makes the first of two simultaneous starts win.
+  const now = Date.now();
   const res = await env.DB.prepare('INSERT OR IGNORE INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, ?, ?)')
-    .bind(duel.id, 'b', me.id, me.nameCode, Date.now())
+    .bind(duel.id, 'b', me.id, me.nameCode, now)
     .run();
   if (!res.meta.changes) return fail(409, 'taken');
+  await seenBy(env, duel.seed, games, duel.lang, await ghostOwner(env, me.id), me.nameCode, now).run();
   await touch(env, me);
   return json({ seed: duel.seed });
 };
