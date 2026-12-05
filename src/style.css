@@ -7839,3 +7839,158 @@ html {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- duels (src/screens/duels.ts) ---------- */
+.duel-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+.duel-hero .menu-card {
+  text-align: start;
+}
+.duel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.duel-list .menu-icon {
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+}
+.duel-games {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+.duel-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.duel-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.duel-levels .btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.duel-level {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.duel-turn {
+  font-weight: 800;
+  color: var(--accent);
+}
+.duel-rule {
+  font-weight: 700;
+}
+.duel-games-line {
+  font-weight: 700;
+}
+.duel-welcome .how-steps {
+  text-align: start;
+}
+.duel-names {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.duel-names b:last-child {
+  text-align: end;
+}
+.duel-score {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.duel-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.duel-round {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: start;
+}
+.duel-round-title {
+  font-weight: 700;
+}
+.duel-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.duel-bar {
+  display: flex;
+  gap: 2px;
+  min-height: 14px;
+}
+.duel-bar .mark {
+  flex: 1;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  transition: background 0.15s;
+}
+.duel-bar .mark.ok {
+  background: var(--good);
+}
+.duel-bar .mark.bad {
+  background: var(--bad);
+}
+.duel-verdict {
+  font-weight: 700;
+  min-height: 1.4em;
+}
+.duel-end {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.duel-end:empty {
+  display: none;
+}
+.duel-link {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+  user-select: all;
+  -webkit-user-select: all;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+/* A series in the list of duels: its three icons in a small triangle inside the usual square. */
+.menu-icon.duel-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+.menu-icon.duel-icons > span {
+  width: 50%;
+  text-align: center;
+}
+.duel-share-text {
+  display: block;
+  color: var(--text);
+  white-space: pre-line;
+  text-align: left;
+}

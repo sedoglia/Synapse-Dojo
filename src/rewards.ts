@@ -1,4 +1,4 @@
-import { todayKey, rand, secureRandom } from './dom';
+import { todayKey, secureRandom } from './dom';
 import { store } from './storage';
 import type { I18nKey } from './i18n';
 import { EXERCISES, DOMAINS } from './exercises';
@@ -30,7 +30,9 @@ const SURPRISE_XP = [15, 20, 25, 30, 50];
 export function rollSurprise(): number {
   if (secureRandom() >= SURPRISE_CHANCE) return 0;
   // Smaller amounts are more frequent: the 50 XP jackpot comes up once every five surprises at most.
-  return SURPRISE_XP[Math.min(rand(0, SURPRISE_XP.length - 1), rand(0, SURPRISE_XP.length - 1))];
+  // Secure draws, never the game's: a seeded duel must not make the bonus predictable.
+  const draw = () => Math.floor(secureRandom() * SURPRISE_XP.length);
+  return SURPRISE_XP[Math.min(draw(), draw())];
 }
 
 /** Player level n needs 50·n·(n−1) XP in total: 100 for level 2, 300 for 3, 600 for 4… */

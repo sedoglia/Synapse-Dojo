@@ -1,4 +1,4 @@
-import { h, rand, flash } from '../dom';
+import { h, rand, flash, gameRandom } from '../dom';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
@@ -41,10 +41,10 @@ export const flanker: Exercise = {
       ctx.progress(i / total, `${i + 1}/${total}`);
       await ctx.wait(rand(400, 900));
 
-      const centerDir: 'left' | 'right' = Math.random() < 0.5 ? 'left' : 'right';
+      const centerDir: 'left' | 'right' = gameRandom() < 0.5 ? 'left' : 'right';
       // Half the trials conflict at every level: more incongruent trials would shrink the conflict effect itself,
       // because people adapt to frequent conflict (proportion congruency effect; Bugg & Crump, 2012).
-      const incongruent = Math.random() < (ctx.practice ? 0.35 : 0.5);
+      const incongruent = gameRandom() < (ctx.practice ? 0.35 : 0.5);
       const flankDir = incongruent ? (centerDir === 'left' ? 'right' : 'left') : centerDir;
 
       const arrowChar = (dir: 'left' | 'right') => (dir === 'left' ? '←' : '→');

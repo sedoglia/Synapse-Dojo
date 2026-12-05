@@ -1,4 +1,4 @@
-import { h, flash, clamp, pick } from '../dom';
+import { h, flash, clamp, pick, gameRandom } from '../dom';
 import { sfx, haptic } from '../audio';
 import { t } from '../i18n';
 import type { Exercise } from './types';
@@ -128,7 +128,7 @@ function spawnTile(grid: number[], target: number): { grid: number[]; spawnedIdx
 
   const idx = pick(empties);
   const fourChance = target >= 512 ? 0.15 : 0.10;
-  const val = Math.random() < fourChance ? 4 : 2;
+  const val = gameRandom() < fourChance ? 4 : 2;
   const next = [...grid];
   next[idx] = val;
   return { grid: next, spawnedIdx: idx };

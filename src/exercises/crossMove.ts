@@ -1,4 +1,4 @@
-import { h, rand, flash } from '../dom';
+import { h, rand, flash, gameRandom } from '../dom';
 import { sfx } from '../audio';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
@@ -65,12 +65,12 @@ export const crossMove: Exercise = {
       rightHalf.replaceChildren();
       await ctx.wait(rand(400, 900));
 
-      const isCross = Math.random() < (ctx.practice ? 0.35 : 0.5);
+      const isCross = gameRandom() < (ctx.practice ? 0.35 : 0.5);
       ruleLabel.textContent = isCross ? t('ex.crossMove.cross') : t('ex.crossMove.same');
       ruleLabel.className = `cross-rule ${isCross ? 'cross-mode' : 'same-mode'}`;
       arena.className = `cross-arena ${isCross ? 'is-crossing' : 'is-same'}`;
 
-      const stimulusSide: 'left' | 'right' = Math.random() < 0.5 ? 'left' : 'right';
+      const stimulusSide: 'left' | 'right' = gameRandom() < 0.5 ? 'left' : 'right';
       const targetSide: 'left' | 'right' = isCross
         ? (stimulusSide === 'left' ? 'right' : 'left')
         : stimulusSide;

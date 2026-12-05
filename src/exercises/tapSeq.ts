@@ -1,4 +1,4 @@
-import { h, flash } from '../dom';
+import { h, flash, gameRandom } from '../dom';
 import { sfx } from '../audio';
 import { t, num } from '../i18n';
 import { onKeys, timeBar } from '../widgets';
@@ -67,7 +67,7 @@ export const tapSeq: Exercise = {
       // Generate sequence of 'L' and 'R'
       const pattern: ('L' | 'R')[] = [];
       for (let j = 0; j < len; j++) {
-        pattern.push(Math.random() < 0.5 ? 'L' : 'R');
+        pattern.push(gameRandom() < 0.5 ? 'L' : 'R');
       }
 
       let currentStep = 0;

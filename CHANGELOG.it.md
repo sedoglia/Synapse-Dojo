@@ -6,6 +6,21 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [Unreleased]
+
+### Aggiunto
+
+- **Sfide e duelli tra amici** (`src/duel.ts`, `src/screens/duels.ts`, `functions/api/duels/`, `server/duels.ts`, `migrations/0008_duels.sql`): una scheda «Sfide» nella Home.
+  - **Online**: un duello su un gioco o una serie di tre (al meglio di tre), inviati con un link `/d/<codice>`. Lo sfidante gioca per primo, poi l'altro ha 24 ore, senza iscriversi (un identificativo ospite dopo il controllo di Turnstile). Entrambi giocano le stesse prove al livello scelto dallo sfidante, e i risultati si svelano prova per prova solo quando hanno giocato tutti e due. Rivincita e testo da condividere con i quadratini, senza numeri grezzi. La fase 1 usa 8 giochi decisi dall'accuratezza.
+  - **Sfida sul divano**: due giocatori sullo stesso telefono, offline, con tutti i giochi tranne lettura e storie.
+  - **Principi**: stessi XP a chi vince e a chi perde, il livello di allenamento non cambia, nessuna classifica delle vittorie, nessuna notifica, il tempo conta solo a parità di risposte giuste. Nell'app Android i duelli online non sono offerti a chi ha meno di 18 anni.
+  - **Conservazione**: i duelli vengono cancellati 7 giorni dopo la chiusura e gli ospiti dopo 30 giorni senza duelli; «Cancella tutti i dati» (o l'uscita dalla classifica) cancella anche l'ospite dei duelli e ogni duello a cui ha partecipato.
+- **Sorgente casuale con seme per ogni gioco** (`src/dom.ts`, `src/exercises/`): gli esercizi pescano da `gameRandom()`, a cui il duello dà un seme perché entrambi i giocatori abbiano le stesse prove. I codici segreti continuano a usare la sorgente casuale crittografica.
+
+### Modificato
+
+- **Guida, privacy e documentazione**: la guida spiega sfide e duelli, e le FAQ e la pagina privacy elencano i duelli tra i dati che possono uscire dal dispositivo, in tutte le 25 lingue. Il README, la pagina privacy statica, la cartella stampa e i §2.11 e §6.7 delle basi scientifiche descrivono i duelli, con 9 nuovi riferimenti.
+
 ## [0.29.3] - 2026-12-05
 
 ### Corretto

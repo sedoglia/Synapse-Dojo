@@ -1,0 +1,754 @@
+/**
+ * The "Challenges" tab and everything a duel goes through: picking the games and the level, playing, the link to
+ * share, the page a link opens, the reveal and the rematch; plus the couch challenge on one phone. The engine (seed,
+ * scores, server) is in src/duel.ts.
+ */
+import { h, secureRandom } from '../dom';
+import { sfx } from '../audio';
+import { store } from '../storage';
+import { t } from '../i18n';
+import { render, page, howBox } from '../ui';
+import { byId, type Exercise } from '../exercises';
+import { exampleCard } from '../examples';
+import { XP, addXp } from '../rewards';
+import { isMinor } from '../ageSignal';
+import { BoardError, boardErrorText, nickname } from '../board';
+import { clock } from '../daily';
+import {
+  DUEL_HOURS,
+  couchGames,
+  createDuel,
+  duelScore,
+  duelXpDue,
+  ensureIdentity,
+  finishDuel,
+  gameSeed,
+  inviteText,
+  duelLink,
+  levelChoices,
+  markSeen,
+  myDuels,
+  onlineDuelsAvailable,
+  onlineGames,
+  previewDuel,
+  resultText,
+  ruleText,
+  seriesGames,
+  shareText,
+  square,
+  startDuel,
+  tally,
+  compareScores,
+  unseenCount,
+  type DuelGame,
+  type DuelInfo,
+  type DuelScore,
+} from '../duel';
+import { burstConfetti, levelText, practiceDone, runExercise, whyBox, playPractice } from './play';
+import { showHome } from './home';
+
+type Kind = 'duel' | 'series';
+type Where = 'online' | 'couch';
+
+/** "5 h 12 min" until a moment (ms). */
+function timeLeft(until: number): string {
+  const mins = Math.max(1, Math.ceil((until - Date.now()) / 60000));
+  return mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
+}
+
+const exOf = (g: DuelGame) => byId(g.ex);
+const icons = (games: DuelGame[]) => games.map((g) => exOf(g)?.icon ?? '🧩').join(' ');
+const names = (games: DuelGame[]) => games.map((g) => { const ex = exOf(g); return ex ? t(ex.name) : g.ex; }).join(' · ');
+
+/** One result as the two players see it: "18/20 · 640 ms", "🔓 3/6 · 1:12", "84/100 · 1:30". */
+function scoreText(s: DuelScore): string {
+  if (s.n === 0 && !s.ok) return t('duel.gaveUp'); // a game given up: no answers at all
+  if (s.m === 'lock') return `${s.ok ? '🔓' : '🔒'} ${s.n}/${s.of ?? s.n} · ${clock(s.ms / 1000)}`;
+  if (s.m === 'score') return `${s.ok}/100 · ${clock(s.ms / 1000)}`;
+  return s.ok ? `${s.ok}/${s.n} · ${s.ms} ms` : `0/${s.n}`;
+}
+
+function errorLine(): HTMLElement {
+  return h('p', { class: 'small board-error', role: 'alert' });
+}
+
+// ---- The tab ----
+
+/** The "Challenges" tab: the two ways to challenge, then this device's online duels. */
+export function showDuels(onBack: () => void = showHome) {
+  const back = () => onBack();
+  const list = h('div', { class: 'duel-list' }, h('p', { class: 'muted small' }, '…'));
+  const online = onlineDuelsAvailable();
+  render(
+    page(
+      t('duel.title'),
+      back,
+      h(
+        'section',
+        { class: 'card duel-hero' },
+        h('div', { class: 'intro-icon' }, '⚔️'),
+        h('p', { class: 'muted' }, t('duel.note')),
+        online
+          ? h(
+              'button',
+              { class: 'menu-card featured', onClick: () => pickKind('online', () => showDuels(onBack)) },
+              h('span', { class: 'menu-icon' }, '🔗'),
+              h('span', { class: 'menu-text' }, h('b', {}, t('duel.challenge')), h('small', {}, t('duel.challengeSub', { h: DUEL_HOURS }))),
+              h('span', { class: 'chev' }, '›'),
+            )
+          : null,
+        h(
+          'button',
+          { class: 'menu-card', onClick: () => pickKind('couch', () => showDuels(onBack)) },
+          h('span', { class: 'menu-icon' }, '🛋️'),
+          h('span', { class: 'menu-text' }, h('b', {}, t('duel.couch')), h('small', {}, t('duel.couchSub'))),
+          h('span', { class: 'chev' }, '›'),
+        ),
+        isMinor() ? h('p', { class: 'muted small' }, t('duel.minorNote')) : null,
+      ),
+      online ? h('section', { class: 'card' }, h('h3', {}, t('duel.mine')), list) : null,
+    ),
+  );
+  if (!online) return;
+  myDuels()
+    .then((duels) => {
+      if (!duels.length) return list.replaceChildren(h('p', { class: 'muted small' }, t('duel.none')));
+      list.replaceChildren(...duels.map((d) => duelRow(d, () => showDuels(onBack))));
+    })
+    .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, boardErrorText(e))));
+}
+
+/** A duel in the list: games, opponent and where it stands. */
+function duelRow(d: DuelInfo, back: () => void): HTMLElement {
+  const local = store.data.duels.find((x) => x.code === d.code);
+  const me = d.role === 'b' ? 'b' : 'a';
+  const other = me === 'a' ? d.b : d.a;
+  const mine = d.results[me];
+  const theirs = d.results[me === 'a' ? 'b' : 'a'];
+  let sub: string;
+  let cls = '';
+  let open: () => void = () => {};
+  if (d.status === 'done' && mine && theirs) {
+    const { mine: w, theirs: l } = tally(mine, theirs);
+    if (local && !local.seen) {
+      sub = `🎁 ${t('duel.reveal')}`;
+      cls = 'featured';
+    } else sub = w > l ? t('duel.won', { s: `${w}-${l}` }) : w < l ? t('duel.lost', { s: `${w}-${l}` }) : t('duel.draw', { s: `${w}-${l}` });
+    open = () => showReveal(d, back);
+  } else if (d.status === 'waiting' && me === 'a') {
+    sub = t('duel.waiting', { time: timeLeft(d.expires) });
+    open = () => showSent(d.kind, d.games, d.code, mine ?? null, back);
+  } else if (d.status === 'waiting') {
+    sub = t('duel.inProgress');
+  } else {
+    sub = t('duel.expired');
+  }
+  return h(
+    'button',
+    { class: `menu-card ${cls}`, onClick: open },
+    d.games.length > 1
+      ? h('span', { class: 'menu-icon duel-icons' }, ...d.games.map((g) => h('span', {}, exOf(g)?.icon ?? '🧩')))
+      : h('span', { class: 'menu-icon' }, icons(d.games)),
+    h(
+      'span',
+      { class: 'menu-text' },
+      h('b', {}, `${t(`duel.kind.${d.kind}`)} · ${other !== null ? nickname(other) : '…'}`),
+      h('small', {}, sub),
+    ),
+    h('span', { class: 'chev' }, '›'),
+  );
+}
+
+// ---- Setting up a challenge ----
+
+/** Duel (one game) or series (three games, best of three). */
+function pickKind(where: Where, back: () => void) {
+  const option = (kind: Kind, icon: string) =>
+    h(
+      'button',
+      { class: 'menu-card', onClick: () => (kind === 'duel' ? pickGame(where, back) : pickSeries(where, back)) },
+      h('span', { class: 'menu-icon' }, icon),
+      h('span', { class: 'menu-text' }, h('b', {}, t(`duel.kind.${kind}`)), h('small', {}, t(kind === 'duel' ? 'duel.kindDuelSub' : 'duel.kindSeriesSub'))),
+      h('span', { class: 'chev' }, '›'),
+    );
+  render(page(where === 'couch' ? t('duel.couch') : t('duel.challenge'), back, option('duel', '🎯'), option('series', '🏅')));
+}
+
+const pool = (where: Where) => (where === 'couch' ? couchGames() : onlineGames());
+
+function pickGame(where: Where, back: () => void) {
+  const games = pool(where);
+  const choose = (ex: Exercise) => pickLevel(where, 'duel', [ex], () => pickGame(where, back));
+  render(
+    page(
+      t('duel.pickGame'),
+      () => pickKind(where, back),
+      h(
+        'button',
+        { class: 'btn primary', onClick: () => choose(games[Math.floor(secureRandom() * games.length)]) },
+        `🎲 ${t('duel.surprise')}`,
+      ),
+      h(
+        'div',
+        { class: 'ex-grid' },
+        ...games.map((ex) =>
+          h('button', { class: 'ex-card', onClick: () => choose(ex) }, h('span', { class: 'ex-icon' }, ex.icon), h('b', {}, t(ex.name))),
+        ),
+      ),
+    ),
+  );
+}
+
+/** Three games from three different areas; the challenger can draw again. */
+function pickSeries(where: Where, back: () => void) {
+  const games = seriesGames(pool(where));
+  render(
+    page(
+      t('duel.kind.series'),
+      () => pickKind(where, back),
+      h(
+        'section',
+        { class: 'card' },
+        h('p', { class: 'muted small' }, t('duel.kindSeriesSub')),
+        h(
+          'div',
+          { class: 'duel-games' },
+          ...games.map((ex) => h('div', { class: 'duel-game' }, h('span', { class: 'ex-icon' }, ex.icon), h('b', {}, t(ex.name)))),
+        ),
+        h(
+          'div',
+          { class: 'row' },
+          h('button', { class: 'btn', onClick: () => pickSeries(where, back) }, `🎲 ${t('duel.otherGames')}`),
+          h('button', { class: 'btn primary', onClick: () => pickLevel(where, 'series', games, () => pickSeries(where, back)) }, t('common.next')),
+        ),
+      ),
+    ),
+  );
+}
+
+/** The challenger picks the level: their own, or one step easier or harder (so a grandparent and a grandchild can play on even terms). */
+function pickLevel(where: Where, kind: Kind, exs: Exercise[], back: () => void) {
+  const pickAt = (delta: number) => {
+    const games = exs.map((ex) => ({ ex: ex.id, level: levelChoices(ex)[delta + 1] }));
+    if (where === 'couch') return couch(kind, games, back);
+    return launch(kind, games, back);
+  };
+  const option = (delta: number, label: string) =>
+    h(
+      'button',
+      { class: `btn ${delta === 0 ? 'primary' : ''}`, onClick: () => pickAt(delta) },
+      h('b', {}, label),
+      h('small', { class: 'duel-level' }, exs.map((ex) => levelText(ex, levelChoices(ex)[delta + 1])).join(' · ')),
+    );
+  const differs = (delta: number) => exs.some((ex) => levelChoices(ex)[delta + 1] !== levelChoices(ex)[1]);
+  render(
+    page(
+      t('duel.level'),
+      back,
+      h(
+        'section',
+        { class: 'card' },
+        h('p', {}, `${exs.map((e) => e.icon).join(' ')} ${exs.map((e) => t(e.name)).join(' · ')}`),
+        h('p', { class: 'muted small' }, t('duel.rules')),
+        h(
+          'div',
+          { class: 'duel-levels' },
+          // At the bottom or top of a game's range, "easier" or "harder" would be the same as "my level": not shown.
+          differs(-1) ? option(-1, t('duel.levelEasier')) : null,
+          option(0, t('duel.levelMine')),
+          differs(1) ? option(1, t('duel.levelHarder')) : null,
+        ),
+      ),
+    ),
+  );
+}
+
+// ---- Playing ----
+
+/** Before each game of a duel: its rules, who wins, and an optional practice round (not seeded, not counted). */
+function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | null): Promise<'start' | null> {
+  return new Promise((resolve) => {
+    const practise = async () => {
+      const run = await runExercise(ex, 'practice', ex.levels?.start ?? 1);
+      if (!run || !(await practiceDone(ex))) return resolve(null);
+      if (!store.data.practiced.includes(ex.id)) {
+        store.data.practiced.push(ex.id);
+        store.save();
+      }
+      resolve('start');
+    };
+    render(
+      page(
+        step,
+        () => resolve(null),
+        h(
+          'div',
+          { class: 'card intro' },
+          who ? h('p', { class: 'duel-turn' }, who) : null,
+          h('div', { class: 'intro-icon' }, ex.icon),
+          h('h2', {}, t(ex.name)),
+          h('p', { class: 'duel-rule' }, `⚔️ ${ruleText(ex.id)}`),
+          ex.levels ? h('div', { class: 'muted' }, `${t('common.level')}: ${levelText(ex, game.level)}`) : null,
+          howBox(ex.how),
+          exampleCard(ex.id, t(ex.example)),
+          h(
+            'div',
+            { class: 'row' },
+            h('button', { class: 'btn big primary', onClick: () => resolve('start') }, t('common.start')),
+            ex.practice !== false ? h('button', { class: 'btn big ghost', onClick: practise }, `🎓 ${t('intro.practice')}`) : null,
+          ),
+          whyBox(ex),
+        ),
+      ),
+    );
+  });
+}
+
+/**
+ * Plays the games of a duel in order, each from its own seed, at its fixed level. `complete` is false if the player
+ * quit: a duel has one attempt, so quitting gives up what is left (`scores` holds the games finished before).
+ */
+async function playGames(games: DuelGame[], seed: string, who: string | null): Promise<{ scores: DuelScore[]; complete: boolean }> {
+  const scores: DuelScore[] = [];
+  for (let i = 0; i < games.length; i++) {
+    const ex = exOf(games[i]);
+    if (!ex) return { scores, complete: false };
+    const step = games.length > 1 ? t('duel.step', { i: i + 1, n: games.length }) : t('duel.kind.duel');
+    if (!(await duelIntro(ex, games[i], step, who))) return { scores, complete: false };
+    const run = await runExercise(ex, 'duel', games[i].level, null, gameSeed(seed, i, ex.id));
+    if (!run) return { scores, complete: false };
+    scores.push(duelScore(ex, run.ctx, run.res, run.ms));
+    // Effort, not talent: the same XP whether the duel is won or lost, once per game a day.
+    if (duelXpDue(ex.id)) addXp(XP.exercise);
+  }
+  return { scores, complete: true };
+}
+
+/** How each game is won, once per rule: the games that share a rule are listed together by their icons. */
+function rules(games: DuelGame[]): string[] {
+  const byRule = new Map<string, string>();
+  for (const g of games) byRule.set(ruleText(g.ex), (byRule.get(ruleText(g.ex)) ?? '') + (exOf(g)?.icon ?? ''));
+  return [...byRule].map(([rule, icons]) => `${icons} ${rule}`);
+}
+
+/** A result for every game, given up: for the games left when someone quits a duel they had accepted. */
+const givenUp = (games: DuelGame[], done: DuelScore[]): DuelScore[] =>
+  games.map((g, i) => done[i] ?? (g.ex === 'crackTheCode' ? { m: 'lock', ok: 0, n: 0, of: 1, ms: 0, marks: [] } : { m: 'trials', ok: 0, n: 0, ms: 0, marks: [] }));
+
+/** Online: the challenger gets a code and a seed from the server, plays first, then shares the link. */
+async function launch(kind: Kind, games: DuelGame[], back: () => void) {
+  const box = h('div', { class: 'turnstile-box' });
+  const error = errorLine();
+  const go = h('button', { class: 'btn big primary' }, `▶ ${t('duel.play')}`);
+  render(
+    page(
+      t(`duel.kind.${kind}`),
+      back,
+      h(
+        'section',
+        { class: 'card intro' },
+        h('div', { class: 'intro-icon' }, icons(games)),
+        h('h2', {}, names(games)),
+        h('p', {}, t('duel.rules')),
+        ...rules(games).map((r) => h('p', { class: 'muted small' }, r)),
+        h('p', { class: 'muted small' }, t('duel.playFirst', { h: DUEL_HOURS })),
+        go,
+        box,
+        error,
+      ),
+    ),
+  );
+  go.addEventListener('click', async () => {
+    go.disabled = true;
+    error.textContent = '';
+    let created: { code: string; seed: string };
+    try {
+      await ensureIdentity(box);
+      created = await createDuel(kind, games);
+    } catch (e) {
+      error.textContent = boardErrorText(e);
+      go.disabled = false;
+      return;
+    }
+    const { scores, complete } = await playGames(games, created.seed, null);
+    // The challenger who quits sends nothing: the duel is never shown to anyone and the server drops it.
+    if (!complete) {
+      store.data.duels = store.data.duels.filter((d) => d.code !== created.code);
+      store.save();
+      return showDuels();
+    }
+    try {
+      await finishDuel(created.code, scores);
+    } catch (e) {
+      return showFailure(e, () => showDuels());
+    }
+    showSent(kind, games, created.code, scores, () => showDuels());
+  });
+}
+
+function showFailure(e: unknown, back: () => void) {
+  render(page(t('duel.title'), back, h('section', { class: 'card' }, h('p', { class: 'board-error' }, boardErrorText(e)), h('button', { class: 'btn', onClick: back }, t('common.menu')))));
+}
+
+/** After playing first: the result is saved, now the link goes to whoever is challenged. */
+function showSent(kind: Kind, games: DuelGame[], code: string, mine: DuelScore[] | null, back: () => void) {
+  const status = h('p', { class: 'muted small', role: 'status' });
+  const share = async () => {
+    if ((await shareText(inviteText(kind, games, code))) === 'copied') status.textContent = t('settings.linkCopied');
+  };
+  sfx.fanfare();
+  render(
+    page(
+      t(`duel.kind.${kind}`),
+      back,
+      h(
+        'section',
+        { class: 'card result' },
+        h('div', { class: 'intro-icon' }, '📨'),
+        h('h2', {}, t('duel.sentTitle')),
+        mine
+          ? h(
+              'div',
+              { class: 'duel-mine' },
+              ...games.map((g, i) => h('p', {}, `${exOf(g)?.icon ?? ''} ${mine[i] ? scoreText(mine[i]) : ''}`)),
+            )
+          : null,
+        h('p', {}, t('duel.sent', { h: DUEL_HOURS })),
+        h('button', { class: 'btn big primary', onClick: share }, `📤 ${t('duel.shareLink')}`),
+        status,
+        // Always visible, to copy by hand where the phone can neither share nor copy (some WebViews and browsers).
+        h('p', { class: 'duel-link' }, duelLink(code)),
+        h('button', { class: 'btn', onClick: back }, t('duel.title')),
+      ),
+    ),
+  );
+}
+
+// ---- A link was opened ----
+
+/**
+ * `?duel=CODE` (from /d/CODE): who challenges, which games, until when, and Accept. Someone who never played starts
+ * at once, without choosing a name: `next` is where they go afterwards (the first screen, where a newcomer picks one).
+ */
+export async function showDuelLink(code: string, next: () => void) {
+  render(page(t('duel.title'), next, h('section', { class: 'card' }, h('p', { class: 'muted' }, '…'))));
+  let info: DuelInfo;
+  try {
+    info = await previewDuel(code);
+  } catch (e) {
+    const gone = e instanceof BoardError && e.code === 'not_found';
+    return message(gone ? t('duel.gone') : boardErrorText(e), next);
+  }
+  // A minor in the Android app does not duel online, but can still play the game alone.
+  if (!onlineDuelsAvailable()) {
+    const ex = exOf(info.games[0]);
+    return message(t('duel.minor'), next, ex ? h('button', { class: 'btn primary', onClick: () => playPractice(ex, next) }, `${ex.icon} ${t('duel.playAlone')}`) : null);
+  }
+  if (info.role) {
+    if (info.status === 'done') return showReveal(info, next);
+    return showDuels(next);
+  }
+  if (info.status === 'expired') return message(t('duel.expiredLink'), next, rematchButton(info, next));
+  if (info.b !== null) return message(t('duel.taken'), next, rematchButton(info, next));
+
+  const box = h('div', { class: 'turnstile-box' });
+  const error = errorLine();
+  const accept = h('button', { class: 'btn big primary' }, `⚔️ ${t('duel.accept')}`);
+  render(
+    page(
+      t(`duel.kind.${info.kind}`),
+      next,
+      h(
+        'section',
+        { class: 'card intro duel-welcome' },
+        h('div', { class: 'intro-icon' }, icons(info.games)),
+        h('h2', {}, t('duel.invite', { name: nickname(info.a) })),
+        h('p', { class: 'duel-games-line' }, names(info.games)),
+        h('p', { class: 'muted small' }, `⏳ ${t('duel.endsIn', { time: timeLeft(info.expires) })}`),
+        h(
+          'ol',
+          { class: 'how-steps' },
+          h('li', {}, t('duel.rules')),
+          ...rules(info.games).map((r) => h('li', {}, r)),
+          h('li', {}, t('duel.revealRule')),
+        ),
+        accept,
+        box,
+        error,
+        h('button', { class: 'btn ghost', onClick: next }, t('duel.decline')),
+      ),
+    ),
+  );
+  accept.addEventListener('click', async () => {
+    accept.disabled = true;
+    error.textContent = '';
+    let seed: string;
+    try {
+      await ensureIdentity(box);
+      ({ seed } = await startDuel(code));
+    } catch (e) {
+      error.textContent = boardErrorText(e);
+      accept.disabled = false;
+      return;
+    }
+    const { scores, complete } = await playGames(info.games, seed, null);
+    let after: DuelInfo;
+    try {
+      // Quitting after accepting gives up the games left: one attempt each.
+      after = await finishDuel(code, complete ? scores : givenUp(info.games, scores));
+    } catch (e) {
+      // A give-up that does not reach the server (no network) simply lets the duel expire.
+      return complete ? showFailure(e, next) : showDuels(next);
+    }
+    if (after.status === 'done') showReveal(after, next);
+    else showDuels(next);
+  });
+}
+
+function message(text: string, back: () => void, extra: HTMLElement | null = null) {
+  render(
+    page(
+      t('duel.title'),
+      back,
+      h('section', { class: 'card result' }, h('div', { class: 'intro-icon' }, '⚔️'), h('p', {}, text), extra, h('button', { class: 'btn', onClick: back }, t('common.menu'))),
+    ),
+  );
+}
+
+/** A new duel on the same games and levels: the one who asks plays first and sends the new link. */
+function rematchButton(info: Pick<DuelInfo, 'kind' | 'games'>, back: () => void): HTMLElement | null {
+  if (!onlineDuelsAvailable()) return null;
+  return h('button', { class: 'btn primary', onClick: () => launch(info.kind, info.games, back) }, `🔁 ${t('duel.rematch')}`);
+}
+
+// ---- The reveal ----
+
+interface Side {
+  name: string;
+  scores: DuelScore[];
+}
+
+/**
+ * The result does not appear all at once: game by game, two bars fill trial by trial and the winner shows at the end.
+ * The wait is built with rhythm only; every mark is a real answer (no fake near misses). `me` is the left side's
+ * point of view (null on the couch, where both are on the same phone).
+ */
+function reveal(opts: {
+  title: string;
+  kind: Kind;
+  games: DuelGame[];
+  left: Side;
+  right: Side;
+  personal: boolean;
+  levelNote: string | null;
+  back: () => void;
+  rematch: () => void;
+  share: (() => string) | null;
+}) {
+  const { games, left, right } = opts;
+  const { mine, theirs, per } = tally(left.scores, right.scores);
+  const score = h('div', { class: 'duel-score' }, '0 - 0');
+  const stage = h('div', { class: 'duel-reveal' });
+  const end = h('div', { class: 'duel-end' });
+  let skipped = false;
+  const skip = h('button', { class: 'btn ghost', onClick: () => (skipped = true) }, t('duel.skip'));
+  const card = h('section', { class: 'card result' }, h('div', { class: 'duel-names' }, h('b', {}, left.name), score, h('b', {}, right.name)), stage, skip, end);
+  render(page(opts.title, opts.back, card));
+  const wait = (ms: number) => (skipped ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms)));
+
+  const bar = (s: DuelScore) => {
+    const cells = s.marks.map(() => h('span', { class: 'mark' }));
+    return { el: h('div', { class: 'duel-bar' }, ...cells), cells };
+  };
+
+  void (async () => {
+    let l = 0;
+    let r = 0;
+    for (let i = 0; i < games.length; i++) {
+      const ex = exOf(games[i]);
+      const a = left.scores[i];
+      const b = right.scores[i];
+      if (!a || !b) continue;
+      const ba = bar(a);
+      const bb = bar(b);
+      const va = h('small', { class: 'muted' });
+      const vb = h('small', { class: 'muted' });
+      const verdict = h('div', { class: 'duel-verdict' });
+      stage.append(
+        h(
+          'div',
+          { class: 'duel-round' },
+          h('div', { class: 'duel-round-title' }, `${ex?.icon ?? ''} ${ex ? t(ex.name) : games[i].ex}`),
+          h('div', { class: 'duel-side' }, ba.el, va),
+          h('div', { class: 'duel-side' }, bb.el, vb),
+          verdict,
+        ),
+      );
+      const steps = Math.max(a.marks.length, b.marks.length);
+      // About two seconds a game, whatever its length.
+      const pace = Math.max(40, Math.min(160, 2000 / Math.max(1, steps)));
+      for (let k = 0; k < steps; k++) {
+        if (k < a.marks.length) ba.cells[k].classList.add(a.marks[k] ? 'ok' : 'bad');
+        if (k < b.marks.length) bb.cells[k].classList.add(b.marks[k] ? 'ok' : 'bad');
+        if (!skipped && k % 2 === 0) sfx.tick();
+        await wait(pace);
+      }
+      va.textContent = `${left.name} · ${scoreText(a)}`;
+      vb.textContent = `${right.name} · ${scoreText(b)}`;
+      await wait(500);
+      const v = compareScores(a, b);
+      if (v > 0) l++;
+      else if (v < 0) r++;
+      score.textContent = `${l} - ${r}`;
+      verdict.textContent = `${square(v)} ${v > 0 ? (opts.personal ? t('duel.gameMine') : t('duel.gameWinner', { name: left.name })) : v < 0 ? t('duel.gameWinner', { name: right.name }) : t('duel.gameDraw')}`;
+      if (!skipped) (v > 0 ? sfx.ok(3) : v < 0 ? sfx.bad() : sfx.tick());
+      await wait(900);
+    }
+    skip.remove();
+    const s = `${mine}-${theirs}`;
+    const headline = mine > theirs ? (opts.personal ? t('duel.youWin', { s }) : t('duel.winner', { name: left.name, s })) : mine < theirs ? t('duel.winner', { name: right.name, s }) : t('duel.drawFinal', { s });
+    // A loss that informs rather than judges (Vallerand et al. 1986; Reeve & Deci 1996): how close it was, and at
+    // which level, never "you are worse".
+    const notes: string[] = [];
+    if (opts.personal && mine < theirs) {
+      const close = per
+        .map((v, i) => ({ v, a: left.scores[i], b: right.scores[i] }))
+        .filter((x) => x.v < 0 && x.a && x.b && x.a.m === 'trials');
+      const gap = Math.min(...close.map((x) => x.b.ok - x.a.ok));
+      if (close.length && gap > 0) notes.push(t('duel.missed', { n: gap }));
+      else if (close.length && gap === 0) notes.push(t('duel.timeDecided'));
+    }
+    if (opts.levelNote) notes.push(opts.levelNote);
+    const status = h('p', { class: 'muted small', role: 'status' });
+    end.append(
+      h('h2', {}, headline),
+      h('p', { class: 'daily-squares big' }, per.map(square).join('')),
+      ...notes.map((n) => h('p', { class: 'muted small' }, n)),
+      h('p', { class: 'muted small' }, t('duel.note')),
+      h(
+        'div',
+        { class: 'row' },
+        h('button', { class: 'btn primary', onClick: opts.rematch }, `🔁 ${t('duel.rematch')}`),
+        opts.share
+          ? h(
+              'button',
+              {
+                class: 'btn',
+                onClick: async () => {
+                  const text = opts.share!();
+                  const how = await shareText(text);
+                  if (how === 'copied') status.textContent = t('settings.linkCopied');
+                  // Nothing to share with and no clipboard: the text itself, to select and copy.
+                  if (how === 'failed') status.replaceChildren(h('span', { class: 'duel-link duel-share-text' }, text));
+                },
+              },
+              `📤 ${t('duel.share')}`,
+            )
+          : null,
+        h('button', { class: 'btn', onClick: opts.back }, t('common.menu')),
+      ),
+      status,
+    );
+    if (opts.personal ? mine > theirs : mine !== theirs) {
+      sfx.fanfare();
+      burstConfetti(card);
+    }
+  })();
+}
+
+/** "Your training level is 6, this duel was at 7": when the levels differ, a loss says something true and useful. */
+function levelNote(games: DuelGame[]): string | null {
+  for (const g of games) {
+    const ex = exOf(g);
+    if (!ex?.levels) continue;
+    const own = levelChoices(ex)[1];
+    if (own !== g.level) return t('duel.levelInfo', { own: levelText(ex, own), level: levelText(ex, g.level) });
+  }
+  return null;
+}
+
+/** An online duel's result, from this device's side. */
+function showReveal(d: DuelInfo, back: () => void) {
+  const me = d.role === 'b' ? 'b' : 'a';
+  const mine = d.results[me] ?? [];
+  const theirs = d.results[me === 'a' ? 'b' : 'a'] ?? [];
+  const other = me === 'a' ? d.b : d.a;
+  markSeen(d.code);
+  reveal({
+    title: t(`duel.kind.${d.kind}`),
+    kind: d.kind,
+    games: d.games,
+    left: { name: t('duel.you'), scores: mine },
+    right: { name: other !== null ? nickname(other) : '…', scores: theirs },
+    personal: true,
+    levelNote: levelNote(d.games),
+    back,
+    rematch: () => launch(d.kind, d.games, back),
+    share: () => {
+      const { mine: w, theirs: l, per } = tally(mine, theirs);
+      return resultText(d.kind, d.games, per, w, l);
+    },
+  });
+}
+
+// ---- On the couch ----
+
+/**
+ * The couch challenge: same phone, no server, so it works offline and for everyone, minors included. Player 1 plays,
+ * passes the phone, player 2 plays the same trials (same seed, same level), then the reveal.
+ */
+async function couch(kind: Kind, games: DuelGame[], back: () => void) {
+  const seed = Array.from({ length: 4 }, () => Math.floor(secureRandom() * 0x100000000).toString(36)).join('');
+  const p1 = t('duel.player1');
+  const p2 = t('duel.player2');
+  const first = await playGames(games, seed, t('duel.turn', { name: p1 }));
+  if (!first.complete) return back();
+  const ready = await new Promise<boolean>((resolve) =>
+    render(
+      page(
+        t('duel.couch'),
+        () => resolve(false),
+        h(
+          'section',
+          { class: 'card result' },
+          h('div', { class: 'intro-icon' }, '📱➡️'),
+          h('h2', {}, t('duel.passPhone', { name: p2 })),
+          h('p', { class: 'muted' }, t('duel.passSub')),
+          h('button', { class: 'btn big primary', onClick: () => resolve(true) }, t('duel.ready')),
+        ),
+      ),
+    ),
+  );
+  if (!ready) return back();
+  const second = await playGames(games, seed, t('duel.turn', { name: p2 }));
+  if (!second.complete) return back();
+  store.bump('couchDuels');
+  reveal({
+    title: t('duel.couch'),
+    kind,
+    games,
+    left: { name: p1, scores: first.scores },
+    right: { name: p2, scores: second.scores },
+    personal: false,
+    levelNote: null,
+    back,
+    rematch: () => couch(kind, games, back),
+    share: null,
+  });
+}
+
+/** The home screen's line for the tab: results waiting to be revealed, if any. */
+export function duelsHomeSub(): HTMLElement {
+  const sub = h('small', {}, t('duel.homeSub'));
+  if (onlineDuelsAvailable() && store.data.duels.some((d) => !d.seen)) {
+    myDuels()
+      .then((list) => {
+        const n = unseenCount(list);
+        if (n) sub.textContent = `🎁 ${t('duel.toReveal', { n })}`;
+      })
+      .catch(() => {
+        /* offline: keep the generic line */
+      });
+  }
+  return sub;
+}

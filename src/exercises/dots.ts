@@ -1,4 +1,4 @@
-import { h, rand, flash, shuffle } from '../dom';
+import { h, rand, flash, shuffle, gameRandom } from '../dom';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
@@ -86,7 +86,7 @@ export const dots: Exercise = {
       const base = rand(20, 30);
       const fewer = Math.max(6, Math.round(base * ratio));
 
-      const moreSide: 'left' | 'right' = Math.random() < 0.5 ? 'left' : 'right';
+      const moreSide: 'left' | 'right' = gameRandom() < 0.5 ? 'left' : 'right';
       const leftCount = moreSide === 'left' ? base : fewer;
       const rightCount = moreSide === 'right' ? base : fewer;
 

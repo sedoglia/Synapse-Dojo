@@ -6,6 +6,21 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [Unreleased]
+
+### Added
+
+- **Challenges and duels between friends** (`src/duel.ts`, `src/screens/duels.ts`, `functions/api/duels/`, `server/duels.ts`, `migrations/0008_duels.sql`): a "Challenges" card on the Home screen.
+  - **Online**: a duel on one game or a series of three (best of three), sent as a `/d/<code>` link. The challenger plays first, then the other player has 24 hours, with no sign-up (a guest id after a Turnstile check). Both play the same trials at the level the challenger picks, and the results are revealed trial by trial only when both have played. Rematch, and a share text made of squares with no raw numbers. Phase 1 uses 8 games decided by accuracy.
+  - **Couch challenge**: two players on one phone, offline, with every game except reading and stories.
+  - **Principles**: the same XP for winning and losing, the training level never changes, no ranking of wins, no notifications, time counts only when the right answers are equal. In the Android app online duels are not offered to people under 18.
+  - **Retention**: duels are deleted 7 days after they close and guests after 30 days without duels; "Delete all data" (or leaving the leaderboard) also deletes the duel guest and every duel it took part in.
+- **Seeded random source for every game** (`src/dom.ts`, `src/exercises/`): the exercises draw from `gameRandom()`, which a duel seeds so both players get the same trials. Secret codes keep using the crypto random source.
+
+### Changed
+
+- **Guide, privacy and documentation**: the guide explains challenges and duels and the FAQ and privacy page list duels among the data that can leave the device, in all 25 languages. The README, the static privacy page, the press kit and §2.11 and §6.7 of the scientific foundations describe duels, with 9 new references.
+
 ## [0.29.3] - 2026-12-05
 
 ### Fixed

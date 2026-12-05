@@ -15,6 +15,8 @@ import { watchForUpdates } from './update';
 import { showTransferImportDialog } from './transfer';
 import { startBackNavigation } from './nav';
 import { dailyPath, gamePath } from './seoPages';
+import { takeDuelFromUrl } from './duel';
+import { showDuelLink } from './screens/duels';
 
 function takeTransferFromUrl(): string | null {
   const url = new URL(location.href);
@@ -55,6 +57,9 @@ function pointCanonicalAt(ex: Exercise | null, daily: boolean, lang: string | nu
 
 document.title = APP_NAME;
 const incomingPlay = takePlayFromUrl();
+// A duel link (/d/CODE → /?duel=CODE): private to two people, never to be indexed.
+const incomingDuel = takeDuelFromUrl();
+if (incomingDuel) document.head.append(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' }));
 takeInviteFromUrl();
 // A minor in the Android app is not offered the leaderboard: a pending invite is dropped, and an existing
 // membership is left, which deletes its data on the server (retried at the next start if offline).
@@ -71,7 +76,8 @@ loadLang(store.fresh && isLang(incomingPlay.lang) ? incomingPlay.lang : startLan
   applySettings();
   const firstScreen = () => (store.data.name ? showHome() : showOnboarding());
   // From a game page: that exercise first, then the usual first screen (where a newcomer picks a name).
-  if (incomingPlay.ex && !incomingTransfer) playPractice(incomingPlay.ex, firstScreen);
+  if (incomingDuel && !incomingTransfer) void showDuelLink(incomingDuel, firstScreen);
+  else if (incomingPlay.ex && !incomingTransfer) playPractice(incomingPlay.ex, firstScreen);
   else if (incomingPlay.daily && !incomingTransfer) showDaily(firstScreen);
   else firstScreen();
   startBackNavigation();

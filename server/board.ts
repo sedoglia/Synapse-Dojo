@@ -184,9 +184,19 @@ export const REASSIGN_OWNERS = `UPDATE friend_groups SET owner = COALESCE(
     (SELECT m.player_id FROM group_members m WHERE m.group_id = friend_groups.id ORDER BY m.joined, m.player_id LIMIT 1), owner)
   WHERE NOT EXISTS (SELECT 1 FROM group_members o WHERE o.group_id = friend_groups.id AND o.player_id = friend_groups.owner)`;
 
+/**
+ * The duels a player took part in, whole: the other player's side too. Removing only one side would leave the
+ * duel open for someone else to take, and a duel is worth nothing to the other player without both results.
+ */
+export const deleteDuelsOf = (db: D1Database, id: string) => [
+  db.prepare('DELETE FROM duels WHERE id IN (SELECT duel_id FROM duel_players WHERE player_id = ?)').bind(id),
+  db.prepare('DELETE FROM duel_players WHERE duel_id NOT IN (SELECT id FROM duels)'),
+];
+
 /** Everything the server keeps about a player: results, group memberships and bans, the player itself. */
 export const deletePlayer = (db: D1Database, id: string) => [
   db.prepare('DELETE FROM entries WHERE player_id = ?').bind(id),
+  ...deleteDuelsOf(db, id),
   db.prepare('DELETE FROM group_members WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM group_bans WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM players WHERE id = ?').bind(id),
@@ -194,6 +204,11 @@ export const deletePlayer = (db: D1Database, id: string) => [
   db.prepare(DROP_EMPTY_GROUPS),
   db.prepare(DROP_ORPHAN_BANS),
 ];
+
+/** Duels kept for a week after closing, or after expiring with nobody answering (see server/duels.ts). */
+const KEEP_DUEL_DAYS = 7;
+const KEEP_GUEST_DAYS = 30;
+const OLD_DUELS = 'SELECT id FROM duels WHERE COALESCE(closed, expires) < ?';
 
 /**
  * Drops old weeks and players who stopped using the board, as the privacy notice promises.
@@ -206,7 +221,9 @@ export async function cleanUp(db: D1Database, now = new Date()) {
   const transferCutoff = now.getTime() - KEEP_TRANSFER_DAYS * DAY;
   const idlePlayers =
     'SELECT id FROM players WHERE last_seen < ?1 OR (last_submit = 0 AND last_seen < ?2 AND id NOT IN (SELECT player_id FROM group_members))';
-  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings] = await db.batch([
+  const duelCutoff = now.getTime() - KEEP_DUEL_DAYS * DAY;
+  const guestCutoff = now.getTime() - KEEP_GUEST_DAYS * DAY;
+  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, duelPlayers, duels, guests] = await db.batch([
     db.prepare('DELETE FROM entries WHERE week < ?').bind(oldWeek),
     db.prepare(`DELETE FROM entries WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
     db.prepare(`DELETE FROM group_members WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
@@ -217,6 +234,10 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     db.prepare(DROP_ORPHAN_BANS),
     db.prepare('DELETE FROM temp_transfers WHERE created < ?').bind(transferCutoff),
     db.prepare('DELETE FROM community_days WHERE day < ?').bind(dayKey(new Date(now.getTime() - KEEP_COMMUNITY_DAYS * DAY))),
+    // Duels: 7 days after they closed, or after they expired unanswered; players first, never relying on foreign keys.
+    db.prepare(`DELETE FROM duel_players WHERE duel_id IN (${OLD_DUELS})`).bind(duelCutoff),
+    db.prepare(`DELETE FROM duels WHERE id IN (${OLD_DUELS})`).bind(duelCutoff),
+    db.prepare('DELETE FROM duel_guests WHERE last_seen < ? AND id NOT IN (SELECT player_id FROM duel_players)').bind(guestCutoff),
   ]);
   return {
     entries: (weeks.meta.changes ?? 0) + (idleEntries.meta.changes ?? 0),
@@ -225,6 +246,9 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     bans: (bansIdle.meta.changes ?? 0) + (bansOrphan.meta.changes ?? 0),
     transfers: transfers.meta.changes ?? 0,
     pings: pings.meta.changes ?? 0,
+    duels: duels.meta.changes ?? 0,
+    duelPlayers: duelPlayers.meta.changes ?? 0,
+    guests: guests.meta.changes ?? 0,
   };
 }
 

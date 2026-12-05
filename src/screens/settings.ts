@@ -10,6 +10,7 @@ import { showGuide } from './guide';
 import { showLicense } from './license';
 import { isMinor } from '../ageSignal';
 import { boardAvailable, boardErrorText, leaveBoard, nickname, updateBoardProfile, syncBoard } from '../board';
+import { deleteDuelGuest } from '../duel';
 import { showBoard } from './board';
 import { ageSelect, joinCard } from './boardJoin';
 import { showGroups } from './groups';
@@ -269,6 +270,8 @@ export function showSettings() {
               if (confirm(t('settings.resetConfirm'))) {
                 // Starting over also takes this player off the leaderboard (if offline, the server forgets them after 30 idle days).
                 leaveBoard().catch(() => {});
+                // Likewise its duels, if it dueled as a guest (the server deletes guests after 30 days anyway).
+                deleteDuelGuest().catch(() => {});
                 store.reset();
                 applySettings();
                 showOnboarding();

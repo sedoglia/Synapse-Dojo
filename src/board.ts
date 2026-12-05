@@ -272,7 +272,7 @@ function loadTurnstile(): Promise<Turnstile> {
 }
 
 /** Shows the Turnstile widget in `box` and waits for its token (none needed without a site key, in local tests). */
-async function humanToken(box: HTMLElement): Promise<string | undefined> {
+export async function humanToken(box: HTMLElement): Promise<string | undefined> {
   if (!SITE_KEY) return undefined;
   const ts = await loadTurnstile();
   return new Promise<string>((resolve, reject) => {

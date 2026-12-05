@@ -1,0 +1,342 @@
+/**
+ * Duels (docs/basi-scientifiche.md §2, point 11): two people play the same trials at the same level, at different
+ * times, and the result is revealed only when both have played. A duel is one game, a series three games (best of
+ * three). Online, through a link that the challenger shares, or on the couch, one after the other on the same phone.
+ *
+ * Fairness: the trials come from a shared seed (`gameRandom` in dom.ts), the level is fixed for the whole game and
+ * the number of trials is the daily check's (`Ctx` in duel mode). A duel never changes the training level, earns
+ * the same XP whether won or lost, and has no public ranking of wins: only the two players see the numbers, and the
+ * shared text has squares and the score of the series, never raw results.
+ */
+import { store, type DuelGuest } from './storage';
+import { byId, EXERCISES, type Exercise, type ExerciseResult } from './exercises';
+import type { Ctx } from './ctx';
+import { t } from './i18n';
+import { APP_NAME, SITE_URL } from './config';
+import { BoardError, boardAvailable, humanToken, socialAvailable } from './board';
+import { todayKey, shuffle } from './dom';
+
+/**
+ * Games for online duels (phase 1, group A of docs/progetto-sfide.md §2.4): discrete trials where right answers count
+ * more than milliseconds, so the phone does not decide the winner, and whose content all comes from the seed.
+ */
+export const DUEL_GAMES = ['flanker', 'gonogo', 'clash', 'rotate', 'dots', 'math', 'span', 'crackTheCode'] as const;
+
+/** Never in a duel: Speed reading needs the voice, Story memory is long and verbal. */
+const EXCLUDED = ['reading', 'stories'];
+
+/** Games for the couch: same phone, so the device's timing is the same for both, and every game but the excluded. */
+export const couchGames = (): Exercise[] => EXERCISES.filter((e) => !EXCLUDED.includes(e.id));
+export const onlineGames = (): Exercise[] => DUEL_GAMES.map((id) => byId(id)).filter((e): e is Exercise => !!e);
+
+/** Answers faster than this are anticipations, not reactions: they don't count as right in a duel. */
+const ANTICIPATION_MS = 150;
+
+/** Time to answer a duel, from the moment the challenger has played. */
+export const DUEL_HOURS = 24;
+
+export type Metric = 'trials' | 'lock' | 'score';
+
+/**
+ * One player's result in one game of a duel.
+ * - `trials`: `ok` right answers out of `n`, then `ms` = median time of the right answers;
+ * - `lock` (Crack the code): `ok` = 1 if the lock opened, `n` attempts used out of `of`, then `ms` = time taken;
+ * - `score` (the other games, on the couch only): `ok` = the game's score out of 100, then `ms` = time taken.
+ * `marks` is every answer in order (1 right, 0 wrong), for the trial-by-trial reveal.
+ */
+export interface DuelScore {
+  m: Metric;
+  ok: number;
+  n: number;
+  of?: number;
+  ms: number;
+  marks: number[];
+}
+
+export const metricOf = (id: string): Metric => (id === 'crackTheCode' ? 'lock' : (DUEL_GAMES as readonly string[]).includes(id) ? 'trials' : 'score');
+
+/** The rule shown before playing: who wins. */
+export const ruleText = (id: string) => t(`duel.rule.${metricOf(id)}`);
+
+const median = (xs: number[]) => {
+  if (!xs.length) return 0;
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2);
+};
+
+/** A game's duel result, from the context it ran in. `ms` is how long the game took. */
+export function duelScore(ex: Exercise, ctx: Ctx, res: ExerciseResult, ms: number): DuelScore {
+  const m = metricOf(ex.id);
+  if (m === 'lock' && res.attempts) {
+    const a = res.attempts;
+    const marks = Array.from({ length: a.used }, (_, i) => (a.solved && i === a.used - 1 ? 1 : 0));
+    return { m, ok: a.solved ? 1 : 0, n: a.used, of: a.max, ms: Math.round(a.secs * 1000), marks };
+  }
+  const counted = ctx.trials.map((tr) => tr.ok && !(tr.rt > 0 && tr.rt < ANTICIPATION_MS));
+  const marks: number[] = counted.map((ok) => (ok ? 1 : 0));
+  if (m === 'trials') {
+    const rts = ctx.trials.filter((tr, i) => counted[i] && tr.rt > 0).map((tr) => tr.rt);
+    return { m, ok: marks.reduce((a, b) => a + b, 0), n: marks.length, ms: median(rts), marks };
+  }
+  return { m: 'score', ok: Math.round(res.score), n: 100, ms: Math.round(ms), marks };
+}
+
+/** Who did better: 1 if `a`, -1 if `b`, 0 for a draw. */
+export function compareScores(a: DuelScore, b: DuelScore): number {
+  const sign = (v: number) => (v > 0 ? 1 : v < 0 ? -1 : 0);
+  if (a.ok !== b.ok) return sign(a.ok - b.ok);
+  // A game given up (no answers at all) loses to one played, even played badly.
+  if ((a.n === 0) !== (b.n === 0)) return a.n === 0 ? -1 : 1;
+  if (a.m === 'lock' && a.n !== b.n) return sign(b.n - a.n);
+  // With no right answer there is no time to compare.
+  if (a.m === 'trials' && a.ok === 0) return 0;
+  return sign(b.ms - a.ms);
+}
+
+/** Games won by each side in a duel or series: [mine, theirs] from the point of view of `me`. */
+export function tally(me: DuelScore[], them: DuelScore[]): { mine: number; theirs: number; per: number[] } {
+  const per = me.map((s, i) => (them[i] ? compareScores(s, them[i]) : 0));
+  return { mine: per.filter((v) => v > 0).length, theirs: per.filter((v) => v < 0).length, per };
+}
+
+/** 🟩 won, 🟥 lost, 🟨 draw. */
+export const square = (v: number) => (v > 0 ? '🟩' : v < 0 ? '🟥' : '🟨');
+
+export interface DuelGame {
+  ex: string;
+  level: number;
+}
+
+/** The seed of one game of a duel: different for each game of a series. */
+export const gameSeed = (seed: string, i: number, ex: string) => `synapse-dojo/duel/${seed}/${i}/${ex}`;
+
+/** The challenger's level choices for a game: easier, their own training level, harder. */
+export function levelChoices(ex: Exercise): [number, number, number] {
+  const { min, max, start } = ex.levels ?? { min: 1, max: 1, start: 1 };
+  const own = Math.round(Math.min(max, Math.max(min, store.level(ex.id, start))));
+  return [Math.max(min, own - 1), own, Math.min(max, own + 1)];
+}
+
+/** Three games from three different areas, for a series ("surprise me"). */
+export function seriesGames(pool: Exercise[]): Exercise[] {
+  const out: Exercise[] = [];
+  for (const ex of shuffle(pool)) {
+    if (!out.some((e) => e.domain === ex.domain)) out.push(ex);
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
+// ---- XP ----
+
+/** Duel XP counts once per game a day, as an exercise does: playing ten rematches is not worth ten times more. */
+export function duelXpDue(id: string): boolean {
+  const today = todayKey();
+  const x = store.data.duelXp?.date === today ? store.data.duelXp : { date: today, ids: [] };
+  if (x.ids.includes(id)) return false;
+  store.data.duelXp = { date: today, ids: [...x.ids, id] };
+  store.save();
+  return true;
+}
+
+// ---- Sharing ----
+
+/** The address that opens a duel: /d/<code> on the public site, `?duel=` on a test server. */
+export function duelLink(code: string): string {
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  return local ? `${location.origin}/?duel=${code}` : `${SITE_URL}/d/${code}`;
+}
+
+const gameLine = (games: DuelGame[], per?: number[]) =>
+  games
+    .map((g, i) => {
+      const ex = byId(g.ex);
+      return `${ex?.icon ?? '🧩'} ${ex ? t(ex.name) : g.ex}${per ? ` ${square(per[i])}` : ''}`;
+    })
+    .join('  ');
+
+/** The invitation the challenger sends: the games and the link, nothing about the result to beat. */
+export function inviteText(kind: 'duel' | 'series', games: DuelGame[], code: string): string {
+  return `⚔️ ${APP_NAME} · ${t(`duel.kind.${kind}`)}\n${gameLine(games)}\n${t('duel.shareInvite', { h: DUEL_HOURS })}\n${duelLink(code)}`;
+}
+
+/** A finished duel: squares and the score of the series, never the raw numbers. */
+export function resultText(kind: 'duel' | 'series', games: DuelGame[], per: number[], mine: number, theirs: number): string {
+  const line = mine > theirs ? t('duel.shareWon', { s: `${mine}-${theirs}` }) : mine < theirs ? t('duel.shareLost', { s: `${mine}-${theirs}` }) : t('duel.shareDraw', { s: `${mine}-${theirs}` });
+  return `⚔️ ${APP_NAME} · ${t(`duel.kind.${kind}`)}\n${gameLine(games, per)}\n${line}\n${SITE_URL}`;
+}
+
+/** Shares through the system sheet, or copies to the clipboard. Returns true if the text was copied. */
+export async function shareText(text: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      return 'shared';
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled';
+      // Sharing refused (not allowed here, nothing to share with): try the clipboard.
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    return 'copied';
+  } catch {
+    return 'failed'; // neither sharing nor the clipboard (some WebViews): the caller shows the text to copy by hand
+  }
+}
+
+// ---- Server ----
+
+/** Online duels need the server, and are not offered to a minor in the Android app (the couch stays). */
+export const onlineDuelsAvailable = socialAvailable;
+export { boardAvailable };
+
+export type DuelStatus = 'open' | 'waiting' | 'done' | 'expired';
+
+export interface DuelInfo {
+  code: string;
+  kind: 'duel' | 'series';
+  games: DuelGame[];
+  status: DuelStatus;
+  /** When the second player's time runs out (ms). */
+  expires: number;
+  /** Nicknames (leaderboard name codes) of the challenger and, once someone answered, of the other player. */
+  a: number;
+  b: number | null;
+  /** This device's side, if it plays in this duel. */
+  role: 'a' | 'b' | null;
+  /** Results: always one's own, the other's only once both have played. */
+  results: { a?: DuelScore[]; b?: DuelScore[] };
+}
+
+const API = 'api/duels';
+
+/** The identity this device duels with: its leaderboard membership if any, otherwise its duel guest id. */
+const identity = (): { id: string; secret: string; nameCode: number } | null => store.data.board ?? store.data.duelGuest;
+export const myNameCode = () => identity()?.nameCode ?? null;
+
+async function call(method: string, path: string, body?: unknown, anonymous = false): Promise<Response> {
+  const me = anonymous ? null : identity();
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (me) headers.Authorization = `Bearer ${me.id}.${me.secret}`;
+  try {
+    return await fetch(`${API}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new BoardError('offline');
+  }
+}
+
+async function failure(res: Response): Promise<BoardError> {
+  const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
+  if (res.status === 403 && code === 'human_check') return new BoardError('human_check');
+  if (res.status === 404) return new BoardError('not_found');
+  if (res.status === 429 || code === 'taken' || code === 'expired' || code === 'limit') return new BoardError('limit');
+  return new BoardError('server');
+}
+
+/**
+ * Makes sure this device can duel: a leaderboard member already can; anyone else gets a duel guest id, after
+ * Turnstile's check (shown in `box`) the first time only. Never joins the leaderboard.
+ */
+export async function ensureIdentity(box: HTMLElement): Promise<void> {
+  if (identity()) return;
+  const token = await humanToken(box);
+  const res = await call('POST', '/guest', { turnstile: token });
+  if (!res.ok) throw await failure(res);
+  const g = (await res.json()) as DuelGuest;
+  store.data.duelGuest = { id: g.id, secret: g.secret, nameCode: g.nameCode };
+  store.save();
+}
+
+/** If the server no longer knows this guest (deleted after a long pause), forget it: the next duel makes a new one. */
+function forgetGuest(res: Response) {
+  if (res.status === 401 && store.data.duelGuest && !store.data.board) {
+    store.data.duelGuest = null;
+    store.save();
+  }
+}
+
+function remember(code: string, role: 'a' | 'b') {
+  if (store.data.duels.some((d) => d.code === code)) return;
+  store.data.duels = [{ code, role, seen: false, added: todayKey() }, ...store.data.duels].slice(0, 50);
+  store.save();
+}
+
+export function markSeen(code: string) {
+  const d = store.data.duels.find((x) => x.code === code);
+  if (!d || d.seen) return;
+  d.seen = true;
+  store.save();
+}
+
+/** The challenger starts a duel: the server draws the seed and starts the challenger's clock. */
+export async function createDuel(kind: 'duel' | 'series', games: DuelGame[]): Promise<{ code: string; seed: string }> {
+  const res = await call('POST', '', { kind, games });
+  forgetGuest(res);
+  if (!res.ok) throw await failure(res);
+  const r = (await res.json()) as { code: string; seed: string };
+  remember(r.code, 'a');
+  return r;
+}
+
+/** What a link shows before accepting: who challenges, which games, until when. */
+export async function previewDuel(code: string): Promise<DuelInfo> {
+  // A minor in the Android app only learns which game it is, to play it alone: no identity goes with the request.
+  const res = await call('GET', `/${encodeURIComponent(code)}`, undefined, !onlineDuelsAvailable());
+  if (!res.ok) throw await failure(res);
+  return (await res.json()) as DuelInfo;
+}
+
+/** The second player accepts: the seed is revealed only now, and their clock starts. */
+export async function startDuel(code: string): Promise<{ seed: string }> {
+  const res = await call('POST', `/${encodeURIComponent(code)}/start`);
+  forgetGuest(res);
+  if (!res.ok) throw await failure(res);
+  remember(code, 'b');
+  return (await res.json()) as { seed: string };
+}
+
+/** Sends this player's results (once). Returns the duel as it now stands. */
+export async function finishDuel(code: string, results: DuelScore[]): Promise<DuelInfo> {
+  const res = await call('POST', `/${encodeURIComponent(code)}/finish`, { results });
+  if (!res.ok) throw await failure(res);
+  return (await res.json()) as DuelInfo;
+}
+
+/** This device's duels, as the server has them; duels the server has deleted are forgotten here too. */
+export async function myDuels(): Promise<DuelInfo[]> {
+  if (!identity() || !store.data.duels.length) return [];
+  const codes = store.data.duels.map((d) => d.code).join(',');
+  const res = await call('GET', `/mine?codes=${codes}`);
+  forgetGuest(res);
+  if (!res.ok) throw await failure(res);
+  const list = ((await res.json()) as { duels: DuelInfo[] }).duels;
+  const known = new Set(list.map((d) => d.code));
+  const before = store.data.duels.length;
+  store.data.duels = store.data.duels.filter((d) => known.has(d.code));
+  if (store.data.duels.length !== before) store.save();
+  return list;
+}
+
+/** Results waiting to be revealed on this device (the challenger's side, once the other has played). */
+export const unseenCount = (list: DuelInfo[]) =>
+  list.filter((d) => d.status === 'done' && store.data.duels.some((x) => x.code === d.code && !x.seen)).length;
+
+/** "Delete all data": the server forgets this guest and its duels. */
+export async function deleteDuelGuest(): Promise<void> {
+  if (!store.data.duelGuest) return;
+  await call('DELETE', '/guest').catch(() => {});
+}
+
+/** A duel link (?duel=CODE) opened this visit, removed from the address so it isn't shared again by accident. */
+export function takeDuelFromUrl(): string | null {
+  const url = new URL(location.href);
+  const raw = url.searchParams.get('duel');
+  if (raw === null) return null;
+  url.searchParams.delete('duel');
+  history.replaceState(history.state, '', url.toString());
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return code.length === 8 ? code : null;
+}

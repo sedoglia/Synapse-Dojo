@@ -1,4 +1,4 @@
-import { h, pick, scale, flash } from '../dom';
+import { h, pick, scale, flash, gameRandom } from '../dom';
 import { t } from '../i18n';
 import type { Exercise } from './types';
 
@@ -42,9 +42,9 @@ export const clash: Exercise = {
     for (let i = 0; i < total; i++) {
       ctx.progress(i / total, `${i + 1}/${total}`);
       // From level 3 a second rule flips which feature counts; it grows gradually so it isn't a wall.
-      const byWord = !ctx.quick && st.level >= 3 && Math.random() < Math.min(0.35, (st.level - 2) * 0.07);
+      const byWord = !ctx.quick && st.level >= 3 && gameRandom() < Math.min(0.35, (st.level - 2) * 0.07);
       const meaning = pick(COLORS);
-      const congruent = Math.random() < 0.25;
+      const congruent = gameRandom() < 0.25;
       const ink = congruent ? meaning : pick(COLORS.filter((c) => c.id !== meaning.id));
       const target = byWord ? meaning.id : ink.id;
 
@@ -55,7 +55,7 @@ export const clash: Exercise = {
       flash(word, 'pop', 200);
 
       const shown = performance.now();
-      const limit = ctx.mode !== 'train' ? 60_000 : limitFor(st.level) * ctx.pace;
+      const limit = ctx.paced ? limitFor(st.level) * ctx.pace : 60_000;
       const choice = await ctx.timed<ColorId | null>(limit, null, (done) => {
         onPick = done;
         return () => (onPick = null);
