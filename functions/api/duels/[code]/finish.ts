@@ -17,6 +17,7 @@ import {
   type Game,
 } from '../../../../server/duels';
 import { allPlayed, anyView } from '../../../../server/teams';
+import { countStat, statKind } from '../../../../server/duelStats';
 
 /**
  * POST /api/duels/:code/finish { results } — a player's results, accepted once and only within a plausible time
@@ -62,7 +63,7 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
         ? db.prepare('UPDATE duels SET closed = ? WHERE id = ?').bind(now, duel.id)
         : null;
   const ghost = ghostOf(env, duel, games, results, await ghostOwner(env, me.id), me.nameCode, now);
-  await db.batch([update, ...(after ? [after] : []), ...(ghost ? [ghost] : [])]);
+  await db.batch([update, ...(after ? [after] : []), ...(ghost ? [ghost] : []), ...(closing ? [countStat(db, statKind(duel), 'done', now)] : [])]);
   await touch(env, me);
 
   const fresh = await loadDuel(env, code);

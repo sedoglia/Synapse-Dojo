@@ -16,6 +16,7 @@ import {
   touch,
   type Game,
 } from '../../../../server/duels';
+import { countStat, statKind } from '../../../../server/duelStats';
 
 /**
  * POST /api/duels/:code/start — the first person other than the challenger takes the duel: their clock starts and
@@ -61,7 +62,10 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
       }
     }
     if (!seated) return fail(409, 'full');
-    await seenBy(env, duel.seed, games, duel.lang, await ghostOwner(env, me.id), me.nameCode, now).run();
+    await env.DB.batch([
+      seenBy(env, duel.seed, games, duel.lang, await ghostOwner(env, me.id), me.nameCode, now),
+      ...accepted(env.DB, duel, body.fresh === true, now),
+    ]);
     await touch(env, me);
     return json({ seed: duel.seed, rival: games.map(() => null) });
   }
@@ -74,7 +78,10 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
     .bind(duel.id, 'b', me.id, me.nameCode, now, body?.fresh === true ? 1 : null)
     .run();
   if (!res.meta.changes) return fail(409, 'taken');
-  await seenBy(env, duel.seed, games, duel.lang, await ghostOwner(env, me.id), me.nameCode, now).run();
+  await env.DB.batch([
+    seenBy(env, duel.seed, games, duel.lang, await ghostOwner(env, me.id), me.nameCode, now),
+    ...accepted(env.DB, duel, body?.fresh === true, now),
+  ]);
   await touch(env, me);
   const first = JSON.parse(players.find((p) => p.role === 'a')?.results ?? '[]') as { marks?: unknown }[];
   const rival = games.map((g, i) => {
@@ -83,3 +90,9 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   });
   return json({ seed: duel.seed, rival });
 };
+
+/** The anonymous counts (server/duelStats.ts): a seat taken, and whether by someone the link brought to the app. */
+const accepted = (db: D1Database, duel: { kind: string; grp: string | null }, fresh: boolean, now: number) => [
+  countStat(db, statKind(duel), 'accepted', now),
+  ...(fresh ? [countStat(db, statKind(duel), 'newcomers', now)] : []),
+];

@@ -1,4 +1,5 @@
 // Shared code for the leaderboard API in functions/api/ (kept outside functions/ so it isn't a route).
+import { statsBeforeCleanup } from './duelStats';
 
 export interface Env {
   DB: D1Database;
@@ -229,7 +230,7 @@ export async function cleanUp(db: D1Database, now = new Date()) {
   const duelCutoff = now.getTime() - KEEP_DUEL_DAYS * DAY;
   const guestCutoff = now.getTime() - KEEP_GUEST_DAYS * DAY;
   const ghostCutoff = now.getTime() - KEEP_DUEL_GHOST_DAYS * DAY;
-  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, duelPlayers, duels, guests, ghosts, , groupDuels] = await db.batch([
+  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, , , , , duelPlayers, duels, guests, ghosts, , groupDuels] = await db.batch([
     db.prepare('DELETE FROM entries WHERE week < ?').bind(oldWeek),
     db.prepare(`DELETE FROM entries WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
     db.prepare(`DELETE FROM group_members WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
@@ -240,6 +241,8 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     db.prepare(DROP_ORPHAN_BANS),
     db.prepare('DELETE FROM temp_transfers WHERE created < ?').bind(transferCutoff),
     db.prepare('DELETE FROM community_days WHERE day < ?').bind(dayKey(new Date(now.getTime() - KEEP_COMMUNITY_DAYS * DAY))),
+    // The anonymous daily counts of the challenges: how the duels about to go ended, distinct challengers.
+    ...statsBeforeCleanup(db, OLD_DUELS, duelCutoff, now.getTime()),
     // Duels: 7 days after they closed, or after they expired unanswered; players first, never relying on foreign keys.
     db.prepare(`DELETE FROM duel_players WHERE duel_id IN (${OLD_DUELS})`).bind(duelCutoff),
     db.prepare(`DELETE FROM duels WHERE id IN (${OLD_DUELS})`).bind(duelCutoff),

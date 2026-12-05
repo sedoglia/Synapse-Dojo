@@ -20,7 +20,7 @@ import { VERIFIED_GAMES, gameSeed, type Answer } from './trials';
 export { gameSeed, VERIFIED_GAMES };
 
 /**
- * Games for online duels and how each is won: groups A and B of docs/progetto-sfide.md §2.4, discrete trials where
+ * Games for online duels and how each is won: see docs/scientific-foundations.md §2.11, discrete trials where
  * right answers count more than milliseconds, so the phone does not decide the winner, and whose content all comes
  * from the seed. METRIC in server/duels.ts must say the same.
  * - `trials`: right answers, then the median time of the right answers (one tap per answer);
@@ -378,8 +378,15 @@ export const duelLang = () => store.data.settings.lang;
  * The challenger starts a duel: the server draws the seed and starts the challenger's clock. For an open challenge
  * the seed may be a ghost's, so that someone's real play on the same trials can answer it if nobody takes it.
  */
-export async function createDuel(kind: DuelKind, games: DuelGame[], team?: TeamSetup): Promise<{ code: string; seed: string }> {
-  const res = await call('POST', '', { kind, games, lang: duelLang(), ...(team ? { seats: team.seats, ...(team.group ? { group: team.group } : {}) } : {}) });
+/** `rematch`: started from a result's Rematch button, for the server's anonymous count of rematches. */
+export async function createDuel(kind: DuelKind, games: DuelGame[], team?: TeamSetup, rematch = false): Promise<{ code: string; seed: string }> {
+  const res = await call('POST', '', {
+    kind,
+    games,
+    lang: duelLang(),
+    ...(team ? { seats: team.seats, ...(team.group ? { group: team.group } : {}) } : {}),
+    ...(rematch ? { rematch: true } : {}),
+  });
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   const r = (await res.json()) as { code: string; seed: string };

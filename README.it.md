@@ -76,6 +76,7 @@ synapse-dojo/
 ├── server/board.ts         codice condiviso dalle API: autenticazione, validazione, settimane ISO, punti, gruppi
 ├── server/duels.ts         codice delle API dei duelli: codici, ospiti, controllo dei risultati, scadenze, cosa vede ogni giocatore
 ├── server/teams.ts         sfide a squadre e di gruppo: posti, stato, cosa vede ogni giocatore e membro del gruppo
+├── server/duelStats.ts     conteggi giornalieri anonimi delle sfide (imbuto e fattore K, letti da scripts/duel-stats.mjs)
 ├── server/verify.ts        ricalcola il risultato di un gioco di un duello dalle risposte e dalle prove ricostruite dal seme
 ├── migrations/             schema del database D1 di classifica e duelli (applicato in automatico dal deploy)
 ├── cleanup/                Worker con cron che applica ogni notte le regole di conservazione di classifica e duelli

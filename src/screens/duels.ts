@@ -494,7 +494,7 @@ const givenUp = (games: DuelGame[], done: DuelScore[]): DuelScore[] =>
  * Online: the challenger gets a code and a seed from the server, plays first, then shares the link. A team match
  * (`team`) is the same, with the challenger in the first seat of team 🔵; a group challenge needs no link at all.
  */
-async function launch(kind: Kind, games: DuelGame[], back: () => void, team?: TeamSetup) {
+async function launch(kind: Kind, games: DuelGame[], back: () => void, team?: TeamSetup, rematch = false) {
   const box = h('div', { class: 'turnstile-box' });
   const error = errorLine();
   const go = h('button', { class: 'btn big primary' }, `▶ ${t('duel.play')}`);
@@ -530,7 +530,7 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void, team?: Te
     let created: { code: string; seed: string };
     try {
       await ensureIdentity(box);
-      created = await createDuel(kind, games, team);
+      created = await createDuel(kind, games, team, rematch);
     } catch (e) {
       error.textContent = duelErrorText(e);
       go.disabled = false;
@@ -708,11 +708,11 @@ function rematchButton(info: Pick<DuelInfo, 'kind' | 'games' | 'seats' | 'group'
  * a new open challenge on the same game, if there are any left today, at the player's own level.
  */
 function rematchOf(info: Pick<DuelInfo, 'kind' | 'games' | 'seats' | 'group'>): ((back: () => void) => void) | null {
-  if (info.kind === 'team') return (back) => launch('team', info.games, back, { seats: info.seats ?? 2, ...(info.group ? { group: info.group } : {}) });
-  if (info.kind !== 'open') return (back) => launch(info.kind, info.games, back);
+  if (info.kind === 'team') return (back) => launch('team', info.games, back, { seats: info.seats ?? 2, ...(info.group ? { group: info.group } : {}) }, true);
+  if (info.kind !== 'open') return (back) => launch(info.kind, info.games, back, undefined, true);
   const ex = exOf(info.games[0]);
   if (!ex || !openAvailable() || !openLeftToday()) return null;
-  return (back) => launch('open', [{ ex: ex.id, level: levelChoices(ex)[1] }], back);
+  return (back) => launch('open', [{ ex: ex.id, level: levelChoices(ex)[1] }], back, undefined, true);
 }
 
 // ---- The reveal ----

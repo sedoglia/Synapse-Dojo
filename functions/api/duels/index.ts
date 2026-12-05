@@ -19,6 +19,7 @@ import {
   tooMany,
   touch,
 } from '../../../server/duels';
+import { countStat, statKind } from '../../../server/duelStats';
 
 /**
  * POST /api/duels { kind: 'duel' | 'series' | 'open' | 'team', games: [{ ex, level }], lang?, seats?, group? } — the
@@ -99,6 +100,9 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     db.prepare('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, ?, ?)')
       .bind(id, seats ? 'a1' : 'a', me.id, me.nameCode, now),
     seenBy(env, seed, games, lang, owner, me.nameCode, now),
+    countStat(db, statKind({ kind: body.kind as string, grp: group }), 'created', now),
+    // A rematch (the app says so) shows whether a duel makes people want another.
+    ...(body.rematch === true ? [countStat(db, statKind({ kind: body.kind as string, grp: group }), 'rematches', now)] : []),
   ]);
   await touch(env, me);
   return json({ code, seed }, 201);

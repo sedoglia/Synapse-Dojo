@@ -75,6 +75,7 @@ synapse-dojo/
 ├── server/board.ts         Code shared by the API: authentication, validation, ISO weeks, points, groups
 ├── server/duels.ts         Duel API code: codes, guests, result checks, deadlines, open challenges, ghosts, what each player may see
 ├── server/teams.ts         Team and group challenges: seats, status, what each player and group member may see
+├── server/duelStats.ts     Anonymous daily counts of the challenges (funnel and K factor, read by scripts/duel-stats.mjs)
 ├── server/verify.ts        Recomputes a duel game's result from its answers and the trials rebuilt from the seed
 ├── migrations/             D1 database schema for the leaderboard and duels (applied automatically on deploy)
 ├── cleanup/                Cron Worker that applies the leaderboard and duel retention rules every night

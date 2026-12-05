@@ -23,7 +23,7 @@ export const DUELS_PER_HOUR = 60;
 export const OPEN_PER_PLAYER = 20;
 
 /**
- * Games allowed in an online duel and how each is won (groups A and B of docs/progetto-sfide.md §2.4): see
+ * Games allowed in an online duel and how each is won (see docs/scientific-foundations.md §2.11): see
  * DUEL_GAMES and METRIC in src/duel.ts, which must say the same.
  * - `trials`: right answers, then the median time of the right answers (one tap per answer);
  * - `solve`: right answers, then fewer mistakes, then the time the whole game took (answers made of several taps);
@@ -224,6 +224,8 @@ export interface DuelRow {
   seats: number | null;
   /** Group challenges: the private group it was posted in. */
   grp: string | null;
+  /** Someone not playing in it has opened its link (counted once, server/duelStats.ts). */
+  opened?: number | null;
 }
 
 export interface PlayerRow {
@@ -241,7 +243,7 @@ const GHOST_PREFIX = 'ghost:';
 export const isGhost = (p: PlayerRow | undefined) => !!p?.player_id.startsWith(GHOST_PREFIX);
 
 export async function readDuel(env: Env, code: string): Promise<{ duel: DuelRow; players: PlayerRow[] } | null> {
-  const duel = await env.DB.prepare('SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost, seats, grp FROM duels WHERE code = ?')
+  const duel = await env.DB.prepare('SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost, seats, grp, opened FROM duels WHERE code = ?')
     .bind(code)
     .first<DuelRow>();
   if (!duel) return null;
