@@ -21,19 +21,58 @@ export const DUELS_PER_HOUR = 60;
 export const OPEN_PER_PLAYER = 20;
 
 /**
- * Games allowed in an online duel and how each is won (phase 1, group A): see DUEL_GAMES and metricOf in
- * src/duel.ts, which must say the same.
+ * Games allowed in an online duel and how each is won (groups A and B of docs/progetto-sfide.md §2.4): see
+ * DUEL_GAMES and METRIC in src/duel.ts, which must say the same.
+ * - `trials`: right answers, then the median time of the right answers (one tap per answer);
+ * - `solve`: right answers, then fewer mistakes, then the time the whole game took (answers made of several taps);
+ * - `lock` (Crack the code): opened or not, then fewer attempts, then time.
  */
-const METRIC: Record<string, 'trials' | 'lock'> = {
+export const METRIC: Record<string, Metric> = {
   flanker: 'trials',
   gonogo: 'trials',
+  msit: 'trials',
   clash: 'trials',
+  switch: 'trials',
+  binding: 'trials',
+  sorting: 'trials',
+  odd: 'trials',
   rotate: 'trials',
+  matrix: 'trials',
   dots: 'trials',
   math: 'trials',
   span: 'trials',
+  digits: 'trials',
+  grid: 'trials',
+  glance: 'trials',
+  echo: 'solve',
+  memoria: 'solve',
+  towers: 'solve',
+  nonogram: 'solve',
+  tangram: 'solve',
+  game2048: 'solve',
+  resources: 'solve',
   crackTheCode: 'lock',
+  // Group B: the words come from the player's language, so only people with the same language play them together.
+  anagrams: 'solve',
+  fluency: 'trials',
+  vault: 'trials',
+  pairs: 'trials',
 };
+export type Metric = 'trials' | 'solve' | 'lock';
+
+/**
+ * The fast games of group A where the second player sees, trial by trial, how the first was doing (a live ghost).
+ * Never in memory or logic games: being watched helps simple, familiar tasks and hurts complex or new ones
+ * (social facilitation: Zajonc 1965; Bond & Titus 1983).
+ */
+export const LIVE_GAMES = ['flanker', 'gonogo', 'clash', 'dots', 'math'];
+
+/** Games whose content depends on the language (group B). */
+export const LANG_GAMES = ['anagrams', 'fluency', 'vault', 'pairs'];
+/** A language code as the app sends it ("it", "pt-BR", "zh"). */
+export const cleanLang = (v: unknown) => (typeof v === 'string' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(v) ? v : null);
+/** The language a duel is bound to: the challenger's (stored for every duel), only if one of its games depends on it. */
+export const duelLang = (games: Game[], lang: string | null) => (games.some((g) => LANG_GAMES.includes(g.ex)) ? lang : null);
 
 /** Duel codes: 8 characters without look-alikes (0/O, 1/I/L), about 40 bits; with 24 hours of life, unguessable. */
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -83,10 +122,12 @@ export interface Game {
   level: number;
 }
 
-/** `[{ex, level}]`: one game for a duel, three different games for a series. */
+export type Kind = 'duel' | 'series' | 'open';
+
+/** `[{ex, level}]`: one game for a duel or an open challenge, three different games for a series. */
 export function parseGames(kind: unknown, value: unknown): Game[] | null {
-  if ((kind !== 'duel' && kind !== 'series') || !Array.isArray(value)) return null;
-  if (value.length !== (kind === 'duel' ? 1 : 3)) return null;
+  if ((kind !== 'duel' && kind !== 'series' && kind !== 'open') || !Array.isArray(value)) return null;
+  if (value.length !== (kind === 'series' ? 3 : 1)) return null;
   const games: Game[] = [];
   for (const g of value) {
     if (typeof g !== 'object' || g === null) return null;
@@ -99,7 +140,7 @@ export function parseGames(kind: unknown, value: unknown): Game[] | null {
 }
 
 export interface Score {
-  m: 'trials' | 'lock';
+  m: Metric;
   ok: number;
   n: number;
   of?: number;
@@ -131,6 +172,11 @@ export function parseResults(games: Game[], value: unknown): Score[] | null {
       // back): allowed, and it never wins a tie (see compareScores in src/duel.ts).
       if (ok > 0 && (ms as number) > 0 && (ms as number) < 150) return null;
       out.push({ m: metric, ok, n, ms: ms as number, marks: marks as number[] });
+    } else if (metric === 'solve') {
+      // The time is the whole game's: at least a second per answer.
+      if (!int(n, 0, 100) || n !== marks.length || !int(ok, 0, n) || ok !== right) return null;
+      if (n > 0 && (ms as number) < 1000 * Math.min(n, 5)) return null;
+      out.push({ m: metric, ok, n, ms: ms as number, marks: marks as number[] });
     } else {
       if (!int(of, 1, 12) || !int(n, 0, of) || !int(ok, 0, 1) || n !== marks.length || ok !== right) return null;
       out.push({ m: metric, ok, n, of, ms: ms as number, marks: marks as number[] });
@@ -147,12 +193,14 @@ export const MAX_PLAY_MS = 2 * HOUR;
 export interface DuelRow {
   id: string;
   code: string;
-  kind: 'duel' | 'series';
+  kind: Kind;
   games: string;
   seed: string;
   created: number;
   expires: number;
   closed: number | null;
+  lang: string | null;
+  ghost: string | null;
 }
 
 export interface PlayerRow {
@@ -162,19 +210,45 @@ export interface PlayerRow {
   started: number;
   finished: number | null;
   results: string | null;
+  fresh: number | null;
 }
 
-export async function loadDuel(env: Env, code: string): Promise<{ duel: DuelRow; players: PlayerRow[] } | null> {
-  const duel = await env.DB.prepare('SELECT id, code, kind, games, seed, created, expires, closed FROM duels WHERE code = ?')
+const GHOST_PREFIX = 'ghost:';
+export const isGhost = (p: PlayerRow | undefined) => !!p?.player_id.startsWith(GHOST_PREFIX);
+
+async function readDuel(env: Env, code: string): Promise<{ duel: DuelRow; players: PlayerRow[] } | null> {
+  const duel = await env.DB.prepare('SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost FROM duels WHERE code = ?')
     .bind(code)
     .first<DuelRow>();
   if (!duel) return null;
   const { results } = await env.DB.prepare(
-    'SELECT role, player_id, name_code, started, finished, results FROM duel_players WHERE duel_id = ?',
+    'SELECT role, player_id, name_code, started, finished, results, fresh FROM duel_players WHERE duel_id = ?',
   )
     .bind(duel.id)
     .all<PlayerRow>();
   return { duel, players: results };
+}
+
+/**
+ * A duel and its players. An open challenge that nobody took within its 24 hours gets its ghost now, as the other
+ * player: the real result of someone who played the very same trials, always shown as a ghost, never as a person.
+ */
+export async function loadDuel(env: Env, code: string, now = Date.now()): Promise<{ duel: DuelRow; players: PlayerRow[] } | null> {
+  const found = await readDuel(env, code);
+  if (!found) return null;
+  const { duel, players } = found;
+  const a = players.find((p) => p.role === 'a');
+  if (duel.kind !== 'open' || !duel.ghost || duel.closed || !a?.finished || players.some((p) => p.role === 'b') || now < duel.expires) return found;
+  const ghost = await env.DB.prepare('SELECT id, name_code, results FROM duel_ghosts WHERE id = ? AND results IS NOT NULL')
+    .bind(duel.ghost)
+    .first<{ id: string; name_code: number; results: string }>();
+  if (!ghost) return found; // deleted in the meantime: the challenge simply expired
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO duel_players (duel_id, role, player_id, name_code, started, finished, results) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(duel.id, 'b', GHOST_PREFIX + ghost.id, ghost.name_code, duel.expires, duel.expires, `[${ghost.results}]`),
+    env.DB.prepare('UPDATE duels SET closed = ? WHERE id = ? AND closed IS NULL').bind(now, duel.id),
+  ]);
+  return readDuel(env, code);
 }
 
 export function status(duel: DuelRow, players: PlayerRow[], now = Date.now()): 'open' | 'waiting' | 'done' | 'expired' {
@@ -214,8 +288,62 @@ export function view(duel: DuelRow, players: PlayerRow[], me: string | null, now
     a: a?.name_code ?? 0,
     b: b?.name_code ?? null,
     role: mine?.role ?? null,
+    /** The other side is a ghost: an open challenge nobody took in time (never a bot passed off as a person). */
+    ghost: isGhost(b),
+    lang: duelLang(JSON.parse(duel.games) as Game[], duel.lang),
+    /** For the challenger only: the other player had never played before this link (the «Bridge» achievement). */
+    bNew: mine?.role === 'a' && b?.fresh === 1,
     results,
   };
+}
+
+// ---- Open challenges and ghosts ----
+
+/** Open challenges a member may start in 24 hours: few, so the board stays a place to meet, not a grind. */
+export const OPEN_PER_DAY = 3;
+/** How many open challenges the board shows at once. */
+export const BOARD_SIZE = 3;
+/** Ghosts are kept 30 days; an open challenge only reuses ghosts young enough to outlive it. */
+export const KEEP_DUEL_GHOST_DAYS = 30;
+export const GHOST_PICK_DAYS = 28;
+
+/** A keyed hash of the player id: never the id itself, only enough to recognise one's own ghosts. */
+export const ghostOwner = async (env: Env, playerId: string) => (await sha256(`ghost|${env.TURNSTILE_SECRET ?? ''}|${playerId}`)).slice(0, 32);
+
+/**
+ * A ghost for a new open challenge: the result of someone else who played this game at this level (and in this
+ * language, for the word games), on trials this player has never played. Its seed becomes the challenge's seed.
+ */
+export async function pickGhost(env: Env, game: Game, lang: string | null, owner: string, now = Date.now()) {
+  return env.DB.prepare(
+    `SELECT id, seed FROM duel_ghosts
+      WHERE ex = ?1 AND level = ?2 AND (?3 IS NULL OR lang = ?3) AND owner != ?4 AND created > ?5 AND results IS NOT NULL
+        AND seed NOT IN (SELECT seed FROM duel_ghosts WHERE owner = ?4)
+      ORDER BY RANDOM() LIMIT 1`,
+  )
+    .bind(game.ex, game.level, lang, owner, now - GHOST_PICK_DAYS * DAY)
+    .first<{ id: string; seed: string }>();
+}
+
+/**
+ * Someone starts a duel: its first game's trials are now seen by them (a ghost row without results), so no open
+ * challenge ever gives them those trials again, even if they quit. Their result fills it in at the end (ghostOf).
+ */
+export function seenBy(env: Env, seed: string, games: Game[], lang: string | null, owner: string, nameCode: number, now = Date.now()) {
+  return env.DB.prepare('INSERT OR IGNORE INTO duel_ghosts (id, ex, level, seed, lang, owner, name_code, results, created) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)')
+    .bind(crypto.randomUUID(), games[0].ex, games[0].level, seed, duelLang(games.slice(0, 1), lang), owner, nameCode, now);
+}
+
+/** A finished player's first game becomes a ghost, unless it was given up or got no answer right. */
+export function ghostOf(env: Env, duel: DuelRow, games: Game[], results: Score[], owner: string, nameCode: number, now = Date.now()) {
+  const first = results[0];
+  // A game given up, or left to run out without a single right answer, is nobody to play against. A lock that
+  // stayed shut after every attempt is a real game, though.
+  if (!first || first.n === 0 || (first.ok === 0 && first.m !== 'lock')) return null;
+  return env.DB.prepare(
+    `INSERT INTO duel_ghosts (id, ex, level, seed, lang, owner, name_code, results, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (owner, seed) DO UPDATE SET results = excluded.results, name_code = excluded.name_code, created = excluded.created`,
+  ).bind(crypto.randomUUID(), games[0].ex, games[0].level, duel.seed, duelLang(games.slice(0, 1), duel.lang), owner, nameCode, JSON.stringify(first), now);
 }
 
 export const tooMany = () => json({ error: 'limit' }, 429, { 'Retry-After': '3600' });

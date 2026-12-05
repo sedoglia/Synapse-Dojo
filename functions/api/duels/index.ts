@@ -2,19 +2,28 @@ import { networkHash, randomSecret, readBody, type Handler } from '../../../serv
 import {
   CHALLENGER_TIME,
   DUELS_PER_HOUR,
+  LANG_GAMES,
+  OPEN_PER_DAY,
   OPEN_PER_PLAYER,
   authenticateDueler,
+  cleanLang,
+  duelLang,
   fail,
+  ghostOwner,
   json,
   newDuelCode,
   parseGames,
+  pickGhost,
+  seenBy,
   tooMany,
   touch,
 } from '../../../server/duels';
 
 /**
- * POST /api/duels { kind: 'duel' | 'series', games: [{ ex, level }] } — the challenger starts a duel and plays at
- * once: the server draws the seed and records when the challenger started. Returns { code, seed }.
+ * POST /api/duels { kind: 'duel' | 'series' | 'open', games: [{ ex, level }], lang? } — the challenger starts a duel
+ * and plays at once: the server draws the seed and records when the challenger started. Returns { code, seed }.
+ * An open challenge (leaderboard members only, a few a day) reuses, when there is one, the seed of a ghost: someone
+ * else's real result on the same game and level, which the challenger meets if nobody takes the challenge in time.
  */
 export const onRequestPost: Handler = async ({ request, env }) => {
   const me = await authenticateDueler(request, env);
@@ -34,6 +43,25 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   if (!body) return fail(400, 'bad_body');
   const games = parseGames(body.kind, body.games);
   if (!games) return fail(400, 'bad_games');
+  const lang = cleanLang(body.lang);
+  // The word games are played only between people with the same language: the duel needs to know which.
+  if (games.some((g) => LANG_GAMES.includes(g.ex)) && !lang) return fail(400, 'bad_lang');
+
+  let seed = randomSecret().slice(0, 16);
+  const owner = await ghostOwner(env, me.id);
+  let ghost: string | null = null;
+  if (body.kind === 'open') {
+    if (me.guest) return fail(403, 'members_only');
+    const today = await env.DB.prepare(
+      `SELECT COUNT(*) AS n FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
+        WHERE d.kind = 'open' AND p.player_id = ? AND d.created > ?`,
+    )
+      .bind(me.id, now - 24 * 3_600_000)
+      .first<{ n: number }>();
+    if ((today?.n ?? 0) >= OPEN_PER_DAY) return fail(429, 'open_limit');
+    const picked = await pickGhost(env, games[0], duelLang(games, lang), owner, now);
+    if (picked) ({ id: ghost, seed } = picked);
+  }
 
   const db = env.DB;
   let code = '';
@@ -43,12 +71,12 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   }
   if (!code) return fail(500, 'code_generation_failed');
   const id = crypto.randomUUID();
-  const seed = randomSecret().slice(0, 16);
   await db.batch([
-    db.prepare('INSERT INTO duels (id, code, kind, games, seed, created, expires, net) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, code, body.kind, JSON.stringify(games), seed, now, now + CHALLENGER_TIME, net),
+    db.prepare('INSERT INTO duels (id, code, kind, games, seed, created, expires, net, lang, ghost) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, code, body.kind, JSON.stringify(games), seed, now, now + CHALLENGER_TIME, net, lang, ghost),
     db.prepare('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, ?, ?)')
       .bind(id, 'a', me.id, me.nameCode, now),
+    seenBy(env, seed, games, lang, owner, me.nameCode, now),
   ]);
   await touch(env, me);
   return json({ code, seed }, 201);

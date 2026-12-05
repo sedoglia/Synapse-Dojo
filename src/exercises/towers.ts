@@ -235,7 +235,8 @@ export const towers: Exercise = {
     const puzzles = ctx.count(8, 6, 2);
     const st = ctx.stair(puzzles, 1, MAX_LEVEL, { target: 0.7 });
     const usedPuzzleKeys = new Set<string>();
-    const recentKeys = new Set(getRecentPuzzleKeys());
+    // A duel ignores this device's recent puzzles: both players must get the same ones.
+    const recentKeys = new Set(ctx.duel ? [] : getRecentPuzzleKeys());
     let perfect = 0;
 
     for (let p = 0; p < puzzles; p++) {

@@ -10,10 +10,11 @@ import { t } from '../i18n';
 import { render, page, howBox } from '../ui';
 import { byId, type Exercise } from '../exercises';
 import { exampleCard } from '../examples';
-import { XP, addXp } from '../rewards';
+import { XP, addXp, checkBadges } from '../rewards';
 import { isMinor } from '../ageSignal';
 import { BoardError, boardErrorText, nickname } from '../board';
 import { clock } from '../daily';
+import { showBoardJoin } from './boardJoin';
 import {
   DUEL_HOURS,
   couchGames,
@@ -27,6 +28,11 @@ import {
   duelLink,
   levelChoices,
   markSeen,
+  metricOf,
+  duelLang,
+  openAvailable,
+  openBoard,
+  openLeftToday,
   myDuels,
   onlineDuelsAvailable,
   onlineGames,
@@ -42,12 +48,17 @@ import {
   unseenCount,
   type DuelGame,
   type DuelInfo,
+  type DuelKind,
   type DuelScore,
+  type OpenChallenge,
+  type Rival,
+  LIVE_GAMES,
 } from '../duel';
+import { LANGS, isLang } from '../i18n';
 import { burstConfetti, levelText, practiceDone, runExercise, whyBox, playPractice } from './play';
 import { showHome } from './home';
 
-type Kind = 'duel' | 'series';
+type Kind = DuelKind;
 type Where = 'online' | 'couch';
 
 /** "5 h 12 min" until a moment (ms). */
@@ -65,6 +76,7 @@ function scoreText(s: DuelScore): string {
   if (s.n === 0 && !s.ok) return t('duel.gaveUp'); // a game given up: no answers at all
   if (s.m === 'lock') return `${s.ok ? '🔓' : '🔒'} ${s.n}/${s.of ?? s.n} · ${clock(s.ms / 1000)}`;
   if (s.m === 'score') return `${s.ok}/100 · ${clock(s.ms / 1000)}`;
+  if (s.m === 'solve') return `${s.ok}/${s.n} · ${clock(s.ms / 1000)}`;
   return s.ok && s.ms ? `${s.ok}/${s.n} · ${s.ms} ms` : `${s.ok}/${s.n}`;
 }
 
@@ -78,6 +90,7 @@ function errorLine(): HTMLElement {
 export function showDuels(onBack: () => void = showHome) {
   const back = () => onBack();
   const list = h('div', { class: 'duel-list' }, h('p', { class: 'muted small' }, '…'));
+  const board = h('section', { class: 'card duel-board', hidden: true });
   const online = onlineDuelsAvailable();
   render(
     page(
@@ -104,18 +117,46 @@ export function showDuels(onBack: () => void = showHome) {
           h('span', { class: 'menu-text' }, h('b', {}, t('duel.couch')), h('small', {}, t('duel.couchSub'))),
           h('span', { class: 'chev' }, '›'),
         ),
+        openAvailable()
+          ? h(
+              'button',
+              { class: 'menu-card', onClick: () => pickOpenGame(() => showDuels(onBack)) },
+              h('span', { class: 'menu-icon' }, '🌍'),
+              h('span', { class: 'menu-text' }, h('b', {}, t('duel.open')), h('small', {}, t('duel.openSub', { n: openLeftToday() }))),
+              h('span', { class: 'chev' }, '›'),
+            )
+          : online
+            ? h(
+                'button',
+                { class: 'menu-card', onClick: () => showBoardJoin(() => showDuels(onBack), () => showDuels(onBack)) },
+                h('span', { class: 'menu-icon' }, '🌍'),
+                h('span', { class: 'menu-text' }, h('b', {}, t('duel.open')), h('small', {}, t('duel.openJoin'))),
+                h('span', { class: 'chev' }, '›'),
+              )
+            : null,
         isMinor() ? h('p', { class: 'muted small' }, t('duel.minorNote')) : null,
       ),
+      board,
       online ? h('section', { class: 'card' }, h('h3', {}, t('duel.mine')), list) : null,
     ),
   );
   if (!online) return;
+  // The board shows up only when there is at least one challenge suited to this player.
+  if (openAvailable())
+    openBoard()
+      .then((open) => {
+        if (open.length) board.replaceChildren(h('h3', {}, t('duel.board')), h('p', { class: 'muted small' }, t('duel.boardSub')), ...open.map((c) => boardRow(c, () => showDuels(onBack))));
+        board.hidden = !open.length;
+      })
+      .catch(() => {
+        /* offline or server busy: no board this time */
+      });
   myDuels()
     .then((duels) => {
       if (!duels.length) return list.replaceChildren(h('p', { class: 'muted small' }, t('duel.none')));
       list.replaceChildren(...duels.map((d) => duelRow(d, () => showDuels(onBack))));
     })
-    .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, boardErrorText(e))));
+    .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, duelErrorText(e))));
 }
 
 /** A duel in the list: games, opponent and where it stands. */
@@ -123,6 +164,7 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
   const local = store.data.duels.find((x) => x.code === d.code);
   const me = d.role === 'b' ? 'b' : 'a';
   const other = me === 'a' ? d.b : d.a;
+  const otherName = other === null ? '…' : d.ghost ? t('duel.ghostName', { name: nickname(other) }) : nickname(other);
   const mine = d.results[me];
   const theirs = d.results[me === 'a' ? 'b' : 'a'];
   let sub: string;
@@ -135,6 +177,9 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
       cls = 'featured';
     } else sub = w > l ? t('duel.won', { s: `${w}-${l}` }) : w < l ? t('duel.lost', { s: `${w}-${l}` }) : t('duel.draw', { s: `${w}-${l}` });
     open = () => showReveal(d, back);
+  } else if (d.status === 'waiting' && me === 'a' && d.kind === 'open') {
+    sub = d.b === null ? t('duel.onBoard', { time: timeLeft(d.expires) }) : t('duel.inProgress');
+    open = () => showPosted(d.games, mine ?? null, back);
   } else if (d.status === 'waiting' && me === 'a') {
     sub = t('duel.waiting', { time: timeLeft(d.expires) });
     open = () => showSent(d.kind, d.games, d.code, mine ?? null, back);
@@ -152,7 +197,7 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
     h(
       'span',
       { class: 'menu-text' },
-      h('b', {}, `${t(`duel.kind.${d.kind}`)} · ${other !== null ? nickname(other) : '…'}`),
+      h('b', {}, `${t(`duel.kind.${d.kind}`)} · ${otherName}`),
       h('small', {}, sub),
     ),
     h('span', { class: 'chev' }, '›'),
@@ -194,6 +239,74 @@ function pickGame(where: Where, back: () => void) {
         ...games.map((ex) =>
           h('button', { class: 'ex-card', onClick: () => choose(ex) }, h('span', { class: 'ex-icon' }, ex.icon), h('b', {}, t(ex.name))),
         ),
+      ),
+    ),
+  );
+}
+
+// ---- Open challenges ----
+
+/**
+ * An open challenge: a game (or "surprise me") at the player's own training level, played at once; then it waits on
+ * the board for someone within one level. Leaderboard members only, a few a day.
+ */
+function pickOpenGame(back: () => void) {
+  if (!openLeftToday()) return message(t('duel.openNone'), back);
+  const games = onlineGames();
+  const played = games.filter((ex) => store.hasLevel(ex.id) || store.data.runs.some((r) => r.ex === ex.id));
+  const choose = (ex: Exercise) => launch('open', [{ ex: ex.id, level: levelChoices(ex)[1] }], () => pickOpenGame(back));
+  const surprise = played.length ? played : games;
+  render(
+    page(
+      t('duel.open'),
+      back,
+      h('p', { class: 'muted small' }, t('duel.openHow', { h: DUEL_HOURS })),
+      h('button', { class: 'btn primary', onClick: () => choose(surprise[Math.floor(secureRandom() * surprise.length)]) }, `🎲 ${t('duel.surprise')}`),
+      h(
+        'div',
+        { class: 'ex-grid' },
+        ...games.map((ex) =>
+          h('button', { class: 'ex-card', onClick: () => choose(ex) }, h('span', { class: 'ex-icon' }, ex.icon), h('b', {}, t(ex.name))),
+        ),
+      ),
+    ),
+  );
+}
+
+/** A challenge on the board: game, level, who posted it and when it ends. Opening it shows the usual accept page. */
+function boardRow(c: OpenChallenge, back: () => void): HTMLElement {
+  const g = c.games[0];
+  const ex = exOf(g);
+  return h(
+    'button',
+    { class: 'menu-card', onClick: () => void showDuelLink(c.code, back) },
+    h('span', { class: 'menu-icon' }, ex?.icon ?? '🧩'),
+    h(
+      'span',
+      { class: 'menu-text' },
+      h('b', {}, ex ? t(ex.name) : g.ex),
+      ex?.levels ? h('small', {}, `${t('common.level')}: ${levelText(ex, g.level)}`) : null,
+      h('small', {}, `${nickname(c.a)} · ⏳ ${t('duel.endsIn', { time: timeLeft(c.expires) })}`),
+    ),
+    h('span', { class: 'chev' }, '›'),
+  );
+}
+
+/** After playing an open challenge: it is on the board now; a ghost answers it if nobody does in time. */
+function showPosted(games: DuelGame[], mine: DuelScore[] | null, back: () => void) {
+  sfx.fanfare();
+  render(
+    page(
+      t('duel.open'),
+      back,
+      h(
+        'section',
+        { class: 'card result' },
+        h('div', { class: 'intro-icon' }, '📌'),
+        h('h2', {}, t('duel.postedTitle')),
+        mine ? h('div', { class: 'duel-mine' }, ...games.map((g, i) => h('p', {}, `${exOf(g)?.icon ?? ''} ${mine[i] ? scoreText(mine[i]) : ''}`))) : null,
+        h('p', {}, t('duel.posted', { h: DUEL_HOURS })),
+        h('button', { class: 'btn', onClick: back }, t('duel.title')),
       ),
     ),
   );
@@ -266,7 +379,7 @@ function pickLevel(where: Where, kind: Kind, exs: Exercise[], back: () => void) 
 // ---- Playing ----
 
 /** Before each game of a duel: its rules, who wins, and an optional practice round (not seeded, not counted). */
-function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | null): Promise<'start' | null> {
+function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | null, rival: Rival | null): Promise<'start' | null> {
   return new Promise((resolve) => {
     const practise = async () => {
       const run = await runExercise(ex, 'practice', ex.levels?.start ?? 1);
@@ -289,6 +402,7 @@ function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | nul
           h('h2', {}, t(ex.name)),
           h('p', { class: 'duel-rule' }, `⚔️ ${ruleText(ex.id)}`),
           ex.levels ? h('div', { class: 'muted' }, `${t('common.level')}: ${levelText(ex, game.level)}`) : null,
+          rival ? h('p', { class: 'muted small' }, `👤 ${t('duel.liveNote', { name: rival.name })}`) : null,
           howBox(ex.how),
           exampleCard(ex.id, t(ex.example)),
           h(
@@ -308,14 +422,20 @@ function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | nul
  * Plays the games of a duel in order, each from its own seed, at its fixed level. `complete` is false if the player
  * quit: a duel has one attempt, so quitting gives up what is left (`scores` holds the games finished before).
  */
-async function playGames(games: DuelGame[], seed: string, who: string | null): Promise<{ scores: DuelScore[]; complete: boolean }> {
+async function playGames(
+  games: DuelGame[],
+  seed: string,
+  who: string | null,
+  rivals: (Rival | null)[] = [],
+): Promise<{ scores: DuelScore[]; complete: boolean }> {
   const scores: DuelScore[] = [];
   for (let i = 0; i < games.length; i++) {
     const ex = exOf(games[i]);
     if (!ex) return { scores, complete: false };
     const step = games.length > 1 ? t('duel.step', { i: i + 1, n: games.length }) : t('duel.kind.duel');
-    if (!(await duelIntro(ex, games[i], step, who))) return { scores, complete: false };
-    const run = await runExercise(ex, 'duel', games[i].level, null, gameSeed(seed, i, ex.id));
+    const rival = rivals[i] ?? null;
+    if (!(await duelIntro(ex, games[i], step, who, rival))) return { scores, complete: false };
+    const run = await runExercise(ex, 'duel', games[i].level, null, gameSeed(seed, i, ex.id), rival);
     if (!run) return { scores, complete: false };
     scores.push(duelScore(ex, run.ctx, run.res, run.ms));
     // Effort, not talent: the same XP whether the duel is won or lost, once per game a day.
@@ -331,9 +451,26 @@ function rules(games: DuelGame[]): string[] {
   return [...byRule].map(([rule, icons]) => `${icons} ${rule}`);
 }
 
+/** Achievements just earned, every one of them (a duel's own are not offered for sharing like the training ones). */
+function newBadges(): HTMLElement[] {
+  const fresh = checkBadges();
+  if (!fresh.length) return [];
+  return [
+    h(
+      'div',
+      { class: 'new-badges' },
+      h('b', {}, `🏅 ${t('result.newBadge')}`),
+      ...fresh.map((b) => h('div', { class: 'badge-pill' }, h('span', {}, b.icon), h('span', {}, t(b.name)))),
+    ),
+  ];
+}
+
 /** A result for every game, given up: for the games left when someone quits a duel they had accepted. */
 const givenUp = (games: DuelGame[], done: DuelScore[]): DuelScore[] =>
-  games.map((g, i) => done[i] ?? (g.ex === 'crackTheCode' ? { m: 'lock', ok: 0, n: 0, of: 1, ms: 0, marks: [] } : { m: 'trials', ok: 0, n: 0, ms: 0, marks: [] }));
+  games.map((g, i) => {
+    const m = metricOf(g.ex);
+    return done[i] ?? (m === 'lock' ? { m, ok: 0, n: 0, of: 1, ms: 0, marks: [] } : { m, ok: 0, n: 0, ms: 0, marks: [] });
+  });
 
 /** Online: the challenger gets a code and a seed from the server, plays first, then shares the link. */
 async function launch(kind: Kind, games: DuelGame[], back: () => void) {
@@ -351,7 +488,7 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void) {
         h('h2', {}, names(games)),
         h('p', {}, t('duel.rules')),
         ...rules(games).map((r) => h('p', { class: 'muted small' }, r)),
-        h('p', { class: 'muted small' }, t('duel.playFirst', { h: DUEL_HOURS })),
+        h('p', { class: 'muted small' }, kind === 'open' ? t('duel.openPlayFirst', { h: DUEL_HOURS }) : t('duel.playFirst', { h: DUEL_HOURS })),
         go,
         box,
         error,
@@ -366,7 +503,7 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void) {
       await ensureIdentity(box);
       created = await createDuel(kind, games);
     } catch (e) {
-      error.textContent = boardErrorText(e);
+      error.textContent = duelErrorText(e);
       go.disabled = false;
       return;
     }
@@ -382,12 +519,16 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void) {
     } catch (e) {
       return showFailure(e, () => showDuels());
     }
-    showSent(kind, games, created.code, scores, () => showDuels());
+    if (kind === 'open') showPosted(games, scores, () => showDuels());
+    else showSent(kind, games, created.code, scores, () => showDuels());
   });
 }
 
+/** What went wrong: a missing duel in the duels' own words, the rest as the leaderboard says it. */
+const duelErrorText = (e: unknown) => (e instanceof BoardError && e.code === 'not_found' ? t('duel.gone') : boardErrorText(e));
+
 function showFailure(e: unknown, back: () => void) {
-  render(page(t('duel.title'), back, h('section', { class: 'card' }, h('p', { class: 'board-error' }, boardErrorText(e)), h('button', { class: 'btn', onClick: back }, t('common.menu')))));
+  render(page(t('duel.title'), back, h('section', { class: 'card' }, h('p', { class: 'board-error' }, duelErrorText(e)), h('button', { class: 'btn', onClick: back }, t('common.menu')))));
 }
 
 /** After playing first: the result is saved, now the link goes to whoever is challenged. */
@@ -437,7 +578,7 @@ export async function showDuelLink(code: string, next: () => void) {
     info = await previewDuel(code);
   } catch (e) {
     const gone = e instanceof BoardError && e.code === 'not_found';
-    return message(gone ? t('duel.gone') : boardErrorText(e), next);
+    return message(gone ? t('duel.gone') : duelErrorText(e), next);
   }
   // A minor in the Android app does not duel online, but can still play the game alone.
   if (!onlineDuelsAvailable()) {
@@ -449,6 +590,11 @@ export async function showDuelLink(code: string, next: () => void) {
     return showDuels(next);
   }
   if (info.status === 'expired') return message(t('duel.expiredLink'), next, rematchButton(info, next));
+  // Word games are played only in the challenger's language.
+  if (info.lang && info.lang !== duelLang()) {
+    const lang = isLang(info.lang) ? LANGS[info.lang].name : info.lang;
+    return message(t('duel.otherLang', { lang }), next);
+  }
   if (info.b !== null) return message(t('duel.taken'), next, rematchButton(info, next));
 
   const box = h('div', { class: 'turnstile-box' });
@@ -483,15 +629,19 @@ export async function showDuelLink(code: string, next: () => void) {
     accept.disabled = true;
     error.textContent = '';
     let seed: string;
+    let rivals: (Rival | null)[];
     try {
       await ensureIdentity(box);
-      ({ seed } = await startDuel(code));
+      const started = await startDuel(code);
+      seed = started.seed;
+      rivals = started.rival.map((marks) => (marks ? { name: nickname(info.a), marks } : null));
     } catch (e) {
-      error.textContent = boardErrorText(e);
-      accept.disabled = false;
+      error.textContent = duelErrorText(e);
+      // Taken by someone else or expired: there is nothing left to accept.
+      accept.disabled = e instanceof BoardError && (e.code === 'taken' || e.code === 'expired');
       return;
     }
-    const { scores, complete } = await playGames(info.games, seed, null);
+    const { scores, complete } = await playGames(info.games, seed, null, rivals);
     let after: DuelInfo;
     try {
       // Quitting after accepting gives up the games left: one attempt each.
@@ -518,7 +668,19 @@ function message(text: string, back: () => void, extra: HTMLElement | null = nul
 /** A new duel on the same games and levels: the one who asks plays first and sends the new link. */
 function rematchButton(info: Pick<DuelInfo, 'kind' | 'games'>, back: () => void): HTMLElement | null {
   if (!onlineDuelsAvailable()) return null;
-  return h('button', { class: 'btn primary', onClick: () => launch(info.kind, info.games, back) }, `🔁 ${t('duel.rematch')}`);
+  const again = rematchOf(info);
+  return again ? h('button', { class: 'btn primary', onClick: () => again(back) }, `🔁 ${t('duel.rematch')}`) : null;
+}
+
+/**
+ * A new duel on the same games and levels. After an open challenge there is no one to send a link to: the rematch is
+ * a new open challenge on the same game, if there are any left today, at the player's own level.
+ */
+function rematchOf(info: Pick<DuelInfo, 'kind' | 'games'>): ((back: () => void) => void) | null {
+  if (info.kind !== 'open') return (back) => launch(info.kind, info.games, back);
+  const ex = exOf(info.games[0]);
+  if (!ex || !openAvailable() || !openLeftToday()) return null;
+  return (back) => launch('open', [{ ex: ex.id, level: levelChoices(ex)[1] }], back);
 }
 
 // ---- The reveal ----
@@ -542,8 +704,10 @@ function reveal(opts: {
   personal: boolean;
   levelNote: string | null;
   back: () => void;
-  rematch: () => void;
+  rematch: (() => void) | null;
   share: (() => string) | null;
+  /** Said before the reveal: the other side is a ghost, never a person playing now. */
+  intro?: string;
 }) {
   const { games, left, right } = opts;
   const { mine, theirs, per } = tally(left.scores, right.scores);
@@ -552,7 +716,15 @@ function reveal(opts: {
   const end = h('div', { class: 'duel-end' });
   let skipped = false;
   const skip = h('button', { class: 'btn ghost', onClick: () => (skipped = true) }, t('duel.skip'));
-  const card = h('section', { class: 'card result' }, h('div', { class: 'duel-names' }, h('b', {}, left.name), score, h('b', {}, right.name)), stage, skip, end);
+  const card = h(
+    'section',
+    { class: 'card result' },
+    opts.intro ? h('p', { class: 'duel-ghost-note' }, `👻 ${opts.intro}`) : null,
+    h('div', { class: 'duel-names' }, h('b', {}, left.name), score, h('b', {}, right.name)),
+    stage,
+    skip,
+    end,
+  );
   render(page(opts.title, opts.back, card));
   const wait = (ms: number) => (skipped ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms)));
 
@@ -613,7 +785,7 @@ function reveal(opts: {
     if (opts.personal && mine < theirs) {
       const close = per
         .map((v, i) => ({ v, a: left.scores[i], b: right.scores[i] }))
-        .filter((x) => x.v < 0 && x.a && x.b && x.a.m === 'trials' && x.a.n > 0); // not for a game given up
+        .filter((x) => x.v < 0 && x.a && x.b && (x.a.m === 'trials' || x.a.m === 'solve') && x.a.n > 0); // not for a game given up
       const gap = Math.min(...close.map((x) => x.b.ok - x.a.ok));
       if (close.length && gap > 0) notes.push(t('duel.missed', { n: gap }));
       else if (close.length && gap === 0) notes.push(t('duel.timeDecided'));
@@ -624,11 +796,13 @@ function reveal(opts: {
       h('h2', {}, headline),
       h('p', { class: 'daily-squares big' }, per.map(square).join('')),
       ...notes.map((n) => h('p', { class: 'muted small' }, n)),
+      // Achievements for taking part (a first duel, a rematch, a newcomer brought along), never for winning.
+      ...newBadges(),
       h('p', { class: 'muted small' }, t('duel.note')),
       h(
         'div',
         { class: 'row' },
-        h('button', { class: 'btn primary', onClick: opts.rematch }, `🔁 ${t('duel.rematch')}`),
+        opts.rematch ? h('button', { class: 'btn primary', onClick: opts.rematch }, `🔁 ${t('duel.rematch')}`) : null,
         opts.share
           ? h(
               'button',
@@ -673,17 +847,20 @@ function showReveal(d: DuelInfo, back: () => void) {
   const mine = d.results[me] ?? [];
   const theirs = d.results[me === 'a' ? 'b' : 'a'] ?? [];
   const other = me === 'a' ? d.b : d.a;
+  const name = other === null ? '…' : nickname(other);
+  const again = rematchOf(d);
   markSeen(d.code);
   reveal({
     title: t(`duel.kind.${d.kind}`),
     kind: d.kind,
     games: d.games,
     left: { name: t('duel.you'), scores: mine },
-    right: { name: other !== null ? nickname(other) : '…', scores: theirs },
+    right: { name: d.ghost ? t('duel.ghostName', { name }) : name, scores: theirs },
     personal: true,
     levelNote: levelNote(d.games),
     back,
-    rematch: () => launch(d.kind, d.games, back),
+    rematch: again ? () => again(back) : null,
+    intro: d.ghost ? t('duel.ghostIntro', { name }) : undefined,
     share: () => {
       const { mine: w, theirs: l, per } = tally(mine, theirs);
       return resultText(d.kind, d.games, per, w, l);
@@ -713,14 +890,16 @@ async function couch(kind: Kind, games: DuelGame[], back: () => void) {
           { class: 'card result' },
           h('div', { class: 'intro-icon' }, '📱➡️'),
           h('h2', {}, t('duel.passPhone', { name: p2 })),
-          h('p', { class: 'muted' }, t('duel.passSub')),
+          h('p', { class: 'muted' }, games.some((g) => LIVE_GAMES.includes(g.ex)) ? t('duel.passSubLive', { name: p1 }) : t('duel.passSub')),
           h('button', { class: 'btn big primary', onClick: () => resolve(true) }, t('duel.ready')),
         ),
       ),
     ),
   );
   if (!ready) return back();
-  const second = await playGames(games, seed, t('duel.turn', { name: p2 }));
+  // The second player sees the first one live in the fast games, as online.
+  const rivals = games.map((g, i) => (LIVE_GAMES.includes(g.ex) && first.scores[i] ? { name: p1, marks: first.scores[i].marks } : null));
+  const second = await playGames(games, seed, t('duel.turn', { name: p2 }), rivals);
   if (!second.complete) return back();
   store.bump('couchDuels');
   reveal({

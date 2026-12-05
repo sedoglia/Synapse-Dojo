@@ -17,10 +17,62 @@ import { BoardError, boardAvailable, humanToken, socialAvailable } from './board
 import { todayKey, shuffle } from './dom';
 
 /**
- * Games for online duels (phase 1, group A of docs/progetto-sfide.md §2.4): discrete trials where right answers count
- * more than milliseconds, so the phone does not decide the winner, and whose content all comes from the seed.
+ * Games for online duels and how each is won: groups A and B of docs/progetto-sfide.md §2.4, discrete trials where
+ * right answers count more than milliseconds, so the phone does not decide the winner, and whose content all comes
+ * from the seed. METRIC in server/duels.ts must say the same.
+ * - `trials`: right answers, then the median time of the right answers (one tap per answer);
+ * - `solve`: right answers, then fewer mistakes, then the time the whole game took (answers made of several taps,
+ *   where the time of one tap means nothing);
+ * - `lock` (Crack the code): opened, then fewer attempts, then time.
  */
-export const DUEL_GAMES = ['flanker', 'gonogo', 'clash', 'rotate', 'dots', 'math', 'span', 'crackTheCode'] as const;
+const METRIC: Record<string, Metric> = {
+  flanker: 'trials',
+  gonogo: 'trials',
+  msit: 'trials',
+  clash: 'trials',
+  switch: 'trials',
+  binding: 'trials',
+  sorting: 'trials',
+  odd: 'trials',
+  rotate: 'trials',
+  matrix: 'trials',
+  dots: 'trials',
+  math: 'trials',
+  span: 'trials',
+  digits: 'trials',
+  grid: 'trials',
+  glance: 'trials',
+  echo: 'solve',
+  memoria: 'solve',
+  towers: 'solve',
+  nonogram: 'solve',
+  tangram: 'solve',
+  game2048: 'solve',
+  resources: 'solve',
+  crackTheCode: 'lock',
+  anagrams: 'solve',
+  fluency: 'trials',
+  vault: 'trials',
+  pairs: 'trials',
+};
+export const DUEL_GAMES = Object.keys(METRIC);
+
+/**
+ * The fast games of group A where the second player sees, trial by trial, where the first one was (a live ghost):
+ * being watched helps simple, familiar tasks and hurts complex or new ones (Zajonc 1965; Bond & Titus 1983), so
+ * never in memory or logic games, whose opponent is revealed only at the end. Same list in server/duels.ts.
+ */
+export const LIVE_GAMES = ['flanker', 'gonogo', 'clash', 'dots', 'math'];
+
+/** The opponent seen live while playing: their nickname and right (1) or wrong (0) answer at each trial. */
+export interface Rival {
+  name: string;
+  marks: number[];
+}
+
+/** Group B: the words come from the player's language, so these are played only between people with the same one. */
+export const LANG_GAMES = ['anagrams', 'fluency', 'vault', 'pairs'];
+export const needsLang = (games: { ex: string }[]) => games.some((g) => LANG_GAMES.includes(g.ex));
 
 /** Never in a duel: Speed reading needs the voice, Story memory is long and verbal. */
 const EXCLUDED = ['reading', 'stories'];
@@ -35,11 +87,12 @@ const ANTICIPATION_MS = 150;
 /** Time to answer a duel, from the moment the challenger has played. */
 export const DUEL_HOURS = 24;
 
-export type Metric = 'trials' | 'lock' | 'score';
+export type Metric = 'trials' | 'solve' | 'lock' | 'score';
 
 /**
  * One player's result in one game of a duel.
  * - `trials`: `ok` right answers out of `n`, then `ms` = median time of the right answers;
+ * - `solve`: `ok` right answers out of `n` answers given, then fewer mistakes, then `ms` = time the game took;
  * - `lock` (Crack the code): `ok` = 1 if the lock opened, `n` attempts used out of `of`, then `ms` = time taken;
  * - `score` (the other games, on the couch only): `ok` = the game's score out of 100, then `ms` = time taken.
  * `marks` is every answer in order (1 right, 0 wrong), for the trial-by-trial reveal.
@@ -53,7 +106,7 @@ export interface DuelScore {
   marks: number[];
 }
 
-export const metricOf = (id: string): Metric => (id === 'crackTheCode' ? 'lock' : (DUEL_GAMES as readonly string[]).includes(id) ? 'trials' : 'score');
+export const metricOf = (id: string): Metric => METRIC[id] ?? 'score';
 
 /** The rule shown before playing: who wins. */
 export const ruleText = (id: string) => t(`duel.rule.${metricOf(id)}`);
@@ -73,6 +126,10 @@ export function duelScore(ex: Exercise, ctx: Ctx, res: ExerciseResult, ms: numbe
     const marks = Array.from({ length: a.used }, (_, i) => (a.solved && i === a.used - 1 ? 1 : 0));
     return { m, ok: a.solved ? 1 : 0, n: a.used, of: a.max, ms: Math.round(a.secs * 1000), marks };
   }
+  if (m === 'solve') {
+    const marks: number[] = ctx.trials.map((tr) => (tr.ok ? 1 : 0));
+    return { m, ok: marks.reduce((a, b) => a + b, 0), n: marks.length, ms: Math.round(ms), marks };
+  }
   const counted = ctx.trials.map((tr) => tr.ok && !(tr.rt > 0 && tr.rt < ANTICIPATION_MS));
   const marks: number[] = counted.map((ok) => (ok ? 1 : 0));
   if (m === 'trials') {
@@ -89,8 +146,10 @@ export function compareScores(a: DuelScore, b: DuelScore): number {
   // A game given up (no answers at all) loses to one played, even played badly.
   if ((a.n === 0) !== (b.n === 0)) return a.n === 0 ? -1 : 1;
   if (a.m === 'lock' && a.n !== b.n) return sign(b.n - a.n);
-  // With no right answer there is no time to compare.
-  if (a.m === 'trials' && a.ok === 0) return 0;
+  // Same right answers: fewer mistakes wins (in these games the number of answers is not fixed).
+  if (a.m === 'solve' && a.n !== b.n) return sign(b.n - a.n);
+  // With no right answer there is no time to compare (in the puzzles it would only add up the timers that ran out).
+  if ((a.m === 'trials' || a.m === 'solve') && a.ok === 0) return 0;
   // A time of 0 means no right answer was timed (only held back in Go/No-Go): it never beats a measured time.
   if (a.m === 'trials' && (a.ms === 0 || b.ms === 0)) return a.ms === b.ms ? 0 : a.ms === 0 ? -1 : 1;
   return sign(b.ms - a.ms);
@@ -159,12 +218,12 @@ const gameLine = (games: DuelGame[], per?: number[]) =>
     .join('  ');
 
 /** The invitation the challenger sends: the games and the link, nothing about the result to beat. */
-export function inviteText(kind: 'duel' | 'series', games: DuelGame[], code: string): string {
+export function inviteText(kind: DuelKind, games: DuelGame[], code: string): string {
   return `⚔️ ${APP_NAME} · ${t(`duel.kind.${kind}`)}\n${gameLine(games)}\n${t('duel.shareInvite', { h: DUEL_HOURS })}\n${duelLink(code)}`;
 }
 
 /** A finished duel: squares and the score of the series, never the raw numbers. */
-export function resultText(kind: 'duel' | 'series', games: DuelGame[], per: number[], mine: number, theirs: number): string {
+export function resultText(kind: DuelKind, games: DuelGame[], per: number[], mine: number, theirs: number): string {
   const line = mine > theirs ? t('duel.shareWon', { s: `${mine}-${theirs}` }) : mine < theirs ? t('duel.shareLost', { s: `${mine}-${theirs}` }) : t('duel.shareDraw', { s: `${mine}-${theirs}` });
   return `⚔️ ${APP_NAME} · ${t(`duel.kind.${kind}`)}\n${gameLine(games, per)}\n${line}\n${SITE_URL}`;
 }
@@ -196,9 +255,11 @@ export { boardAvailable };
 
 export type DuelStatus = 'open' | 'waiting' | 'done' | 'expired';
 
+export type DuelKind = 'duel' | 'series' | 'open';
+
 export interface DuelInfo {
   code: string;
-  kind: 'duel' | 'series';
+  kind: DuelKind;
   games: DuelGame[];
   status: DuelStatus;
   /** When the second player's time runs out (ms). */
@@ -208,6 +269,12 @@ export interface DuelInfo {
   b: number | null;
   /** This device's side, if it plays in this duel. */
   role: 'a' | 'b' | null;
+  /** The other side is a ghost: an open challenge nobody took in time, answered by someone's real earlier play. */
+  ghost?: boolean;
+  /** The language of the word games, if the duel has any: only people with that language can take it. */
+  lang?: string | null;
+  /** For the challenger: the other player had never played before opening the link («Bridge»). */
+  bNew?: boolean;
   /** Results: always one's own, the other's only once both have played. */
   results: { a?: DuelScore[]; b?: DuelScore[] };
 }
@@ -234,7 +301,7 @@ async function failure(res: Response): Promise<BoardError> {
   const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
   if (res.status === 403 && code === 'human_check') return new BoardError('human_check');
   if (res.status === 404) return new BoardError('not_found');
-  if (res.status === 429 || code === 'taken' || code === 'expired' || code === 'limit') return new BoardError('limit');
+  if (code === 'taken' || code === 'expired' || code === 'open_limit') return new BoardError(code);
   return new BoardError('server');
 }
 
@@ -260,9 +327,9 @@ function forgetGuest(res: Response) {
   }
 }
 
-function remember(code: string, role: 'a' | 'b') {
+function remember(code: string, role: 'a' | 'b', open = false) {
   if (store.data.duels.some((d) => d.code === code)) return;
-  store.data.duels = [{ code, role, seen: false, added: todayKey() }, ...store.data.duels].slice(0, 50);
+  store.data.duels = [{ code, role, seen: false, added: todayKey(), ...(open ? { open } : {}) }, ...store.data.duels].slice(0, 50);
   store.save();
 }
 
@@ -273,14 +340,54 @@ export function markSeen(code: string) {
   store.save();
 }
 
-/** The challenger starts a duel: the server draws the seed and starts the challenger's clock. */
-export async function createDuel(kind: 'duel' | 'series', games: DuelGame[]): Promise<{ code: string; seed: string }> {
-  const res = await call('POST', '', { kind, games });
+/** The language the word games of a duel are played in: the app's. */
+export const duelLang = () => store.data.settings.lang;
+
+/**
+ * The challenger starts a duel: the server draws the seed and starts the challenger's clock. For an open challenge
+ * the seed may be a ghost's, so that someone's real play on the same trials can answer it if nobody takes it.
+ */
+export async function createDuel(kind: DuelKind, games: DuelGame[]): Promise<{ code: string; seed: string }> {
+  const res = await call('POST', '', { kind, games, lang: duelLang() });
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   const r = (await res.json()) as { code: string; seed: string };
-  remember(r.code, 'a');
+  remember(r.code, 'a', kind === 'open');
   return r;
+}
+
+// ---- Open challenges ----
+
+/** Open challenges a member may start a day (the server counts the last 24 hours). */
+export const OPEN_PER_DAY = 3;
+/** Only leaderboard members take part in open challenges: they meet people they don't know. */
+export const openAvailable = () => onlineDuelsAvailable() && !!store.data.board;
+export const openLeftToday = () => Math.max(0, OPEN_PER_DAY - store.data.duels.filter((d) => d.open && d.role === 'a' && d.added === todayKey()).length);
+
+/** Games this player has played at least once, with their training level: what the board matches on (±1). */
+function playedLevels(): string {
+  const played = new Set(store.data.runs.map((r) => r.ex));
+  return onlineGames()
+    .filter((ex) => played.has(ex.id) || store.hasLevel(ex.id))
+    .map((ex) => `${ex.id}.${Math.round(store.level(ex.id, ex.levels?.start ?? 1))}`)
+    .join(',');
+}
+
+export interface OpenChallenge {
+  code: string;
+  games: DuelGame[];
+  expires: number;
+  /** The challenger's nickname code. */
+  a: number;
+}
+
+/** The challenge board: up to 3 open challenges suited to this player, oldest first. */
+export async function openBoard(): Promise<OpenChallenge[]> {
+  const games = playedLevels();
+  if (!openAvailable() || !games) return [];
+  const res = await call('GET', `/open?lang=${encodeURIComponent(duelLang())}&games=${games}`);
+  if (!res.ok) throw await failure(res);
+  return ((await res.json()) as { open: OpenChallenge[] }).open;
 }
 
 /** What a link shows before accepting: who challenges, which games, until when. */
@@ -292,19 +399,45 @@ export async function previewDuel(code: string): Promise<DuelInfo> {
 }
 
 /** The second player accepts: the seed is revealed only now, and their clock starts. */
-export async function startDuel(code: string): Promise<{ seed: string }> {
-  const res = await call('POST', `/${encodeURIComponent(code)}/start`);
+export async function startDuel(code: string): Promise<{ seed: string; rival: (number[] | null)[] }> {
+  // Someone who had never played: the challenger's link brought them here («Bridge»). Only this yes/no is sent.
+  const res = await call('POST', `/${encodeURIComponent(code)}/start`, { lang: duelLang(), fresh: store.fresh });
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   remember(code, 'b');
-  return (await res.json()) as { seed: string };
+  const body = (await res.json()) as { seed: string; rival?: unknown };
+  const rival = Array.isArray(body.rival) ? body.rival.map((m) => (Array.isArray(m) && m.every((x) => x === 0 || x === 1) ? (m as number[]) : null)) : [];
+  return { seed: body.seed, rival };
 }
 
 /** Sends this player's results (once). Returns the duel as it now stands. */
 export async function finishDuel(code: string, results: DuelScore[]): Promise<DuelInfo> {
   const res = await call('POST', `/${encodeURIComponent(code)}/finish`, { results });
   if (!res.ok) throw await failure(res);
-  return (await res.json()) as DuelInfo;
+  const info = (await res.json()) as DuelInfo;
+  noteDuels([info]);
+  return info;
+}
+
+/**
+ * Counts finished duels once each for the social achievements: a first duel, the same person met again (a rematch
+ * accepted), three different people, and someone who started playing thanks to one's link. Never the wins.
+ */
+function noteDuels(list: DuelInfo[]) {
+  let changed = false;
+  for (const info of list) {
+    const entry = store.data.duels.find((d) => d.code === info.code);
+    if (!entry || entry.counted || info.status !== 'done') continue;
+    entry.counted = changed = true;
+    store.data.counters.duels = (store.data.counters.duels ?? 0) + 1;
+    const rival = entry.role === 'a' ? info.b : info.a;
+    if (!info.ghost && rival !== null) {
+      if (store.data.duelRivals.includes(rival)) store.data.counters.duelRematches = (store.data.counters.duelRematches ?? 0) + 1;
+      else store.data.duelRivals = [...store.data.duelRivals, rival].slice(-50);
+    }
+    if (entry.role === 'a' && info.bNew) store.data.counters.duelBridges = (store.data.counters.duelBridges ?? 0) + 1;
+  }
+  if (changed) store.save();
 }
 
 /** This device's duels, as the server has them; duels the server has deleted are forgotten here too. */
@@ -315,6 +448,7 @@ export async function myDuels(): Promise<DuelInfo[]> {
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   const list = ((await res.json()) as { duels: DuelInfo[] }).duels;
+  noteDuels(list);
   const known = new Set(list.map((d) => d.code));
   const before = store.data.duels.length;
   store.data.duels = store.data.duels.filter((d) => known.has(d.code));

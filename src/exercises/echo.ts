@@ -284,9 +284,12 @@ export const echo: Exercise = {
       checkScore = ((n - 1 + acc) / 3) * 100;
       const before = level;
       // ≥ 0.8 (e.g. 90% hits with 10% false alarms) moves up, < 0.5 moves down.
-      if (ctx.quick) level = acc >= 0.8 ? 5 : acc < 0.5 ? 1 : 3;
-      else if (acc >= 0.8) level = Math.min(MAX_LEVEL, level + 1);
-      else if (acc < 0.5) level = Math.max(1, level - 1);
+      // In a duel the level never moves, so both players get the same series whatever their answers.
+      if (!ctx.duel) {
+        if (ctx.quick) level = acc >= 0.8 ? 5 : acc < 0.5 ? 1 : 3;
+        else if (acc >= 0.8) level = Math.min(MAX_LEVEL, level + 1);
+        else if (acc < 0.5) level = Math.max(1, level - 1);
+      }
       if (acc >= 0.8) sfx.fanfare();
 
       // Every series ends with its own summary, so the boundary between series is unmistakable.

@@ -7850,10 +7850,33 @@ html {
 .duel-hero .menu-card {
   text-align: start;
 }
-.duel-list {
+.duel-list,
+.duel-board {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+.duel-board[hidden] {
+  display: none;
+}
+.duel-board h3,
+.duel-board p {
+  margin: 0;
+}
+.duel-ghost-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2, rgba(127, 127, 127, 0.12));
+  font-size: 0.92rem;
+}
+/* The live ghost of a duel's fast games: where the first player was at this same trial. Quiet, under the bar. */
+.rival-line {
+  margin: -6px 0 10px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 .duel-list .menu-icon {
   font-size: 1.1rem;

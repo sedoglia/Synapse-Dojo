@@ -213,7 +213,13 @@ export const sorting: Exercise = {
      */
     const announced = () => ctx.mode !== 'train' || st.int < SILENT_FROM;
 
-    let activeRule: Dimension = pick(['color', 'shape', 'count']);
+    // The rules to come are drawn at the start: when a rule changes depends on the answers, and drawing it then would
+    // shift every card drawn after it, so the two players of a duel would no longer get the same cards.
+    const DIMENSIONS: Dimension[] = ['color', 'shape', 'count'];
+    const rules: Dimension[] = [pick(DIMENSIONS)];
+    for (let k = 1; k < trials; k++) rules.push(pick(DIMENSIONS.filter((r) => r !== rules[k - 1])));
+    let ruleIdx = 0;
+    let activeRule: Dimension = rules[0];
     let consecutiveCorrect = 0;
     let correct = 0;
     let completedCategories = 0;
@@ -332,8 +338,7 @@ export const sorting: Exercise = {
           await ctx.wait(850);
 
           // === SHIFT TO NEW SECRET RULE ===
-          const remaining = (['color', 'shape', 'count'] as Dimension[]).filter((r) => r !== activeRule);
-          activeRule = pick(remaining);
+          activeRule = rules[++ruleIdx] ?? pick(DIMENSIONS.filter((r) => r !== activeRule));
           consecutiveCorrect = 0;
           ruleDiscovered = false;
           firstTrialInRule = true;

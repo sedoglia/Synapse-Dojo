@@ -104,6 +104,8 @@ export const pairs: Exercise = {
       const res = await round(ctx, n, r, rounds);
       scores.push(((level - 1 + res.acc) / MAX_LEVEL) * 100);
       last = { ok: res.ok, n };
+      // Never in a duel: a fixed level keeps both players' rounds identical.
+      if (ctx.duel) continue;
       if (res.acc >= 0.8) level = Math.min(MAX_LEVEL, level + 1);
       else if (res.acc < 0.5) level = Math.max(1, level - 1);
     }

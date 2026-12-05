@@ -99,6 +99,8 @@ export interface SaveData {
   duels: DuelEntry[];
   /** Games that already earned duel XP today: like training, a duel's XP counts once per game a day. */
   duelXp: { date: string; ids: string[] } | null;
+  /** Nicknames (name codes) of the real people this device has finished a duel with, for the social achievements. */
+  duelRivals: number[];
 }
 
 export interface DuelGuest {
@@ -115,6 +117,10 @@ export interface DuelEntry {
   seen: boolean;
   /** Local date the duel was added, to forget it once the server has deleted it. */
   added: string;
+  /** An open challenge from the board (counted against the few a day). */
+  open?: boolean;
+  /** Already counted for the social achievements, once the duel was over. */
+  counted?: boolean;
 }
 
 export interface DailyRecord {
@@ -153,6 +159,7 @@ function defaults(): SaveData {
     duelGuest: null,
     duels: [],
     duelXp: null,
+    duelRivals: [],
   };
 }
 
@@ -272,6 +279,7 @@ function withDefaults(old: Partial<SaveData>): SaveData {
     duelGuest: cleanDuelGuest(saved.duelGuest),
     duels: cleanDuels(saved.duels),
     duelXp: cleanDuelXp(saved.duelXp),
+    duelRivals: Array.isArray(saved.duelRivals) ? saved.duelRivals.filter((n: unknown) => Number.isInteger(n)).slice(0, 50) : [],
   };
 }
 
@@ -302,7 +310,14 @@ function cleanDuels(saved: unknown): DuelEntry[] {
         /^\d{4}-\d{2}-\d{2}$/.test(d.added),
     )
     .slice(0, 50)
-    .map(({ code, role, seen, added }) => ({ code, role, seen, added }));
+    .map(({ code, role, seen, added, open, counted }) => ({
+      code,
+      role,
+      seen,
+      added,
+      ...(open === true ? { open } : {}),
+      ...(counted === true ? { counted } : {}),
+    }));
 }
 
 function cleanDuelXp(saved: unknown): SaveData['duelXp'] {
