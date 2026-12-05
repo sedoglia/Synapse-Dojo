@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.30.1] - 2026-12-05
+
+### Fixed
+
+- **Duel links opened the home page on the published site** (`functions/d/[code].ts`): Cloudflare Pages does not fill placeholders in the query string of a `_redirects` rule, so `/d/<code>` led to `?duel=:code`. A Pages Function now normalizes the code and redirects to `/?duel=<code>`, or to the home page when the code is not valid (bf0dc70).
+
 ## [0.30.0] - 2026-12-05
 
 ### Added
