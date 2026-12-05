@@ -276,7 +276,7 @@ function gamePage(lang, ex) {
           ${h1 !== name ? `<p class="seo-alias muted">${ex.icon} ${esc(name)} · Synapse Dojo</p>` : ''}
           <p class="seo-meta"><span class="chip domain-${ex.domain}">${esc(t(lang, `domain.${ex.domain}`))}</span> <span class="muted small">⏱️ ${minutes(lang, ex.minutes)}</span></p>
           <p class="seo-lead">${esc(desc)}</p>
-          <a class="btn primary big seo-play" href="${playHref(lang, ex)}">▶ ${esc(t(lang, 'seo.play'))}</a>
+          <a class="btn primary big seo-play" rel="nofollow" href="${playHref(lang, ex)}">▶ ${esc(t(lang, 'seo.play'))}</a>
           <section class="how-box">
             <h2>📋 ${esc(t(lang, 'intro.how'))}</h2>
             <ol class="how-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
@@ -344,7 +344,7 @@ function hubPage(lang) {
           <div class="intro-icon" aria-hidden="true">🧠</div>
           <h1>${esc(t(lang, 'seo.hubTitle'))}</h1>
           <p class="seo-lead">${esc(t(lang, 'seo.hubLead'))}</p>
-          <a class="btn primary big seo-play" href="/?lang=${lang}">🚀 ${esc(t(lang, 'guide.ctaBtn'))}</a>
+          <a class="btn primary big seo-play" rel="nofollow" href="/?lang=${lang}">🚀 ${esc(t(lang, 'guide.ctaBtn'))}</a>
           <a class="btn" href="${dailyPath(lang)}">🔓 ${esc(t(lang, 'daily.pageTitle'))}</a>
           <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang, 'indice-giochi')}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
         </header>
@@ -391,7 +391,7 @@ function dailyPage(lang) {
           <h1>${esc(title)}</h1>
           <p class="daily-squares" aria-hidden="true">🟥🟥🟩⬜⬜</p>
           <p class="seo-lead">${esc(lead)}</p>
-          <a class="btn primary big seo-play" href="/?daily=1&amp;lang=${lang}">▶ ${esc(t(lang, 'daily.play'))}</a>
+          <a class="btn primary big seo-play" rel="nofollow" href="/?daily=1&amp;lang=${lang}">▶ ${esc(t(lang, 'daily.play'))}</a>
           <section class="how-box">
             <h2>📋 ${esc(t(lang, 'intro.how'))}</h2>
             <ol class="how-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>

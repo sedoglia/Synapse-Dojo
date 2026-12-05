@@ -2,7 +2,7 @@
 import { isMinor } from './ageSignal';
 import './style.css';
 import { store } from './storage';
-import { APP_NAME } from './config';
+import { APP_NAME, SITE_URL } from './config';
 import { deviceLang, isLang, loadLang, startLang } from './i18n';
 import { byId, type Exercise } from './exercises';
 import { playPractice } from './screens/play';
@@ -14,6 +14,7 @@ import { clearInvite, leaveBoard, resumeBoardSync, takeInviteFromUrl } from './b
 import { watchForUpdates } from './update';
 import { showTransferImportDialog } from './transfer';
 import { startBackNavigation } from './nav';
+import { dailyPath, gamePath } from './seoPages';
 
 function takeTransferFromUrl(): string | null {
   const url = new URL(location.href);
@@ -36,7 +37,20 @@ function takePlayFromUrl(): { ex: Exercise | null; daily: boolean; lang: string 
   if (id === null && !daily && lang === null) return { ex: null, daily: false, lang: null };
   for (const k of ['play', 'daily', 'lang']) url.searchParams.delete(k);
   history.replaceState(history.state, '', url.toString());
-  return { ex: (id && byId(id)) || null, daily, lang };
+  const ex = (id && byId(id)) || null;
+  pointCanonicalAt(ex, daily, lang);
+  return { ex, daily, lang };
+}
+
+/**
+ * Search engines that render the app at `?play=<id>` or `?daily` see a game, not the home page, and may ignore the
+ * home's canonical: point it at the standalone page of that game (or of the daily challenge) in the link's language.
+ */
+function pointCanonicalAt(ex: Exercise | null, daily: boolean, lang: string | null): void {
+  const l = isLang(lang) ? lang : 'en';
+  const path = ex ? gamePath(l, ex.id) : daily ? dailyPath(l) : null;
+  const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (path && link) link.href = `${SITE_URL}${path}`;
 }
 
 document.title = APP_NAME;
