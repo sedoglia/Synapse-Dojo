@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.30.2] - 2026-12-05
+
+### Fixed
+
+- **Some duel results were refused and lost** (`server/duels.ts`, `src/duel.ts`, `src/screens/duels.ts`): in Go/No-Go a correctly withheld tap has no reaction time, so a player whose only right answers were withheld sent right answers with a time of 0, which the server took for an impossibly fast reaction and refused. A time of 0 is now accepted, never beats a measured time on equal right answers and is not shown as "0 ms"; a game given up no longer shows how many right answers were missing (92619f2).
+
 ## [0.30.1] - 2026-12-05
 
 ### Fixed
