@@ -91,6 +91,8 @@ export function compareScores(a: DuelScore, b: DuelScore): number {
   if (a.m === 'lock' && a.n !== b.n) return sign(b.n - a.n);
   // With no right answer there is no time to compare.
   if (a.m === 'trials' && a.ok === 0) return 0;
+  // A time of 0 means no right answer was timed (only held back in Go/No-Go): it never beats a measured time.
+  if (a.m === 'trials' && (a.ms === 0 || b.ms === 0)) return a.ms === b.ms ? 0 : a.ms === 0 ? -1 : 1;
   return sign(b.ms - a.ms);
 }
 

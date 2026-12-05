@@ -65,7 +65,7 @@ function scoreText(s: DuelScore): string {
   if (s.n === 0 && !s.ok) return t('duel.gaveUp'); // a game given up: no answers at all
   if (s.m === 'lock') return `${s.ok ? '🔓' : '🔒'} ${s.n}/${s.of ?? s.n} · ${clock(s.ms / 1000)}`;
   if (s.m === 'score') return `${s.ok}/100 · ${clock(s.ms / 1000)}`;
-  return s.ok ? `${s.ok}/${s.n} · ${s.ms} ms` : `0/${s.n}`;
+  return s.ok && s.ms ? `${s.ok}/${s.n} · ${s.ms} ms` : `${s.ok}/${s.n}`;
 }
 
 function errorLine(): HTMLElement {
