@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.30.1] - 2026-12-05
+
+### Corretto
+
+- **I link dei duelli aprivano la home sul sito pubblicato** (`functions/d/[code].ts`): Cloudflare Pages non riempie i segnaposto nella query string di una regola di `_redirects`, quindi `/d/<codice>` portava a `?duel=:code`. Ora una Pages Function normalizza il codice e reindirizza a `/?duel=<codice>`, o alla home se il codice non è valido (bf0dc70).
+
 ## [0.30.0] - 2026-12-05
 
 ### Aggiunto
