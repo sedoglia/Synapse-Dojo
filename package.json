@@ -1,7 +1,7 @@
 {
   "name": "synapse-dojo",
   "private": true,
-  "version": "0.30.2",
+  "version": "0.31.0",
   "type": "module",
   "license": "PolyForm-Noncommercial-1.0.0",
   "engines": {
