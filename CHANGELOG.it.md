@@ -6,6 +6,23 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [Non rilasciato]
+
+### Aggiunto
+
+- **Sfida aperta e bacheca delle sfide** (`functions/api/duels/open.ts`, `functions/api/duels/index.ts`, `server/duels.ts`, `src/screens/duels.ts`, `migrations/0009_open_duels.sql`): chi è iscritto alla classifica può lanciare fino a 3 sfide aperte al giorno su un gioco a scelta (o «sorprendimi»), giocate subito al proprio livello di allenamento. La scheda «Sfide» mostra una bacheca con fino a 3 sfide adatte al giocatore (un gioco già giocato, livello entro ±1, stessa lingua per i giochi di parole, mai prove già giocate), ognuna con la sua scadenza; il primo che accetta la prende.
+- **Fantasmi reali** (`server/duels.ts`): il primo gioco di ogni duello online è conservato per 30 giorni come fantasma anonimo (senza identificativo del giocatore, solo un suo hash con chiave). Una nuova sfida aperta riusa, quando c'è, il seme di un fantasma, e se nessuno la accetta entro 24 ore lo sfidante trova quel fantasma, sempre dichiarato come tale. Mai bot spacciati per persone.
+- **Tutti i giochi dei gruppi A e B online** (`src/duel.ts`, `server/duels.ts`): 28 giochi per duelli, serie e sfide aperte, compresi i 4 giochi di parole (Anagrammi, Sprint di Parole, Cassaforte di parole, Coppie), giocati solo tra chi ha la stessa lingua. Nei rompicapi e nei giochi a più tocchi vince chi fa più risposte giuste, poi chi sbaglia meno, poi chi impiega meno tempo per l'intera partita.
+- **Anteprima del link nelle app di messaggi** (`functions/d/[code].ts`, `scripts/build-seo-pages.mjs`): `/d/<codice>` descrive il duello («Volpe Curiosa 12 ti sfida a Flanker») nella lingua di chi sfida, senza alcun risultato, poi apre il gioco.
+
+### Corretto
+
+- **Prove identiche nei duelli** (`src/exercises/`): durante un duello Eco, Memoria di carte e Coppie non cambiano più livello tra un blocco e l'altro, Torri, Nonogram, Tangram e Anagrammi ignorano i rompicapi visti di recente sul dispositivo, Ordinamento di Carte estrae le regole all'inizio e rimescolare le lettere di un anagramma non attinge più al seme: così i due giocatori hanno sempre le stesse prove.
+
+### Modificato
+
+- **Privacy, guida e documentazione**: una nuova sezione «Sfide aperte e fantasmi» nell'informativa (25 lingue e pagina statica), una voce della guida, e i §2.11 e §6.7 delle basi scientifiche.
+
 ## [0.30.2] - 2026-12-05
 
 ### Corretto

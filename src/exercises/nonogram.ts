@@ -54,7 +54,8 @@ export const nonogram: Exercise = {
       // Pick a puzzle matching current level, prioritizing unplayed puzzles across recent sessions
       const currentLevel = ctx.practice ? 1 : st.int;
       const pool = NONOGRAM_PUZZLES.filter((p) => p.level === currentLevel);
-      const recentIds = new Set(getRecentPuzzleIds());
+      // A duel ignores this device's recent puzzles: both players must get the same ones.
+      const recentIds = new Set(ctx.duel ? [] : getRecentPuzzleIds());
       let candidates = pool.filter((p) => !usedPuzzleIds.has(p.id) && !recentIds.has(p.id));
       if (!candidates.length) {
         // If all puzzles of this level were recently played, recycle within session constraint

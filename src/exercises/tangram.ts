@@ -136,7 +136,8 @@ export const tangram: Exercise = {
       // Select puzzle matching current staircase level with recency avoidance
       const currentLevel = ctx.practice ? 1 : st.int;
       const pool = TANGRAM_PUZZLES.filter((p) => p.level === currentLevel);
-      const recentList = getRecentPuzzleIds();
+      // A duel ignores this device's recent puzzles: both players must get the same ones.
+      const recentList = ctx.duel ? [] : getRecentPuzzleIds();
       const recentIds = new Set(recentList);
       let candidates = pool.filter((p) => !usedPuzzleIds.has(p.id) && !recentIds.has(p.id));
       if (!candidates.length) {

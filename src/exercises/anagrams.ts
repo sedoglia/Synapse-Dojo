@@ -1,4 +1,4 @@
-import { h, shuffle, flash, pick } from '../dom';
+import { h, shuffle, flash, pick, secureRandom } from '../dom';
 import { sfx } from '../audio';
 import { t, num, words, anagramWords, graphemes, wordNear, upper, meta } from '../i18n';
 import { getRecentHistory, saveRecentHistory } from '../storage';
@@ -8,6 +8,19 @@ import type { Exercise } from './types';
 
 const MAX_LEVEL = 5;
 const RECENT_KEY = 'synapse_anagrams_recent_words';
+
+/**
+ * Shuffling the letters again on request does not draw from the game's seed: how often a player asks for it must
+ * not change the words that come next (a duel's two players get the same words).
+ */
+function looseShuffle<T>(items: T[]): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(secureRandom() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 const MAX_RECENT_MEMORY = 40;
 
 /**
@@ -67,7 +80,8 @@ export const anagrams: Exercise = {
     for (let i = 0; i < trials; i++) {
       ctx.progress(i / trials, `${i + 1}/${trials}`);
       const targetLen = lenFor(st.level);
-      const recentWords = new Set(getRecentHistory(RECENT_KEY));
+      // A duel ignores this device's recent words: both players must get the same ones.
+      const recentWords = new Set(ctx.duel ? [] : getRecentHistory(RECENT_KEY));
 
       // Find words matching desired length, prioritizing unplayed words across recent sessions
       const dist = (w: string) => Math.abs(graphemes(w).length - targetLen);
@@ -174,8 +188,8 @@ export const anagrams: Exercise = {
           selectedIndices.length = 0;
           sfx.whoosh();
           const before = scrambled.join('');
-          let next = scramble(targetWord, solutions, graphemes, shuffle, lang);
-          for (let tries = 0; next.join('') === before && tries < 8; tries++) next = scramble(targetWord, solutions, graphemes, shuffle, lang);
+          let next = scramble(targetWord, solutions, graphemes, looseShuffle, lang);
+          for (let tries = 0; next.join('') === before && tries < 8; tries++) next = scramble(targetWord, solutions, graphemes, looseShuffle, lang);
           scrambled.splice(0, scrambled.length, ...next);
           flash(tileContainer, 'pop', 200);
           render();

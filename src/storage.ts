@@ -115,6 +115,8 @@ export interface DuelEntry {
   seen: boolean;
   /** Local date the duel was added, to forget it once the server has deleted it. */
   added: string;
+  /** An open challenge from the board (counted against the few a day). */
+  open?: boolean;
 }
 
 export interface DailyRecord {
@@ -302,7 +304,7 @@ function cleanDuels(saved: unknown): DuelEntry[] {
         /^\d{4}-\d{2}-\d{2}$/.test(d.added),
     )
     .slice(0, 50)
-    .map(({ code, role, seen, added }) => ({ code, role, seen, added }));
+    .map(({ code, role, seen, added, open }) => ({ code, role, seen, added, ...(open === true ? { open } : {}) }));
 }
 
 function cleanDuelXp(saved: unknown): SaveData['duelXp'] {

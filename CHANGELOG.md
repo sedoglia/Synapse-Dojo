@@ -6,6 +6,23 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [Unreleased]
+
+### Added
+
+- **Open challenge and challenge board** (`functions/api/duels/open.ts`, `functions/api/duels/index.ts`, `server/duels.ts`, `src/screens/duels.ts`, `migrations/0009_open_duels.sql`): leaderboard members can post up to 3 open challenges a day on a game of their choice (or "surprise me"), played at once at their training level. The "Challenges" tab shows a board with up to 3 challenges suited to the player (a game they have played, level within ±1, same language for word games, never trials already played), each with its deadline; the first to accept takes it.
+- **Real ghosts** (`server/duels.ts`): the first game of every online duel is kept for 30 days as an anonymous ghost (no player id, only a keyed hash of it). A new open challenge reuses a ghost's seed when there is one, and if nobody accepts within 24 hours the challenger meets that ghost, always declared as such. Never bots passed off as people.
+- **Every game of groups A and B online** (`src/duel.ts`, `server/duels.ts`): 28 games for duels, series and open challenges, including the 4 word games (anagrams, word sprint, word vault, pairs), played only between people with the same language. Puzzles and multi-tap games are won on right answers, then fewer mistakes, then the time of the whole game.
+- **Link preview in chat apps** (`functions/d/[code].ts`, `scripts/build-seo-pages.mjs`): `/d/<code>` describes the duel ("Curious Fox 12 challenges you to Flanker") in the challenger's language, with no result, then opens the game.
+
+### Fixed
+
+- **Identical trials in duels** (`src/exercises/`): in a duel, Echo, Card memory and Pairs no longer change level between blocks, Towers, Nonogram, Tangram and Anagrams ignore the puzzles recently seen on the device, card sorting draws its rules at the start and reshuffling the letters of an anagram no longer draws from the seed, so both players always get the same trials.
+
+### Changed
+
+- **Privacy, guide and documentation**: a new "Open challenges and ghosts" section in the privacy notice (25 languages and the static page), a guide entry, and §2.11 and §6.7 of the scientific foundations.
+
 ## [0.30.2] - 2026-12-05
 
 ### Fixed

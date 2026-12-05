@@ -424,9 +424,10 @@ export const memoria: Exercise = {
 
       // Adaptive step between rounds: up when the board was cleared within 1.25× the turns of a perfect memory,
       // down beyond ~1.8×, so most boards end in the 55–80% efficiency band where effort is needed but success is likely.
-      if (res.acc >= LEVEL_UP) {
+      // Never in a duel: a fixed level keeps both players' boards identical.
+      if (!ctx.duel && res.acc >= LEVEL_UP) {
         level = Math.min(MAX_LEVEL, level + 1);
-      } else if (res.acc < LEVEL_DOWN) {
+      } else if (!ctx.duel && res.acc < LEVEL_DOWN) {
         level = Math.max(1, level - 1);
       }
     }
