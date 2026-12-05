@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.30.2] - 2026-12-05
+
+### Corretto
+
+- **Alcuni risultati dei duelli venivano rifiutati e persi** (`server/duels.ts`, `src/duel.ts`, `src/screens/duels.ts`): in Go/No-Go un tocco trattenuto correttamente non ha tempo di reazione, quindi chi azzeccava solo quelle prove inviava risposte giuste con tempo 0, che il server scambiava per una reazione impossibile e rifiutava. Ora il tempo 0 è accettato, a parità di risposte giuste non batte mai un tempo misurato e non si mostra come «0 ms»; un gioco abbandonato non mostra più quante risposte giuste mancavano (92619f2).
+
 ## [0.30.1] - 2026-12-05
 
 ### Corretto
