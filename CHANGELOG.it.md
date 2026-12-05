@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.29.3] - 2026-12-05
+
+### Corretto
+
+- **I motori di ricerca indicizzavano i link «Gioca» invece delle pagine dei giochi** (`src/main.ts`, `scripts/build-seo-pages.mjs`): Google elencava indirizzi come `/?play=anagrams&lang=en` come pagine a sé, perché mostrano un gioco e non la home di cui avevano la canonica. Quando l'app si apre da `?play=<id>` o `?daily`, la canonica punta ora alla pagina di quel gioco (o della sfida del giorno) nella lingua del link, e i pulsanti «Gioca» delle pagine dei giochi, dell'indice e della sfida hanno `rel="nofollow"` (3d604e6).
+
 ## [0.29.2] - 2026-11-29
 
 ### Corretto
