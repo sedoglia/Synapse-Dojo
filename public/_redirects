@@ -1,2 +1,0 @@
-# Cloudflare Pages redirects. A duel link (synapsedojo.com/d/K7P2QX8M) opens the game on that duel (src/duel.ts).
-/d/:code /?duel=:code 302
