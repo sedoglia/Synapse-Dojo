@@ -8,9 +8,7 @@
 // promotion is multiplied. Outcomes (expired, ghost, team matches closed at the deadline) are counted when the
 // nightly cleanup deletes a duel, a week after it ended: the last days' «expired» are still to come.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const where = args.includes('--local') ? '--local' : '--remote';
@@ -19,14 +17,14 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 const to = dayOf(Date.now());
 const from = dayOf(Date.now() - (days - 1) * 86_400_000);
 
+// --command, not --file: on the remote database --file runs as an import and returns no rows. Wrangler is run by
+// node itself, with no shell, so the query reaches it as one argument on every system.
+const WRANGLER = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url));
 function sql(command) {
-  const file = join(mkdtempSync(join(tmpdir(), 'duel-stats-')), 'q.sql');
-  writeFileSync(file, command);
-  const out = execFileSync('npx', ['wrangler', 'd1', 'execute', 'synapse-board', where, '--json', '--file', file], {
+  const out = execFileSync(process.execPath, [WRANGLER, 'd1', 'execute', 'synapse-board', where, '--json', '--command', command], {
     encoding: 'utf8',
-    shell: process.platform === 'win32',
   });
-  return JSON.parse(out)[0].results;
+  return JSON.parse(out.slice(out.search(/^\[/m)))[0].results;
 }
 
 const rows = sql(`SELECT day, kind, metric, n FROM duel_stats WHERE day BETWEEN '${from}' AND '${to}' ORDER BY day`);
