@@ -23,6 +23,7 @@ Gioco gratuito di allenamento cognitivo e coordinazione bilaterale (source-avail
 - **📏 Misura il Neuro Score**: prova quotidiana che tocca tutte le **9 aree cognitive e motorie** (selezionando ogni giorno a rotazione un esercizio per area) e calcola un **Neuro Score** da 0 a 1000 per seguire il proprio andamento in questi esercizi. Va letto come tendenza su più settimane: non è ancora validato su giocatori reali, non è un test clinico e non è confrontabile con norme cliniche.
 - **🥋 Palestra Libera**: catalogo completo di **40 esercizi** suddivisi in **9 aree cognitive e motorie**. Ogni esercizio, Lettura veloce compresa, dispone di un **motore adattivo continuo** che calibra la difficoltà in tempo reale per restare vicino alla tua soglia, né troppo facile né troppo difficile, salvando il livello raggiunto tra una sessione e l'altra.
 - **🏆 Classifica Settimanale e Gruppi di Amici** (facoltativa, disattivata di default): ogni settimana confronta la **costanza** (10 punti per giorno di allenamento più 1 per esercizio, fino a 12 al giorno), il **miglioramento** rispetto al proprio punto di partenza e il **livello migliore** per esercizio, con fasce d'età facoltative e una classifica separata per chi usa il ritmo rilassato. Si azzera ogni lunedì, mostra la top 3 e i giocatori vicini a te, e si può giocare tra tutti o in **gruppi privati** a cui si entra con un link o un codice. Si usa con un nickname casuale e si esce in qualsiasi momento cancellando tutti i dati. Nell'app per Android non viene offerta a chi ha meno di 18 anni quando Google Play ne comunica l'età (obbligatorio in alcuni luoghi, come California e Brasile dal 2027).
+- **⚔️ Sfide e duelli** (facoltativi): sfida un amico su un gioco o su una serie di tre (al meglio di tre) con un link: giochi per primo, l'altro ha 24 ore e non deve iscriversi. Entrambi giocano le stesse prove (generate da un seme comune) al livello scelto dallo sfidante, e i risultati si svelano prova per prova solo quando hanno giocato tutti e due. Chi vince e chi perde ricevono gli stessi XP, il livello di allenamento non cambia e non esiste una classifica delle vittorie. La **Sfida sul divano** si gioca con un solo telefono, anche offline, con quasi tutti i giochi. Nell'app Android i duelli online non sono offerti a chi ha meno di 18 anni (il divano resta).
 - **🔓 Sfida del giorno**: un lucchetto di Crack the code al giorno, uguale per tutti (generato dalla data), più facile il lunedì e più difficile il sabato. Il risultato si salva una volta al giorno e si condivide come una riga di quadratini (🟥 sbagliato, 🟩 giusto) con il tempo e un link, senza nulla sul giocatore. Ha una propria pagina pubblica, [`/it/daily`](https://synapsedojo.com/it/daily).
 
 ### Le 9 Aree e i 40 Esercizi
@@ -48,6 +49,7 @@ Gioco gratuito di allenamento cognitivo e coordinazione bilaterale (source-avail
 - **Istruzioni Chiare, Esempi e Prova Guidata**: ogni esercizio ha un riquadro «Come si gioca» con 3–4 passi numerati (cosa appare, cosa fare, cosa è un errore, come cambia la difficoltà) in tutte le 25 lingue, una spiegazione illustrata e una prova pratica preliminare per familiarizzare con i comandi senza impattare record o livelli.
 - **Ricompense che Motivano, con Limiti Chiari**: XP, livelli, oltre 50 traguardi e combo, più un **moltiplicatore di serie** (+10% di XP per ogni giorno consecutivo, fino a +50%, con un giorno di riposo settimanale), un **bonus di bentornato** per il primo esercizio del giorno, la **Sinapsi d'oro** (bonus a sorpresa di 15–50 XP circa una volta su cinque) e il segnale «a X punti dal record». Gli XP non hanno valore economico, non c'è nulla da acquistare, nessuna pubblicità né notifica, e interrompere la serie non toglie nulla di quanto guadagnato. Non serve allenarsi ogni giorno: due o tre sessioni a settimana bastano. Le ricompense premiano l'impegno, mai il talento (razionale in [`docs/basi-scientifiche.md`](docs/basi-scientifiche.md)).
 - **Privacy Radicale & Zero Cookie**: nessun account, nessuna password, nessun cookie e nessuno strumento di profilazione; le visite sono contate in forma aggregata e anonima con Cloudflare Web Analytics, senza cookie. Tutti i progressi risiedono nel `localStorage` del browser. Puoi esportare e importare backup completi in formato JSON (salvando tutti i giochi, livelli, badge, nickname e gruppi di amici) oppure migrare su un altro dispositivo tramite un codice temporaneo cloud a 8 caratteri (valido per 24 ore, eliminato automaticamente subito dopo l'importazione o dalla pulizia notturna per garantire la massima riservatezza). Unica eccezione la **classifica settimanale facoltativa**: chi aderisce invia solo un riepilogo della settimana con un nickname casuale, e solo in quel momento viene caricato il controllo anti-robot Cloudflare Turnstile. Se non lo si disattiva nelle Impostazioni, al massimo una volta ogni 7 giorni il gioco invia solo la data per un **conteggio anonimo delle persone che si sono allenate negli ultimi 7 giorni**, mostrato nella schermata iniziale (nessun identificativo; per limitare gli abusi resta per 2 settimane un'impronta cifrata della rete legata al giorno). Il conteggio delle visite usa Cloudflare Web Analytics, senza cookie.
+- **Duelli tra Amici, non una Classifica**: sempre tra due persone, risultato dell'altro nascosto finché non avete giocato entrambi, stessi XP a chi vince e a chi perde, il tempo conta solo a parità di risposte giuste, nessuna notifica e nessuna quasi-vittoria costruita (motivazioni in [docs/basi-scientifiche.md](docs/basi-scientifiche.md), §2.11).
 - **Classifica Progettata per Non Scoraggiare**: premia impegno e miglioramento invece del talento, mostra a chi è nella metà bassa quanti punti mancano per salire invece della posizione, non penalizza chi torna dopo una pausa e non compare mai durante gli esercizi (razionale scientifico in [docs/basi-scientifiche.md](docs/basi-scientifiche.md), §2.6).
 - **Condivisione Facoltativa dei Traguardi**: un'immagine disegnata sul dispositivo per condividere i giorni di allenamento della settimana e i badge di costanza ed esplorazione. Non contiene nome, punteggi o età e il Neuro Score resta privato (razionale in [docs/basi-scientifiche.md](docs/basi-scientifiche.md), §2.7).
 - **Multilingua Nativo (25 Lingue)**: localizzato in inglese, italiano, spagnolo, francese, tedesco, portoghese, russo, cinese (semplificato e tradizionale), giapponese, arabo, urdu e persiano (con layout RTL), hindi, bengalese, indonesiano, turco, vietnamita, coreano, thai, polacco, ucraino, marathi, telugu e tamil. I giochi di parole usano le lettere di ogni lingua (sillabe e consonanti iniziali hangul in coreano, gruppi di grafemi nelle scritture indiane e in thai, la i con e senza punto del turco). I file linguistici sono separati e caricati dinamicamente on-demand.
@@ -70,21 +72,23 @@ Il progetto è costruito con **TypeScript** e **Vite**, senza l'impiego di frame
 synapse-dojo/
 ├── public/                 manifest PWA, icone SVG e PNG, font Nunito (OFL), robots.txt, sitemap.xml, _headers, service worker, .well-known/assetlinks.json
 ├── android/                twa-manifest.json: configurazione Bubblewrap dell'app Android
-├── functions/api/          API della classifica e trasferimento (Cloudflare Pages Functions): join, submit, board, me, groups, transfer
+├── functions/api/          API di classifica, duelli e trasferimento (Cloudflare Pages Functions): join, submit, board, me, groups, duels, transfer
 ├── server/board.ts         codice condiviso dalle API: autenticazione, validazione, settimane ISO, punti, gruppi
-├── migrations/             schema del database D1 della classifica (applicato in automatico dal deploy)
-├── cleanup/                Worker con cron che applica ogni notte le regole di conservazione della classifica
+├── server/duels.ts         codice delle API dei duelli: codici, ospiti, controllo dei risultati, scadenze, cosa vede ogni giocatore
+├── migrations/             schema del database D1 di classifica e duelli (applicato in automatico dal deploy)
+├── cleanup/                Worker con cron che applica ogni notte le regole di conservazione di classifica e duelli
 ├── scripts/                build e deploy (deploy-web.mjs), verifica dizionari (check-anagrams.mjs), coerenza i18n (verify-i18n.mjs) e icone PNG (make-icons.mjs)
 ├── src/
 │   ├── exercises/          i 40 esercizi (uno per file), index.ts (catalogo e batteria), types.ts e dataset dei puzzle
-│   ├── screens/            schermate dell'app: home, onboarding, training, play, progress, settings, board, boardJoin, groups, guide, privacy, license
+│   ├── screens/            schermate dell'app: home, onboarding, training, play, progress, settings, board, boardJoin, groups, duels, guide, privacy, license
 │   ├── locales/            moduli di traduzione per le 25 lingue (en.ts è la base di tipizzazione)
 │   ├── adaptive.ts         motore adattivo continuo (weighted up-down staircase)
 │   ├── audio.ts            effetti sonori sintetizzati via Web Audio API e sintesi vocale
 │   ├── board.ts            classifica lato app: riepilogo settimanale, invio in background, gruppi e inviti
+│   ├── duel.ts             duelli: elenco dei giochi e metriche, seme per gioco, punteggio, testo da condividere, client delle API
 │   ├── config.ts           costanti globali dell'applicazione: URL del sito, versione, contatti e repository
 │   ├── ctx.ts              runtime di esecuzione degli esercizi (input, timer, feedback, cancellazione)
-│   ├── dom.ts              costruttore di elementi DOM senza framework (h()), funzioni matematiche/casuali e animazioni
+│   ├── dom.ts              costruttore di elementi DOM senza framework (h()), funzioni matematiche, sorgente casuale della partita (con seme, così un duello dà le stesse prove a entrambi) e animazioni
 │   ├── examples.ts         generazione procedurale delle anteprime illustrate
 │   ├── guide.ts            entrypoint della pagina guida autonoma
 │   ├── i18n.ts             motore di internazionalizzazione asincrono con fallback a tipi sicuri
@@ -128,7 +132,7 @@ npm run dev
 npm run build
 ```
 
-Per provare la classifica in locale servono due terminali: `npm run dev:api` avvia le API e un database D1 locale su `http://127.0.0.1:8788` (usa la build in `dist/`, quindi va lanciato dopo `npm run build`), mentre `npm run dev` le raggiunge tramite il proxy `/api`. In locale il controllo anti-robot viene saltato. `npm run check:api` esegue solo il type-check del codice server.
+Per provare la classifica o i duelli in locale servono due terminali: `npm run dev:api` avvia le API e un database D1 locale su `http://127.0.0.1:8788` (usa la build in `dist/`, quindi va lanciato dopo `npm run build`), mentre `npm run dev` le raggiunge tramite il proxy `/api`. In locale il controllo anti-robot viene saltato. Per giocare un duello contro te stesso apri l'app su `http://localhost:8788` e su `http://127.0.0.1:8788`: i due indirizzi hanno dati separati e fanno da due giocatori. `npm run check:api` esegue solo il type-check del codice server.
 
 ### Aggiungere un nuovo esercizio
 
@@ -150,7 +154,7 @@ npm run deploy
 
 Lo script `scripts/deploy-web.mjs` esegue la build ottimizzata (`npm run build:web`), applica le migrazioni in sospeso al database D1 remoto e carica `dist/`, le API di `functions/` e il Worker con cron di `cleanup/` tramite [Wrangler](https://developers.cloudflare.com/workers/wrangler/). Il file `public/_headers` garantisce header di sicurezza HTTP rigidi (CSP, Permissions-Policy, HSTS) e cache immutabile sugli asset con hash.
 
-Configurazione da fare una sola volta per la classifica:
+Configurazione da fare una sola volta per classifica e duelli:
 
 1. `npx wrangler d1 create synapse-board` e copia l'id ottenuto in `wrangler.toml`.
 2. Crea un widget **Turnstile** (modalità Managed) dalla dashboard Cloudflare per i domini del sito.

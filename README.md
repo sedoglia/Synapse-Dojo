@@ -22,6 +22,7 @@ Free cognitive training and bilateral coordination web application (source-avail
 - **📏 Measure Neuro Score**: Daily battery covering all **9 cognitive and motor domains** (selecting one rotating exercise per domain daily) to calculate a **Neuro Score** from 0 to 1000, for following your own trend in these exercises. Read it as a trend over several weeks: it has not yet been validated on real players, is not a clinical test, and cannot be compared with clinical norms.
 - **🥋 Free Gym**: Full catalog of **40 exercises** categorized into **9 cognitive and bilateral coordination domains**. Every exercise, Speed reading included, features a **continuous adaptive difficulty engine** that calibrates in real-time to stay near your own threshold, neither too easy nor too hard, saving your progress across sessions.
 - **🏆 Weekly Leaderboard & Friend Groups** (optional, off by default): each week compare **consistency** (10 points per training day plus 1 per exercise, up to 12 a day), **improvement** against your own starting point and **best level** per exercise, with optional age groups and a separate board for relaxed-pace players. It resets every Monday, shows the top 3 and the players near you, and works for everyone or in **private groups** joined with a link or a code. It uses a random nickname, and leaving at any time deletes all data. In the Android app it is not offered to people under 18 when Google Play reports their age (mandatory in some places, such as California and Brazil from 2027).
+- **⚔️ Challenges & Duels** (optional): challenge a friend to one game or to a series of three (best of three) with a link: you play first, they have 24 hours and need no sign-up. Both play the same trials (drawn from a shared seed) at the level the challenger picks, and the results are revealed trial by trial only once both have played. Winner and loser get the same XP, the training level never changes and there is no ranking of wins. The **Couch challenge** works on one phone, even offline, with almost every game. In the Android app online duels are not offered to people under 18 (the couch stays).
 - **🔓 Daily Challenge**: one Crack the code lock a day, the same for every player (drawn from the date), easier on Monday and hardest on Saturday. The result is saved once a day and can be shared as a line of squares (🟥 wrong, 🟩 right) with the time and a link, and nothing about the player. It has its own public page, [`/daily`](https://synapsedojo.com/daily).
 
 ### The 9 Domains and 40 Exercises
@@ -48,6 +49,7 @@ Free cognitive training and bilateral coordination web application (source-avail
 - **Rewards That Motivate, Within Clear Limits**: XP, levels, 50+ badges and combos, plus a **streak multiplier** (+10% XP per day in a row, up to +50%, with a weekly rest day), a **welcome-back bonus** for the first exercise of the day, the **Golden synapse** (a 15–50 XP surprise bonus about one time in five) and a "points from your record" nudge. XP has no monetary value, there is nothing to buy, no ads and no notifications, and breaking a streak takes away nothing already earned. You don't need to train every day: two or three sessions a week are enough. Rewards honor effort, never talent (rationale in [`docs/scientific-foundations.md`](docs/scientific-foundations.md)).
 - **Radical Privacy & Zero Cookies**: No accounts, no passwords, no email sign-ups, no cookies and no profiling tools; visits are counted in aggregate, anonymously, with cookieless Cloudflare Web Analytics. All progress stays in your browser's local storage (`localStorage`). You can export/import full JSON backups (saving all games, levels, badges, nicknames, and group memberships) or migrate across devices with a temporary 8-character cloud transfer code (valid for 24 hours, automatically deleted immediately upon import or by nightly cleanup for radical privacy). The only exception is the **opt-in weekly leaderboard**: players who join send only a weekly summary under a random nickname, and only then is the Cloudflare Turnstile anti-bot check loaded. Unless it is turned off in Settings, at most once every 7 days the game also sends only the date for an **anonymous count of people who trained in the last 7 days**, shown on the home screen (no identifier; to limit abuse a keyed hash of the network, tied to the day, is kept for 2 weeks). Visits are counted with cookie-free Cloudflare Web Analytics.
 - **A Leaderboard Designed Not to Discourage**: it rewards effort and improvement rather than talent, shows players in the lower half how many points move them up instead of their rank, never penalises coming back after a break, and never appears during exercises (scientific rationale in [docs/scientific-foundations.md](docs/scientific-foundations.md), §2.6).
+- **Duels Between Friends, Not a Ranking**: always two people, the other's result hidden until both have played, the same XP for winning and losing, time counting only when the right answers are equal, no notifications and no manufactured near-wins (rationale in [docs/scientific-foundations.md](docs/scientific-foundations.md), §2.11).
 - **Optional Milestone Sharing**: an image drawn on the device for sharing your training days this week and your consistency and exploration badges. It holds no name, scores or age, and the Neuro Score stays private (rationale in [docs/scientific-foundations.md](docs/scientific-foundations.md), §2.7).
 - **Native Localization (25 Languages)**: English, Spanish, Chinese (Simplified and Traditional), Hindi, Arabic, Urdu and Persian (with native RTL mirroring), Bengali, Portuguese, French, Russian, German, Japanese, Indonesian, Italian, Turkish, Vietnamese, Korean, Thai, Polish, Ukrainian, Marathi, Telugu and Tamil. The word games use each language's own letters (Hangul syllables and initial consonants in Korean, grapheme clusters in Indic scripts and Thai, Turkish dotted and dotless i). Language files are split and loaded asynchronously on-demand.
 - **Accessibility & Wellbeing**: Relaxed pace mode (adds 40% more time), large text option, automatic light and dark theme, and offline **Progressive Web App (PWA)** installation.
@@ -69,21 +71,23 @@ Built purely with **TypeScript** and **Vite**, with **zero UI framework dependen
 synapse-dojo/
 ├── public/                 PWA manifest, SVG and PNG icons, Nunito font (OFL), robots.txt, sitemap.xml, _headers, service worker, .well-known/assetlinks.json
 ├── android/                twa-manifest.json: Bubblewrap configuration of the Android app
-├── functions/api/          Leaderboard & transfer API (Cloudflare Pages Functions): join, submit, board, me, groups, transfer
+├── functions/api/          Leaderboard, duels & transfer API (Cloudflare Pages Functions): join, submit, board, me, groups, duels, transfer
 ├── server/board.ts         Code shared by the API: authentication, validation, ISO weeks, points, groups
-├── migrations/             Leaderboard D1 database schema (applied automatically on deploy)
-├── cleanup/                Cron Worker that applies the leaderboard retention rules every night
+├── server/duels.ts         Duel API code: codes, guests, result checks, deadlines, what each player may see
+├── migrations/             D1 database schema for the leaderboard and duels (applied automatically on deploy)
+├── cleanup/                Cron Worker that applies the leaderboard and duel retention rules every night
 ├── scripts/                Build & deploy (deploy-web.mjs), dictionary checks (check-anagrams.mjs), i18n verify (verify-i18n.mjs) & PNG icons (make-icons.mjs)
 ├── src/
 │   ├── exercises/          40 exercise implementations, index.ts (catalog & battery), types.ts, puzzle datasets
-│   ├── screens/            App views: home, onboarding, training, play, progress, settings, board, boardJoin, groups, guide, privacy, license
+│   ├── screens/            App views: home, onboarding, training, play, progress, settings, board, boardJoin, groups, duels, guide, privacy, license
 │   ├── locales/            25 standalone locale bundles (en.ts is the type-safe blueprint)
 │   ├── adaptive.ts         Continuous adaptive difficulty staircase engine (weighted up-down)
 │   ├── audio.ts            Procedural Web Audio API sound synthesis & native SpeechSynthesis
 │   ├── board.ts            Leaderboard client: weekly summary, background upload, groups and invites
+│   ├── duel.ts             Duels: game list and metrics, seeds per game, scoring, share text, duel API client
 │   ├── config.ts           Global application constants, site URLs, versioning and repository metadata
 │   ├── ctx.ts              Exercise runtime context (timed inputs, feedback loops, cleanup)
-│   ├── dom.ts              Lightweight virtual-less DOM builder (h()), math and random utilities, flash animations
+│   ├── dom.ts              Lightweight virtual-less DOM builder (h()), math utilities, the game's random source (seedable, so a duel deals the same trials to both players), flash animations
 │   ├── examples.ts         Procedural visual scene generation for illustrated instructions
 │   ├── guide.ts            Standalone guide page entrypoint
 │   ├── i18n.ts             Asynchronous localization loader with type-safe fallbacks
@@ -127,7 +131,7 @@ npm run dev
 npm run build
 ```
 
-To try the leaderboard locally, use two terminals: `npm run dev:api` starts the API with a local D1 database on `http://127.0.0.1:8788` (it serves the build in `dist/`, so run it after `npm run build`), and `npm run dev` reaches it through the `/api` proxy. The anti-bot check is skipped locally. `npm run check:api` only type-checks the server code.
+To try the leaderboard or duels locally, use two terminals: `npm run dev:api` starts the API with a local D1 database on `http://127.0.0.1:8788` (it serves the build in `dist/`, so run it after `npm run build`), and `npm run dev` reaches it through the `/api` proxy. The anti-bot check is skipped locally. To play a duel against yourself, open the app on `http://localhost:8788` and `http://127.0.0.1:8788`: the two addresses keep separate data, so they act as two players. `npm run check:api` only type-checks the server code.
 
 ### Adding a new exercise
 
@@ -149,7 +153,7 @@ npm run deploy
 
 The script `scripts/deploy-web.mjs` executes an optimized production build (`npm run build:web`), applies pending migrations to the remote D1 database and deploys `dist/` together with the `functions/` API and the `cleanup/` cron Worker via [Wrangler](https://developers.cloudflare.com/workers/wrangler/). The `public/_headers` file enforces strict HTTP security headers (CSP, Permissions-Policy, HSTS) and immutable caching on hashed static assets.
 
-One-time setup for the leaderboard:
+One-time setup for the leaderboard and duels:
 
 1. `npx wrangler d1 create synapse-board`, then copy the id it prints into `wrangler.toml`.
 2. Create a **Turnstile** widget (Managed mode) for the site's domains in the Cloudflare dashboard.
