@@ -52,7 +52,15 @@ import {
   type DuelScore,
   type OpenChallenge,
   type Rival,
+  type TeamMember,
+  type TeamSetup,
   LIVE_GAMES,
+  MAX_SEATS,
+  TEAM_ICON,
+  groupChallenges,
+  teamInviteText,
+  teamResultText,
+  teamScore,
 } from '../duel';
 import { LANGS, isLang } from '../i18n';
 import { burstConfetti, levelText, practiceDone, runExercise, whyBox, playPractice } from './play';
@@ -110,6 +118,15 @@ export function showDuels(onBack: () => void = showHome) {
               h('span', { class: 'chev' }, '›'),
             )
           : null,
+        online
+          ? h(
+              'button',
+              { class: 'menu-card', onClick: () => pickTeamGame({ home: () => showDuels(onBack) }, () => showDuels(onBack)) },
+              h('span', { class: 'menu-icon' }, '👥'),
+              h('span', { class: 'menu-text' }, h('b', {}, t('duel.team')), h('small', {}, t('duel.teamSub'))),
+              h('span', { class: 'chev' }, '›'),
+            )
+          : null,
         h(
           'button',
           { class: 'menu-card', onClick: () => pickKind('couch', () => showDuels(onBack)) },
@@ -161,6 +178,7 @@ export function showDuels(onBack: () => void = showHome) {
 
 /** A duel in the list: games, opponent and where it stands. */
 function duelRow(d: DuelInfo, back: () => void): HTMLElement {
+  if (d.teams) return teamRow(d, back);
   const local = store.data.duels.find((x) => x.code === d.code);
   const me = d.role === 'b' ? 'b' : 'a';
   const other = me === 'a' ? d.b : d.a;
@@ -340,11 +358,11 @@ function pickSeries(where: Where, back: () => void) {
 }
 
 /** The challenger picks the level: their own, or one step easier or harder (so a grandparent and a grandchild can play on even terms). */
-function pickLevel(where: Where, kind: Kind, exs: Exercise[], back: () => void) {
+function pickLevel(where: Where, kind: Kind, exs: Exercise[], back: () => void, team?: TeamSetup) {
   const pickAt = (delta: number) => {
     const games = exs.map((ex) => ({ ex: ex.id, level: levelChoices(ex)[delta + 1] }));
     if (where === 'couch') return couch(kind, games, back);
-    return launch(kind, games, back);
+    return launch(kind, games, back, team);
   };
   const option = (delta: number, label: string) =>
     h(
@@ -362,7 +380,7 @@ function pickLevel(where: Where, kind: Kind, exs: Exercise[], back: () => void) 
         'section',
         { class: 'card' },
         h('p', {}, `${exs.map((e) => e.icon).join(' ')} ${exs.map((e) => t(e.name)).join(' · ')}`),
-        h('p', { class: 'muted small' }, t('duel.rules')),
+        h('p', { class: 'muted small' }, team ? t('duel.teamRules') : t('duel.rules')),
         h(
           'div',
           { class: 'duel-levels' },
@@ -472,23 +490,34 @@ const givenUp = (games: DuelGame[], done: DuelScore[]): DuelScore[] =>
     return done[i] ?? (m === 'lock' ? { m, ok: 0, n: 0, of: 1, ms: 0, marks: [] } : { m, ok: 0, n: 0, ms: 0, marks: [] });
   });
 
-/** Online: the challenger gets a code and a seed from the server, plays first, then shares the link. */
-async function launch(kind: Kind, games: DuelGame[], back: () => void) {
+/**
+ * Online: the challenger gets a code and a seed from the server, plays first, then shares the link. A team match
+ * (`team`) is the same, with the challenger in the first seat of team 🔵; a group challenge needs no link at all.
+ */
+async function launch(kind: Kind, games: DuelGame[], back: () => void, team?: TeamSetup, rematch = false) {
   const box = h('div', { class: 'turnstile-box' });
   const error = errorLine();
   const go = h('button', { class: 'btn big primary' }, `▶ ${t('duel.play')}`);
   render(
     page(
-      t(`duel.kind.${kind}`),
+      team ? t('duel.teamVs', { n: team.seats }) : t(`duel.kind.${kind}`),
       back,
       h(
         'section',
         { class: 'card intro' },
         h('div', { class: 'intro-icon' }, icons(games)),
         h('h2', {}, names(games)),
-        h('p', {}, t('duel.rules')),
+        h('p', {}, team ? t('duel.teamRules') : t('duel.rules')),
         ...rules(games).map((r) => h('p', { class: 'muted small' }, r)),
-        h('p', { class: 'muted small' }, kind === 'open' ? t('duel.openPlayFirst', { h: DUEL_HOURS }) : t('duel.playFirst', { h: DUEL_HOURS })),
+        h(
+          'p',
+          { class: 'muted small' },
+          team
+            ? t(team.group ? 'duel.groupPlayFirst' : 'duel.teamPlayFirst', { h: DUEL_HOURS })
+            : kind === 'open'
+              ? t('duel.openPlayFirst', { h: DUEL_HOURS })
+              : t('duel.playFirst', { h: DUEL_HOURS }),
+        ),
         go,
         box,
         error,
@@ -501,7 +530,7 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void) {
     let created: { code: string; seed: string };
     try {
       await ensureIdentity(box);
-      created = await createDuel(kind, games);
+      created = await createDuel(kind, games, team, rematch);
     } catch (e) {
       error.textContent = duelErrorText(e);
       go.disabled = false;
@@ -512,7 +541,7 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void) {
     if (!complete) {
       store.data.duels = store.data.duels.filter((d) => d.code !== created.code);
       store.save();
-      return showDuels();
+      return team?.home ? team.home() : showDuels();
     }
     try {
       await finishDuel(created.code, scores);
@@ -520,6 +549,7 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void) {
       return showFailure(e, () => showDuels());
     }
     if (kind === 'open') showPosted(games, scores, () => showDuels());
+    else if (team) showTeamSent(team, games, created.code, scores, team.home ?? (() => showDuels()));
     else showSent(kind, games, created.code, scores, () => showDuels());
   });
 }
@@ -585,6 +615,7 @@ export async function showDuelLink(code: string, next: () => void) {
     const ex = exOf(info.games[0]);
     return message(t('duel.minor'), next, ex ? h('button', { class: 'btn primary', onClick: () => playPractice(ex, next) }, `${ex.icon} ${t('duel.playAlone')}`) : null);
   }
+  if (info.teams) return showTeamLink(info, next);
   if (info.role) {
     if (info.status === 'done') return showReveal(info, next);
     return showDuels(next);
@@ -666,7 +697,7 @@ function message(text: string, back: () => void, extra: HTMLElement | null = nul
 }
 
 /** A new duel on the same games and levels: the one who asks plays first and sends the new link. */
-function rematchButton(info: Pick<DuelInfo, 'kind' | 'games'>, back: () => void): HTMLElement | null {
+function rematchButton(info: Pick<DuelInfo, 'kind' | 'games' | 'seats' | 'group'>, back: () => void): HTMLElement | null {
   if (!onlineDuelsAvailable()) return null;
   const again = rematchOf(info);
   return again ? h('button', { class: 'btn primary', onClick: () => again(back) }, `🔁 ${t('duel.rematch')}`) : null;
@@ -676,11 +707,12 @@ function rematchButton(info: Pick<DuelInfo, 'kind' | 'games'>, back: () => void)
  * A new duel on the same games and levels. After an open challenge there is no one to send a link to: the rematch is
  * a new open challenge on the same game, if there are any left today, at the player's own level.
  */
-function rematchOf(info: Pick<DuelInfo, 'kind' | 'games'>): ((back: () => void) => void) | null {
-  if (info.kind !== 'open') return (back) => launch(info.kind, info.games, back);
+function rematchOf(info: Pick<DuelInfo, 'kind' | 'games' | 'seats' | 'group'>): ((back: () => void) => void) | null {
+  if (info.kind === 'team') return (back) => launch('team', info.games, back, { seats: info.seats ?? 2, ...(info.group ? { group: info.group } : {}) }, true);
+  if (info.kind !== 'open') return (back) => launch(info.kind, info.games, back, undefined, true);
   const ex = exOf(info.games[0]);
   if (!ex || !openAvailable() || !openLeftToday()) return null;
-  return (back) => launch('open', [{ ex: ex.id, level: levelChoices(ex)[1] }], back);
+  return (back) => launch('open', [{ ex: ex.id, level: levelChoices(ex)[1] }], back, undefined, true);
 }
 
 // ---- The reveal ----
@@ -791,6 +823,7 @@ function reveal(opts: {
       else if (close.length && gap === 0) notes.push(t('duel.timeDecided'));
     }
     if (opts.levelNote) notes.push(opts.levelNote);
+    if (verified([...left.scores, ...right.scores])) notes.push(`🛡️ ${t('duel.verified')}`);
     const status = h('p', { class: 'muted small', role: 'status' });
     end.append(
       h('h2', {}, headline),
@@ -930,4 +963,376 @@ export function duelsHomeSub(): HTMLElement {
       });
   }
   return sub;
+}
+
+/** Every result was recomputed by the server from the answers (src/trials.ts), not taken from a phone. */
+const verified = (scores: (DuelScore | undefined)[]) => scores.length > 0 && scores.every((s) => s?.v === 1);
+
+// ---- Teams and group challenges ----
+
+/** A private group of the leaderboard, for a group challenge: its id, name and size. */
+interface GroupRef {
+  id: string;
+  name: string;
+  members: number;
+}
+
+const teamName = (team: 'a' | 'b') => `${TEAM_ICON[team]} ${t(team === 'a' ? 'duel.teamBlue' : 'duel.teamOrange')}`;
+const memberName = (m: TeamMember) => (m.me ? t('duel.you') : nickname(m.name));
+const playedCount = (d: DuelInfo) => (d.teams ? [...d.teams.a, ...d.teams.b].filter((m) => m.done).length : 0);
+
+/** The team match from this device's team: 1 if it won, -1 if it lost, 0 for a draw (one game). */
+function teamOutcome(d: DuelInfo): { mine: DuelScore; theirs: DuelScore; v: number } | null {
+  if (!d.teams || !d.role) return null;
+  const mine = teamScore(d.teams[d.role], d.games[0]);
+  const theirs = teamScore(d.teams[d.role === 'a' ? 'b' : 'a'], d.games[0]);
+  return { mine, theirs, v: compareScores(mine, theirs) };
+}
+
+/**
+ * A team match: a game first (or "surprise me"), then the size of the teams, then the level. In a group, teams can
+ * be as small as one person each, and never larger than half the group.
+ */
+function pickTeamGame(setup: { group?: GroupRef; home: () => void }, back: () => void) {
+  const games = onlineGames();
+  const choose = (ex: Exercise) => pickSeats(ex, setup, () => pickTeamGame(setup, back));
+  render(
+    page(
+      setup.group ? t('duel.groupNew') : t('duel.team'),
+      back,
+      h('p', { class: 'muted small' }, setup.group ? t('duel.groupHow', { group: setup.group.name, h: DUEL_HOURS }) : t('duel.teamHow', { h: DUEL_HOURS })),
+      h('button', { class: 'btn primary', onClick: () => choose(games[Math.floor(secureRandom() * games.length)]) }, `🎲 ${t('duel.surprise')}`),
+      h(
+        'div',
+        { class: 'ex-grid' },
+        ...games.map((ex) => h('button', { class: 'ex-card', onClick: () => choose(ex) }, h('span', { class: 'ex-icon' }, ex.icon), h('b', {}, t(ex.name)))),
+      ),
+    ),
+  );
+}
+
+function pickSeats(ex: Exercise, setup: { group?: GroupRef; home: () => void }, back: () => void) {
+  const min = setup.group ? 1 : 2;
+  const max = setup.group ? Math.max(1, Math.min(MAX_SEATS, Math.floor(setup.group.members / 2))) : MAX_SEATS;
+  const sizes = Array.from({ length: max - min + 1 }, (_, i) => min + i);
+  render(
+    page(
+      t('duel.teamSize'),
+      back,
+      h(
+        'section',
+        { class: 'card' },
+        h('p', {}, `${ex.icon} ${t(ex.name)}`),
+        h('p', { class: 'muted small' }, t('duel.teamSizeSub')),
+        h(
+          'div',
+          { class: 'duel-levels' },
+          ...sizes.map((n) =>
+            h(
+              'button',
+              { class: `btn ${n === Math.min(2, max) ? 'primary' : ''}`, onClick: () => pickLevel('online', 'team', [ex], back, { seats: n, home: setup.home, ...(setup.group ? { group: setup.group.id } : {}) }) },
+              h('b', {}, t('duel.teamVs', { n })),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/** After playing first for team 🔵: the link goes to everyone, each picks a team. A group challenge is already in the group. */
+function showTeamSent(team: TeamSetup, games: DuelGame[], code: string, mine: DuelScore[] | null, back: () => void) {
+  const status = h('p', { class: 'muted small', role: 'status' });
+  const share = async () => {
+    if ((await shareText(teamInviteText(team.seats, games, code))) === 'copied') status.textContent = t('settings.linkCopied');
+  };
+  sfx.fanfare();
+  render(
+    page(
+      t('duel.teamVs', { n: team.seats }),
+      back,
+      h(
+        'section',
+        { class: 'card result' },
+        h('div', { class: 'intro-icon' }, team.group ? '👥' : '📨'),
+        h('h2', {}, t('duel.sentTitle')),
+        mine ? h('div', { class: 'duel-mine' }, ...games.map((g, i) => h('p', {}, `${exOf(g)?.icon ?? ''} ${mine[i] ? scoreText(mine[i]) : ''}`))) : null,
+        h('p', {}, team.group ? t('duel.groupSent', { h: DUEL_HOURS }) : t('duel.teamSent', { h: DUEL_HOURS })),
+        // A group challenge is already on the group's page; its link only opens it for the group's members.
+        h('button', { class: `btn ${team.group ? '' : 'big primary'}`, onClick: share }, `📤 ${t('duel.shareLink')}`),
+        status,
+        team.group ? null : h('p', { class: 'duel-link' }, duelLink(code)),
+        h('button', { class: 'btn', onClick: back }, t('common.menu')),
+      ),
+    ),
+  );
+}
+
+/** The two teams as they stand: who sits where and who has played (never anyone's result before the end). */
+function teamColumns(d: DuelInfo, pick: ((team: 'a' | 'b') => HTMLElement | null) | null = null): HTMLElement {
+  const column = (team: 'a' | 'b') => {
+    const members = d.teams?.[team] ?? [];
+    const free = Math.max(0, (d.seats ?? 0) - members.length);
+    return h(
+      'div',
+      { class: `duel-team team-${team}` },
+      h('b', {}, teamName(team)),
+      h(
+        'ul',
+        { class: 'duel-team-list' },
+        ...members.map((m) => h('li', {}, `${m.done ? '✓' : '⏳'} ${memberName(m)}`)),
+        ...Array.from({ length: free }, () => h('li', { class: 'muted' }, `○ ${t('duel.teamFree')}`)),
+      ),
+      pick ? pick(team) : null,
+    );
+  };
+  return h('div', { class: 'duel-teams' }, column('a'), column('b'));
+}
+
+/** A team match's link (or a group challenge opened from its group): the teams, the rules, and a seat to take. */
+function showTeamLink(info: DuelInfo, next: () => void) {
+  if (info.role) return info.status === 'done' ? showTeamReveal(info, next) : showTeamStatus(info, next);
+  if (info.status === 'done') return message(t('duel.teamOver'), next, rematchButton(info, next));
+  if (info.status === 'expired') return message(t('duel.expiredLink'), next, rematchButton(info, next));
+  if (info.lang && info.lang !== duelLang()) {
+    const lang = isLang(info.lang) ? LANGS[info.lang].name : info.lang;
+    return message(t('duel.otherLang', { lang }), next);
+  }
+  const box = h('div', { class: 'turnstile-box' });
+  const error = errorLine();
+  const buttons: HTMLButtonElement[] = [];
+  const join = async (team: 'a' | 'b') => {
+    buttons.forEach((b) => (b.disabled = true));
+    error.textContent = '';
+    let seed: string;
+    try {
+      await ensureIdentity(box);
+      seed = (await startDuel(info.code, team)).seed;
+    } catch (e) {
+      error.textContent = duelErrorText(e);
+      // Too late, or that team filled up meanwhile: the other team may still have a seat.
+      buttons.forEach((b) => (b.disabled = e instanceof BoardError && e.code === 'expired'));
+      return;
+    }
+    const { scores, complete } = await playGames(info.games, seed, t('duel.teamTurn', { team: teamName(team) }));
+    let after: DuelInfo;
+    try {
+      after = await finishDuel(info.code, complete ? scores : givenUp(info.games, scores));
+    } catch (e) {
+      return complete ? showFailure(e, next) : showDuels(next);
+    }
+    if (after.status === 'done') showTeamReveal(after, next);
+    else showTeamStatus(after, next);
+  };
+  const seatButton = (team: 'a' | 'b') => {
+    if ((info.teams?.[team].length ?? 0) >= (info.seats ?? 0)) return h('small', { class: 'muted' }, t('duel.teamFullShort'));
+    const b = h('button', { class: `btn ${team === 'a' ? 'primary' : ''}`, onClick: () => void join(team) }, t('duel.joinTeam', { team: TEAM_ICON[team] }));
+    buttons.push(b);
+    return b;
+  };
+  render(
+    page(
+      t('duel.teamVs', { n: info.seats ?? 0 }),
+      next,
+      h(
+        'section',
+        { class: 'card intro duel-welcome' },
+        h('div', { class: 'intro-icon' }, icons(info.games)),
+        h('h2', {}, info.group ? t('duel.groupInvite', { name: nickname(info.a) }) : t('duel.teamInvite', { name: nickname(info.a) })),
+        h('p', { class: 'duel-games-line' }, names(info.games)),
+        h('p', { class: 'muted small' }, `⏳ ${t('duel.endsIn', { time: timeLeft(info.expires) })}`),
+        teamColumns(info, seatButton),
+        box,
+        error,
+        h(
+          'ol',
+          { class: 'how-steps' },
+          h('li', {}, t('duel.teamRules')),
+          ...rules(info.games).map((r) => h('li', {}, r)),
+          h('li', {}, t('duel.teamRevealRule')),
+        ),
+        h('button', { class: 'btn ghost', onClick: next }, t('duel.decline')),
+      ),
+    ),
+  );
+}
+
+/** A team match still being played: who has played on each team, and the link to send to whoever is missing. */
+function showTeamStatus(d: DuelInfo, back: () => void) {
+  const status = h('p', { class: 'muted small', role: 'status' });
+  const share = async () => {
+    if ((await shareText(teamInviteText(d.seats ?? 0, d.games, d.code))) === 'copied') status.textContent = t('settings.linkCopied');
+  };
+  const mine = d.role ? d.teams?.[d.role].find((m) => m.me)?.results : undefined;
+  render(
+    page(
+      t('duel.teamVs', { n: d.seats ?? 0 }),
+      back,
+      h(
+        'section',
+        { class: 'card result' },
+        h('div', { class: 'intro-icon' }, icons(d.games)),
+        h('h2', {}, names(d.games)),
+        mine ? h('div', { class: 'duel-mine' }, ...d.games.map((g, i) => h('p', {}, `${exOf(g)?.icon ?? ''} ${mine[i] ? scoreText(mine[i]) : ''}`))) : null,
+        teamColumns(d),
+        h('p', { class: 'muted small' }, d.status === 'expired' ? t('duel.expired') : t('duel.teamWaiting', { n: playedCount(d), total: 2 * (d.seats ?? 0), time: timeLeft(d.expires) })),
+        d.status === 'waiting' ? h('button', { class: 'btn primary', onClick: share }, `📤 ${t('duel.shareLink')}`) : null,
+        status,
+        h('button', { class: 'btn', onClick: back }, t('duel.title')),
+      ),
+    ),
+  );
+}
+
+/** A team match in a list: game, size, group or link, and where it stands from this device's team. */
+function teamRow(d: DuelInfo, back: () => void, inGroup = false): HTMLElement {
+  const local = store.data.duels.find((x) => x.code === d.code);
+  const outcome = teamOutcome(d);
+  let sub: string;
+  let cls = '';
+  let open: () => void;
+  if (d.status === 'done' && outcome) {
+    if (local && !local.seen) {
+      sub = `🎁 ${t('duel.reveal')}`;
+      cls = 'featured';
+    } else sub = outcome.v > 0 ? t('duel.teamWon') : outcome.v < 0 ? t('duel.teamLost') : t('duel.teamDraw');
+    open = () => showTeamReveal(d, back);
+  } else if (d.status === 'waiting' && !d.role) {
+    // A group challenge this member has not played yet: open seats to take.
+    sub = `⚔️ ${t('duel.teamOpenSeats', { time: timeLeft(d.expires) })}`;
+    cls = 'featured';
+    open = () => showTeamLink(d, back);
+  } else if (d.status === 'waiting') {
+    sub = t('duel.teamWaiting', { n: playedCount(d), total: 2 * (d.seats ?? 0), time: timeLeft(d.expires) });
+    open = () => showTeamStatus(d, back);
+  } else if (d.status === 'done') {
+    sub = t('duel.teamOver');
+    open = () => showTeamStatus(d, back);
+  } else {
+    sub = t('duel.expired');
+    open = () => showTeamStatus(d, back);
+  }
+  const where = d.group && !inGroup ? ` · ${t('duel.groupTag')}` : '';
+  return h(
+    'button',
+    { class: `menu-card ${cls}`, onClick: open },
+    h('span', { class: 'menu-icon' }, icons(d.games)),
+    h('span', { class: 'menu-text' }, h('b', {}, `${t('duel.teamVs', { n: d.seats ?? 0 })} · ${names(d.games)}${where}`), h('small', {}, sub)),
+    h('span', { class: 'chev' }, '›'),
+  );
+}
+
+/**
+ * The end of a team match. The results come out one person at a time, alternating between the teams, while each
+ * team's total grows; the winning team shows at the end. Every line is a real result (no fake near misses).
+ */
+function showTeamReveal(d: DuelInfo, back: () => void) {
+  const outcome = teamOutcome(d);
+  if (!d.teams || !d.role || !outcome) return showTeamStatus(d, back);
+  markSeen(d.code);
+  const me = d.role;
+  const other = me === 'a' ? 'b' : 'a';
+  const game = d.games[0];
+  const ex = exOf(game);
+  const totals = { a: h('b', {}, '0'), b: h('b', {}, '0') };
+  const lists = { a: h('ul', { class: 'duel-team-list' }), b: h('ul', { class: 'duel-team-list' }) };
+  const stage = h(
+    'div',
+    { class: 'duel-teams' },
+    ...(['a', 'b'] as const).map((team) => h('div', { class: `duel-team team-${team}` }, h('b', {}, teamName(team)), lists[team], h('p', { class: 'duel-team-total' }, '✓ ', totals[team]))),
+  );
+  const end = h('div', { class: 'duel-end' });
+  let skipped = false;
+  const skip = h('button', { class: 'btn ghost', onClick: () => (skipped = true) }, t('duel.skip'));
+  const card = h(
+    'section',
+    { class: 'card result' },
+    h('div', { class: 'duel-round-title' }, `${ex?.icon ?? ''} ${ex ? t(ex.name) : game.ex} · ${t('duel.teamVs', { n: d.seats ?? 0 })}`),
+    stage,
+    skip,
+    end,
+  );
+  render(page(t('duel.teamVs', { n: d.seats ?? 0 }), back, card));
+  const wait = (ms: number) => (skipped ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms)));
+
+  void (async () => {
+    const shown = { a: [] as TeamMember[], b: [] as TeamMember[] };
+    const longest = Math.max(d.teams!.a.length, d.teams!.b.length, d.seats ?? 0);
+    for (let k = 0; k < longest; k++) {
+      for (const team of ['a', 'b'] as const) {
+        const m = d.teams![team][k];
+        if (!m && k >= (d.seats ?? 0)) continue;
+        const s = m?.results?.[0];
+        lists[team].append(h('li', { class: m?.me ? 'me' : '' }, m ? `${memberName(m)} · ${s ? scoreText(s) : t('duel.teamNotPlayed')}` : `○ ${t('duel.teamEmpty')}`));
+        if (m) shown[team].push(m);
+        totals[team].textContent = String(teamScore(shown[team], game).ok);
+        if (!skipped) sfx.tick();
+        await wait(700);
+      }
+    }
+    skip.remove();
+    const v = outcome.v;
+    const notes: string[] = [];
+    // A loss that informs rather than judges: how many right answers the team was short of.
+    if (v < 0 && outcome.theirs.ok > outcome.mine.ok && outcome.mine.m !== 'lock') notes.push(t('duel.teamMissed', { n: outcome.theirs.ok - outcome.mine.ok }));
+    else if (v !== 0 && outcome.theirs.ok === outcome.mine.ok) notes.push(t('duel.timeDecided'));
+    const note = levelNote(d.games);
+    if (note) notes.push(note);
+    const all = [...d.teams!.a, ...d.teams!.b].map((m) => m.results?.[0]).filter((s): s is DuelScore => !!s);
+    if (verified(all)) notes.push(`🛡️ ${t('duel.verified')}`);
+    const status = h('p', { class: 'muted small', role: 'status' });
+    const again = rematchOf(d);
+    end.append(
+      h('h2', {}, v > 0 ? t('duel.teamYouWin') : v < 0 ? t('duel.teamWinner', { team: teamName(other) }) : t('duel.teamDrawFinal')),
+      h('p', { class: 'daily-squares big' }, square(v)),
+      ...notes.map((n) => h('p', { class: 'muted small' }, n)),
+      ...newBadges(),
+      h('p', { class: 'muted small' }, t('duel.teamNote')),
+      h(
+        'div',
+        { class: 'row' },
+        again ? h('button', { class: 'btn primary', onClick: () => again(back) }, `🔁 ${t('duel.rematch')}`) : null,
+        h(
+          'button',
+          {
+            class: 'btn',
+            onClick: async () => {
+              const text = teamResultText(d.seats ?? 0, d.games, v);
+              const how = await shareText(text);
+              if (how === 'copied') status.textContent = t('settings.linkCopied');
+              if (how === 'failed') status.replaceChildren(h('span', { class: 'duel-link duel-share-text' }, text));
+            },
+          },
+          `📤 ${t('duel.share')}`,
+        ),
+        h('button', { class: 'btn', onClick: back }, t('common.menu')),
+      ),
+      status,
+    );
+    if (v > 0) {
+      sfx.fanfare();
+      burstConfetti(card);
+    }
+  })();
+}
+
+/**
+ * The group challenges of a private group, for its page in Groups: the ones open to take a seat in, those still
+ * being played and those just over, and a button to post a new one. Not shown where online duels are not available.
+ */
+export function groupChallengesBox(group: GroupRef, back: () => void): HTMLElement | null {
+  if (!onlineDuelsAvailable()) return null;
+  const list = h('div', { class: 'duel-list' }, h('p', { class: 'muted small' }, '…'));
+  groupChallenges(group.id)
+    .then((items) => {
+      list.replaceChildren(...(items.length ? items.map((d) => teamRow(d, back, true)) : [h('p', { class: 'muted small' }, t('duel.groupNone'))]));
+    })
+    .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, duelErrorText(e))));
+  return h(
+    'details',
+    { class: 'group-challenges', open: true },
+    h('summary', {}, `⚔️ ${t('duel.groupTitle')}`),
+    list,
+    h('button', { class: 'btn small-btn', onClick: () => pickTeamGame({ group, home: back }, back) }, `➕ ${t('duel.groupNew')}`),
+  );
 }

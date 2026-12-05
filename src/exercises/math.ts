@@ -1,20 +1,10 @@
-import { h, rand, pick, scale, flash } from '../dom';
+import { h, scale, flash, gameRandom } from '../dom';
+import { CHECK_TRIALS, MATH_BIG, MATH_QUICK, mathConfig, mathProblem } from '../trials';
 import { t, num } from '../i18n';
 import { keypad, keypadKeyboard, timeBar } from '../widgets';
 import type { Exercise } from './types';
 
-type Op = '+' | '−' | '×' | '÷';
-
-interface Config {
-  big: number; // largest operand for + and −
-  ops: Op[];
-  mulMax: number;
-  mulA: number; // largest first factor and divisor
-}
-
-// The daily check keeps the original fixed mix so scores stay comparable over time.
-const QUICK: Config = { big: 20, ops: ['+', '−', '×', '÷'], mulMax: 9, mulA: 9 };
-const BIG = [10, 15, 20, 30, 40, 50, 60, 75, 90, 99];
+// Problems are drawn through src/trials.ts (mathConfig, mathProblem), which the server replays to check a duel.
 
 /** A right answer within this time counts toward the next level (it still sounds right when slower). */
 const FAST_MS = 4000;
@@ -28,37 +18,6 @@ const FAST_MS = 4000;
  */
 const LIMIT_MS = 8000;
 
-function configFor(level: number): Config {
-  return {
-    big: BIG[level - 1],
-    ops: level < 3 ? ['+', '−'] : level < 5 ? ['+', '−', '×'] : ['+', '−', '×', '÷'],
-    // Times and divisions grow too, or half of the hardest levels would still be easy tables.
-    mulMax: level < 6 ? 9 : level < 8 ? 12 : 15,
-    mulA: level < 8 ? 9 : 12,
-  };
-}
-
-function makeProblem(c: Config): { text: string; answer: number } {
-  switch (pick(c.ops)) {
-    case '+': {
-      const a = rand(2, c.big), b = rand(2, c.big);
-      return { text: `${a} + ${b}`, answer: a + b };
-    }
-    case '−': {
-      const a = rand(5, c.big * 2), b = rand(1, a);
-      return { text: `${a} − ${b}`, answer: a - b };
-    }
-    case '×': {
-      const a = rand(2, c.mulA), b = rand(2, c.mulMax);
-      return { text: `${a} × ${b}`, answer: a * b };
-    }
-    case '÷': {
-      const b = rand(2, c.mulA), q = rand(2, c.mulMax);
-      return { text: `${b * q} ÷ ${b}`, answer: q };
-    }
-  }
-}
-
 export const math: Exercise = {
   id: 'math',
   icon: '➗',
@@ -70,10 +29,10 @@ export const math: Exercise = {
   example: 'ex.math.example',
   minutes: [1, 2],
   levels: { min: 1, max: 10, start: 2 },
-  levelLabel: (l) => `${configFor(l).ops.join(' ')} · ≤${BIG[l - 1]}`,
+  levelLabel: (l) => `${mathConfig(l).ops.join(' ')} · ≤${MATH_BIG[l - 1]}`,
 
   async run(ctx) {
-    const total = ctx.count(20, 12, 4);
+    const total = ctx.count(20, CHECK_TRIALS.math, 4);
     const st = ctx.stair(total, 1, 10);
     const fastEnough = FAST_MS * ctx.pace;
     const timed = ctx.paced;
@@ -93,7 +52,7 @@ export const math: Exercise = {
     let solving = 0; // time spent answering, excluding the feedback pauses between problems
     for (let i = 0; i < total; i++) {
       ctx.progress(i / total, `${i + 1}/${total}`);
-      const p = makeProblem(ctx.quick ? QUICK : configFor(st.int));
+      const p = mathProblem(gameRandom, ctx.quick ? MATH_QUICK : mathConfig(st.int));
       const needed = String(p.answer).length;
       question.textContent = `${p.text} =`;
       answer.textContent = '?';
@@ -117,6 +76,7 @@ export const math: Exercise = {
       if (timed) bar.start(limit);
       // null: the time ran out.
       const said = timed ? await ctx.timed<boolean | null>(limit, null, listen) : await ctx.input<boolean | null>(listen);
+      const given = said === null ? null : Number(typed);
       bar.stop();
       const ok = said === true;
       const took = said === null ? limit : performance.now() - shown;
@@ -125,6 +85,7 @@ export const math: Exercise = {
         heard: ok,
         was: String(p.answer),
         note: said === null ? t('common.timeout') : undefined,
+        ans: given,
       });
 
       if (ok) {

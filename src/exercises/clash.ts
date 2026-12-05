@@ -1,4 +1,5 @@
-import { h, pick, scale, flash, gameRandom } from '../dom';
+import { h, scale, flash, gameRandom } from '../dom';
+import { CHECK_TRIALS, clashTrial } from '../trials';
 import { t } from '../i18n';
 import type { Exercise } from './types';
 
@@ -27,7 +28,7 @@ export const clash: Exercise = {
   levelLabel: (l) => `${limitFor(l)} ms${l >= 3 ? ' · 🎨/📖' : ''}`,
 
   async run(ctx) {
-    const total = ctx.count(30, 14, 4);
+    const total = ctx.count(30, CHECK_TRIALS.clash, 4);
     const st = ctx.stair(total, 1, 14);
     const rule = h('div', { class: 'clash-rule' });
     const word = h('div', { class: 'clash-word' });
@@ -41,12 +42,12 @@ export const clash: Exercise = {
     let rtSum = 0;
     for (let i = 0; i < total; i++) {
       ctx.progress(i / total, `${i + 1}/${total}`);
-      // From level 3 a second rule flips which feature counts; it grows gradually so it isn't a wall.
-      const byWord = !ctx.quick && st.level >= 3 && gameRandom() < Math.min(0.35, (st.level - 2) * 0.07);
-      const meaning = pick(COLORS);
-      const congruent = gameRandom() < 0.25;
-      const ink = congruent ? meaning : pick(COLORS.filter((c) => c.id !== meaning.id));
-      const target = byWord ? meaning.id : ink.id;
+      // From level 3 a second rule flips which feature counts (see clashTrial in src/trials.ts, which the server replays).
+      const trial = clashTrial(gameRandom, st.level, ctx.quick);
+      const byWord = trial.byWord;
+      const meaning = COLORS.find((c) => c.id === trial.meaning)!;
+      const ink = COLORS.find((c) => c.id === trial.ink)!;
+      const target = trial.target;
 
       rule.textContent = byWord ? t('ex.clash.ruleWord') : t('ex.clash.ruleInk');
       rule.classList.toggle('alt', byWord);
@@ -64,7 +65,7 @@ export const clash: Exercise = {
 
       const targetBtn = buttons[COLORS.findIndex((c) => c.id === target)];
       const rt = choice !== null ? performance.now() - shown : undefined;
-      const ok = ctx.track(st, choice === target, { rt, was: label(target) });
+      const ok = ctx.track(st, choice === target, { rt, was: label(target), ans: choice });
       if (ok) {
         correct++;
         word.style.textShadow = `0 0 28px ${COLORS.find((c) => c.id === target)?.css || 'var(--accent)'}`;

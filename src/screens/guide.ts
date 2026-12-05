@@ -7,6 +7,7 @@ import type { Exercise } from '../exercises/types';
 import { burstConfetti, playPractice } from './play';
 import { store } from '../storage';
 import { gamePath } from '../seoPages';
+import { verifiedGameNames } from './privacy';
 
 /** A study behind a guide card: shown as a chip that opens the paper through its DOI. */
 interface Source {
@@ -215,13 +216,14 @@ function appPanel(): HTMLElement[] {
     ['guide.boardH', 'guide.boardT', 'guide.boardP'],
     ['guide.duelsH', 'guide.duelsT', 'guide.duelsP'],
     ['guide.openH', 'guide.openT', 'guide.openP'],
+    ['guide.teamsH', 'guide.teamsT', 'guide.teamsP'],
     ['guide.settingsH', 'guide.settingsT', 'guide.settingsP'],
   ];
   return parts.map(([title, teaser, text]) =>
     fold(
       'guide-app',
       [h('span', { class: 'guide-sum-text' }, h('b', {}, t(title)), h('small', { class: 'muted' }, t(teaser, { n: EXERCISES.length })))],
-      h('p', {}, t(text)),
+      h('p', {}, t(text, { games: verifiedGameNames() })),
     ),
   );
 }

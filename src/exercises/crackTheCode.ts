@@ -12,38 +12,17 @@
  *    keeps accuracy near ~80%, neither too easy nor too hard.
  */
 
-import { h, flash, gameRandom, shuffle, pick, withSeed } from '../dom';
+import { h, flash, gameRandom, withSeed } from '../dom';
+import { attemptsFor, cluesCountFor, codeLengthFor, generatePuzzle as makePuzzle } from '../trials';
 import { sfx } from '../audio';
 import { t } from '../i18n';
 import type { Exercise } from './types';
 import { burstConfetti } from '../screens/play';
 
-export type ClueType = 'well' | 'wrong' | 'none';
-
-export interface Clue {
-  guess: number[];
-  type: ClueType;
-  count: number;
-}
-
-export interface Puzzle {
-  solution: number[];
-  clues: Clue[];
-  length: number;
-}
+// The lock itself (code, clues, attempts) is built in src/trials.ts, which the server uses to check a duel's lock.
+export { attemptsFor, cluesCountFor, codeLengthFor, evaluateClue, solve, type Clue, type ClueType, type Puzzle } from '../trials';
 
 const MAX_LEVEL = 8;
-
-export function codeLengthFor(level: number): number {
-  return level >= 6 ? 4 : 3;
-}
-
-export function cluesCountFor(level: number): number {
-  if (level <= 3) return 5;
-  if (level <= 5) return 4;
-  if (level <= 7) return 5;
-  return 4;
-}
 
 /**
  * Benchmark cracking time in seconds, scaled with deductive complexity (digits to resolve and clues to cross-reference):
@@ -51,193 +30,8 @@ export function cluesCountFor(level: number): number {
  */
 const benchmarkFor = (level: number): number => 14 + codeLengthFor(level) * 6 + cluesCountFor(level) * 2;
 
-/** Adaptive attempt budget based on difficulty level */
-export function attemptsFor(level: number): number {
-  if (level === 1) return 6;
-  if (level <= 3 || level === 6) return 5;
-  return 4;
-}
-
-/** Evaluates how many digits are well placed and how many are misplaced */
-export function evaluateClue(solution: number[], guess: number[]): { well: number; wrong: number } {
-  let well = 0;
-  let wrong = 0;
-  for (let i = 0; i < guess.length; i++) {
-    if (solution[i] === guess[i]) {
-      well++;
-    } else if (solution.includes(guess[i])) {
-      wrong++;
-    }
-  }
-  return { well, wrong };
-}
-
-/** Solves the clues and returns all possible solutions (stops at 2 for fast uniqueness check) */
-export function solve(clues: Clue[], length: number, maxSolutions = 2): number[][] {
-  const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-  const solutions: number[][] = [];
-
-  function search(current: number[]) {
-    if (solutions.length >= maxSolutions) return;
-    if (current.length === length) {
-      for (const clue of clues) {
-        const res = evaluateClue(current, clue.guess);
-        if (clue.type === 'well' && (res.well !== clue.count || res.wrong !== 0)) return;
-        if (clue.type === 'wrong' && (res.well !== 0 || res.wrong !== clue.count)) return;
-        if (clue.type === 'none' && (res.well !== 0 || res.wrong !== 0)) return;
-      }
-      solutions.push(current);
-      return;
-    }
-    for (const d of digits) {
-      if (!current.includes(d)) {
-        search([...current, d]);
-      }
-    }
-  }
-
-  search([]);
-  return solutions;
-}
-
-/** Pre-verified fallback puzzles to ensure zero latency and 100% guarantee */
-const FALLBACK_PUZZLES: Record<number, Puzzle[]> = {
-  1: [
-    {
-      solution: [5, 6, 4],
-      length: 3,
-      clues: [
-        { guess: [1, 0, 3], type: 'none', count: 0 },
-        { guess: [7, 9, 8], type: 'none', count: 0 },
-        { guess: [3, 6, 4], type: 'well', count: 2 },
-        { guess: [6, 3, 5], type: 'wrong', count: 2 },
-        { guess: [5, 2, 8], type: 'well', count: 1 },
-      ],
-    },
-    {
-      solution: [7, 3, 9],
-      length: 3,
-      clues: [
-        { guess: [5, 6, 8], type: 'none', count: 0 },
-        { guess: [4, 2, 1], type: 'none', count: 0 },
-        { guess: [2, 3, 9], type: 'well', count: 2 },
-        { guess: [3, 4, 7], type: 'wrong', count: 2 },
-        { guess: [7, 8, 0], type: 'well', count: 1 },
-      ],
-    },
-  ],
-  3: [
-    {
-      solution: [0, 4, 2],
-      length: 3,
-      clues: [
-        { guess: [6, 8, 2], type: 'well', count: 1 },
-        { guess: [6, 1, 4], type: 'wrong', count: 1 },
-        { guess: [2, 0, 6], type: 'wrong', count: 2 },
-        { guess: [7, 3, 8], type: 'none', count: 0 },
-        { guess: [7, 8, 0], type: 'wrong', count: 1 },
-      ],
-    },
-    {
-      solution: [3, 7, 9],
-      length: 3,
-      clues: [
-        { guess: [3, 1, 4], type: 'well', count: 1 },
-        { guess: [8, 7, 2], type: 'well', count: 1 },
-        { guess: [9, 5, 6], type: 'wrong', count: 1 },
-        { guess: [2, 4, 8], type: 'none', count: 0 },
-        { guess: [7, 9, 0], type: 'wrong', count: 2 },
-      ],
-    },
-    {
-      solution: [1, 8, 5],
-      length: 3,
-      clues: [
-        { guess: [1, 4, 9], type: 'well', count: 1 },
-        { guess: [8, 5, 2], type: 'wrong', count: 2 },
-        { guess: [7, 3, 6], type: 'none', count: 0 },
-        { guess: [5, 1, 8], type: 'wrong', count: 3 },
-      ],
-    },
-  ],
-  6: [
-    {
-      solution: [4, 1, 7, 2],
-      length: 4,
-      clues: [
-        { guess: [4, 8, 3, 9], type: 'well', count: 1 },
-        { guess: [5, 1, 6, 0], type: 'well', count: 1 },
-        { guess: [7, 2, 4, 1], type: 'wrong', count: 4 },
-        { guess: [9, 3, 5, 8], type: 'none', count: 0 },
-        { guess: [2, 7, 0, 6], type: 'wrong', count: 2 },
-      ],
-    },
-  ],
-};
-
-/** Generates a uniquely solvable puzzle for the specified difficulty level */
-export function generatePuzzle(level: number): Puzzle {
-  const length = codeLengthFor(level);
-  const targetClues = cluesCountFor(level);
-  const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-
-  // Try generating dynamically
-  for (let attempt = 0; attempt < 80; attempt++) {
-    const solution = shuffle(digits).slice(0, length);
-    const nonSolution = digits.filter((d) => !solution.includes(d));
-    const clues: Clue[] = [];
-
-    // Elimination clues ('none')
-    const noneCount = level === 1 ? 2 : level <= 4 || level === 6 || level === 7 ? 1 : gameRandom() < 0.4 ? 1 : 0;
-    let nonPool = shuffle(nonSolution);
-    for (let nc = 0; nc < noneCount; nc++) {
-      if (nonPool.length >= length) {
-        clues.push({ guess: nonPool.slice(0, length), type: 'none', count: 0 });
-        nonPool = nonPool.slice(length);
-      }
-    }
-
-    // Generate candidate clues from combinations of solution and non-solution digits
-    for (let c = 0; c < 30; c++) {
-      const numSolution = gameRandom() < 0.65 ? 1 : Math.min(2, length - 1);
-      const chosenSolution = shuffle(solution).slice(0, numSolution);
-      const chosenNon = shuffle(nonSolution).slice(0, length - numSolution);
-      const combined = shuffle([...chosenSolution, ...chosenNon]);
-
-      const evalRes = evaluateClue(solution, combined);
-      if (evalRes.well > 0 && evalRes.wrong === 0) {
-        clues.push({ guess: combined, type: 'well', count: evalRes.well });
-      } else if (evalRes.wrong > 0 && evalRes.well === 0) {
-        clues.push({ guess: combined, type: 'wrong', count: evalRes.wrong });
-      }
-
-      // Check if unique solution is achieved
-      const sols = solve(clues, length, 2);
-      if (sols.length === 1 && sols[0].every((d, i) => d === solution[i])) {
-        // Prune redundant clues while keeping uniqueness down to targetClues
-        let pruned = [...clues];
-        for (let i = pruned.length - 1; i >= 0; i--) {
-          if (pruned.length <= targetClues) break;
-          const candidatePruned = pruned.filter((_, idx) => idx !== i);
-          if (solve(candidatePruned, length, 2).length === 1) {
-            pruned = candidatePruned;
-          }
-        }
-        return { solution, clues: shuffle(pruned), length };
-      }
-    }
-  }
-
-  // Fallback if random generation timed out
-  const fallbackKey = level >= 6 ? 6 : level >= 3 ? 3 : 1;
-  const list = FALLBACK_PUZZLES[fallbackKey] || FALLBACK_PUZZLES[1];
-  const picked = pick(list);
-  return {
-    solution: [...picked.solution],
-    length: picked.length,
-    clues: picked.clues.map((c) => ({ guess: [...c.guess], type: c.type, count: c.count })),
-  };
-}
+/** A uniquely solvable lock for the level, drawn from the game's source of chance (seeded in a duel). */
+export const generatePuzzle = (level: number) => makePuzzle(level, gameRandom);
 
 export const crackTheCode: Exercise = {
   id: 'crackTheCode',
@@ -256,7 +50,7 @@ export const crackTheCode: Exercise = {
     const trials = ctx.count(1, 1, 1);
     const st = ctx.stair(trials, 1, MAX_LEVEL, { target: 0.8 });
     let solvedCount = 0;
-    let attempts: { used: number; max: number; solved: boolean; secs: number; code: string } | undefined;
+    let attempts: { used: number; max: number; solved: boolean; secs: number; code: string; guesses: string[] } | undefined;
 
     for (let trial = 0; trial < trials; trial++) {
       ctx.progress(trial / trials, `${trial + 1}/${trials}`);
@@ -277,6 +71,8 @@ export const crackTheCode: Exercise = {
       const dialValues: number[] = new Array(codeLen).fill(0);
       let focusedDial = 0;
       let triesLeft = ctx.practice ? 99 : attemptsFor(lvl);
+      // Every code tried, in order: in a duel the server checks them against the lock it rebuilds from the seed.
+      const guesses: string[] = [];
       const startedAt = performance.now();
 
       // Build Safe / Padlock UI
@@ -515,6 +311,7 @@ export const crackTheCode: Exercise = {
 
           // Check if current dials match solution
           const isCorrect = dialValues.every((v, i) => v === puzzle.solution[i]);
+          guesses.push(dialValues.join(''));
 
           if (isCorrect) {
             isDone = true;
@@ -580,7 +377,7 @@ export const crackTheCode: Exercise = {
       // sounds right and counts as solved.
       const secs = (performance.now() - startedAt) / 1000;
       const maxTries = attemptsFor(lvl);
-      attempts = { used: maxTries - triesLeft + (solved ? 1 : 0), max: maxTries, solved, secs: Math.round(secs), code: puzzle.solution.join('') };
+      attempts = { used: maxTries - triesLeft + (solved ? 1 : 0), max: maxTries, solved, secs: Math.round(secs), code: puzzle.solution.join(''), guesses };
       const inTime = ctx.solvedInTime(secs, benchmarkFor(lvl));
       const ok = ctx.track(st, solved && inTime, {
         heard: solved,

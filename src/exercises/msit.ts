@@ -1,4 +1,5 @@
-import { h, rand, flash, pick, gameRandom } from '../dom';
+import { h, flash, gameRandom } from '../dom';
+import { CHECK_TRIALS, msitTrial } from '../trials';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
@@ -19,7 +20,7 @@ export const msit: Exercise = {
   levelLabel: (l) => `${limitFor(l)} ms`,
 
   async run(ctx) {
-    const total = ctx.count(28, 14, 4);
+    const total = ctx.count(28, CHECK_TRIALS.msit, 4);
     const st = ctx.stair(total, 1, 14);
 
     const hint = h('div', { class: 'msit-hint' }, t('ex.msit.hint'));
@@ -40,18 +41,10 @@ export const msit: Exercise = {
 
     for (let i = 0; i < total; i++) {
       ctx.progress(i / total, `${i + 1}/${total}`);
-      await ctx.wait(rand(350, 750));
-
-      // As in the original MSIT (Bush & Shin, 2006): control trials show the target at the position
-      // matching its value among 0s ("1 0 0"); interference trials put it elsewhere among other digits
-      // that are valid answers ("2 1 1"), so both the flankers and the position pull the wrong way.
-      const targetDigit = pick([1, 2, 3]);
-      const interference = gameRandom() < 0.5;
-      const targetPos = interference ? pick([0, 1, 2].filter((p) => p !== targetDigit - 1)) : targetDigit - 1;
-      const distractor = interference ? pick([1, 2, 3].filter((d) => d !== targetDigit)) : 0;
-
-      const triplet = [distractor, distractor, distractor];
-      triplet[targetPos] = targetDigit;
+      // Control and interference trials as in the original MSIT (Bush & Shin, 2006): see msitTrial in src/trials.ts,
+      // which the server replays to check a duel's answers.
+      const { delay, target: targetDigit, triplet } = msitTrial(gameRandom);
+      await ctx.wait(delay);
 
       display.textContent = triplet.join('  ');
       flash(display, 'pop', 150);
@@ -67,7 +60,7 @@ export const msit: Exercise = {
 
       display.textContent = choice !== null ? '' : `⏱ ${t('common.timeout')}`;
 
-      const ok = ctx.track(st, choice === targetDigit, { rt, was: String(targetDigit) });
+      const ok = ctx.track(st, choice === targetDigit, { rt, was: String(targetDigit), ans: choice });
       const targetBtn = buttons[targetDigit - 1];
 
       if (ok) {

@@ -1,5 +1,7 @@
 // Shared code for the duel API in functions/api/duels/ (see src/duel.ts and migrations/0008_duels.sql).
 import { fail, json, sha256, type Env } from './board';
+import { recompute } from './verify';
+import { VERIFIED_GAMES } from '../src/trials';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -9,7 +11,7 @@ export const CHALLENGER_TIME = HOUR;
 /** Time the other player has to answer, from the moment the challenger finished. */
 export const ANSWER_TIME = DAY;
 /** Someone who started before the deadline may still finish a little after it. */
-const FINISH_GRACE = 30 * 60_000;
+export const FINISH_GRACE = 30 * 60_000;
 // Results are kept 7 days after the end, guests 30 days after their last duel: see cleanUp in server/board.ts.
 
 /**
@@ -21,7 +23,7 @@ export const DUELS_PER_HOUR = 60;
 export const OPEN_PER_PLAYER = 20;
 
 /**
- * Games allowed in an online duel and how each is won (groups A and B of docs/progetto-sfide.md §2.4): see
+ * Games allowed in an online duel and how each is won (see docs/scientific-foundations.md §2.11): see
  * DUEL_GAMES and METRIC in src/duel.ts, which must say the same.
  * - `trials`: right answers, then the median time of the right answers (one tap per answer);
  * - `solve`: right answers, then fewer mistakes, then the time the whole game took (answers made of several taps);
@@ -122,11 +124,11 @@ export interface Game {
   level: number;
 }
 
-export type Kind = 'duel' | 'series' | 'open';
+export type Kind = 'duel' | 'series' | 'open' | 'team';
 
-/** `[{ex, level}]`: one game for a duel or an open challenge, three different games for a series. */
+/** `[{ex, level}]`: one game for a duel, an open challenge or a team match, three different games for a series. */
 export function parseGames(kind: unknown, value: unknown): Game[] | null {
-  if ((kind !== 'duel' && kind !== 'series' && kind !== 'open') || !Array.isArray(value)) return null;
+  if ((kind !== 'duel' && kind !== 'series' && kind !== 'open' && kind !== 'team') || !Array.isArray(value)) return null;
   if (value.length !== (kind === 'series' ? 3 : 1)) return null;
   const games: Game[] = [];
   for (const g of value) {
@@ -146,24 +148,41 @@ export interface Score {
   of?: number;
   ms: number;
   marks: number[];
+  /** Recomputed by the server from the answers (VERIFIED_GAMES), not taken from the phone. */
+  v?: 1;
 }
 
 const int = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 
 /**
- * Checks one player's results against the duel's games. The score is computed on the phone, so this only keeps
- * results possible: right answers never above the answers given, times within what a person can do, the metric
- * of the game. The stakes stay low on purpose (no prize for winning, no ranking of wins).
+ * Checks one player's results against the duel's games.
+ * - In the games the server can rebuild from the seed (VERIFIED_GAMES, src/trials.ts), it recomputes the result
+ *   itself from the answers sent: right answers, the times of the right ones, the lock opened or not. The phone's
+ *   own count is ignored, and only the result is kept, never the answers.
+ * - In the others the score is computed on the phone, so this only keeps results possible: right answers never
+ *   above the answers given, times within what a person can do, the metric of the game.
+ * The stakes stay low on purpose anyway (no prize for winning, no ranking of wins).
  */
-export function parseResults(games: Game[], value: unknown): Score[] | null {
+export function parseResults(games: Game[], value: unknown, seed: string): Score[] | null {
   if (!Array.isArray(value) || value.length !== games.length) return null;
   const out: Score[] = [];
   for (let i = 0; i < games.length; i++) {
     const r = value[i];
     if (typeof r !== 'object' || r === null) return null;
-    const { m, ok, n, of, ms, marks } = r as Record<string, unknown>;
+    const { m, ok, n, of, ms, marks, ans, rts } = r as Record<string, unknown>;
     const metric = METRIC[games[i].ex];
     if (m !== metric || !int(ms, 0, 3_600_000) || !Array.isArray(marks) || marks.length > 100) return null;
+    if (VERIFIED_GAMES.includes(games[i].ex)) {
+      // A game given up has no answers: nothing to check, and it loses to any game played.
+      if (n === 0 && ok === 0 && (ans === undefined || (Array.isArray(ans) && !ans.length))) {
+        out.push(metric === 'lock' ? { m: metric, ok: 0, n: 0, of: 1, ms: 0, marks: [] } : { m: metric, ok: 0, n: 0, ms: 0, marks: [] });
+        continue;
+      }
+      const checked = recompute(games[i].ex, games[i].level, i, seed, ans, rts, ms as number);
+      if (!checked) return null;
+      out.push(checked);
+      continue;
+    }
     if (!marks.every((x) => x === 0 || x === 1)) return null;
     const right = (marks as number[]).filter((x) => x === 1).length;
     if (metric === 'trials') {
@@ -201,10 +220,17 @@ export interface DuelRow {
   closed: number | null;
   lang: string | null;
   ghost: string | null;
+  /** Team matches: people per team; null in a duel. */
+  seats: number | null;
+  /** Group challenges: the private group it was posted in. */
+  grp: string | null;
+  /** Someone not playing in it has opened its link (counted once, server/duelStats.ts). */
+  opened?: number | null;
 }
 
 export interface PlayerRow {
-  role: 'a' | 'b';
+  /** 'a' or 'b' in a duel; a seat in a team match: 'a1'…'a5' (the challenger's team, a1 the challenger) or 'b1'…'b5'. */
+  role: string;
   player_id: string;
   name_code: number;
   started: number;
@@ -216,8 +242,8 @@ export interface PlayerRow {
 const GHOST_PREFIX = 'ghost:';
 export const isGhost = (p: PlayerRow | undefined) => !!p?.player_id.startsWith(GHOST_PREFIX);
 
-async function readDuel(env: Env, code: string): Promise<{ duel: DuelRow; players: PlayerRow[] } | null> {
-  const duel = await env.DB.prepare('SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost FROM duels WHERE code = ?')
+export async function readDuel(env: Env, code: string): Promise<{ duel: DuelRow; players: PlayerRow[] } | null> {
+  const duel = await env.DB.prepare('SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost, seats, grp, opened FROM duels WHERE code = ?')
     .bind(code)
     .first<DuelRow>();
   if (!duel) return null;
@@ -277,7 +303,7 @@ export function view(duel: DuelRow, players: PlayerRow[], me: string | null, now
   // Only the two players ever see results: someone else with the link sees who played and nothing more.
   for (const p of [a, b]) {
     if (!p?.results || !mine) continue;
-    if (st === 'done' || p === mine) results[p.role] = JSON.parse(p.results);
+    if (st === 'done' || p === mine) results[p.role as 'a' | 'b'] = JSON.parse(p.results);
   }
   return {
     code: duel.code,

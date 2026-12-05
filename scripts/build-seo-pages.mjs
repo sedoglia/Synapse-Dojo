@@ -753,6 +753,7 @@ for (const { code } of LANGS) {
     games: Object.fromEntries(EXERCISES.map((e) => [e.id, t(code, `ex.${e.id}.name`)])),
     title: t(code, 'duel.previewTitle'),
     titleSeries: t(code, 'duel.previewSeries'),
+    titleTeam: t(code, 'duel.previewTeam'),
     desc: t(code, 'duel.previewDesc'),
   };
   writeFileSync(join(DIST, 'duel-preview', `${code}.json`), JSON.stringify(preview));

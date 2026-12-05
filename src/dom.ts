@@ -1,3 +1,4 @@
+import { choose, rint, seededStream, shuffleWith } from './trials';
 type Child = Node | string | number | null | undefined | false;
 type Attrs = Record<string, unknown>;
 
@@ -35,20 +36,7 @@ export function secureRandom(): number {
   return buf[0] / (0xffffffff + 1);
 }
 
-/**
- * A repeatable sequence of numbers in [0, 1) built from `seed`: the same on every device and in every JavaScript
- * engine (FNV-1a hash of the seed, then mulberry32). Changing it changes every daily lock and every duel: never do.
- */
-export function seededStream(seed: string): () => number {
-  let a = 2166136261;
-  for (let i = 0; i < seed.length; i++) a = Math.imul(a ^ seed.charCodeAt(i), 16777619);
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let x = Math.imul(a ^ (a >>> 15), 1 | a);
-    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export { seededStream } from './trials';
 
 /** The game's own source of chance while a seeded game runs (a duel, a daily lock), otherwise null. */
 let stream: (() => number) | null = null;
@@ -84,18 +72,11 @@ export function withSeed<T>(seed: string, fn: () => T): T {
   }
 }
 
-export const rand = (min: number, max: number) => Math.floor(gameRandom() * (max - min + 1)) + min;
-export const pick = <T>(arr: readonly T[]): T => arr[Math.floor(gameRandom() * arr.length)];
+export const rand = (min: number, max: number) => rint(gameRandom, min, max);
+export const pick = <T>(arr: readonly T[]): T => choose(gameRandom, arr);
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export function shuffle<T>(arr: readonly T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(gameRandom() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+export const shuffle = <T>(arr: readonly T[]): T[] => shuffleWith(gameRandom, arr);
 
 /** Maps a measurement to 0–100: `best` gives 100, `worst` gives 0. Works in either direction. */
 export function scale(value: number, best: number, worst: number): number {

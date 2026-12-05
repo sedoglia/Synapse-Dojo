@@ -19,6 +19,7 @@ import {
   type GroupMember,
 } from '../board';
 import { showBoard } from './board';
+import { groupChallengesBox } from './duels';
 
 const membersText = (n: number) => (n === 1 ? t('groups.members1') : t('groups.members', { n }));
 
@@ -179,6 +180,8 @@ function groupCard(g: Group, onBack: () => void): HTMLElement {
     h('h3', {}, `👥 ${g.name}`),
     codeRow(g),
     memberList(g),
+    // Team matches posted in the group: its members take a seat without a link (src/screens/duels.ts).
+    groupChallengesBox(g, () => showGroups(onBack)),
     h(
       'div',
       { class: 'row left' },

@@ -1,4 +1,5 @@
-import { h, rand, flash, gameRandom } from '../dom';
+import { h, flash, gameRandom } from '../dom';
+import { CHECK_TRIALS, flankerTrial } from '../trials';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
@@ -19,7 +20,7 @@ export const flanker: Exercise = {
   levelLabel: (l) => `${limitFor(l)} ms`,
 
   async run(ctx) {
-    const total = ctx.count(32, 16, 6);
+    const total = ctx.count(32, CHECK_TRIALS.flanker, 6);
     const st = ctx.stair(total, 1, 14);
 
     const hint = h('div', { class: 'flanker-hint' }, t('ex.flanker.instruction'));
@@ -39,12 +40,9 @@ export const flanker: Exercise = {
 
     for (let i = 0; i < total; i++) {
       ctx.progress(i / total, `${i + 1}/${total}`);
-      await ctx.wait(rand(400, 900));
-
-      const centerDir: 'left' | 'right' = gameRandom() < 0.5 ? 'left' : 'right';
-      // Half the trials conflict at every level: more incongruent trials would shrink the conflict effect itself,
-      // because people adapt to frequent conflict (proportion congruency effect; Bugg & Crump, 2012).
-      const incongruent = gameRandom() < (ctx.practice ? 0.35 : 0.5);
+      // Drawn through src/trials.ts, which the server replays to check a duel's answers.
+      const { delay, center: centerDir, incongruent } = flankerTrial(gameRandom, ctx.practice);
+      await ctx.wait(delay);
       const flankDir = incongruent ? (centerDir === 'left' ? 'right' : 'left') : centerDir;
 
       const arrowChar = (dir: 'left' | 'right') => (dir === 'left' ? '←' : '→');
@@ -70,6 +68,7 @@ export const flanker: Exercise = {
       const ok = ctx.track(st, choice === centerDir, {
         rt,
         was: arrowChar(centerDir),
+        ans: choice,
       });
 
       if (ok) {
