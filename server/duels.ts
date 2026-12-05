@@ -127,7 +127,9 @@ export function parseResults(games: Game[], value: unknown): Score[] | null {
     const right = (marks as number[]).filter((x) => x === 1).length;
     if (metric === 'trials') {
       if (!int(n, 0, 100) || n !== marks.length || !int(ok, 0, n) || ok !== right) return null;
-      if (ok > 0 && (ms as number) < 150) return null; // faster than any real reaction
+      // Faster than any real reaction. A time of 0 means no right answer was timed (a Go/No-Go player who only held
+      // back): allowed, and it never wins a tie (see compareScores in src/duel.ts).
+      if (ok > 0 && (ms as number) > 0 && (ms as number) < 150) return null;
       out.push({ m: metric, ok, n, ms: ms as number, marks: marks as number[] });
     } else {
       if (!int(of, 1, 12) || !int(n, 0, of) || !int(ok, 0, 1) || n !== marks.length || ok !== right) return null;

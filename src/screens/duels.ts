@@ -65,7 +65,7 @@ function scoreText(s: DuelScore): string {
   if (s.n === 0 && !s.ok) return t('duel.gaveUp'); // a game given up: no answers at all
   if (s.m === 'lock') return `${s.ok ? '🔓' : '🔒'} ${s.n}/${s.of ?? s.n} · ${clock(s.ms / 1000)}`;
   if (s.m === 'score') return `${s.ok}/100 · ${clock(s.ms / 1000)}`;
-  return s.ok ? `${s.ok}/${s.n} · ${s.ms} ms` : `0/${s.n}`;
+  return s.ok && s.ms ? `${s.ok}/${s.n} · ${s.ms} ms` : `${s.ok}/${s.n}`;
 }
 
 function errorLine(): HTMLElement {
@@ -613,7 +613,7 @@ function reveal(opts: {
     if (opts.personal && mine < theirs) {
       const close = per
         .map((v, i) => ({ v, a: left.scores[i], b: right.scores[i] }))
-        .filter((x) => x.v < 0 && x.a && x.b && x.a.m === 'trials');
+        .filter((x) => x.v < 0 && x.a && x.b && x.a.m === 'trials' && x.a.n > 0); // not for a game given up
       const gap = Math.min(...close.map((x) => x.b.ok - x.a.ok));
       if (close.length && gap > 0) notes.push(t('duel.missed', { n: gap }));
       else if (close.length && gap === 0) notes.push(t('duel.timeDecided'));
