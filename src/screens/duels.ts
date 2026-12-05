@@ -613,7 +613,7 @@ function reveal(opts: {
     if (opts.personal && mine < theirs) {
       const close = per
         .map((v, i) => ({ v, a: left.scores[i], b: right.scores[i] }))
-        .filter((x) => x.v < 0 && x.a && x.b && x.a.m === 'trials');
+        .filter((x) => x.v < 0 && x.a && x.b && x.a.m === 'trials' && x.a.n > 0); // not for a game given up
       const gap = Math.min(...close.map((x) => x.b.ok - x.a.ok));
       if (close.length && gap > 0) notes.push(t('duel.missed', { n: gap }));
       else if (close.length && gap === 0) notes.push(t('duel.timeDecided'));
