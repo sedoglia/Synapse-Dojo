@@ -6,11 +6,11 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
-## [Non rilasciato]
+## [0.32.1] - 2026-12-05
 
 ### Corretto
 
-- **Tutto passa al nuovo dispositivo** (`src/storage.ts`): il file dei progressi e il codice di trasferimento portano anche le liste degli elementi visti di recente negli esercizi (parole degli anagrammi, nonogram, brani di lettura, storie, tangram, torri), così il nuovo dispositivo non ripropone gli stessi rompicapi. Importare un backup più vecchio, fatto prima delle sfide, non cancella più l'identità di duello e le sfide in corso del dispositivo; il salvataggio di un altro giocatore invece le sostituisce. Classifica, gruppi, identità di duello e sfide in corso passavano già con il salvataggio; ora lo verifica un test (`npm run test:transfers`, che torna a funzionare: non trovava più i moduli dell'app).
+- **Tutto passa al nuovo dispositivo** (`src/storage.ts`): il file dei progressi e il codice di trasferimento portano anche le liste degli elementi visti di recente negli esercizi (parole degli anagrammi, nonogram, brani di lettura, storie, tangram, torri), così il nuovo dispositivo non ripropone gli stessi rompicapi. Importare un backup più vecchio, fatto prima delle sfide, non cancella più l'identità di duello e le sfide in corso del dispositivo; il salvataggio di un altro giocatore invece le sostituisce. Classifica, gruppi, identità di duello e sfide in corso passavano già con il salvataggio; ora lo verifica un test (`npm run test:transfers`, che torna a funzionare: non trovava più i moduli dell'app) (ced3aee).
 
 ## [0.32.0] - 2026-12-05
 
