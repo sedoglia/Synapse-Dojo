@@ -1522,6 +1522,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'Số câu đúng bằng nhau: thời gian đã quyết định.',
   'duel.levelInfo': 'Cấp độ luyện tập của bạn là {own}; trận này ở cấp {level}.',
   'duel.rematch': 'Tái đấu',
+  'duel.gaveUp': 'Bỏ cuộc',
   'duel.share': 'Chia sẻ',
   'duel.shareInvite': 'Cùng bài cho cả hai. Đến lượt bạn, bạn có {h} giờ:',
   'duel.shareWon': 'Tôi thắng {s}.',

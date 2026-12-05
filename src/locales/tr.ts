@@ -1522,6 +1522,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'Doğru yanıtlar eşit: süre belirledi.',
   'duel.levelInfo': 'Antrenman seviyen {own}; bu düello {level} seviyesindeydi.',
   'duel.rematch': 'Rövanş',
+  'duel.gaveUp': 'Bırakıldı',
   'duel.share': 'Paylaş',
   'duel.shareInvite': 'İkimiz için aynı görevler. Sıra sende, {h} saatin var:',
   'duel.shareWon': '{s} kazandım.',

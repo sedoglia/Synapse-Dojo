@@ -1522,6 +1522,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'সঠিক উত্তর সমান: সময় দিয়ে ফয়সালা হয়েছে।',
   'duel.levelInfo': 'আপনার অনুশীলনের স্তর {own}, এই দ্বৈরথ ছিল {level} স্তরে।',
   'duel.rematch': 'আবার লড়াই',
+  'duel.gaveUp': 'ছেড়ে দেওয়া',
   'duel.share': 'শেয়ার করুন',
   'duel.shareInvite': 'দুজনের জন্য একই প্রশ্ন। আপনার পালা, হাতে {h} ঘণ্টা:',
   'duel.shareWon': 'আমি {s} এ জিতেছি।',

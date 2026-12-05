@@ -35,13 +35,16 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   const now = Date.now();
   if (!canFinish(duel, mine.started, now)) return fail(409, 'expired');
   const games = JSON.parse(duel.games) as Game[];
-  const took = now - mine.started;
-  if (took < MIN_GAME_MS * games.length || took > MAX_PLAY_MS) return fail(400, 'bad_time');
 
   const body = await readBody(request);
   if (!body) return fail(400, 'bad_body');
   const results = parseResults(games, body.results);
   if (!results) return fail(400, 'bad_results');
+  // Each game played takes a few seconds; a game given up (no answers) takes none, so quitting early is accepted
+  // at once instead of leaving the other player waiting for the duel to expire.
+  const played = results.filter((r) => r.n > 0).length;
+  const took = now - mine.started;
+  if (took < MIN_GAME_MS * played || took > MAX_PLAY_MS) return fail(400, 'bad_time');
 
   const db = env.DB;
   const other = players.find((p) => p.role !== mine.role);

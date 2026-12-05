@@ -1489,6 +1489,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'Gleich viele richtige Antworten: Die Zeit hat entschieden.',
   'duel.levelInfo': 'Deine Trainingsstufe ist {own}; dieses Duell war auf {level}.',
   'duel.rematch': 'Revanche',
+  'duel.gaveUp': 'Aufgegeben',
   'duel.share': 'Teilen',
   'duel.shareInvite': 'Dieselben Aufgaben für beide. Du bist dran, du hast {h} Stunden:',
   'duel.shareWon': 'Ich habe {s} gewonnen.',

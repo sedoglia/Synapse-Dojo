@@ -1485,6 +1485,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'बरोबर उत्तरे समान होती: निर्णय वेळेवर झाला.',
   'duel.levelInfo': 'तुमची सरावाची पातळी {own} आहे, हा सामना {level} वर होता.',
   'duel.rematch': 'पुन्हा सामना',
+  'duel.gaveUp': 'सोडून दिले',
   'duel.share': 'शेअर करा',
   'duel.shareInvite': 'दोघांसाठी तेच प्रश्न. तुमची पाळी, तुमच्याकडे {h} तास आहेत:',
   'duel.shareWon': 'मी {s} ने जिंकलो.',

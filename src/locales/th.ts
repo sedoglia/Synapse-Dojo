@@ -1522,6 +1522,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'ตอบถูกเท่ากัน: ตัดสินด้วยเวลา',
   'duel.levelInfo': 'ระดับการฝึกของคุณคือ {own} การดวลนี้อยู่ที่ {level}',
   'duel.rematch': 'ดวลอีกครั้ง',
+  'duel.gaveUp': 'ยอมแพ้',
   'duel.share': 'แชร์',
   'duel.shareInvite': 'โจทย์เดียวกันทั้งสองคน ถึงตาคุณแล้ว มีเวลา {h} ชั่วโมง:',
   'duel.shareWon': 'ฉันชนะ {s}',

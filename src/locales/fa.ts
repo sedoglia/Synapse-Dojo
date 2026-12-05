@@ -1522,6 +1522,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'پاسخ‌های درست برابر بود: زمان تعیین‌کننده شد.',
   'duel.levelInfo': 'سطح تمرین شما {own} است، این دوئل در {level} بود.',
   'duel.rematch': 'بازی دوباره',
+  'duel.gaveUp': 'انصراف',
   'duel.share': 'هم‌رسانی',
   'duel.shareInvite': 'پرسش‌های یکسان برای هر دو. نوبت شماست، {h} ساعت وقت دارید:',
   'duel.shareWon': '{s} بردم.',

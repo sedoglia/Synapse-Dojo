@@ -12,9 +12,12 @@ export const ANSWER_TIME = DAY;
 const FINISH_GRACE = 30 * 60_000;
 // Results are kept 7 days after the end, guests 30 days after their last duel: see cleanUp in server/board.ts.
 
-/** Limits per network and per player: generous for friends, tight for anyone filling the database. */
-export const GUESTS_PER_HOUR = 5;
-export const DUELS_PER_HOUR = 30;
+/**
+ * Limits per network and per player: generous for friends, tight for anyone filling the database. Mobile carriers
+ * often put many people behind one IPv4 address, so the network limits leave room for a crowd, Turnstile does the rest.
+ */
+export const GUESTS_PER_HOUR = 20;
+export const DUELS_PER_HOUR = 60;
 export const OPEN_PER_PLAYER = 20;
 
 /**
@@ -195,8 +198,9 @@ export function view(duel: DuelRow, players: PlayerRow[], me: string | null, now
   const b = players.find((p) => p.role === 'b');
   const mine = players.find((p) => p.player_id === me);
   const results: { a?: unknown; b?: unknown } = {};
+  // Only the two players ever see results: someone else with the link sees who played and nothing more.
   for (const p of [a, b]) {
-    if (!p?.results) continue;
+    if (!p?.results || !mine) continue;
     if (st === 'done' || p === mine) results[p.role] = JSON.parse(p.results);
   }
   return {

@@ -7965,3 +7965,32 @@ html {
 .duel-end:empty {
   display: none;
 }
+.duel-link {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+  user-select: all;
+  -webkit-user-select: all;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+/* A series in the list of duels: its three icons in a small triangle inside the usual square. */
+.menu-icon.duel-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+.menu-icon.duel-icons > span {
+  width: 50%;
+  text-align: center;
+}
+.duel-share-text {
+  display: block;
+  color: var(--text);
+  white-space: pre-line;
+  text-align: left;
+}

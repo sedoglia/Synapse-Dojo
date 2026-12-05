@@ -1529,6 +1529,7 @@ export const ui = {
   'duel.timeDecided': 'Same number of right answers: time decided it.',
   'duel.levelInfo': 'Your training level is {own}; this duel was at {level}.',
   'duel.rematch': 'Rematch',
+  'duel.gaveUp': 'Gave up',
   'duel.share': 'Share',
   'duel.shareInvite': 'Same trials for both. Your turn, you have {h} hours:',
   'duel.shareWon': 'I won {s}.',

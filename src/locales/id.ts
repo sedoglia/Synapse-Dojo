@@ -1489,6 +1489,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'Jawaban benar sama banyak: waktu yang menentukan.',
   'duel.levelInfo': 'Level latihanmu {own}; duel ini di level {level}.',
   'duel.rematch': 'Tanding ulang',
+  'duel.gaveUp': 'Menyerah',
   'duel.share': 'Bagikan',
   'duel.shareInvite': 'Soal yang sama untuk berdua. Giliranmu, kamu punya {h} jam:',
   'duel.shareWon': 'Aku menang {s}.',

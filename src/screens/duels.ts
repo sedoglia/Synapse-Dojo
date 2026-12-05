@@ -24,6 +24,7 @@ import {
   finishDuel,
   gameSeed,
   inviteText,
+  duelLink,
   levelChoices,
   markSeen,
   myDuels,
@@ -61,6 +62,7 @@ const names = (games: DuelGame[]) => games.map((g) => { const ex = exOf(g); retu
 
 /** One result as the two players see it: "18/20 · 640 ms", "🔓 3/6 · 1:12", "84/100 · 1:30". */
 function scoreText(s: DuelScore): string {
+  if (s.n === 0 && !s.ok) return t('duel.gaveUp'); // a game given up: no answers at all
   if (s.m === 'lock') return `${s.ok ? '🔓' : '🔒'} ${s.n}/${s.of ?? s.n} · ${clock(s.ms / 1000)}`;
   if (s.m === 'score') return `${s.ok}/100 · ${clock(s.ms / 1000)}`;
   return s.ok ? `${s.ok}/${s.n} · ${s.ms} ms` : `0/${s.n}`;
@@ -144,7 +146,9 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
   return h(
     'button',
     { class: `menu-card ${cls}`, onClick: open },
-    h('span', { class: 'menu-icon' }, icons(d.games)),
+    d.games.length > 1
+      ? h('span', { class: 'menu-icon duel-icons' }, ...d.games.map((g) => h('span', {}, exOf(g)?.icon ?? '🧩')))
+      : h('span', { class: 'menu-icon' }, icons(d.games)),
     h(
       'span',
       { class: 'menu-text' },
@@ -390,7 +394,7 @@ function showFailure(e: unknown, back: () => void) {
 function showSent(kind: Kind, games: DuelGame[], code: string, mine: DuelScore[] | null, back: () => void) {
   const status = h('p', { class: 'muted small', role: 'status' });
   const share = async () => {
-    if (await shareText(inviteText(kind, games, code))) status.textContent = t('settings.linkCopied');
+    if ((await shareText(inviteText(kind, games, code))) === 'copied') status.textContent = t('settings.linkCopied');
   };
   sfx.fanfare();
   render(
@@ -412,6 +416,8 @@ function showSent(kind: Kind, games: DuelGame[], code: string, mine: DuelScore[]
         h('p', {}, t('duel.sent', { h: DUEL_HOURS })),
         h('button', { class: 'btn big primary', onClick: share }, `📤 ${t('duel.shareLink')}`),
         status,
+        // Always visible, to copy by hand where the phone can neither share nor copy (some WebViews and browsers).
+        h('p', { class: 'duel-link' }, duelLink(code)),
         h('button', { class: 'btn', onClick: back }, t('duel.title')),
       ),
     ),
@@ -491,7 +497,7 @@ export async function showDuelLink(code: string, next: () => void) {
       // Quitting after accepting gives up the games left: one attempt each.
       after = await finishDuel(code, complete ? scores : givenUp(info.games, scores));
     } catch (e) {
-      // A give-up refused (too soon after starting) simply lets the duel expire.
+      // A give-up that does not reach the server (no network) simply lets the duel expire.
       return complete ? showFailure(e, next) : showDuels(next);
     }
     if (after.status === 'done') showReveal(after, next);
@@ -629,7 +635,11 @@ function reveal(opts: {
               {
                 class: 'btn',
                 onClick: async () => {
-                  if (await shareText(opts.share!())) status.textContent = t('settings.linkCopied');
+                  const text = opts.share!();
+                  const how = await shareText(text);
+                  if (how === 'copied') status.textContent = t('settings.linkCopied');
+                  // Nothing to share with and no clipboard: the text itself, to select and copy.
+                  if (how === 'failed') status.replaceChildren(h('span', { class: 'duel-link duel-share-text' }, text));
                 },
               },
               `📤 ${t('duel.share')}`,

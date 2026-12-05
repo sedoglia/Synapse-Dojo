@@ -1489,6 +1489,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': '答對的題數相同：由用時決定勝負。',
   'duel.levelInfo': '你的訓練等級是 {own}，這場對決是 {level}。',
   'duel.rematch': '再來一局',
+  'duel.gaveUp': '棄權',
   'duel.share': '分享',
   'duel.shareInvite': '兩人題目相同。輪到你了，你有 {h} 小時：',
   'duel.shareWon': '我以 {s} 獲勝。',

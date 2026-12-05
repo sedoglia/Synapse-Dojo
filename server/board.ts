@@ -184,10 +184,19 @@ export const REASSIGN_OWNERS = `UPDATE friend_groups SET owner = COALESCE(
     (SELECT m.player_id FROM group_members m WHERE m.group_id = friend_groups.id ORDER BY m.joined, m.player_id LIMIT 1), owner)
   WHERE NOT EXISTS (SELECT 1 FROM group_members o WHERE o.group_id = friend_groups.id AND o.player_id = friend_groups.owner)`;
 
+/**
+ * The duels a player took part in, whole: the other player's side too. Removing only one side would leave the
+ * duel open for someone else to take, and a duel is worth nothing to the other player without both results.
+ */
+export const deleteDuelsOf = (db: D1Database, id: string) => [
+  db.prepare('DELETE FROM duels WHERE id IN (SELECT duel_id FROM duel_players WHERE player_id = ?)').bind(id),
+  db.prepare('DELETE FROM duel_players WHERE duel_id NOT IN (SELECT id FROM duels)'),
+];
+
 /** Everything the server keeps about a player: results, group memberships and bans, the player itself. */
 export const deletePlayer = (db: D1Database, id: string) => [
   db.prepare('DELETE FROM entries WHERE player_id = ?').bind(id),
-  db.prepare('DELETE FROM duel_players WHERE player_id = ?').bind(id),
+  ...deleteDuelsOf(db, id),
   db.prepare('DELETE FROM group_members WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM group_bans WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM players WHERE id = ?').bind(id),

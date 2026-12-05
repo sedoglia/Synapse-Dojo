@@ -1522,6 +1522,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'సరైన జవాబులు సమానం: సమయమే నిర్ణయించింది.',
   'duel.levelInfo': 'మీ శిక్షణ స్థాయి {own}, ఈ పోటీ {level}లో జరిగింది.',
   'duel.rematch': 'మళ్లీ పోటీ',
+  'duel.gaveUp': 'విరమించారు',
   'duel.share': 'షేర్ చేయండి',
   'duel.shareInvite': 'ఇద్దరికీ అవే ప్రశ్నలు. మీ వంతు, మీకు {h} గంటలు ఉన్నాయి:',
   'duel.shareWon': 'నేను {s}తో గెలిచాను.',

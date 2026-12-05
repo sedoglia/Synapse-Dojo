@@ -1522,6 +1522,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': '정답 수가 같아서 시간으로 갈렸어요.',
   'duel.levelInfo': '내 훈련 레벨은 {own}, 이 대결은 {level}였어요.',
   'duel.rematch': '재대결',
+  'duel.gaveUp': '기권',
   'duel.share': '공유',
   'duel.shareInvite': '두 사람 모두 같은 문제. 당신 차례예요, {h}시간 남았어요:',
   'duel.shareWon': '{s}로 이겼어요.',

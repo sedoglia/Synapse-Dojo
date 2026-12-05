@@ -86,6 +86,8 @@ export function duelScore(ex: Exercise, ctx: Ctx, res: ExerciseResult, ms: numbe
 export function compareScores(a: DuelScore, b: DuelScore): number {
   const sign = (v: number) => (v > 0 ? 1 : v < 0 ? -1 : 0);
   if (a.ok !== b.ok) return sign(a.ok - b.ok);
+  // A game given up (no answers at all) loses to one played, even played badly.
+  if ((a.n === 0) !== (b.n === 0)) return a.n === 0 ? -1 : 1;
   if (a.m === 'lock' && a.n !== b.n) return sign(b.n - a.n);
   // With no right answer there is no time to compare.
   if (a.m === 'trials' && a.ok === 0) return 0;
@@ -166,16 +168,21 @@ export function resultText(kind: 'duel' | 'series', games: DuelGame[], per: numb
 }
 
 /** Shares through the system sheet, or copies to the clipboard. Returns true if the text was copied. */
-export async function shareText(text: string): Promise<boolean> {
-  try {
-    if (navigator.share) {
+export async function shareText(text: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+  if (navigator.share) {
+    try {
       await navigator.share({ text });
-      return false;
+      return 'shared';
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled';
+      // Sharing refused (not allowed here, nothing to share with): try the clipboard.
     }
+  }
+  try {
     await navigator.clipboard.writeText(text);
-    return true;
+    return 'copied';
   } catch {
-    return false; // cancelled, or neither sharing nor the clipboard is available
+    return 'failed'; // neither sharing nor the clipboard (some WebViews): the caller shows the text to copy by hand
   }
 }
 
@@ -209,8 +216,8 @@ const API = 'api/duels';
 const identity = (): { id: string; secret: string; nameCode: number } | null => store.data.board ?? store.data.duelGuest;
 export const myNameCode = () => identity()?.nameCode ?? null;
 
-async function call(method: string, path: string, body?: unknown): Promise<Response> {
-  const me = identity();
+async function call(method: string, path: string, body?: unknown, anonymous = false): Promise<Response> {
+  const me = anonymous ? null : identity();
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (me) headers.Authorization = `Bearer ${me.id}.${me.secret}`;
@@ -276,7 +283,8 @@ export async function createDuel(kind: 'duel' | 'series', games: DuelGame[]): Pr
 
 /** What a link shows before accepting: who challenges, which games, until when. */
 export async function previewDuel(code: string): Promise<DuelInfo> {
-  const res = await call('GET', `/${encodeURIComponent(code)}`);
+  // A minor in the Android app only learns which game it is, to play it alone: no identity goes with the request.
+  const res = await call('GET', `/${encodeURIComponent(code)}`, undefined, !onlineDuelsAvailable());
   if (!res.ok) throw await failure(res);
   return (await res.json()) as DuelInfo;
 }

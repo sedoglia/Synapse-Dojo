@@ -1489,6 +1489,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'Правильных ответов поровну: решило время.',
   'duel.levelInfo': 'Твой тренировочный уровень — {own}, эта дуэль была на уровне {level}.',
   'duel.rematch': 'Реванш',
+  'duel.gaveUp': 'Сдался',
   'duel.share': 'Поделиться',
   'duel.shareInvite': 'Одинаковые задания для обоих. Твой ход, у тебя {h} часа:',
   'duel.shareWon': 'Я выиграл {s}.',

@@ -1489,6 +1489,7 @@ const ui: Locale['ui'] = {
   'duel.timeDecided': 'تساوت الإجابات الصحيحة: حسم الوقتُ النتيجة.',
   'duel.levelInfo': 'مستوى تدريبك {own}، وكانت هذه المبارزة على {level}.',
   'duel.rematch': 'مباراة ثأرية',
+  'duel.gaveUp': 'انسحب',
   'duel.share': 'مشاركة',
   'duel.shareInvite': 'الأسئلة نفسها للاثنين. دورك، وأمامك {h} ساعة:',
   'duel.shareWon': 'فزت {s}.',
