@@ -8,11 +8,14 @@
 // It empties the duel tables of the LOCAL database first. Deadlines are moved into the past with
 // `wrangler d1 execute --local`, so the test does not wait 24 hours. It
 // waits a few seconds per finished game instead, because the server refuses results sent faster than a game lasts.
+// Flanker and Math sprint are verified games: their results carry real answers, built from the seed
+// (scripts/duel-answers.mjs), and the server recomputes them.
 import assert from 'node:assert';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { answers } from './duel-answers.mjs';
 
 const BASE = process.argv[2] ?? 'http://localhost:8788';
 const GAME_MS = 8_200;
@@ -75,7 +78,7 @@ console.log('✓ guests cannot post or see open challenges');
 const a1 = await open(A, 'flanker', 5);
 assert.strictEqual(a1.status, 201);
 assert.strictEqual((await board(B, 'flanker.5')).data.open.length, 0, 'not on the board before the challenger has played');
-await play(a1.data.code, A, [trials(14)]);
+await play(a1.data.code, A, [answers('flanker', 5, a1.data.seed, 14)]);
 const seen = (await board(B, 'flanker.5,rotate.2')).data.open;
 assert.strictEqual(seen.length, 1);
 assert.strictEqual(seen[0].code, a1.data.code);
@@ -91,11 +94,11 @@ console.log('✓ board: only played games, level ±1, never one’s own');
 const takeB = await api('POST', `/api/duels/${a1.data.code}/start`, B, { lang: 'it' });
 assert.strictEqual(takeB.status, 200);
 assert.strictEqual(takeB.data.seed, a1.data.seed, 'same trials as the challenger');
-assert.deepStrictEqual(takeB.data.rival, [trials(14).marks], 'Flanker is fast: the challenger is seen live');
+assert.deepStrictEqual(takeB.data.rival, [answers('flanker', 5, a1.data.seed, 14).marks], 'Flanker is fast: the challenger is seen live');
 const takeC = await api('POST', `/api/duels/${a1.data.code}/start`, C, { lang: 'it' });
 assert.strictEqual(takeC.status, 409);
 assert.strictEqual((await board(C, 'flanker.5')).data.open.length, 0);
-const done1 = await play(a1.data.code, B, [trials(15)]);
+const done1 = await play(a1.data.code, B, [answers('flanker', 5, a1.data.seed, 15)]);
 assert.strictEqual(done1.status, 'done');
 assert.strictEqual(done1.ghost, false);
 assert.ok(done1.results.a && done1.results.b, 'both results once both have played');
@@ -110,7 +113,7 @@ console.log('✓ ghosts recorded without player ids');
 // C posts the same game and level: the challenge reuses that seed, and with nobody accepting the ghost answers it.
 const c1 = await open(C, 'flanker', 5);
 assert.strictEqual(c1.data.seed, a1.data.seed, 'reuses a ghost’s seed');
-await play(c1.data.code, C, [trials(13)]);
+await play(c1.data.code, C, [answers('flanker', 5, c1.data.seed, 13)]);
 expire(c1.data.code);
 const mineC = (await api('GET', `/api/duels/mine?codes=${c1.data.code}`, C)).data.duels[0];
 assert.strictEqual(mineC.status, 'done');
@@ -123,7 +126,7 @@ console.log('✓ nobody accepted in 24 hours: a real ghost, declared as such');
 // A has played that seed: their next challenge never reuses it, so it has no ghost and simply expires.
 const a2 = await open(A, 'flanker', 5);
 assert.notStrictEqual(a2.data.seed, a1.data.seed, 'never the same trials twice, never one’s own ghost');
-await play(a2.data.code, A, [trials(12)]);
+await play(a2.data.code, A, [answers('flanker', 5, a2.data.seed, 12)]);
 expire(a2.data.code);
 const mineA = (await api('GET', `/api/duels/mine?codes=${a2.data.code}`, A)).data.duels[0];
 assert.strictEqual(mineA.status, 'expired');
@@ -132,7 +135,7 @@ console.log('✓ no ghost available: the challenge expires without penalty');
 
 // Someone who quits, or answers nothing right, leaves no ghost; but having seen those trials, never gets them again.
 const q1 = await open(D, 'math', 4);
-await play(q1.data.code, D, [trials(0, 12)]);
+await play(q1.data.code, D, [answers('math', 4, q1.data.seed, 0)]);
 const quitter = await member();
 assert.strictEqual((await api('POST', `/api/duels/${q1.data.code}/start`, quitter, { lang: 'it' })).status, 200);
 await play(q1.data.code, quitter, [{ m: 'trials', ok: 0, n: 0, ms: 0, marks: [] }]);
@@ -143,7 +146,7 @@ assert.notStrictEqual(q2.data.seed, q1.data.seed);
 const q3 = await open(quitter, 'math', 4);
 assert.notStrictEqual(q3.data.seed, q1.data.seed, 'never the trials one quit');
 // A real ghost on another seed, from someone who played it well: it is offered to the quitter, not the trials seen.
-await play(q2.data.code, D, [trials(9, 12)]);
+await play(q2.data.code, D, [answers('math', 4, q2.data.seed, 9)]);
 const q4 = await open(C, 'math', 4);
 assert.strictEqual(q4.data.seed, q2.data.seed, 'the only real ghost of that game and level');
 console.log('✓ a give-up or a game with nothing right is never a ghost, and its trials are never offered again');
@@ -187,7 +190,7 @@ const page = await api('GET', `/d/${a3.data.code}`, null);
 assert.strictEqual(page.status, 302, 'an open challenge has no link preview');
 const fresh = await api('POST', '/api/duels', A, { kind: 'duel', games: [{ ex: 'flanker', level: 4 }], lang: 'it' });
 assert.strictEqual((await api('GET', `/d/${fresh.data.code}`, null)).status, 302, 'not described before the challenger has played');
-await play(fresh.data.code, A, [trials(11)]);
+await play(fresh.data.code, A, [answers('flanker', 4, fresh.data.seed, 11)]);
 const html = await api('GET', `/d/${fresh.data.code}`, null);
 assert.strictEqual(html.status, 200);
 assert.match(html.data, /og:title" content="⚔️ [^"]+ ti sfida: [^"]*Flanker"/);
@@ -200,7 +203,7 @@ console.log('✓ link preview with nickname, game and its card, in the challenge
 // «Bridge»: the challenger learns that someone new started playing through their link, and nobody else does.
 const newcomer = (await api('POST', '/api/duels/guest', null, {})).data;
 assert.strictEqual((await api('POST', `/api/duels/${fresh.data.code}/start`, newcomer, { lang: 'it', fresh: true })).status, 200);
-await play(fresh.data.code, newcomer, [trials(9)]);
+await play(fresh.data.code, newcomer, [answers('flanker', 4, fresh.data.seed, 9)]);
 const forA = (await api('GET', `/api/duels/mine?codes=${fresh.data.code}`, A)).data.duels[0];
 const forNew = (await api('GET', `/api/duels/mine?codes=${fresh.data.code}`, newcomer)).data.duels[0];
 assert.strictEqual(forA.bNew, true);

@@ -6,6 +6,19 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [Unreleased]
+
+### Added
+
+- **Team challenges, family against family** (`src/screens/duels.ts`, `src/duel.ts`, `server/teams.ts`, `functions/api/duels/`, `migrations/0010_teams.sql`): two teams of 2 to 5 people, 🔵 and 🟠, play one game on the same trials at the same level; each team's right answers are added up and time breaks a tie. The challenger plays first for 🔵 and sends a link; whoever opens it picks a team while there are seats and has 24 hours. The reveal shows the members' lines alternating, the running totals and the team's verdict, never a ranking inside the team. Same XP for winners and losers, a new "Team player" achievement, and the link preview reads "… invites you to a team challenge" (Tauer & Harackiewicz 2004).
+- **Group challenges** (`functions/api/groups/[id]/challenges.ts`, `src/screens/groups.ts`): on the page of a private leaderboard group, a team challenge (from 1 against 1 to 5 against 5) that only the group's members see and join, with no link; at most 5 a day per group. Only the players see the results.
+- **Results recomputed by the server** (`src/trials.ts`, `server/verify.ts`, `server/duels.ts`): in Flanker Test, Go / No-Go, MSIT, Color clash, Math sprint, Dot comparison and Crack the code the app sends each answer with its time (or the codes tried) instead of its score; the server rebuilds the trials from the seed with the game's own code, recomputes the result and rejects impossible sequences. The reveal says "🛡️ Results recomputed by the server". The answers are never stored.
+
+### Changed
+
+- **Trials drawn in one shared file** (`src/trials.ts`, `src/exercises/`): the seven verified games draw their trials through functions shared with the server, so a phone and the server always deal the same trials. Crack the code's solver is faster (about 1.3 ms at high levels instead of 3 ms).
+- **Privacy, guide and documentation**: a new "Teams, group challenges and checking results" section in the privacy notice (25 languages and the static page), a guide entry, and §2.11 and §6.7 of the scientific foundations.
+
 ## [0.31.0] - 2026-12-05
 
 ### Added

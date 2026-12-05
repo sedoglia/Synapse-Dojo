@@ -111,7 +111,7 @@ export interface DuelGuest {
 
 export interface DuelEntry {
   code: string;
-  /** `a` launched the duel and played first, `b` answered it. */
+  /** `a` launched the duel and played first, `b` answered it. In a team match, the team: `a` 🔵 (the challenger's) or `b` 🟠. */
   role: 'a' | 'b';
   /** The result has been revealed on this device (it is revealed once, with suspense). */
   seen: boolean;

@@ -1,5 +1,6 @@
 import { Staircase, type StairOptions } from './adaptive';
 import { gameRandom } from './dom';
+import type { Answer } from './trials';
 
 /** Below this accuracy no speed bonus is given. Under the lowest staircase target (70%), so a converged player can earn it. */
 const BONUS_MIN_ACCURACY = 0.65;
@@ -33,6 +34,8 @@ export type Mode = 'train' | 'check' | 'practice' | 'duel';
 export interface Trial {
   ok: boolean;
   rt: number;
+  /** The answer given, in the games the server checks (see src/trials.ts); undefined in the others. */
+  ans?: Answer;
 }
 
 export interface FeedbackOptions {
@@ -46,6 +49,8 @@ export interface FeedbackOptions {
   rt?: number;
   /** Custom sound effect style for correct answers: 'zen' for soft inhibition chimes. */
   sound?: 'ok' | 'zen' | 'none';
+  /** The answer given (null: none in time), for the games whose duel results the server checks (src/trials.ts). */
+  ans?: Answer;
 }
 
 /** Visual feedback the play view provides to exercises. */
@@ -142,7 +147,7 @@ export class Ctx {
   /** Reports an answer: big ✓/✗, streak counter and sound. Returns `ok`. */
   feedback(ok: boolean, opts: FeedbackOptions = {}): boolean {
     this.totalAnswers++;
-    this.trials.push({ ok, rt: Math.round(opts.rt ?? this.lastInputDuration) });
+    this.trials.push({ ok, rt: Math.round(opts.rt ?? this.lastInputDuration), ...(opts.ans !== undefined ? { ans: opts.ans } : {}) });
     if (ok) {
       this.correctAnswers++;
       const rt = opts.rt ?? this.lastInputDuration;

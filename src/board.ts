@@ -61,7 +61,10 @@ type ErrorCode =
   // Duels: someone else accepted first, too late, three open challenges already today.
   | 'taken'
   | 'expired'
-  | 'open_limit';
+  | 'open_limit'
+  // Team matches: the chosen team has no free seat; the group has had its challenges for today.
+  | 'team_full'
+  | 'group_limit';
 
 /** `offline`: no connection; `human_check`: Turnstile failed; group errors; `server`: anything else. */
 export class BoardError extends Error {
@@ -85,6 +88,8 @@ export function boardErrorText(e: unknown): string {
   if (code === 'taken') return t('duel.taken');
   if (code === 'expired') return t('duel.expiredLink');
   if (code === 'open_limit') return t('duel.openNone');
+  if (code === 'team_full') return t('duel.teamFull');
+  if (code === 'group_limit') return t('duel.groupLimit');
   return t(`groups.err.${code}`);
 }
 

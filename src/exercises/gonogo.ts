@@ -1,4 +1,5 @@
-import { h, rand, flash, gameRandom } from '../dom';
+import { h, flash, gameRandom } from '../dom';
+import { CHECK_TRIALS, gonogoTrial } from '../trials';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
@@ -19,7 +20,7 @@ export const gonogo: Exercise = {
   levelLabel: (l) => `${limitFor(l)} ms`,
 
   async run(ctx) {
-    const total = ctx.count(35, 18, 6);
+    const total = ctx.count(35, CHECK_TRIALS.gonogo, 6);
     const st = ctx.stair(total, 1, 14);
 
     const hint = h('div', { class: 'gonogo-hint' }, t('ex.gonogo.hint'));
@@ -44,11 +45,9 @@ export const gonogo: Exercise = {
       ctx.progress(i / total, `${i + 1}/${total}`);
       target.className = 'gonogo-target empty';
       target.textContent = '+';
-      // Rare no-go trials at a quick pace: what actually builds up the urge to respond (Wessel, 2018).
-      await ctx.wait(rand(300, 900));
-
-      // The guided practice always includes stop signals: six random trials would often show none.
-      const isNoGo = ctx.practice ? i % 3 === 2 : gameRandom() < 0.2;
+      // Rare no-go trials at a quick pace (Wessel, 2018), drawn through src/trials.ts, which the server replays.
+      const { delay, nogo: isNoGo } = gonogoTrial(gameRandom, i, ctx.practice);
+      await ctx.wait(delay);
       target.className = `gonogo-target ${isNoGo ? 'nogo' : 'go'}`;
       target.textContent = isNoGo ? '✕' : '●';
       flash(target, 'pop', 150);
@@ -73,6 +72,7 @@ export const gonogo: Exercise = {
       ctx.track(st, ok, {
         rt: !isNoGo && tapped ? rt : 0, // 0 = no reaction time to count (a withheld or missed response)
         note: isNoGo ? t('fb.noGo') : t('fb.tooSlow'),
+        ans: tapped ? 1 : 0,
       });
 
       if (ok) {

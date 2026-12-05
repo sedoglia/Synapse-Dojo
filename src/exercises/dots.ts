@@ -1,36 +1,19 @@
-import { h, rand, flash, shuffle, gameRandom } from '../dom';
+import { h, flash, gameRandom } from '../dom';
+import { CHECK_TRIALS, dotsRatio, dotsTrial, type Dot } from '../trials';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
 
-// Ratio of dots: gentler start, ramping smoothly with level
-const ratioFor = (level: number) => Math.min(0.88, 0.40 + (level - 1) * 0.044);
-
-function renderDotCloud(count: number): HTMLElement {
+/** Draws a cloud laid out by dotsTrial (src/trials.ts, which the server replays to check a duel's answers). */
+function renderDotCloud(dots: Dot[]): HTMLElement {
   const box = h('div', { class: 'dot-cloud' });
-  const gridSize = 6;
-  const totalSlots = gridSize * gridSize;
-  const slotIndices = Array.from({ length: totalSlots }, (_, i) => i);
-  const chosenSlots = shuffle(slotIndices).slice(0, count);
-
-  for (const slot of chosenSlots) {
-    const row = Math.floor(slot / gridSize);
-    const col = slot % gridSize;
-    const cellW = 100 / gridSize;
-    const cellH = 100 / gridSize;
-    const top = row * cellH + rand(3, Math.max(4, cellH - 14));
-    const left = col * cellW + rand(3, Math.max(4, cellW - 14));
-    const size = rand(10, 14);
-    const dot = h('div', {
-      class: 'dot-item',
-      style: {
-        top: `${top}%`,
-        left: `${left}%`,
-        width: `${size}px`,
-        height: `${size}px`,
-      },
-    });
-    box.append(dot);
+  for (const d of dots) {
+    box.append(
+      h('div', {
+        class: 'dot-item',
+        style: { top: `${d.top}%`, left: `${d.left}%`, width: `${d.size}px`, height: `${d.size}px` },
+      }),
+    );
   }
   return box;
 }
@@ -46,10 +29,10 @@ export const dots: Exercise = {
   example: 'ex.dots.example',
   minutes: [1, 2],
   levels: { min: 1, max: 12, start: 2 },
-  levelLabel: (l) => `${(ratioFor(l) * 100).toFixed(0)}%`,
+  levelLabel: (l) => `${(dotsRatio(l) * 100).toFixed(0)}%`,
 
   async run(ctx) {
-    const trials = ctx.count(20, 14, 4);
+    const trials = ctx.count(20, CHECK_TRIALS.dots, 4);
     const st = ctx.stair(trials, 1, 12);
 
     const hint = h('div', { class: 'dots-hint' }, t('ex.dots.hint'));
@@ -80,18 +63,12 @@ export const dots: Exercise = {
       controls.classList.add('hidden');
       hint.textContent = t('ex.dots.hint');
 
-      await ctx.wait(rand(400, 700));
+      const trial = dotsTrial(gameRandom, st.level);
+      await ctx.wait(trial.delay);
+      const { more: moreSide, leftCount, rightCount } = trial;
 
-      const ratio = ratioFor(st.level);
-      const base = rand(20, 30);
-      const fewer = Math.max(6, Math.round(base * ratio));
-
-      const moreSide: 'left' | 'right' = gameRandom() < 0.5 ? 'left' : 'right';
-      const leftCount = moreSide === 'left' ? base : fewer;
-      const rightCount = moreSide === 'right' ? base : fewer;
-
-      leftBox.append(renderDotCloud(leftCount));
-      rightBox.append(renderDotCloud(rightCount));
+      leftBox.append(renderDotCloud(trial.left));
+      rightBox.append(renderDotCloud(trial.right));
       flash(container, 'pop', 150);
 
       // Comfortable display time: 1500ms at start, 2200ms in practice
@@ -110,6 +87,7 @@ export const dots: Exercise = {
 
       const ok = ctx.track(st, chosen === moreSide, {
         was: `${leftCount} vs ${rightCount}`,
+        ans: chosen,
       });
 
       if (ok) {

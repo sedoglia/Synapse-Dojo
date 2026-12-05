@@ -2,14 +2,18 @@ import { h } from '../dom';
 import { t, type I18nKey } from '../i18n';
 import { CONTACT } from '../config';
 import { render, page } from '../ui';
+import { VERIFIED_GAMES } from '../trials';
 
-const SECTIONS = ['data', 'cookies', 'board', 'duels', 'openDuels', 'age', 'community', 'transfer', 'share', 'hosting', 'stats', 'medical'] as const;
+const SECTIONS = ['data', 'cookies', 'board', 'duels', 'openDuels', 'teams', 'age', 'community', 'transfer', 'share', 'hosting', 'stats', 'medical'] as const;
+
+/** The games whose duel results the server recomputes from the answers (src/trials.ts), by name. */
+export const verifiedGameNames = () => VERIFIED_GAMES.map((id) => t(`ex.${id}.name` as I18nKey)).join(', ');
 
 /** Privacy and legal text, shared by the in-app screen and the static privacy.html page. */
 export function privacyContent(): HTMLElement[] {
   return [
     ...SECTIONS.map((s) =>
-      h('section', { class: 'card legal' }, h('h3', {}, t(`privacy.${s}H` as I18nKey)), h('p', {}, t(`privacy.${s}` as I18nKey))),
+      h('section', { class: 'card legal' }, h('h3', {}, t(`privacy.${s}H` as I18nKey)), h('p', {}, t(`privacy.${s}` as I18nKey, { games: verifiedGameNames() }))),
     ),
     h(
       'section',

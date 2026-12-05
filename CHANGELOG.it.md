@@ -6,6 +6,19 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [Non rilasciato]
+
+### Aggiunto
+
+- **Sfide a squadre, famiglia contro famiglia** (`src/screens/duels.ts`, `src/duel.ts`, `server/teams.ts`, `functions/api/duels/`, `migrations/0010_teams.sql`): due squadre da 2 a 5 persone, 🔵 e 🟠, giocano lo stesso gioco con le stesse prove allo stesso livello; le risposte giuste di ogni squadra si sommano e a parità decide il tempo. Lo sfidante gioca per primo per 🔵 e manda un link; chi lo apre sceglie la squadra finché ci sono posti e ha 24 ore. La rivelazione alterna le righe dei membri, mostra i totali progressivi e il verdetto della squadra, mai una classifica interna. Stessi XP a vincitori e vinti, un nuovo traguardo «Gioco di squadra», e l'anteprima del link dice «… ti invita a una sfida a squadre» (Tauer & Harackiewicz 2004).
+- **Sfide di gruppo** (`functions/api/groups/[id]/challenges.ts`, `src/screens/groups.ts`): nella pagina di un gruppo privato della classifica, una sfida a squadre (da 1 contro 1 a 5 contro 5) che vedono e prendono solo i membri del gruppo, senza link; al massimo 5 al giorno per gruppo. I risultati li vedono solo i giocatori.
+- **Risultati ricalcolati dal server** (`src/trials.ts`, `server/verify.ts`, `server/duels.ts`): in Test di Flanker, Go / No-Go, MSIT, Scontro di colori, Sprint di calcolo, Calcolo con i Punti e Decifra il Codice l'app manda ogni risposta con il suo tempo (o i codici provati) invece del punteggio; il server ricostruisce le prove dal seme con lo stesso codice del gioco, ricalcola il risultato e rifiuta le sequenze impossibili. La rivelazione lo dice con «🛡️ Risultati ricalcolati dal server». Le risposte non vengono mai conservate.
+
+### Modificato
+
+- **Prove generate in un file condiviso** (`src/trials.ts`, `src/exercises/`): i sette giochi verificati generano le prove con funzioni condivise con il server, così telefono e server danno sempre le stesse prove. Il risolutore di Decifra il Codice è più veloce (circa 1,3 ms ai livelli alti invece di 3 ms).
+- **Privacy, guida e documentazione**: una nuova sezione «Squadre, sfide di gruppo e controllo dei risultati» nell'informativa (25 lingue e pagina statica), una voce nella guida e i §2.11 e §6.7 delle basi scientifiche.
+
 ## [0.31.0] - 2026-12-05
 
 ### Aggiunto

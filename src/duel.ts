@@ -15,6 +15,9 @@ import { t } from './i18n';
 import { APP_NAME, SITE_URL } from './config';
 import { BoardError, boardAvailable, humanToken, socialAvailable } from './board';
 import { todayKey, shuffle } from './dom';
+import { VERIFIED_GAMES, gameSeed, type Answer } from './trials';
+
+export { gameSeed, VERIFIED_GAMES };
 
 /**
  * Games for online duels and how each is won: groups A and B of docs/progetto-sfide.md §2.4, discrete trials where
@@ -104,6 +107,15 @@ export interface DuelScore {
   of?: number;
   ms: number;
   marks: number[];
+  /**
+   * Sent to the server for the games it checks (VERIFIED_GAMES): every answer and its time in ms, or for Crack the
+   * code every code tried. The server rebuilds the trials from the seed, recomputes the result from these and keeps
+   * only the result (with `v: 1`), never the answers themselves.
+   */
+  ans?: Answer[];
+  rts?: number[];
+  /** Recomputed by the server from the answers, not taken from the phone. */
+  v?: 1;
 }
 
 export const metricOf = (id: string): Metric => METRIC[id] ?? 'score';
@@ -120,6 +132,14 @@ const median = (xs: number[]) => {
 
 /** A game's duel result, from the context it ran in. `ms` is how long the game took. */
 export function duelScore(ex: Exercise, ctx: Ctx, res: ExerciseResult, ms: number): DuelScore {
+  const score = rawScore(ex, ctx, res, ms);
+  if (!VERIFIED_GAMES.includes(ex.id)) return score;
+  // What the server needs to check the result itself: the answers (or the codes tried) and their times.
+  if (score.m === 'lock') return { ...score, ans: res.attempts?.guesses ?? [] };
+  return { ...score, ans: ctx.trials.map((tr) => tr.ans ?? null), rts: ctx.trials.map((tr) => tr.rt) };
+}
+
+function rawScore(ex: Exercise, ctx: Ctx, res: ExerciseResult, ms: number): DuelScore {
   const m = metricOf(ex.id);
   if (m === 'lock' && res.attempts) {
     const a = res.attempts;
@@ -169,8 +189,6 @@ export interface DuelGame {
   level: number;
 }
 
-/** The seed of one game of a duel: different for each game of a series. */
-export const gameSeed = (seed: string, i: number, ex: string) => `synapse-dojo/duel/${seed}/${i}/${ex}`;
 
 /** The challenger's level choices for a game: easier, their own training level, harder. */
 export function levelChoices(ex: Exercise): [number, number, number] {
@@ -255,7 +273,15 @@ export { boardAvailable };
 
 export type DuelStatus = 'open' | 'waiting' | 'done' | 'expired';
 
-export type DuelKind = 'duel' | 'series' | 'open';
+export type DuelKind = 'duel' | 'series' | 'open' | 'team';
+
+/** One person in a team match: nickname, whether they have played, and their result once one may see it. */
+export interface TeamMember {
+  name: number;
+  done: boolean;
+  me?: boolean;
+  results?: DuelScore[];
+}
 
 export interface DuelInfo {
   code: string;
@@ -277,6 +303,10 @@ export interface DuelInfo {
   bNew?: boolean;
   /** Results: always one's own, the other's only once both have played. */
   results: { a?: DuelScore[]; b?: DuelScore[] };
+  /** Team matches: people per team, the group it was posted in (a group challenge), and who sits on each team. */
+  seats?: number;
+  group?: string | null;
+  teams?: { a: TeamMember[]; b: TeamMember[] };
 }
 
 const API = 'api/duels';
@@ -301,7 +331,8 @@ async function failure(res: Response): Promise<BoardError> {
   const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
   if (res.status === 403 && code === 'human_check') return new BoardError('human_check');
   if (res.status === 404) return new BoardError('not_found');
-  if (code === 'taken' || code === 'expired' || code === 'open_limit') return new BoardError(code);
+  if (code === 'taken' || code === 'expired' || code === 'open_limit' || code === 'group_limit') return new BoardError(code);
+  if (code === 'full') return new BoardError('team_full');
   return new BoardError('server');
 }
 
@@ -347,8 +378,8 @@ export const duelLang = () => store.data.settings.lang;
  * The challenger starts a duel: the server draws the seed and starts the challenger's clock. For an open challenge
  * the seed may be a ghost's, so that someone's real play on the same trials can answer it if nobody takes it.
  */
-export async function createDuel(kind: DuelKind, games: DuelGame[]): Promise<{ code: string; seed: string }> {
-  const res = await call('POST', '', { kind, games, lang: duelLang() });
+export async function createDuel(kind: DuelKind, games: DuelGame[], team?: TeamSetup): Promise<{ code: string; seed: string }> {
+  const res = await call('POST', '', { kind, games, lang: duelLang(), ...(team ? { seats: team.seats, ...(team.group ? { group: team.group } : {}) } : {}) });
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   const r = (await res.json()) as { code: string; seed: string };
@@ -398,13 +429,16 @@ export async function previewDuel(code: string): Promise<DuelInfo> {
   return (await res.json()) as DuelInfo;
 }
 
-/** The second player accepts: the seed is revealed only now, and their clock starts. */
-export async function startDuel(code: string): Promise<{ seed: string; rival: (number[] | null)[] }> {
+/**
+ * The second player accepts: the seed is revealed only now, and their clock starts. In a team match, `team` is the
+ * team whose first free seat this player takes.
+ */
+export async function startDuel(code: string, team?: 'a' | 'b'): Promise<{ seed: string; rival: (number[] | null)[] }> {
   // Someone who had never played: the challenger's link brought them here («Bridge»). Only this yes/no is sent.
-  const res = await call('POST', `/${encodeURIComponent(code)}/start`, { lang: duelLang(), fresh: store.fresh });
+  const res = await call('POST', `/${encodeURIComponent(code)}/start`, { lang: duelLang(), fresh: store.fresh, ...(team ? { team } : {}) });
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
-  remember(code, 'b');
+  remember(code, team ?? 'b');
   const body = (await res.json()) as { seed: string; rival?: unknown };
   const rival = Array.isArray(body.rival) ? body.rival.map((m) => (Array.isArray(m) && m.every((x) => x === 0 || x === 1) ? (m as number[]) : null)) : [];
   return { seed: body.seed, rival };
@@ -430,6 +464,15 @@ function noteDuels(list: DuelInfo[]) {
     if (!entry || entry.counted || info.status !== 'done') continue;
     entry.counted = changed = true;
     store.data.counters.duels = (store.data.counters.duels ?? 0) + 1;
+    if (info.teams) {
+      // A team match: everyone met counts (team-mates and the other team), as people met, never as wins.
+      store.data.counters.teamMatches = (store.data.counters.teamMatches ?? 0) + 1;
+      const others = [...info.teams.a, ...info.teams.b].filter((m) => !m.me).map((m) => m.name);
+      if (others.some((n) => store.data.duelRivals.includes(n))) store.data.counters.duelRematches = (store.data.counters.duelRematches ?? 0) + 1;
+      store.data.duelRivals = [...store.data.duelRivals, ...others.filter((n) => !store.data.duelRivals.includes(n))].slice(-50);
+      if (info.bNew) store.data.counters.duelBridges = (store.data.counters.duelBridges ?? 0) + 1;
+      continue;
+    }
     const rival = entry.role === 'a' ? info.b : info.a;
     if (!info.ghost && rival !== null) {
       if (store.data.duelRivals.includes(rival)) store.data.counters.duelRematches = (store.data.counters.duelRematches ?? 0) + 1;
@@ -475,4 +518,68 @@ export function takeDuelFromUrl(): string | null {
   history.replaceState(history.state, '', url.toString());
   const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
   return code.length === 8 ? code : null;
+}
+
+// ---- Teams and group challenges ----
+
+/** A team match: people per team (1 to 5) and, for a group challenge, the private group it is posted in. */
+export interface TeamSetup {
+  seats: number;
+  group?: string;
+  /** Where to go once the challenger has played: the Challenges tab, or the group's page. Never sent. */
+  home?: () => void;
+}
+
+/** Team sizes offered: 2 against 2 up to 5 against 5 by link; in a group also 1 against 1. */
+export const MAX_SEATS = 5;
+
+/**
+ * A team's result in a game: the members' results added up (right answers, answers, attempts, time), so the usual
+ * rule decides between two teams (compareScores). In the games of trials the time is the average of the members'
+ * median times, not their sum. An empty or unplayed seat adds nothing: the team plays for its absent members too.
+ */
+export function teamScore(members: TeamMember[], game: DuelGame, i = 0): DuelScore {
+  const m = metricOf(game.ex);
+  const played = members.map((x) => x.results?.[i]).filter((s): s is DuelScore => !!s);
+  const sum = (f: (s: DuelScore) => number) => played.reduce((a, s) => a + f(s), 0);
+  const timed = played.filter((s) => s.ok > 0 && s.ms > 0);
+  const ms = m === 'trials' ? (timed.length ? Math.round(timed.reduce((a, s) => a + s.ms, 0) / timed.length) : 0) : sum((s) => s.ms);
+  return {
+    m,
+    ok: sum((s) => s.ok),
+    n: sum((s) => s.n),
+    ...(m === 'lock' ? { of: sum((s) => s.of ?? 0) } : {}),
+    ms,
+    marks: played.flatMap((s) => s.marks),
+  };
+}
+
+/** The colour of each team: 🔵 the challenger's, 🟠 the other. */
+export const TEAM_ICON = { a: '🔵', b: '🟠' } as const;
+
+/** The invitation of a team match: the game, the teams to choose from and the link. */
+export function teamInviteText(seats: number, games: DuelGame[], code: string): string {
+  return `⚔️ ${APP_NAME} · ${t('duel.teamVs', { n: seats })}\n${gameLine(games)}\n${t('duel.teamShareInvite', { h: DUEL_HOURS })}\n${duelLink(code)}`;
+}
+
+/** A finished team match: the game, its square and how the team did, never the numbers. */
+export function teamResultText(seats: number, games: DuelGame[], v: number): string {
+  const line = v > 0 ? t('duel.teamShareWon') : v < 0 ? t('duel.teamShareLost') : t('duel.teamShareDraw');
+  return `⚔️ ${APP_NAME} · ${t('duel.teamVs', { n: seats })}\n${gameLine(games, [v])}\n${line}\n${SITE_URL}`;
+}
+
+/** The challenges of a private group of the leaderboard, as this member sees them (leaderboard identity only). */
+export async function groupChallenges(group: string): Promise<DuelInfo[]> {
+  const acc = store.data.board;
+  if (!acc) return [];
+  let res: Response;
+  try {
+    res = await fetch(`api/groups/${encodeURIComponent(group)}/challenges`, { headers: { Authorization: `Bearer ${acc.id}.${acc.secret}` } });
+  } catch {
+    throw new BoardError('offline');
+  }
+  if (!res.ok) throw await failure(res);
+  const list = ((await res.json()) as { challenges: DuelInfo[] }).challenges;
+  noteDuels(list);
+  return list;
 }

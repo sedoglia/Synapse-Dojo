@@ -173,6 +173,8 @@ export const BADGES: Badge[] = [
   { id: 'duelRematch', icon: '🔄', name: 'badge.duelRematch.name', desc: 'badge.duelRematch.desc', progress: () => frac(count('duelRematches'), 1), when: socialAvailable },
   { id: 'duelFamily', icon: '👨‍👩‍👧', name: 'badge.duelFamily.name', desc: 'badge.duelFamily.desc', progress: () => frac(store.data.duelRivals.length, 3), when: socialAvailable },
   { id: 'duelBridge', icon: '🌉', name: 'badge.duelBridge.name', desc: 'badge.duelBridge.desc', progress: () => frac(count('duelBridges'), 1), when: socialAvailable },
+  // Playing for a team, won or lost: cooperation inside the team (Tauer & Harackiewicz 2004).
+  { id: 'duelTeam', icon: '🧑‍🤝‍🧑', name: 'badge.duelTeam.name', desc: 'badge.duelTeam.desc', progress: () => frac(count('teamMatches'), 1), when: socialAvailable },
 
   { id: 'neuro800', icon: '🧠', name: 'badge.neuro800.name', desc: 'badge.neuro800.desc', progress: () => frac(Math.max(0, ...store.data.checks.map((c) => c.score)), 800) },
 ];

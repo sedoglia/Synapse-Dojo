@@ -213,6 +213,7 @@ const KEEP_GUEST_DAYS = 30;
 /** Ghosts of the open challenges (duel_ghosts): KEEP_DUEL_GHOST_DAYS in server/duels.ts, repeated here to avoid a cycle. */
 const KEEP_DUEL_GHOST_DAYS = 30;
 const OLD_DUELS = 'SELECT id FROM duels WHERE COALESCE(closed, expires) < ?';
+const ORPHAN_GROUP_DUELS = 'SELECT id FROM duels WHERE grp IS NOT NULL AND grp NOT IN (SELECT id FROM friend_groups)';
 
 /**
  * Drops old weeks and players who stopped using the board, as the privacy notice promises.
@@ -228,7 +229,7 @@ export async function cleanUp(db: D1Database, now = new Date()) {
   const duelCutoff = now.getTime() - KEEP_DUEL_DAYS * DAY;
   const guestCutoff = now.getTime() - KEEP_GUEST_DAYS * DAY;
   const ghostCutoff = now.getTime() - KEEP_DUEL_GHOST_DAYS * DAY;
-  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, duelPlayers, duels, guests, ghosts] = await db.batch([
+  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, duelPlayers, duels, guests, ghosts, , groupDuels] = await db.batch([
     db.prepare('DELETE FROM entries WHERE week < ?').bind(oldWeek),
     db.prepare(`DELETE FROM entries WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
     db.prepare(`DELETE FROM group_members WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
@@ -245,6 +246,9 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     db.prepare('DELETE FROM duel_guests WHERE last_seen < ? AND id NOT IN (SELECT player_id FROM duel_players)').bind(guestCutoff),
     // Ghosts (anonymous results replayed by the open challenges): 30 days.
     db.prepare('DELETE FROM duel_ghosts WHERE created < ?').bind(ghostCutoff),
+    // Group challenges of a group that no longer exists (deleted when its last member left): nobody can see them.
+    db.prepare(`DELETE FROM duel_players WHERE duel_id IN (${ORPHAN_GROUP_DUELS})`),
+    db.prepare(`DELETE FROM duels WHERE id IN (${ORPHAN_GROUP_DUELS})`),
   ]);
   return {
     entries: (weeks.meta.changes ?? 0) + (idleEntries.meta.changes ?? 0),
@@ -257,6 +261,7 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     duelPlayers: duelPlayers.meta.changes ?? 0,
     guests: guests.meta.changes ?? 0,
     ghosts: ghosts.meta.changes ?? 0,
+    groupDuels: groupDuels.meta.changes ?? 0,
   };
 }
 

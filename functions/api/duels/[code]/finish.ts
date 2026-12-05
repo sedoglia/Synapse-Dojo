@@ -14,14 +14,14 @@ import {
   normalizeDuelCode,
   parseResults,
   touch,
-  view,
   type Game,
 } from '../../../../server/duels';
+import { allPlayed, anyView } from '../../../../server/teams';
 
 /**
  * POST /api/duels/:code/finish { results } — a player's results, accepted once and only within a plausible time
  * since they started. When the challenger finishes, the other player's 24 hours begin; when the second finishes,
- * the duel closes and both results become visible to both. The first game of every result played (not given up)
+ * the duel closes and both results become visible to both. A team match closes when every seat has played. The first game of every result played (not given up)
  * is also kept as an anonymous ghost, for the open challenges (see pickGhost in server/duels.ts).
  */
 export const onRequestPost: Handler = async ({ request, env, params }) => {
@@ -41,7 +41,7 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
 
   const body = await readBody(request);
   if (!body) return fail(400, 'bad_body');
-  const results = parseResults(games, body.results);
+  const results = parseResults(games, body.results, duel.seed);
   if (!results) return fail(400, 'bad_results');
   // Each game played takes a few seconds; a game given up (no answers) takes none, so quitting early is accepted
   // at once instead of leaving the other player waiting for the duel to expire.
@@ -51,11 +51,12 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
 
   const db = env.DB;
   const other = players.find((p) => p.role !== mine.role);
-  const closing = !!other?.finished;
+  // A duel closes when the second player finishes, a team match when the last seat does.
+  const closing = duel.kind === 'team' ? allPlayed(duel, players, mine.role) : !!other?.finished;
   const update = db.prepare('UPDATE duel_players SET finished = ?, results = ? WHERE duel_id = ? AND role = ? AND finished IS NULL')
     .bind(now, JSON.stringify(results), duel.id, mine.role);
   const after =
-    mine.role === 'a'
+    mine.role === 'a' || mine.role === 'a1'
       ? db.prepare('UPDATE duels SET expires = ? WHERE id = ?').bind(now + ANSWER_TIME, duel.id)
       : closing
         ? db.prepare('UPDATE duels SET closed = ? WHERE id = ?').bind(now, duel.id)
@@ -65,5 +66,5 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   await touch(env, me);
 
   const fresh = await loadDuel(env, code);
-  return fresh ? json(view(fresh.duel, fresh.players, me.id, now)) : fail(404, 'not_found');
+  return fresh ? json(anyView(fresh.duel, fresh.players, me.id, now)) : fail(404, 'not_found');
 };

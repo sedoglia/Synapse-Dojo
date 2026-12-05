@@ -8017,3 +8017,60 @@ html {
   white-space: pre-line;
   text-align: left;
 }
+
+/* Team matches and group challenges (src/screens/duels.ts) */
+.duel-teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+  text-align: start;
+}
+.duel-team {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border-top: 4px solid var(--c-blue);
+}
+.duel-team.team-b {
+  border-top-color: #f08c2e;
+}
+.duel-team-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.duel-team-list li.me {
+  font-weight: 700;
+}
+.duel-team .btn {
+  margin-top: auto;
+}
+.duel-team-total {
+  margin: 0;
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.group-challenges {
+  margin-bottom: 14px;
+}
+.group-challenges summary {
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.group-challenges .duel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
