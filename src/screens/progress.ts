@@ -4,7 +4,7 @@ import { t, dateText } from '../i18n';
 import { render, page, sparkline, xpBar, rankName } from '../ui';
 import { EXERCISES, DOMAINS, type Domain } from '../exercises';
 import { capacity, domainScore } from '../stats';
-import { BADGES, earned, playerLevel, nearBadges, type Badge } from '../rewards';
+import { shownBadges, earned, playerLevel, nearBadges, type Badge } from '../rewards';
 import { canShareBadge, openShare } from '../share';
 import { levelText, playPractice, playDailyCheck, playPlan } from './play';
 import { showHome } from './home';
@@ -137,8 +137,9 @@ function renderTabBar(): HTMLElement {
 
 /** Tab 1: Overview & Neuro Profile (Reward Prediction Error, Goal-Gradient, Executive Summary). */
 function renderOverview(): (HTMLElement | null)[] {
+  const badges = shownBadges();
   const { runs, checks } = store.data;
-  const gotBadges = BADGES.filter(earned);
+  const gotBadges = badges.filter(earned);
   const { level, from, to } = playerLevel();
   const todayCheck = store.todayCheck();
   const latestCheck = checks[checks.length - 1];
@@ -174,7 +175,7 @@ function renderOverview(): (HTMLElement | null)[] {
         'div',
         { class: 'progress-stat-card' },
         h('span', { class: 'stat-icon' }, '🏅'),
-        h('span', { class: 'stat-val' }, `${gotBadges.length}/${BADGES.length}`),
+        h('span', { class: 'stat-val' }, `${gotBadges.length}/${badges.length}`),
         h('span', { class: 'stat-lbl' }, t('progress.badgesEarned')),
       ),
     ),
@@ -504,12 +505,13 @@ function renderHabits(): HTMLElement[] {
 
 /** Tab 4: Trophies & Badges Showcase (Self-Determination Theory, Zeigarnik Effect). */
 function renderBadges(): HTMLElement[] {
-  const got = BADGES.filter(earned).length;
-  const pct = Math.round((got / BADGES.length) * 100);
+  const badges = shownBadges();
+  const got = badges.filter(earned).length;
+  const pct = Math.round((got / badges.length) * 100);
 
-  const inProgressList = BADGES.filter((b) => !earned(b) && b.progress() > 0).sort((a, b) => b.progress() - a.progress());
-  const earnedList = BADGES.filter(earned);
-  const lockedList = BADGES.filter((b) => !earned(b) && b.progress() === 0);
+  const inProgressList = badges.filter((b) => !earned(b) && b.progress() > 0).sort((a, b) => b.progress() - a.progress());
+  const earnedList = badges.filter(earned);
+  const lockedList = badges.filter((b) => !earned(b) && b.progress() === 0);
 
   const filterChips = [
     h(
@@ -522,7 +524,7 @@ function renderBadges(): HTMLElement[] {
           showProgress();
         },
       },
-      `🌐 ${t('progress.filterAll')} (${BADGES.length})`,
+      `🌐 ${t('progress.filterAll')} (${badges.length})`,
     ),
     h(
       'button',
@@ -562,7 +564,7 @@ function renderBadges(): HTMLElement[] {
     ),
   ];
 
-  let displayed: Badge[] = BADGES;
+  let displayed: Badge[] = badges;
   if (badgeFilter === 'near') displayed = inProgressList;
   else if (badgeFilter === 'earned') displayed = earnedList;
   else if (badgeFilter === 'locked') displayed = lockedList;
@@ -578,7 +580,7 @@ function renderBadges(): HTMLElement[] {
           'div',
           { class: 'badge-header-stats' },
           h('span', {}, `🏅 ${t('badges.title')}`),
-          h('span', { class: 'muted' }, t('badges.count', { n: got, t: BADGES.length })),
+          h('span', { class: 'muted' }, t('badges.count', { n: got, t: badges.length })),
         ),
         h('div', { class: 'goal-bar' }, h('div', { style: { width: `${pct}%` } })),
       ),

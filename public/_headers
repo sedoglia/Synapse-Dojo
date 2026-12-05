@@ -28,6 +28,10 @@ https://:version.:project.pages.dev/*
 /fonts/*
   Cache-Control: public, max-age=2592000
 
+# The duel links' preview images (scripts/build-duel-cards.mjs): redrawn only when the online games change.
+/duel-cards/*
+  Cache-Control: public, max-age=604800
+
 # Entry points and the service worker are always revalidated, so updates show up at once.
 /
   Cache-Control: no-cache

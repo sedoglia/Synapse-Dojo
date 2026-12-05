@@ -60,6 +60,13 @@ export const METRIC: Record<string, Metric> = {
 };
 export type Metric = 'trials' | 'solve' | 'lock';
 
+/**
+ * The fast games of group A where the second player sees, trial by trial, how the first was doing (a live ghost).
+ * Never in memory or logic games: being watched helps simple, familiar tasks and hurts complex or new ones
+ * (social facilitation: Zajonc 1965; Bond & Titus 1983).
+ */
+export const LIVE_GAMES = ['flanker', 'gonogo', 'clash', 'dots', 'math'];
+
 /** Games whose content depends on the language (group B). */
 export const LANG_GAMES = ['anagrams', 'fluency', 'vault', 'pairs'];
 /** A language code as the app sends it ("it", "pt-BR", "zh"). */
@@ -203,6 +210,7 @@ export interface PlayerRow {
   started: number;
   finished: number | null;
   results: string | null;
+  fresh: number | null;
 }
 
 const GHOST_PREFIX = 'ghost:';
@@ -214,7 +222,7 @@ async function readDuel(env: Env, code: string): Promise<{ duel: DuelRow; player
     .first<DuelRow>();
   if (!duel) return null;
   const { results } = await env.DB.prepare(
-    'SELECT role, player_id, name_code, started, finished, results FROM duel_players WHERE duel_id = ?',
+    'SELECT role, player_id, name_code, started, finished, results, fresh FROM duel_players WHERE duel_id = ?',
   )
     .bind(duel.id)
     .all<PlayerRow>();
@@ -283,6 +291,8 @@ export function view(duel: DuelRow, players: PlayerRow[], me: string | null, now
     /** The other side is a ghost: an open challenge nobody took in time (never a bot passed off as a person). */
     ghost: isGhost(b),
     lang: duelLang(JSON.parse(duel.games) as Game[], duel.lang),
+    /** For the challenger only: the other player had never played before this link (the «Bridge» achievement). */
+    bNew: mine?.role === 'a' && b?.fresh === 1,
     results,
   };
 }

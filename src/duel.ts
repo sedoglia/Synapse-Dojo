@@ -57,6 +57,19 @@ const METRIC: Record<string, Metric> = {
 };
 export const DUEL_GAMES = Object.keys(METRIC);
 
+/**
+ * The fast games of group A where the second player sees, trial by trial, where the first one was (a live ghost):
+ * being watched helps simple, familiar tasks and hurts complex or new ones (Zajonc 1965; Bond & Titus 1983), so
+ * never in memory or logic games, whose opponent is revealed only at the end. Same list in server/duels.ts.
+ */
+export const LIVE_GAMES = ['flanker', 'gonogo', 'clash', 'dots', 'math'];
+
+/** The opponent seen live while playing: their nickname and right (1) or wrong (0) answer at each trial. */
+export interface Rival {
+  name: string;
+  marks: number[];
+}
+
 /** Group B: the words come from the player's language, so these are played only between people with the same one. */
 export const LANG_GAMES = ['anagrams', 'fluency', 'vault', 'pairs'];
 export const needsLang = (games: { ex: string }[]) => games.some((g) => LANG_GAMES.includes(g.ex));
@@ -260,6 +273,8 @@ export interface DuelInfo {
   ghost?: boolean;
   /** The language of the word games, if the duel has any: only people with that language can take it. */
   lang?: string | null;
+  /** For the challenger: the other player had never played before opening the link («Bridge»). */
+  bNew?: boolean;
   /** Results: always one's own, the other's only once both have played. */
   results: { a?: DuelScore[]; b?: DuelScore[] };
 }
@@ -384,19 +399,45 @@ export async function previewDuel(code: string): Promise<DuelInfo> {
 }
 
 /** The second player accepts: the seed is revealed only now, and their clock starts. */
-export async function startDuel(code: string): Promise<{ seed: string }> {
-  const res = await call('POST', `/${encodeURIComponent(code)}/start`, { lang: duelLang() });
+export async function startDuel(code: string): Promise<{ seed: string; rival: (number[] | null)[] }> {
+  // Someone who had never played: the challenger's link brought them here («Bridge»). Only this yes/no is sent.
+  const res = await call('POST', `/${encodeURIComponent(code)}/start`, { lang: duelLang(), fresh: store.fresh });
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   remember(code, 'b');
-  return (await res.json()) as { seed: string };
+  const body = (await res.json()) as { seed: string; rival?: unknown };
+  const rival = Array.isArray(body.rival) ? body.rival.map((m) => (Array.isArray(m) && m.every((x) => x === 0 || x === 1) ? (m as number[]) : null)) : [];
+  return { seed: body.seed, rival };
 }
 
 /** Sends this player's results (once). Returns the duel as it now stands. */
 export async function finishDuel(code: string, results: DuelScore[]): Promise<DuelInfo> {
   const res = await call('POST', `/${encodeURIComponent(code)}/finish`, { results });
   if (!res.ok) throw await failure(res);
-  return (await res.json()) as DuelInfo;
+  const info = (await res.json()) as DuelInfo;
+  noteDuels([info]);
+  return info;
+}
+
+/**
+ * Counts finished duels once each for the social achievements: a first duel, the same person met again (a rematch
+ * accepted), three different people, and someone who started playing thanks to one's link. Never the wins.
+ */
+function noteDuels(list: DuelInfo[]) {
+  let changed = false;
+  for (const info of list) {
+    const entry = store.data.duels.find((d) => d.code === info.code);
+    if (!entry || entry.counted || info.status !== 'done') continue;
+    entry.counted = changed = true;
+    store.data.counters.duels = (store.data.counters.duels ?? 0) + 1;
+    const rival = entry.role === 'a' ? info.b : info.a;
+    if (!info.ghost && rival !== null) {
+      if (store.data.duelRivals.includes(rival)) store.data.counters.duelRematches = (store.data.counters.duelRematches ?? 0) + 1;
+      else store.data.duelRivals = [...store.data.duelRivals, rival].slice(-50);
+    }
+    if (entry.role === 'a' && info.bNew) store.data.counters.duelBridges = (store.data.counters.duelBridges ?? 0) + 1;
+  }
+  if (changed) store.save();
 }
 
 /** This device's duels, as the server has them; duels the server has deleted are forgotten here too. */
@@ -407,6 +448,7 @@ export async function myDuels(): Promise<DuelInfo[]> {
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   const list = ((await res.json()) as { duels: DuelInfo[] }).duels;
+  noteDuels(list);
   const known = new Set(list.map((d) => d.code));
   const before = store.data.duels.length;
   store.data.duels = store.data.duels.filter((d) => known.has(d.code));

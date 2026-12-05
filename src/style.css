@@ -7870,6 +7870,14 @@ html {
   background: var(--surface-2, rgba(127, 127, 127, 0.12));
   font-size: 0.92rem;
 }
+/* The live ghost of a duel's fast games: where the first player was at this same trial. Quiet, under the bar. */
+.rival-line {
+  margin: -6px 0 10px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 .duel-list .menu-icon {
   font-size: 1.1rem;
   letter-spacing: 2px;

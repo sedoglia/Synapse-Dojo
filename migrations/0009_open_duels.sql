@@ -9,6 +9,10 @@
 ALTER TABLE duels ADD COLUMN lang TEXT;
 ALTER TABLE duels ADD COLUMN ghost TEXT;
 
+-- fresh: 1 when the second player had never played Synapse Dojo before opening the link. Only the challenger learns
+-- it, for the «Bridge» achievement (someone started playing thanks to your link); nothing else about them is kept.
+ALTER TABLE duel_players ADD COLUMN fresh INTEGER;
+
 CREATE INDEX duels_board ON duels (kind, expires);
 
 -- Ghosts: anonymous results of the first game of online duels, so that a later open challenge can reuse the same

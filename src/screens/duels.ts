@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import { render, page, howBox } from '../ui';
 import { byId, type Exercise } from '../exercises';
 import { exampleCard } from '../examples';
-import { XP, addXp } from '../rewards';
+import { XP, addXp, checkBadges } from '../rewards';
 import { isMinor } from '../ageSignal';
 import { BoardError, boardErrorText, nickname } from '../board';
 import { clock } from '../daily';
@@ -51,6 +51,8 @@ import {
   type DuelKind,
   type DuelScore,
   type OpenChallenge,
+  type Rival,
+  LIVE_GAMES,
 } from '../duel';
 import { LANGS, isLang } from '../i18n';
 import { burstConfetti, levelText, practiceDone, runExercise, whyBox, playPractice } from './play';
@@ -377,7 +379,7 @@ function pickLevel(where: Where, kind: Kind, exs: Exercise[], back: () => void) 
 // ---- Playing ----
 
 /** Before each game of a duel: its rules, who wins, and an optional practice round (not seeded, not counted). */
-function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | null): Promise<'start' | null> {
+function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | null, rival: Rival | null): Promise<'start' | null> {
   return new Promise((resolve) => {
     const practise = async () => {
       const run = await runExercise(ex, 'practice', ex.levels?.start ?? 1);
@@ -400,6 +402,7 @@ function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | nul
           h('h2', {}, t(ex.name)),
           h('p', { class: 'duel-rule' }, `⚔️ ${ruleText(ex.id)}`),
           ex.levels ? h('div', { class: 'muted' }, `${t('common.level')}: ${levelText(ex, game.level)}`) : null,
+          rival ? h('p', { class: 'muted small' }, `👤 ${t('duel.liveNote', { name: rival.name })}`) : null,
           howBox(ex.how),
           exampleCard(ex.id, t(ex.example)),
           h(
@@ -419,14 +422,20 @@ function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | nul
  * Plays the games of a duel in order, each from its own seed, at its fixed level. `complete` is false if the player
  * quit: a duel has one attempt, so quitting gives up what is left (`scores` holds the games finished before).
  */
-async function playGames(games: DuelGame[], seed: string, who: string | null): Promise<{ scores: DuelScore[]; complete: boolean }> {
+async function playGames(
+  games: DuelGame[],
+  seed: string,
+  who: string | null,
+  rivals: (Rival | null)[] = [],
+): Promise<{ scores: DuelScore[]; complete: boolean }> {
   const scores: DuelScore[] = [];
   for (let i = 0; i < games.length; i++) {
     const ex = exOf(games[i]);
     if (!ex) return { scores, complete: false };
     const step = games.length > 1 ? t('duel.step', { i: i + 1, n: games.length }) : t('duel.kind.duel');
-    if (!(await duelIntro(ex, games[i], step, who))) return { scores, complete: false };
-    const run = await runExercise(ex, 'duel', games[i].level, null, gameSeed(seed, i, ex.id));
+    const rival = rivals[i] ?? null;
+    if (!(await duelIntro(ex, games[i], step, who, rival))) return { scores, complete: false };
+    const run = await runExercise(ex, 'duel', games[i].level, null, gameSeed(seed, i, ex.id), rival);
     if (!run) return { scores, complete: false };
     scores.push(duelScore(ex, run.ctx, run.res, run.ms));
     // Effort, not talent: the same XP whether the duel is won or lost, once per game a day.
@@ -440,6 +449,20 @@ function rules(games: DuelGame[]): string[] {
   const byRule = new Map<string, string>();
   for (const g of games) byRule.set(ruleText(g.ex), (byRule.get(ruleText(g.ex)) ?? '') + (exOf(g)?.icon ?? ''));
   return [...byRule].map(([rule, icons]) => `${icons} ${rule}`);
+}
+
+/** Achievements just earned, every one of them (a duel's own are not offered for sharing like the training ones). */
+function newBadges(): HTMLElement[] {
+  const fresh = checkBadges();
+  if (!fresh.length) return [];
+  return [
+    h(
+      'div',
+      { class: 'new-badges' },
+      h('b', {}, `🏅 ${t('result.newBadge')}`),
+      ...fresh.map((b) => h('div', { class: 'badge-pill' }, h('span', {}, b.icon), h('span', {}, t(b.name)))),
+    ),
+  ];
 }
 
 /** A result for every game, given up: for the games left when someone quits a duel they had accepted. */
@@ -606,16 +629,19 @@ export async function showDuelLink(code: string, next: () => void) {
     accept.disabled = true;
     error.textContent = '';
     let seed: string;
+    let rivals: (Rival | null)[];
     try {
       await ensureIdentity(box);
-      ({ seed } = await startDuel(code));
+      const started = await startDuel(code);
+      seed = started.seed;
+      rivals = started.rival.map((marks) => (marks ? { name: nickname(info.a), marks } : null));
     } catch (e) {
       error.textContent = duelErrorText(e);
       // Taken by someone else or expired: there is nothing left to accept.
       accept.disabled = e instanceof BoardError && (e.code === 'taken' || e.code === 'expired');
       return;
     }
-    const { scores, complete } = await playGames(info.games, seed, null);
+    const { scores, complete } = await playGames(info.games, seed, null, rivals);
     let after: DuelInfo;
     try {
       // Quitting after accepting gives up the games left: one attempt each.
@@ -770,6 +796,8 @@ function reveal(opts: {
       h('h2', {}, headline),
       h('p', { class: 'daily-squares big' }, per.map(square).join('')),
       ...notes.map((n) => h('p', { class: 'muted small' }, n)),
+      // Achievements for taking part (a first duel, a rematch, a newcomer brought along), never for winning.
+      ...newBadges(),
       h('p', { class: 'muted small' }, t('duel.note')),
       h(
         'div',
@@ -862,14 +890,16 @@ async function couch(kind: Kind, games: DuelGame[], back: () => void) {
           { class: 'card result' },
           h('div', { class: 'intro-icon' }, '📱➡️'),
           h('h2', {}, t('duel.passPhone', { name: p2 })),
-          h('p', { class: 'muted' }, t('duel.passSub')),
+          h('p', { class: 'muted' }, games.some((g) => LIVE_GAMES.includes(g.ex)) ? t('duel.passSubLive', { name: p1 }) : t('duel.passSub')),
           h('button', { class: 'btn big primary', onClick: () => resolve(true) }, t('duel.ready')),
         ),
       ),
     ),
   );
   if (!ready) return back();
-  const second = await playGames(games, seed, t('duel.turn', { name: p2 }));
+  // The second player sees the first one live in the fast games, as online.
+  const rivals = games.map((g, i) => (LIVE_GAMES.includes(g.ex) && first.scores[i] ? { name: p1, marks: first.scores[i].marks } : null));
+  const second = await playGames(games, seed, t('duel.turn', { name: p2 }), rivals);
   if (!second.complete) return back();
   store.bump('couchDuels');
   reveal({

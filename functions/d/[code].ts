@@ -8,6 +8,7 @@ import { isDuelCode, normalizeDuelCode, type Game } from '../../server/duels';
  * script: "Curious Fox 12 challenges you to Flanker", in the challenger's language, the one their message is in.
  * The texts come from dist/duel-preview/<lang>.json, written from the app's locales by scripts/build-seo-pages.mjs.
  * Only a duel the challenger has finished is described; nothing about the result, ever. People are sent on at once.
+ * The image is the game's card (public/duel-cards/, drawn by scripts/build-duel-cards.mjs), or the series card.
  */
 interface Preview {
   adjectives: string[];
@@ -41,9 +42,11 @@ async function describe(env: Parameters<Handler>[0]['env'], request: Request, co
   const n = p.animals.length;
   const c = row.name_code;
   const name = fill(p.nick, { adj: p.adjectives[c % a], animal: p.animals[Math.floor(c / a) % n], n: Math.floor(c / (a * n)) % 100 });
-  const games = (JSON.parse(row.games) as Game[]).map((g) => p.games[g.ex] ?? g.ex);
+  const list = JSON.parse(row.games) as Game[];
+  const games = list.map((g) => p.games[g.ex] ?? g.ex);
   const title = fill(row.kind === 'series' ? p.titleSeries : p.title, { name, game: games.join(' · ') });
-  return { title: `⚔️ ${title}`, desc: p.desc, lang: row.lang ?? 'en' };
+  const card = row.kind === 'series' || list.length !== 1 || !/^\w+$/.test(list[0].ex) ? 'series' : list[0].ex;
+  return { title: `⚔️ ${title}`, desc: p.desc, lang: row.lang ?? 'en', image: `${SITE}/duel-cards/${card}.jpg` };
 }
 
 export const onRequestGet: Handler = async ({ request, env, params }) => {
@@ -61,9 +64,12 @@ export const onRequestGet: Handler = async ({ request, env, params }) => {
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(info.title)}">
 <meta property="og:description" content="${esc(info.desc)}">
-<meta property="og:image" content="${SITE}/icon-512.png">
+<meta property="og:image" content="${info.image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(info.title)}">
 <meta property="og:url" content="${SITE}/d/${code}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=${to}">
 </head><body><p><a href="${to}">${esc(info.title)}</a></p></body></html>`;
   return new Response(html, {

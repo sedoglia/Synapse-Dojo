@@ -2,6 +2,7 @@ import { todayKey, secureRandom } from './dom';
 import { store } from './storage';
 import type { I18nKey } from './i18n';
 import { EXERCISES, DOMAINS } from './exercises';
+import { socialAvailable } from './board';
 
 /**
  * Rewards are for showing up and effort, not just for high scores: everyone at their own level
@@ -56,6 +57,8 @@ export interface Badge {
   desc: I18nKey;
   /** 0–1; 1 means earned. */
   progress(): number;
+  /** Only offered when this returns true (the online duels: not for a minor in the Android app); kept once earned. */
+  when?: () => boolean;
 }
 
 const frac = (have: number, need: number) => Math.min(1, have / need);
@@ -164,14 +167,26 @@ export const BADGES: Badge[] = [
   { id: 'towersMaster', icon: '🗼', name: 'badge.towersMaster.name', desc: 'badge.towersMaster.desc', progress: () => frac(level('towers'), 6) },
   { id: 'mathMaster', icon: '➗', name: 'badge.mathMaster.name', desc: 'badge.mathMaster.desc', progress: () => frac(level('math'), 6) },
   { id: 'tangramMaster', icon: '🧩', name: 'badge.tangramMaster.name', desc: 'badge.tangramMaster.desc', progress: () => frac(level('tangram'), 6) },
+  // --- Duels: taking part and bringing people, never the number of wins (Deci, Koestner & Ryan 1999) ---
+  { id: 'duelFirst', icon: '🤝', name: 'badge.duelFirst.name', desc: 'badge.duelFirst.desc', progress: () => frac(count('duels') + count('couchDuels'), 1) },
+  { id: 'duelCouch', icon: '🛋️', name: 'badge.duelCouch.name', desc: 'badge.duelCouch.desc', progress: () => frac(count('couchDuels'), 1) },
+  { id: 'duelRematch', icon: '🔄', name: 'badge.duelRematch.name', desc: 'badge.duelRematch.desc', progress: () => frac(count('duelRematches'), 1), when: socialAvailable },
+  { id: 'duelFamily', icon: '👨‍👩‍👧', name: 'badge.duelFamily.name', desc: 'badge.duelFamily.desc', progress: () => frac(store.data.duelRivals.length, 3), when: socialAvailable },
+  { id: 'duelBridge', icon: '🌉', name: 'badge.duelBridge.name', desc: 'badge.duelBridge.desc', progress: () => frac(count('duelBridges'), 1), when: socialAvailable },
+
   { id: 'neuro800', icon: '🧠', name: 'badge.neuro800.name', desc: 'badge.neuro800.desc', progress: () => frac(Math.max(0, ...store.data.checks.map((c) => c.score)), 800) },
 ];
 
 export const earned = (b: Badge) => b.id in store.data.badges;
 
+const count = (counter: string) => store.data.counters[counter] ?? 0;
+
+/** The badges this player can see: all, except those they cannot reach here and have not earned. */
+export const shownBadges = () => BADGES.filter((b) => !b.when || b.when() || earned(b));
+
 /** Awards any badge whose goal is now met; returns the newly earned ones. */
 export function checkBadges(): Badge[] {
-  const fresh = BADGES.filter((b) => !earned(b) && b.progress() >= 1);
+  const fresh = shownBadges().filter((b) => !earned(b) && b.progress() >= 1);
   for (const b of fresh) store.data.badges[b.id] = todayKey();
   if (fresh.length) store.save();
   return fresh;
@@ -179,14 +194,15 @@ export function checkBadges(): Badge[] {
 
 /** The unearned badge closest to completion: a concrete reason to come back. */
 export function nextBadge(): Badge | undefined {
-  return BADGES.filter((b) => !earned(b))
+  return shownBadges()
+    .filter((b) => !earned(b))
     .map((b) => ({ b, p: b.progress() }))
     .sort((x, y) => y.p - x.p)[0]?.b;
 }
 
 /** The unearned badges closest to completion: triggers the Goal-Gradient effect (Hull 1932; Kivetz 2006). */
 export function nearBadges(limit = 3): { badge: Badge; progress: number }[] {
-  const unearned = BADGES.filter((b) => !earned(b)).map((b) => ({ badge: b, progress: b.progress() }));
+  const unearned = shownBadges().filter((b) => !earned(b)).map((b) => ({ badge: b, progress: b.progress() }));
   const inProgress = unearned.filter((x) => x.progress > 0).sort((a, b) => b.progress - a.progress);
   if (inProgress.length >= limit) return inProgress.slice(0, limit);
   const remaining = unearned.filter((x) => x.progress === 0);

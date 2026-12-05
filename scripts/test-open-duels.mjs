@@ -91,6 +91,7 @@ console.log('✓ board: only played games, level ±1, never one’s own');
 const takeB = await api('POST', `/api/duels/${a1.data.code}/start`, B, { lang: 'it' });
 assert.strictEqual(takeB.status, 200);
 assert.strictEqual(takeB.data.seed, a1.data.seed, 'same trials as the challenger');
+assert.deepStrictEqual(takeB.data.rival, [trials(14).marks], 'Flanker is fast: the challenger is seen live');
 const takeC = await api('POST', `/api/duels/${a1.data.code}/start`, C, { lang: 'it' });
 assert.strictEqual(takeC.status, 409);
 assert.strictEqual((await board(C, 'flanker.5')).data.open.length, 0);
@@ -170,7 +171,9 @@ await play(friend.data.code, B, [trials(10, 12)]);
 const preview = await api('GET', `/api/duels/${friend.data.code}`, null);
 assert.strictEqual(preview.data.lang, 'it');
 assert.strictEqual((await api('POST', `/api/duels/${friend.data.code}/start`, C, { lang: 'en' })).status, 409, 'another language: refused');
-assert.strictEqual((await api('POST', `/api/duels/${friend.data.code}/start`, C, { lang: 'it' })).status, 200);
+const takeVault = await api('POST', `/api/duels/${friend.data.code}/start`, C, { lang: 'it' });
+assert.strictEqual(takeVault.status, 200);
+assert.deepStrictEqual(takeVault.data.rival, [null], 'a word game: the opponent only at the end');
 assert.strictEqual((await api('POST', '/api/duels', B, { kind: 'duel', games: [{ ex: 'pairs', level: 3 }] })).status, 400, 'a word game needs a language');
 console.log('✓ word games only within one language');
 
@@ -190,7 +193,20 @@ assert.strictEqual(html.status, 200);
 assert.match(html.data, /og:title" content="⚔️ [^"]+ ti sfida: [^"]*Flanker"/);
 assert.match(html.data, /url=\/\?duel=/);
 assert.doesNotMatch(html.data, /11/, 'no result in the preview');
-console.log('✓ link preview with nickname and game, in the challenger’s language');
+assert.match(html.data, /og:image" content="https:\/\/synapsedojo\.com\/duel-cards\/flanker\.jpg"/);
+assert.strictEqual((await api('GET', '/duel-cards/flanker.jpg', null)).status, 200, 'the card exists');
+console.log('✓ link preview with nickname, game and its card, in the challenger’s language');
+
+// «Bridge»: the challenger learns that someone new started playing through their link, and nobody else does.
+const newcomer = (await api('POST', '/api/duels/guest', null, {})).data;
+assert.strictEqual((await api('POST', `/api/duels/${fresh.data.code}/start`, newcomer, { lang: 'it', fresh: true })).status, 200);
+await play(fresh.data.code, newcomer, [trials(9)]);
+const forA = (await api('GET', `/api/duels/mine?codes=${fresh.data.code}`, A)).data.duels[0];
+const forNew = (await api('GET', `/api/duels/mine?codes=${fresh.data.code}`, newcomer)).data.duels[0];
+assert.strictEqual(forA.bNew, true);
+assert.strictEqual(forNew.bNew, false, 'only the challenger is told');
+assert.strictEqual(forA.status, 'done');
+console.log('✓ a newcomer brought by a link is known to the challenger only');
 
 // "Delete all data" also deletes one's ghosts (found through the keyed hash).
 const before = sql('SELECT COUNT(*) AS n FROM duel_ghosts')[0].n;

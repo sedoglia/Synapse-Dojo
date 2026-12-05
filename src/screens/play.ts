@@ -1,5 +1,6 @@
 import { h, todayKey, pick, seededStream, useGameStream } from '../dom';
 import { Ctx, Aborted, type Mode } from '../ctx';
+import type { Rival } from '../duel';
 import { sfx } from '../audio';
 import { store, NEURO_SCALE } from '../storage';
 import { t } from '../i18n';
@@ -98,6 +99,8 @@ export function intro(ex: Exercise, step: string | null): Promise<IntroChoice> {
 /**
  * Runs a single exercise in the play view. Returns null if the player quit. `daily` is set for the daily challenge,
  * `seed` for a duel: the game then draws its trials from it (see `gameRandom` in dom.ts), so both players get the same.
+ * `rival` in the fast games of a duel, for whoever plays second: after each answer, how many the first player had
+ * right at that same point (a live ghost, see LIVE_GAMES in duel.ts).
  */
 export async function runExercise(
   ex: Exercise,
@@ -105,12 +108,20 @@ export async function runExercise(
   level: number,
   daily: Ctx['daily'] = null,
   seed: string | null = null,
+  rival: Rival | null = null,
 ): Promise<{ res: ExerciseResult; ctx: Ctx; ms: number } | null> {
   const bar = h('div', { class: 'progress-fill' });
   const label = h('span', { class: 'progress-label' });
   const combo = h('span', { class: 'combo' });
   const toasts = h('div', { class: 'toasts' });
   const stage = h('div', { class: `stage stage-${ex.id}` });
+  const rivalLine = rival ? h('div', { class: 'rival-line' }) : null;
+  const showRival = (done: number) => {
+    if (!rival || !rivalLine) return;
+    const n = rival.marks.slice(0, done).reduce((a, b) => a + b, 0);
+    rivalLine.textContent = `👤 ${t('duel.live', { name: rival.name, n })}`;
+  };
+  showRival(0);
 
   const toast = (text: string, kind: 'up' | 'down' | 'hint') => {
     if (kind === 'hint') toasts.replaceChildren();
@@ -137,6 +148,7 @@ export async function runExercise(
     },
     toast,
     answer: (ok, streak, opts) => {
+      showRival(ctx.trials.length);
       if (ok) {
         if (opts.sound === 'zen') sfx.zen(streak);
         else if (opts.sound !== 'none') sfx.ok(streak);
@@ -200,6 +212,7 @@ export async function runExercise(
       combo,
       label,
     ),
+    rivalLine,
     toasts,
     verdict,
     stage,
