@@ -90,6 +90,31 @@ export interface SaveData {
   bestFrom: Record<string, string>;
   /** The last daily challenge played (src/daily.ts): one result a day, the one that is shared. */
   daily: DailyRecord | null;
+  /**
+   * Anonymous identity for duels (src/duel.ts) of a player who is not on the leaderboard: a random id, the secret that
+   * proves it and a generated nickname. Leaderboard members duel with their board identity instead.
+   */
+  duelGuest: DuelGuest | null;
+  /** Online duels this device took part in, newest first; the server keeps their results for 7 days after the end. */
+  duels: DuelEntry[];
+  /** Games that already earned duel XP today: like training, a duel's XP counts once per game a day. */
+  duelXp: { date: string; ids: string[] } | null;
+}
+
+export interface DuelGuest {
+  id: string;
+  secret: string;
+  nameCode: number;
+}
+
+export interface DuelEntry {
+  code: string;
+  /** `a` launched the duel and played first, `b` answered it. */
+  role: 'a' | 'b';
+  /** The result has been revealed on this device (it is revealed once, with suspense). */
+  seen: boolean;
+  /** Local date the duel was added, to forget it once the server has deleted it. */
+  added: string;
 }
 
 export interface DailyRecord {
@@ -125,6 +150,9 @@ function defaults(): SaveData {
     balance: BALANCE,
     bestFrom: {},
     daily: null,
+    duelGuest: null,
+    duels: [],
+    duelXp: null,
   };
 }
 
@@ -241,7 +269,48 @@ function withDefaults(old: Partial<SaveData>): SaveData {
     communityDay: typeof saved.communityDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.communityDay) ? saved.communityDay : null,
     langOffer: typeof saved.langOffer === 'string' && saved.langOffer.length <= 10 ? saved.langOffer : null,
     daily: cleanDaily(saved.daily),
+    duelGuest: cleanDuelGuest(saved.duelGuest),
+    duels: cleanDuels(saved.duels),
+    duelXp: cleanDuelXp(saved.duelXp),
   };
+}
+
+function cleanDuelGuest(saved: unknown): DuelGuest | null {
+  if (typeof saved !== 'object' || saved === null) return null;
+  const g = saved as Record<string, unknown>;
+  return typeof g.id === 'string' &&
+    /^[0-9a-f-]{36}$/.test(g.id) &&
+    typeof g.secret === 'string' &&
+    /^[A-Za-z0-9_-]{30,60}$/.test(g.secret) &&
+    typeof g.nameCode === 'number'
+    ? { id: g.id, secret: g.secret, nameCode: g.nameCode }
+    : null;
+}
+
+function cleanDuels(saved: unknown): DuelEntry[] {
+  if (!Array.isArray(saved)) return [];
+  return saved
+    .filter(
+      (d): d is DuelEntry =>
+        typeof d === 'object' &&
+        d !== null &&
+        typeof d.code === 'string' &&
+        /^[A-Z0-9]{8}$/.test(d.code) &&
+        (d.role === 'a' || d.role === 'b') &&
+        typeof d.seen === 'boolean' &&
+        typeof d.added === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(d.added),
+    )
+    .slice(0, 50)
+    .map(({ code, role, seen, added }) => ({ code, role, seen, added }));
+}
+
+function cleanDuelXp(saved: unknown): SaveData['duelXp'] {
+  if (typeof saved !== 'object' || saved === null) return null;
+  const x = saved as Record<string, unknown>;
+  return typeof x.date === 'string' && Array.isArray(x.ids) && x.ids.every((i) => typeof i === 'string')
+    ? { date: x.date, ids: x.ids as string[] }
+    : null;
 }
 
 function noSaveYet(): boolean {

@@ -1,0 +1,62 @@
+import { readBody, type Handler } from '../../../../server/board';
+import {
+  ANSWER_TIME,
+  MAX_PLAY_MS,
+  MIN_GAME_MS,
+  authenticateDueler,
+  canFinish,
+  fail,
+  isDuelCode,
+  json,
+  loadDuel,
+  normalizeDuelCode,
+  parseResults,
+  touch,
+  view,
+  type Game,
+} from '../../../../server/duels';
+
+/**
+ * POST /api/duels/:code/finish { results } — a player's results, accepted once and only within a plausible time
+ * since they started. When the challenger finishes, the other player's 24 hours begin; when the second finishes,
+ * the duel closes and both results become visible to both.
+ */
+export const onRequestPost: Handler = async ({ request, env, params }) => {
+  const me = await authenticateDueler(request, env);
+  if (!me) return fail(401, 'unauthorized');
+  const code = normalizeDuelCode(params.code);
+  if (!isDuelCode(code)) return fail(404, 'not_found');
+  const found = await loadDuel(env, code);
+  if (!found) return fail(404, 'not_found');
+  const { duel, players } = found;
+  const mine = players.find((p) => p.player_id === me.id);
+  if (!mine) return fail(403, 'not_player');
+  if (mine.finished) return fail(409, 'finished');
+  const now = Date.now();
+  if (!canFinish(duel, mine.started, now)) return fail(409, 'expired');
+  const games = JSON.parse(duel.games) as Game[];
+  const took = now - mine.started;
+  if (took < MIN_GAME_MS * games.length || took > MAX_PLAY_MS) return fail(400, 'bad_time');
+
+  const body = await readBody(request);
+  if (!body) return fail(400, 'bad_body');
+  const results = parseResults(games, body.results);
+  if (!results) return fail(400, 'bad_results');
+
+  const db = env.DB;
+  const other = players.find((p) => p.role !== mine.role);
+  const closing = !!other?.finished;
+  const update = db.prepare('UPDATE duel_players SET finished = ?, results = ? WHERE duel_id = ? AND role = ? AND finished IS NULL')
+    .bind(now, JSON.stringify(results), duel.id, mine.role);
+  const after =
+    mine.role === 'a'
+      ? db.prepare('UPDATE duels SET expires = ? WHERE id = ?').bind(now + ANSWER_TIME, duel.id)
+      : closing
+        ? db.prepare('UPDATE duels SET closed = ? WHERE id = ?').bind(now, duel.id)
+        : null;
+  await db.batch(after ? [update, after] : [update]);
+  await touch(env, me);
+
+  const fresh = await loadDuel(env, code);
+  return fresh ? json(view(fresh.duel, fresh.players, me.id, now)) : fail(404, 'not_found');
+};

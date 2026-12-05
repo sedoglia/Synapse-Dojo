@@ -1,4 +1,4 @@
-import { h, rand, flash, pick } from '../dom';
+import { h, rand, flash, pick, gameRandom } from '../dom';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
@@ -46,7 +46,7 @@ export const msit: Exercise = {
       // matching its value among 0s ("1 0 0"); interference trials put it elsewhere among other digits
       // that are valid answers ("2 1 1"), so both the flankers and the position pull the wrong way.
       const targetDigit = pick([1, 2, 3]);
-      const interference = Math.random() < 0.5;
+      const interference = gameRandom() < 0.5;
       const targetPos = interference ? pick([0, 1, 2].filter((p) => p !== targetDigit - 1)) : targetDigit - 1;
       const distractor = interference ? pick([1, 2, 3].filter((d) => d !== targetDigit)) : 0;
 

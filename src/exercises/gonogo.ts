@@ -1,4 +1,4 @@
-import { h, rand, flash } from '../dom';
+import { h, rand, flash, gameRandom } from '../dom';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
@@ -48,7 +48,7 @@ export const gonogo: Exercise = {
       await ctx.wait(rand(300, 900));
 
       // The guided practice always includes stop signals: six random trials would often show none.
-      const isNoGo = ctx.practice ? i % 3 === 2 : Math.random() < 0.2;
+      const isNoGo = ctx.practice ? i % 3 === 2 : gameRandom() < 0.2;
       target.className = `gonogo-target ${isNoGo ? 'nogo' : 'go'}`;
       target.textContent = isNoGo ? '✕' : '●';
       flash(target, 'pop', 150);

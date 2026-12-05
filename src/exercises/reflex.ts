@@ -1,4 +1,4 @@
-import { h, rand } from '../dom';
+import { h, rand, gameRandom } from '../dom';
 import { t } from '../i18n';
 import type { Exercise } from './types';
 
@@ -40,7 +40,7 @@ export const reflex: Exercise = {
       await ctx.wait(rand(500, 1300));
 
       const k = rand(0, 3);
-      const noGo = Math.random() < (ctx.practice ? 0.3 : noGoFor(st.int));
+      const noGo = gameRandom() < (ctx.practice ? 0.3 : noGoFor(st.int));
       pads[k].classList.add(noGo ? 'nogo' : 'go');
       const shown = performance.now();
       const tapped = await ctx.timed<number | null>(windowFor(st.level) * ctx.pace, null, (done) => {

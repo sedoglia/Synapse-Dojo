@@ -213,6 +213,7 @@ function appPanel(): HTMLElement[] {
     ['guide.trainingH', 'guide.trainingT', 'guide.trainingP'],
     ['guide.progressH', 'guide.progressT', 'guide.progressP'],
     ['guide.boardH', 'guide.boardT', 'guide.boardP'],
+    ['guide.duelsH', 'guide.duelsT', 'guide.duelsP'],
     ['guide.settingsH', 'guide.settingsT', 'guide.settingsP'],
   ];
   return parts.map(([title, teaser, text]) =>

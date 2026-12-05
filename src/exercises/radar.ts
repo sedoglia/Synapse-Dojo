@@ -1,4 +1,4 @@
-import { h, rand, shuffle } from '../dom';
+import { h, rand, shuffle, gameRandom } from '../dom';
 import { sfx, haptic } from '../audio';
 import { t } from '../i18n';
 import { fitCanvas, cssVar } from '../widgets';
@@ -133,7 +133,7 @@ export const radar: Exercise = {
         const b = { x: rand(R, size.w - R), y: rand(R, size.h - R), vx: 0, vy: 0, target: false, picked: false };
         const gap = tries < 2000 ? R * 3 : tries < 4000 ? R * 2 : 0;
         if (balls.every((o) => Math.hypot(o.x - b.x, o.y - b.y) > gap)) {
-          const a = Math.random() * Math.PI * 2;
+          const a = gameRandom() * Math.PI * 2;
           b.vx = Math.cos(a) * speed;
           b.vy = Math.sin(a) * speed;
           balls.push(b);

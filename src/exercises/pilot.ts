@@ -1,4 +1,4 @@
-﻿import { h, pick, flash, clamp } from '../dom';
+﻿import { h, pick, flash, clamp, gameRandom } from '../dom';
 import { t, num } from '../i18n';
 import { store } from '../storage';
 import { DETRAIN_DAYS } from '../adaptive';
@@ -164,7 +164,7 @@ export const pilot: Exercise = {
 
     /** The side of the road where a sign fits: with sharp bends the road runs close to one edge of the screen. */
     const sideFor = (wy: number) => {
-      const side = Math.random() < 0.5 ? -1 : 1;
+      const side = gameRandom() < 0.5 ? -1 : 1;
       const x = centerAt(wy) + side * (laneHalf() + RING + 6);
       return x < SIGN_MARGIN || x > size.w - SIGN_MARGIN ? -side : side;
     };
@@ -333,7 +333,7 @@ export const pilot: Exercise = {
 
           nextSign -= dt;
           if (nextSign <= 0 && elapsed < duration - 3) {
-            const target = Math.random() < 0.4;
+            const target = gameRandom() < 0.4;
             const pool = st.level >= 5 ? [...EASY, ...SIMILAR] : EASY;
             const wy = dist + carY() + 40;
             signs.push({
@@ -346,7 +346,7 @@ export const pilot: Exercise = {
               missed: false,
               born: elapsed + 20 / (speedFor(road.level) / ctx.pace), // starts above the screen: the clock starts when it shows
             });
-            nextSign = gapFor(st.level) * ctx.pace * (0.8 + Math.random() * 0.4);
+            nextSign = gapFor(st.level) * ctx.pace * (0.8 + gameRandom() * 0.4);
           }
           for (const s of signs) {
             if (!s.judged && timeLeft(s) <= 0) evaluate(s);

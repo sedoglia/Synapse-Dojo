@@ -1,4 +1,4 @@
-import { h, todayKey, pick } from '../dom';
+import { h, todayKey, pick, seededStream, useGameStream } from '../dom';
 import { Ctx, Aborted, type Mode } from '../ctx';
 import { sfx } from '../audio';
 import { store, NEURO_SCALE } from '../storage';
@@ -62,7 +62,7 @@ export function burstConfetti(container: HTMLElement) {
 }
 
 /** Intro card with an illustrated example. First-timers are steered to a guided practice round. */
-function intro(ex: Exercise, step: string | null): Promise<IntroChoice> {
+export function intro(ex: Exercise, step: string | null): Promise<IntroChoice> {
   return new Promise((resolve) => {
     const level = ex.levels && store.hasLevel(ex.id) ? store.level(ex.id, ex.levels.start) : null;
     const canPractice = ex.practice !== false;
@@ -95,13 +95,17 @@ function intro(ex: Exercise, step: string | null): Promise<IntroChoice> {
   });
 }
 
-/** Runs a single exercise in the play view. Returns null if the player quit. `daily` is set for the daily challenge. */
+/**
+ * Runs a single exercise in the play view. Returns null if the player quit. `daily` is set for the daily challenge,
+ * `seed` for a duel: the game then draws its trials from it (see `gameRandom` in dom.ts), so both players get the same.
+ */
 export async function runExercise(
   ex: Exercise,
   mode: Mode,
   level: number,
   daily: Ctx['daily'] = null,
-): Promise<{ res: ExerciseResult; ctx: Ctx } | null> {
+  seed: string | null = null,
+): Promise<{ res: ExerciseResult; ctx: Ctx; ms: number } | null> {
   const bar = h('div', { class: 'progress-fill' });
   const label = h('span', { class: 'progress-label' });
   const combo = h('span', { class: 'combo' });
@@ -116,7 +120,8 @@ export async function runExercise(
     setTimeout(() => el.remove(), kind === 'hint' ? 3200 : 1400);
   };
 
-  const ctx = new Ctx(stage, mode, level, pace(), {
+  // A duel is played at the same pace by both: the relaxed pace would give one of them more time.
+  const ctx = new Ctx(stage, mode, level, mode === 'duel' ? 1 : pace(), {
     progress: (fraction, text) => {
       bar.style.width = `${Math.round(fraction * 100)}%`;
       label.textContent = text;
@@ -202,6 +207,7 @@ export async function runExercise(
   // The phone's Back quits at once: a second Back with no tap in between could close the whole app (see nav.ts).
   render(onBack(playView, () => ctx.abort()));
 
+  let restore = () => {};
   try {
     for (const n of ['3', '2', '1']) {
       stage.replaceChildren(h('div', { class: 'countdown' }, n));
@@ -210,11 +216,15 @@ export async function runExercise(
     }
     stage.replaceChildren();
     sfx.go();
-    return { res: await ex.run(ctx), ctx };
+    restore = useGameStream(seed ? seededStream(seed) : null);
+    const started = performance.now();
+    const res = await ex.run(ctx);
+    return { res, ctx, ms: performance.now() - started };
   } catch (e) {
     if (e instanceof Aborted) return null;
     throw e;
   } finally {
+    restore(); // from here on, chance is secure again
     clearTimeout(quitArmed);
     ctx.abort(); // releases any listener an exercise might still hold
     if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -222,7 +232,7 @@ export async function runExercise(
 }
 
 /** "Practice done" interstitial; resolves true to start the real round. */
-function practiceDone(ex: Exercise): Promise<boolean> {
+export function practiceDone(ex: Exercise): Promise<boolean> {
   return new Promise((resolve) => {
     sfx.fanfare();
     render(

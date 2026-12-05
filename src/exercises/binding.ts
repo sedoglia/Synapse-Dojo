@@ -1,4 +1,4 @@
-import { h, pick, shuffle, flash } from '../dom';
+import { h, pick, shuffle, flash, gameRandom } from '../dom';
 import { t, num } from '../i18n';
 import { timeBar } from '../widgets';
 import type { Exercise } from './types';
@@ -66,7 +66,7 @@ export const binding: Exercise = {
       items.push({ shape: targetShape, color: targetColor, isTarget: true });
 
       for (let j = 1; j < itemCount; j++) {
-        const share = Math.random() < 0.5 ? 'shape' : 'color';
+        const share = gameRandom() < 0.5 ? 'shape' : 'color';
         let s = targetShape;
         let c = targetColor;
         if (share === 'shape') {

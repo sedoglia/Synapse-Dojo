@@ -1,4 +1,4 @@
-import { h, flash, pick } from '../dom';
+import { h, flash, pick, gameRandom } from '../dom';
 import { sfx } from '../audio';
 import { t, words, upper, initial } from '../i18n';
 import { onKeys } from '../widgets';
@@ -83,7 +83,7 @@ export const fluency: Exercise = {
     for (let i = 0; i < total; i++) {
       ctx.progress(i / total, `${i + 1}/${total}`);
 
-      const shouldMatch = Math.random() < 0.45;
+      const shouldMatch = gameRandom() < 0.45;
       const matchingPool = allWords.filter((w) => initial(w) === targetLetter);
       const nonMatchingPool = allWords.filter((w) => initial(w) !== targetLetter);
 

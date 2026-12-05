@@ -1,4 +1,4 @@
-import { h, pick, scale, flash } from '../dom';
+import { h, pick, scale, flash, gameRandom } from '../dom';
 import { t } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
@@ -43,7 +43,7 @@ export const ruleSwitch: Exercise = {
     const rtRepeat: number[] = [];
     for (let i = 0; i < trials; i++) {
       ctx.progress(i / trials, `${i + 1}/${trials}`);
-      const switched = i > 0 && Math.random() < (ctx.quick ? 0.4 : switchRateFor(st.level));
+      const switched = i > 0 && gameRandom() < (ctx.quick ? 0.4 : switchRateFor(st.level));
       if (switched) rule = rule === 'parity' ? 'size' : 'parity';
       const n = pick(NUMBERS);
 

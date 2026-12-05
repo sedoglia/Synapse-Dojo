@@ -14,6 +14,7 @@ import { showSettings } from './settings';
 import { showGuide } from './guide';
 import { showBoard } from './board';
 import { showBoardJoin } from './boardJoin';
+import { showDuels, duelsHomeSub } from './duels';
 import { homeShown } from '../update';
 import { boardErrorText, BoardError, clearInvite, fetchBoard, fetchCommunity, joinGroup, previewGroup, socialAvailable } from '../board';
 
@@ -295,6 +296,7 @@ export function showHome() {
           check ? 'done' : '',
         ),
         menuCard('🥋', t('home.training'), t('home.trainingSub'), showTraining),
+        menuCard('⚔️', t('duel.title'), duelsHomeSub(), () => showDuels(showHome)),
         menuCard('📈', t('home.progress'), t('home.progressSub'), () => showProgress('overview')),
         boardCard(),
         goal

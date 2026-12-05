@@ -76,7 +76,7 @@ export const math: Exercise = {
     const total = ctx.count(20, 12, 4);
     const st = ctx.stair(total, 1, 10);
     const fastEnough = FAST_MS * ctx.pace;
-    const timed = ctx.mode === 'train';
+    const timed = ctx.paced;
     const limit = LIMIT_MS * ctx.pace;
     const question = h('div', { class: 'math-q' });
     const answer = h('div', { class: 'math-a' });

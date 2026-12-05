@@ -1,4 +1,4 @@
-import { h, rand, flash, clamp } from '../dom';
+import { h, rand, flash, clamp, gameRandom } from '../dom';
 import { sfx } from '../audio';
 import { store } from '../storage';
 import { t, meta } from '../i18n';
@@ -30,7 +30,7 @@ function stream<T>(len: number, n: number, values: readonly T[]): T[] {
 function rawStream<T>(len: number, n: number, values: readonly T[]): T[] {
   const out: T[] = [];
   for (let i = 0; i < len; i++) {
-    if (i >= n && Math.random() < TARGET_RATE) out.push(out[i - n]);
+    if (i >= n && gameRandom() < TARGET_RATE) out.push(out[i - n]);
     else {
       let v: T;
       do v = values[rand(0, values.length - 1)];

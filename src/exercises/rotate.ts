@@ -1,4 +1,4 @@
-import { h, rand, pick } from '../dom';
+import { h, rand, pick, gameRandom } from '../dom';
 import { t, num } from '../i18n';
 import { onKeys } from '../widgets';
 import type { Exercise } from './types';
@@ -90,7 +90,7 @@ export const rotate: Exercise = {
     for (let i = 0; i < trials; i++) {
       ctx.progress(i / trials, `${i + 1}/${trials}`);
       const shape = chiralShape(cellsFor(st.int));
-      const mirrored = Math.random() < 0.5;
+      const mirrored = gameRandom() < 0.5;
       const a1 = rand(0, 11) * 30;
       const a2 = a1 + rand(1, 11) * 30;
       const b1 = render(shape, a1, false);

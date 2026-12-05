@@ -1,4 +1,5 @@
 import { Staircase, type StairOptions } from './adaptive';
+import { gameRandom } from './dom';
 
 /** Below this accuracy no speed bonus is given. Under the lowest staircase target (70%), so a converged player can earn it. */
 const BONUS_MIN_ACCURACY = 0.65;
@@ -22,8 +23,17 @@ const SLOW_SOLVE_FACTOR = 3;
 /** Thrown into a running exercise when the player quits. */
 export class Aborted extends Error {}
 
-/** `train` = adaptive gym session, `check` = fixed daily measurement, `practice` = short unscored tutorial. */
-export type Mode = 'train' | 'check' | 'practice';
+/**
+ * `train` = adaptive gym session, `check` = fixed daily measurement, `practice` = short unscored tutorial,
+ * `duel` = one side of a duel (src/duel.ts): the trials of the daily check at a fixed level, from a shared seed.
+ */
+export type Mode = 'train' | 'check' | 'practice' | 'duel';
+
+/** One answer as the duel sees it: right or wrong, and its response time in ms (0 = none to count). */
+export interface Trial {
+  ok: boolean;
+  rt: number;
+}
 
 export interface FeedbackOptions {
   /** Sound and streak only, no big ✓/✗ (for rapid, repeated taps such as Number trail). */
@@ -62,6 +72,8 @@ export class Ctx {
   correctAnswers = 0;
   /** First session of this exercise: no saved level yet, so the staircase may climb fast to find it. */
   fresh = false;
+  /** Every answer in order, for a duel's result and its trial-by-trial reveal. */
+  trials: Trial[] = [];
   /** The daily challenge: the same puzzle for everyone, built from `seed` at a fixed `level` (see src/daily.ts). */
   daily: { seed: string; level: number } | null = null;
 
@@ -84,8 +96,29 @@ export class Ctx {
     return this.mode === 'practice';
   }
 
-  /** The session's staircase: fast start only to find a level (first session) or to span the range (daily check). */
+  get duel() {
+    return this.mode === 'duel';
+  }
+
+  /** Played against the clock as in training: the gym and duels (whose level sets the time limits too). */
+  get paced() {
+    return this.mode === 'train' || this.mode === 'duel';
+  }
+
+  /**
+   * The game's source of chance: seeded during a duel or a daily lock, so both players get the same trials (see
+   * `gameRandom` in dom.ts). Exercises draw through it, or through `rand`, `pick` and `shuffle`, never `Math.random`.
+   */
+  random(): number {
+    return gameRandom();
+  }
+
+  /**
+   * The session's staircase: fast start only to find a level (first session) or to span the range (daily check).
+   * In a duel it never moves: a fixed level keeps the trials identical however the answers go.
+   */
   stair(trials: number, min: number, max: number, opts: StairOptions & { start?: number } = {}): Staircase {
+    if (this.duel) return new Staircase(opts.start ?? this.level, min, max, { ...opts, fastStart: false, step: 0 });
     return new Staircase(opts.start ?? this.level, min, max, {
       fastStart: this.quick || this.fresh,
       reachIn: this.quick ? Math.floor(trials / 2) : undefined,
@@ -93,9 +126,9 @@ export class Ctx {
     });
   }
 
-  /** Picks the number of trials for the current mode. */
+  /** Picks the number of trials for the current mode. A duel is as short as the daily check: a rematch costs little. */
   count(train: number, check = train, practice = 3): number {
-    return this.mode === 'practice' ? practice : this.mode === 'check' ? check : train;
+    return this.mode === 'practice' ? practice : this.mode === 'check' || this.mode === 'duel' ? check : train;
   }
 
   get aborted() {
@@ -109,6 +142,7 @@ export class Ctx {
   /** Reports an answer: big ✓/✗, streak counter and sound. Returns `ok`. */
   feedback(ok: boolean, opts: FeedbackOptions = {}): boolean {
     this.totalAnswers++;
+    this.trials.push({ ok, rt: Math.round(opts.rt ?? this.lastInputDuration) });
     if (ok) {
       this.correctAnswers++;
       const rt = opts.rt ?? this.lastInputDuration;

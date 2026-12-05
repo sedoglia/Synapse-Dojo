@@ -12,7 +12,7 @@
  *    keeps accuracy near ~80%, neither too easy nor too hard.
  */
 
-import { h, flash, secureRandom, shuffle as secureShuffle, pick as securePick, withSeed } from '../dom';
+import { h, flash, gameRandom, shuffle, pick, withSeed } from '../dom';
 import { sfx } from '../audio';
 import { t } from '../i18n';
 import type { Exercise } from './types';
@@ -183,13 +183,13 @@ export function generatePuzzle(level: number): Puzzle {
 
   // Try generating dynamically
   for (let attempt = 0; attempt < 80; attempt++) {
-    const solution = secureShuffle(digits).slice(0, length);
+    const solution = shuffle(digits).slice(0, length);
     const nonSolution = digits.filter((d) => !solution.includes(d));
     const clues: Clue[] = [];
 
     // Elimination clues ('none')
-    const noneCount = level === 1 ? 2 : level <= 4 || level === 6 || level === 7 ? 1 : secureRandom() < 0.4 ? 1 : 0;
-    let nonPool = secureShuffle(nonSolution);
+    const noneCount = level === 1 ? 2 : level <= 4 || level === 6 || level === 7 ? 1 : gameRandom() < 0.4 ? 1 : 0;
+    let nonPool = shuffle(nonSolution);
     for (let nc = 0; nc < noneCount; nc++) {
       if (nonPool.length >= length) {
         clues.push({ guess: nonPool.slice(0, length), type: 'none', count: 0 });
@@ -199,10 +199,10 @@ export function generatePuzzle(level: number): Puzzle {
 
     // Generate candidate clues from combinations of solution and non-solution digits
     for (let c = 0; c < 30; c++) {
-      const numSolution = secureRandom() < 0.65 ? 1 : Math.min(2, length - 1);
-      const chosenSolution = secureShuffle(solution).slice(0, numSolution);
-      const chosenNon = secureShuffle(nonSolution).slice(0, length - numSolution);
-      const combined = secureShuffle([...chosenSolution, ...chosenNon]);
+      const numSolution = gameRandom() < 0.65 ? 1 : Math.min(2, length - 1);
+      const chosenSolution = shuffle(solution).slice(0, numSolution);
+      const chosenNon = shuffle(nonSolution).slice(0, length - numSolution);
+      const combined = shuffle([...chosenSolution, ...chosenNon]);
 
       const evalRes = evaluateClue(solution, combined);
       if (evalRes.well > 0 && evalRes.wrong === 0) {
@@ -223,7 +223,7 @@ export function generatePuzzle(level: number): Puzzle {
             pruned = candidatePruned;
           }
         }
-        return { solution, clues: secureShuffle(pruned), length };
+        return { solution, clues: shuffle(pruned), length };
       }
     }
   }
@@ -231,7 +231,7 @@ export function generatePuzzle(level: number): Puzzle {
   // Fallback if random generation timed out
   const fallbackKey = level >= 6 ? 6 : level >= 3 ? 3 : 1;
   const list = FALLBACK_PUZZLES[fallbackKey] || FALLBACK_PUZZLES[1];
-  const picked = securePick(list);
+  const picked = pick(list);
   return {
     solution: [...picked.solution],
     length: picked.length,
