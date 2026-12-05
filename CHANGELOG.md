@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [Unreleased]
+
+### Fixed
+
+- **Everything moves to a new device** (`src/storage.ts`): the progress file and the transfer code also carry the exercises' recently-seen lists (anagram words, nonograms, reading passages, stories, tangrams, towers), so a new device does not deal the same puzzles again. Importing an older backup, made before the challenges, no longer drops this device's duel identity and its challenges in progress; a save of another player still replaces them. Leaderboard, groups, duel identity and challenges in progress already travelled with the save; now a test checks it (`npm run test:transfers`, which runs again: it had stopped finding the app's modules).
+
 ## [0.32.0] - 2026-12-05
 
 ### Added

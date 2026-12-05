@@ -1,3 +1,7 @@
+// Transfer codes, the saved data that travels with an export or a transfer, the transfer API and its cleanup:
+//
+//   npm run test:transfers
+
 import assert from 'node:assert';
 import { newTransferCode, normalizeTransferCode, cleanUp } from '../server/board.ts';
 import { parseSave, store } from '../src/storage.ts';
@@ -28,6 +32,10 @@ globalThis.localStorage = {
   setItem: (k, v) => storageMap.set(k, String(v)),
   removeItem: (k) => storageMap.delete(k),
   clear: () => storageMap.clear(),
+  key: (i) => [...storageMap.keys()][i] ?? null,
+  get length() {
+    return storageMap.size;
+  },
 };
 
 store.data = {
@@ -74,6 +82,45 @@ assert.strictEqual(store.data.board.id, '12345678-1234-1234-1234-123456789abc');
 assert.strictEqual(store.data.board.nameCode, 15923);
 console.log('✓ Complete save preservation (runs, levels, nickname, groups, leaderboard) verified.');
 
+// 2b. Challenges travel too: the duel identity, the challenges in progress, the rivals, and the exercises'
+// recently-seen lists (kept apart from the save, so a new device does not deal the same puzzles again).
+const GUEST = { id: 'aaaaaaaa-1111-2222-3333-444444444444', secret: 'guest-secret-guest-secret-guest-1234', nameCode: 777 };
+const duel = (code, role = 'a') => ({ code, role, seen: false, added: '2026-12-05' });
+store.reset();
+store.data.name = 'Anna';
+store.data.duelGuest = GUEST;
+store.data.duels = [duel('TEAM2345'), duel('GRP23456', 'b')];
+store.data.duelRivals = [12, 34];
+storageMap.set('synapse_anagrams_recent_words', JSON.stringify(['CANE', 'GATTO']));
+storageMap.set('synapse_tangram_recent_puzzles', JSON.stringify(['t1']));
+storageMap.set('unrelated_key', 'x');
+const moving = JSON.parse(store.exportJson(true));
+assert.deepStrictEqual(Object.keys(moving.data.recent).sort(), ['synapse_anagrams_recent_words', 'synapse_tangram_recent_puzzles']);
+
+// The new device: nothing but its own empty save.
+storageMap.clear();
+store.reset();
+store.replace(parseSave(moving));
+assert.deepStrictEqual(store.data.duelGuest, GUEST, 'the duel identity moves, so the challenges stay reachable');
+assert.deepStrictEqual(store.data.duels.map((d) => d.code), ['TEAM2345', 'GRP23456']);
+assert.deepStrictEqual(store.data.duelRivals, [12, 34]);
+assert.strictEqual(store.data.recent, undefined, 'the lists are not kept inside the save');
+assert.deepStrictEqual(JSON.parse(storageMap.get('synapse_anagrams_recent_words')), ['CANE', 'GATTO']);
+assert.deepStrictEqual(JSON.parse(storageMap.get('synapse_tangram_recent_puzzles')), ['t1']);
+assert(!JSON.parse(storageMap.get('synapse-dojo/v1')).recent);
+
+// An old backup (from before the duels) imported over challenges in progress: they stay, with their identity.
+const oldBackup = parseSave({ app: 'synapse-dojo', version: 1, data: { name: 'Anna', created: '2026-10-01', runs: [], checks: [], levels: {} } });
+store.replace(oldBackup);
+assert.deepStrictEqual(store.data.duelGuest, GUEST);
+assert.deepStrictEqual(store.data.duels.map((d) => d.code), ['TEAM2345', 'GRP23456']);
+
+// A save of someone else (another identity): this device's challenges can no longer be opened, so they go.
+const other = parseSave({ ...moving, data: { ...moving.data, duelGuest: { ...GUEST, id: 'bbbbbbbb-1111-2222-3333-444444444444' }, duels: [duel('OTHER234')] } });
+store.replace(other);
+assert.deepStrictEqual(store.data.duels.map((d) => d.code), ['OTHER234']);
+console.log('✓ Challenges, duel identity and recently-seen lists move with the save.');
+
 // 3. API handlers & nightly cleanup
 class MockD1 {
   constructor() {
@@ -112,19 +159,11 @@ class MockD1 {
       },
     };
   }
-  async batch() {
-    return [
-      { meta: { changes: 0 } },
-      { meta: { changes: 0 } },
-      { meta: { changes: 0 } },
-      { meta: { changes: 0 } },
-      { meta: { changes: 0 } },
-      { meta: { changes: 0 } },
-      { meta: { changes: 0 } },
-      { meta: { changes: 0 } },
-      { meta: { changes: 3 } },
-    ];
+  // The nightly cleanup's statements, in order: only the transfers' (the 9th) matters here, it deletes 3.
+  async batch(statements) {
+    return statements.map((_, i) => ({ meta: { changes: i === 8 ? 3 : 0 } }));
   }
+
 }
 
 const mockDb = new MockD1();

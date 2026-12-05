@@ -101,6 +101,11 @@ export interface SaveData {
   duelXp: { date: string; ids: string[] } | null;
   /** Nicknames (name codes) of the real people this device has finished a duel with, for the social achievements. */
   duelRivals: number[];
+  /**
+   * Only in an exported save, never kept here: the exercises' lists of recently seen items (src/exercises/anagrams.ts,
+   * nonogram.ts, …), stored apart from the save, so that a new device does not deal the same puzzles again.
+   */
+  recent?: Record<string, string[]>;
 }
 
 export interface DuelGuest {
@@ -280,7 +285,34 @@ function withDefaults(old: Partial<SaveData>): SaveData {
     duels: cleanDuels(saved.duels),
     duelXp: cleanDuelXp(saved.duelXp),
     duelRivals: Array.isArray(saved.duelRivals) ? saved.duelRivals.filter((n: unknown) => Number.isInteger(n)).slice(0, 50) : [],
+    recent: cleanRecent(saved.recent),
   };
+}
+
+/** The keys of the exercises' recently-seen lists (`synapse_<exercise>_recent_<items>`). */
+const RECENT_KEY = /^synapse_[a-z]+_recent_[a-z]+$/;
+
+function cleanRecent(saved: unknown): Record<string, string[]> | undefined {
+  if (!isObj(saved)) return undefined;
+  const lists = Object.entries(saved).filter(
+    (e): e is [string, string[]] =>
+      RECENT_KEY.test(e[0]) && Array.isArray(e[1]) && e[1].length <= 200 && e[1].every((x) => typeof x === 'string' && x.length <= 300),
+  );
+  return lists.length ? Object.fromEntries(lists) : undefined;
+}
+
+/** This device's recently-seen lists, for an export. */
+function readRecent(): Record<string, string[]> {
+  const lists: Record<string, string[]> = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && RECENT_KEY.test(key)) lists[key] = getRecentHistory(key);
+    }
+  } catch {
+    /* storage unavailable: nothing to carry */
+  }
+  return lists;
 }
 
 function cleanDuelGuest(saved: unknown): DuelGuest | null {
@@ -400,22 +432,44 @@ export const store = {
    * `compact` leaves out the indentation: the online transfer has a size limit, and indenting adds about a third.
    */
   exportJson(compact = false): string {
-    const data = { ...this.data };
+    const data = { ...this.data, recent: readRecent() };
     return JSON.stringify({ app: 'synapse-dojo', version: 1, exported: new Date().toISOString(), data }, null, compact ? undefined : 1);
   },
 
   /**
-   * Loads an imported save, restoring all game progress, levels, settings, leaderboard account and groups.
+   * Loads an imported save, restoring all game progress, levels, settings, leaderboard account and groups, duel
+   * identity and challenges in progress, and the exercises' recently-seen lists.
    * A save from a device that never joined the leaderboard keeps this device's membership (and a pending group
-   * invite) instead of silently dropping it: importing an old backup must not take the player off the board.
+   * invite) instead of silently dropping it: importing an old backup must not take the player off the board. The same
+   * goes for the duel identity and the challenges in progress played with it.
    */
   replace(data: SaveData) {
+    const { recent, ...imported } = data;
+    const old = this.data;
+    const board = imported.board ?? old.board;
+    const duelGuest = imported.duelGuest ?? old.duelGuest;
+    // Duels are played with the board identity, or the guest one off the board (src/duel.ts). The challenges in
+    // progress here stay reachable when that identity is still the one in use after the import (an older backup without
+    // duels, or one of the same player): keep them next to the imported ones instead of losing them.
+    const active = board ?? duelGuest;
+    const keepDuels = active !== null && active.id === (old.board ?? old.duelGuest)?.id;
+    const codes = new Set(imported.duels.map((d) => d.code));
     this.data = {
-      ...data,
-      board: data.board ?? this.data.board,
-      boardInvite: data.boardInvite ?? this.data.boardInvite,
+      ...imported,
+      board,
+      boardInvite: imported.boardInvite ?? old.boardInvite,
+      duelGuest,
+      duels: keepDuels ? [...imported.duels, ...old.duels.filter((d) => !codes.has(d.code))].slice(0, 50) : imported.duels,
+      duelRivals: keepDuels ? [...new Set([...imported.duelRivals, ...old.duelRivals])].slice(0, 50) : imported.duelRivals,
     };
     this.save();
+    if (recent) {
+      try {
+        for (const [key, list] of Object.entries(recent)) localStorage.setItem(key, JSON.stringify(list));
+      } catch {
+        /* storage full or blocked: the lists only avoid repeats */
+      }
+    }
   },
 
   reset() {
