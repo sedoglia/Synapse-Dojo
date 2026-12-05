@@ -1,5 +1,5 @@
 import { deleteDuelsOf, fail, humanCheck, json, networkHash, randomNameCode, randomSecret, readBody, sha256, type Handler } from '../../../server/board';
-import { GUESTS_PER_HOUR, authenticateDueler, tooMany } from '../../../server/duels';
+import { GUESTS_PER_HOUR, authenticateDueler, ghostOwner, tooMany } from '../../../server/duels';
 
 /**
  * POST /api/duels/guest — an identity for duels without joining the leaderboard: a random id, a secret returned
@@ -26,12 +26,13 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   return json({ id, secret, nameCode }, 201);
 };
 
-/** DELETE /api/duels/guest — "Delete all data": the guest and every duel it took part in are deleted at once. */
+/** DELETE /api/duels/guest — "Delete all data": the guest, every duel it took part in and its ghosts, at once. */
 export const onRequestDelete: Handler = async ({ request, env }) => {
   const me = await authenticateDueler(request, env);
   if (!me?.guest) return fail(401, 'unauthorized');
   await env.DB.batch([
     ...deleteDuelsOf(env.DB, me.id),
+    env.DB.prepare('DELETE FROM duel_ghosts WHERE owner = ?').bind(await ghostOwner(env, me.id)),
     env.DB.prepare('DELETE FROM duel_guests WHERE id = ?').bind(me.id),
   ]);
   return json({ deleted: true });

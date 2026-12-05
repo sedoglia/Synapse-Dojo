@@ -6,6 +6,8 @@ import {
   authenticateDueler,
   canFinish,
   fail,
+  ghostOf,
+  ghostOwner,
   isDuelCode,
   json,
   loadDuel,
@@ -19,7 +21,8 @@ import {
 /**
  * POST /api/duels/:code/finish { results } — a player's results, accepted once and only within a plausible time
  * since they started. When the challenger finishes, the other player's 24 hours begin; when the second finishes,
- * the duel closes and both results become visible to both.
+ * the duel closes and both results become visible to both. The first game of every result played (not given up)
+ * is also kept as an anonymous ghost, for the open challenges (see pickGhost in server/duels.ts).
  */
 export const onRequestPost: Handler = async ({ request, env, params }) => {
   const me = await authenticateDueler(request, env);
@@ -57,7 +60,8 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
       : closing
         ? db.prepare('UPDATE duels SET closed = ? WHERE id = ?').bind(now, duel.id)
         : null;
-  await db.batch(after ? [update, after] : [update]);
+  const ghost = ghostOf(env, duel, games, results, await ghostOwner(env, me.id), me.nameCode, now);
+  await db.batch([update, ...(after ? [after] : []), ...(ghost ? [ghost] : [])]);
   await touch(env, me);
 
   const fresh = await loadDuel(env, code);

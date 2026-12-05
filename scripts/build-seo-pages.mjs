@@ -742,6 +742,22 @@ try {
 } catch {
   /* not a git checkout */
 }
+// The texts of a duel link's preview in chat apps (functions/d/[code].ts): nicknames, game names and two lines.
+mkdirSync(join(DIST, 'duel-preview'), { recursive: true });
+for (const { code } of LANGS) {
+  const nick = locales[code].nicknames ?? locales.en.nicknames;
+  const preview = {
+    adjectives: nick.adjectives,
+    animals: nick.animals,
+    nick: t(code, 'board.nick'),
+    games: Object.fromEntries(EXERCISES.map((e) => [e.id, t(code, `ex.${e.id}.name`)])),
+    title: t(code, 'duel.previewTitle'),
+    titleSeries: t(code, 'duel.previewSeries'),
+    desc: t(code, 'duel.previewDesc'),
+  };
+  writeFileSync(join(DIST, 'duel-preview', `${code}.json`), JSON.stringify(preview));
+}
+
 const sitemapFile = join(DIST, 'sitemap.xml');
 const sitemap = readFileSync(sitemapFile, 'utf8');
 const entries = urls

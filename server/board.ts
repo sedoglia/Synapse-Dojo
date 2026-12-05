@@ -4,6 +4,8 @@ export interface Env {
   DB: D1Database;
   /** Turnstile secret key; without it, joining works only on localhost. */
   TURNSTILE_SECRET?: string;
+  /** The site's static files (Pages): the duel link reads its preview texts there. */
+  ASSETS?: Fetcher;
 }
 
 export type Handler = PagesFunction<Env>;
@@ -208,6 +210,8 @@ export const deletePlayer = (db: D1Database, id: string) => [
 /** Duels kept for a week after closing, or after expiring with nobody answering (see server/duels.ts). */
 const KEEP_DUEL_DAYS = 7;
 const KEEP_GUEST_DAYS = 30;
+/** Ghosts of the open challenges (duel_ghosts): KEEP_DUEL_GHOST_DAYS in server/duels.ts, repeated here to avoid a cycle. */
+const KEEP_DUEL_GHOST_DAYS = 30;
 const OLD_DUELS = 'SELECT id FROM duels WHERE COALESCE(closed, expires) < ?';
 
 /**
@@ -223,7 +227,8 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     'SELECT id FROM players WHERE last_seen < ?1 OR (last_submit = 0 AND last_seen < ?2 AND id NOT IN (SELECT player_id FROM group_members))';
   const duelCutoff = now.getTime() - KEEP_DUEL_DAYS * DAY;
   const guestCutoff = now.getTime() - KEEP_GUEST_DAYS * DAY;
-  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, duelPlayers, duels, guests] = await db.batch([
+  const ghostCutoff = now.getTime() - KEEP_DUEL_GHOST_DAYS * DAY;
+  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, duelPlayers, duels, guests, ghosts] = await db.batch([
     db.prepare('DELETE FROM entries WHERE week < ?').bind(oldWeek),
     db.prepare(`DELETE FROM entries WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
     db.prepare(`DELETE FROM group_members WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
@@ -238,6 +243,8 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     db.prepare(`DELETE FROM duel_players WHERE duel_id IN (${OLD_DUELS})`).bind(duelCutoff),
     db.prepare(`DELETE FROM duels WHERE id IN (${OLD_DUELS})`).bind(duelCutoff),
     db.prepare('DELETE FROM duel_guests WHERE last_seen < ? AND id NOT IN (SELECT player_id FROM duel_players)').bind(guestCutoff),
+    // Ghosts (anonymous results replayed by the open challenges): 30 days.
+    db.prepare('DELETE FROM duel_ghosts WHERE created < ?').bind(ghostCutoff),
   ]);
   return {
     entries: (weeks.meta.changes ?? 0) + (idleEntries.meta.changes ?? 0),
@@ -249,6 +256,7 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     duels: duels.meta.changes ?? 0,
     duelPlayers: duelPlayers.meta.changes ?? 0,
     guests: guests.meta.changes ?? 0,
+    ghosts: ghosts.meta.changes ?? 0,
   };
 }
 
