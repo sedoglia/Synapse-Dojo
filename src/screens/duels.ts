@@ -21,7 +21,7 @@ import {
   createDuel,
   duelScore,
   duelXpDue,
-  ensureIdentity,
+  asDueler,
   finishDuel,
   gameSeed,
   inviteText,
@@ -620,8 +620,7 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void, team?: Te
     error.textContent = '';
     let created: { code: string; seed: string };
     try {
-      await ensureIdentity(box);
-      created = await createDuel(kind, games, team, rematch);
+      created = await asDueler(box, () => createDuel(kind, games, team, rematch));
     } catch (e) {
       error.textContent = duelErrorText(e);
       go.disabled = false;
@@ -753,8 +752,7 @@ export async function showDuelLink(code: string, next: () => void) {
     let seed: string;
     let rivals: (Rival | null)[];
     try {
-      await ensureIdentity(box);
-      const started = await startDuel(code);
+      const started = await asDueler(box, () => startDuel(code));
       seed = started.seed;
       rivals = started.rival.map((marks) => (marks ? { name: nickname(info.a), marks } : null));
     } catch (e) {
@@ -1197,8 +1195,7 @@ function showTeamLink(info: DuelInfo, next: () => void) {
     error.textContent = '';
     let seed: string;
     try {
-      await ensureIdentity(box);
-      seed = (await startDuel(info.code, team)).seed;
+      seed = (await asDueler(box, () => startDuel(info.code, team))).seed;
     } catch (e) {
       error.textContent = duelErrorText(e);
       // Too late, or that team filled up meanwhile: the other team may still have a seat.

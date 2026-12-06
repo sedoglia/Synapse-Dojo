@@ -64,7 +64,9 @@ type ErrorCode =
   | 'open_limit'
   // Team matches: the chosen team has no free seat; the group has had its challenges for today.
   | 'team_full'
-  | 'group_limit';
+  | 'group_limit'
+  // Duels: the server no longer knows this device's identity (a member or guest deleted after a long pause).
+  | 'unknown_identity';
 
 /** `offline`: no connection; `human_check`: Turnstile failed; group errors; `server`: anything else. */
 export class BoardError extends Error {
@@ -85,6 +87,7 @@ export function nickname(code: number): string {
 export function boardErrorText(e: unknown): string {
   const code = e instanceof BoardError ? e.code : 'server';
   if (code === 'offline' || code === 'human_check' || code === 'server') return t(`board.err.${code}`);
+  if (code === 'unknown_identity') return t('board.err.server');
   if (code === 'taken') return t('duel.taken');
   if (code === 'expired') return t('duel.expiredLink');
   if (code === 'open_limit') return t('duel.openNone');
