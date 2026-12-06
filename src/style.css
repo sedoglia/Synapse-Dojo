@@ -8085,3 +8085,61 @@ html {
   gap: 8px;
   margin-bottom: 8px;
 }
+
+/* The list of one's challenges: «Your turn», «Waiting», then «Finished», closed, with a hide button per row. */
+.duel-sec {
+  margin: 14px 0 6px;
+  font-size: 0.95rem;
+}
+.duel-over {
+  margin-top: 14px;
+}
+.duel-over > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  cursor: pointer;
+  padding: 8px 0;
+}
+.duel-over > summary::-webkit-details-marker {
+  display: none;
+}
+.duel-over > summary::before {
+  content: '▸';
+  display: inline-block;
+  transition: transform 0.15s;
+}
+.duel-over[open] > summary::before {
+  transform: rotate(90deg);
+}
+.duel-over .duel-row + .duel-row {
+  margin-top: 10px;
+}
+.duel-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.duel-row > .menu-card {
+  flex: 1;
+  min-width: 0;
+}
+.duel-hide {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted, #888);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.duel-hide:hover,
+.duel-hide:focus-visible {
+  background: rgba(127, 127, 127, 0.15);
+}
+.duel-over > .btn {
+  margin-top: 8px;
+}

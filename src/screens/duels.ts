@@ -27,6 +27,7 @@ import {
   inviteText,
   duelLink,
   levelChoices,
+  hideDuel,
   markSeen,
   metricOf,
   duelLang,
@@ -169,11 +170,101 @@ export function showDuels(onBack: () => void = showHome) {
         /* offline or server busy: no board this time */
       });
   myDuels()
-    .then((duels) => {
-      if (!duels.length) return list.replaceChildren(h('p', { class: 'muted small' }, t('duel.none')));
-      list.replaceChildren(...duels.map((d) => duelRow(d, () => showDuels(onBack))));
-    })
+    .then((duels) => renderMine(list, duels, () => showDuels(onBack)))
     .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, duelErrorText(e))));
+}
+
+// ---- The list of one's challenges ----
+
+/** Finished challenges shown before «Show the others». */
+const OVER_SHOWN = 5;
+/** An expired challenge that one played and nobody answered stays a day, for the rematch, then leaves the list. */
+const EXPIRED_KEPT = 24 * 3_600_000;
+/** Whether «Finished» is open and showing everything: kept while the list is redrawn after hiding a challenge. */
+let overOpen = false;
+let overAll = false;
+
+/** This device's side has played its part (in a team match, this person's seat). */
+function playedMine(d: DuelInfo): boolean {
+  if (d.teams) return !!d.role && !!d.teams[d.role].find((m) => m.me)?.done;
+  return !!d.results[d.role === 'b' ? 'b' : 'a'];
+}
+
+/**
+ * Challenges the list leaves out, on this device only (the server keeps them until its usual deletion): hidden by
+ * their owner, never played on this side (nothing to show), or expired unanswered more than a day ago.
+ */
+function leftOut(d: DuelInfo, now: number): boolean {
+  if (store.data.duels.find((x) => x.code === d.code)?.hidden) return true;
+  const over = d.status === 'expired' || (d.status === 'open' && !d.teams);
+  return over && (!playedMine(d) || (d.status === 'expired' && now > d.expires + EXPIRED_KEPT));
+}
+
+/** Where a challenge goes: something to do now, waiting for the others, or finished. */
+function sectionOf(d: DuelInfo): 'todo' | 'waiting' | 'over' {
+  const local = store.data.duels.find((x) => x.code === d.code);
+  if (d.status === 'done' && local && !local.seen) return 'todo'; // a result to reveal
+  if (d.teams && d.status === 'waiting' && !d.role) return 'todo'; // a group challenge with seats to take
+  return d.status === 'done' || d.status === 'expired' ? 'over' : 'waiting';
+}
+
+/** Won, lost and drawn among the finished challenges. */
+function record(over: DuelInfo[]) {
+  const r = { w: 0, l: 0, d: 0 };
+  for (const d of over) {
+    if (d.status !== 'done') continue;
+    let v = 0;
+    if (d.teams) v = teamOutcome(d)?.v ?? 0;
+    else {
+      const me = d.role === 'b' ? 'b' : 'a';
+      const mine = d.results[me];
+      const theirs = d.results[me === 'a' ? 'b' : 'a'];
+      if (!mine || !theirs) continue;
+      const { mine: w, theirs: l } = tally(mine, theirs);
+      v = w - l;
+    }
+    if (v > 0) r.w++;
+    else if (v < 0) r.l++;
+    else r.d++;
+  }
+  return r;
+}
+
+/** One's challenges in three parts: «Your turn» first, then «Waiting», then «Finished», closed, with a summary. */
+function renderMine(list: HTMLElement, duels: DuelInfo[], back: () => void) {
+  const redraw = () => renderMine(list, duels, back);
+  const now = Date.now();
+  const shown = duels.filter((d) => !leftOut(d, now));
+  if (!shown.length) return list.replaceChildren(h('p', { class: 'muted small' }, t('duel.none')));
+  const part = (s: 'todo' | 'waiting' | 'over') => shown.filter((d) => sectionOf(d) === s);
+  const todo = part('todo');
+  const waiting = part('waiting');
+  const over = part('over');
+  const items: HTMLElement[] = [];
+  if (todo.length) items.push(h('h4', { class: 'duel-sec' }, t('duel.secTodo')), ...todo.map((d) => duelRow(d, back)));
+  if (waiting.length) items.push(h('h4', { class: 'duel-sec' }, t('duel.secWaiting')), ...waiting.map((d) => duelRow(d, back)));
+  if (over.length) {
+    const r = record(over);
+    const visible = overAll ? over : over.slice(0, OVER_SHOWN);
+    const more = over.length - visible.length;
+    const details = h(
+      'details',
+      { class: 'duel-over', open: overOpen },
+      h('summary', {}, h('b', {}, t('duel.secOver', { n: over.length })), r.w + r.l + r.d ? h('small', { class: 'muted' }, t('duel.record', r)) : null),
+      ...visible.map((d) =>
+        h(
+          'div',
+          { class: 'duel-row' },
+          duelRow(d, back),
+          h('button', { class: 'duel-hide', type: 'button', title: t('duel.hide'), 'aria-label': t('duel.hide'), onClick: () => (hideDuel(d.code), redraw()) }, '✕'),
+        ),
+      ),
+      more > 0 ? h('button', { class: 'btn ghost small', onClick: () => ((overAll = true), redraw()) }, t('duel.showMore', { n: more })) : null,
+    );
+    details.addEventListener('toggle', () => (overOpen = details.open));
+    items.push(details);
+  }
+  list.replaceChildren(...items);
 }
 
 /** A duel in the list: games, opponent and where it stands. */

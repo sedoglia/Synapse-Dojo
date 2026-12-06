@@ -364,6 +364,14 @@ function remember(code: string, role: 'a' | 'b', open = false) {
   store.save();
 }
 
+/** Hides a finished challenge from this device's list (the server keeps it until its usual deletion). */
+export function hideDuel(code: string) {
+  const d = store.data.duels.find((x) => x.code === code);
+  if (!d || d.hidden) return;
+  d.hidden = true;
+  store.save();
+}
+
 export function markSeen(code: string) {
   const d = store.data.duels.find((x) => x.code === code);
   if (!d || d.seen) return;
