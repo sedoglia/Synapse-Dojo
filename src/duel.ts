@@ -397,7 +397,7 @@ export async function createDuel(kind: DuelKind, games: DuelGame[], team?: TeamS
 // ---- Open challenges ----
 
 /** Open challenges a member may start a day (the server counts the last 24 hours). */
-export const OPEN_PER_DAY = 3;
+export const OPEN_PER_DAY = 5;
 /** Only leaderboard members take part in open challenges: they meet people they don't know. */
 export const openAvailable = () => onlineDuelsAvailable() && !!store.data.board;
 export const openLeftToday = () => Math.max(0, OPEN_PER_DAY - store.data.duels.filter((d) => d.open && d.role === 'a' && d.added === todayKey()).length);
