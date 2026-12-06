@@ -702,6 +702,8 @@ export const ui = {
   'transfer.err.invalid_data': 'Save data is invalid or corrupted.',
   'transfer.err.busy': 'Too many transfers right now. Please try again in an hour.',
   'transfer.err.server': 'Server error. Please try again later.',
+  'support.text': 'Synapse Dojo is free, with no ads.',
+  'support.link': 'Buy me a coffee ☕',
   'privacy.title': 'Privacy and legal notes',
   'privacy.updated': 'Last updated: 5 December 2026',
   'settings.boardMinor': 'In the Android app the leaderboard and groups are not available to people under 18, based on the age Google Play passes to the app. The exercises and your progress stay as they were.',

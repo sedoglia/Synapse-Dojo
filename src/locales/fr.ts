@@ -814,6 +814,8 @@ const ui: Locale['ui'] = {
   'transfer.err.invalid_data': 'Données de sauvegarde invalides ou corrompues.',
   'transfer.err.busy': 'Trop de transferts en ce moment. Réessaie dans une heure.',
   'transfer.err.server': 'Erreur de serveur. Réessaie plus tard.',
+  'support.text': 'Synapse Dojo est gratuit et sans publicité.',
+  'support.link': 'Offre-moi un café ☕',
   'privacy.title': 'Confidentialité et mentions légales',
   'privacy.updated': 'Dernière mise à jour : 5 décembre 2026',
   'settings.boardMinor': 'Dans l’app Android, le classement et les groupes ne sont pas disponibles pour les moins de 18 ans, d’après l’âge que Google Play transmet à l’app. Les exercices et vos progrès restent inchangés.',

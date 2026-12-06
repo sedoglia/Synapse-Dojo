@@ -702,6 +702,8 @@ const ui: Locale['ui'] = {
   'transfer.err.invalid_data': 'Zapisane dane są nieprawidłowe lub uszkodzone.',
   'transfer.err.busy': 'W tej chwili jest zbyt wiele przeniesień. Spróbuj ponownie za godzinę.',
   'transfer.err.server': 'Błąd serwera. Spróbuj ponownie później.',
+  'support.text': 'Synapse Dojo jest darmowe i bez reklam.',
+  'support.link': 'Postaw mi kawę ☕',
   'privacy.title': 'Prywatność i informacje prawne',
   'privacy.updated': 'Ostatnia aktualizacja: 5 grudnia 2026',
   'settings.boardMinor': 'W aplikacji na Androida ranking i grupy nie są dostępne dla osób poniżej 18 lat, zgodnie z wiekiem, który Google Play przekazuje aplikacji. Ćwiczenia i Twoje postępy pozostają bez zmian.',

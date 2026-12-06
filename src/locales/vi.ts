@@ -702,6 +702,8 @@ const ui: Locale['ui'] = {
   'transfer.err.invalid_data': 'Dữ liệu lưu không hợp lệ hoặc bị hỏng.',
   'transfer.err.busy': 'Hiện có quá nhiều lượt chuyển dữ liệu. Vui lòng thử lại sau một giờ.',
   'transfer.err.server': 'Lỗi máy chủ. Vui lòng thử lại sau.',
+  'support.text': 'Synapse Dojo miễn phí và không có quảng cáo.',
+  'support.link': 'Mời tôi một ly cà phê ☕',
   'privacy.title': 'Quyền riêng tư và thông tin pháp lý',
   'privacy.updated': 'Cập nhật lần cuối: 5 tháng 12 năm 2026',
   'settings.boardMinor': 'Trong ứng dụng Android, bảng xếp hạng và nhóm không dành cho người dưới 18 tuổi, theo độ tuổi mà Google Play cung cấp cho ứng dụng. Các bài tập và tiến bộ của bạn vẫn giữ nguyên.',

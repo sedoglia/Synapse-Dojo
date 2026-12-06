@@ -814,6 +814,8 @@ const ui: Locale['ui'] = {
   'transfer.err.invalid_data': 'セーブデータが無効または破損しています。',
   'transfer.err.busy': '現在、転送が集中しています。1時間後にもう一度お試しください。',
   'transfer.err.server': 'サーバーエラーが発生しました。後でもう一度お試しください。',
+  'support.text': 'Synapse Dojo は無料で、広告もありません。',
+  'support.link': 'コーヒーをおごる ☕',
   'privacy.title': 'プライバシーと法的事項',
   'privacy.updated': '最終更新：2026年12月5日',
   'settings.boardMinor': 'Android アプリでは、Google Play がアプリに伝える年齢に基づき、18 歳未満の方はランキングとグループを利用できません。エクササイズとこれまでの進捗はそのままです。',

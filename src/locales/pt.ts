@@ -814,6 +814,8 @@ const ui: Locale['ui'] = {
   'transfer.err.invalid_data': 'Dados de salvamento inválidos ou corrompidos.',
   'transfer.err.busy': 'Muitas transferências neste momento. Tente novamente daqui a uma hora.',
   'transfer.err.server': 'Erro no servidor. Tente novamente mais tarde.',
+  'support.text': 'O Synapse Dojo é gratuito e sem anúncios.',
+  'support.link': 'Paga-me um café ☕',
   'privacy.title': 'Privacidade e avisos legais',
   'privacy.updated': 'Última atualização: 5 de dezembro de 2026',
   'settings.boardMinor': 'No app para Android, a classificação e os grupos não estão disponíveis para menores de 18 anos, conforme a idade que o Google Play informa ao app. Os exercícios e o seu progresso continuam iguais.',

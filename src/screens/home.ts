@@ -2,7 +2,7 @@ import { h, todayKey } from '../dom';
 import { store } from '../storage';
 import { num, t, tIn, deviceLang, LANGS, type Lang } from '../i18n';
 import { APP_NAME } from '../config';
-import { render, rankName, xpBar, langPicker, setLang } from '../ui';
+import { render, rankName, xpBar, langPicker, setLang, tipLine } from '../ui';
 import { currentPlan } from '../stats';
 import { playerLevel, nextBadge, XP } from '../rewards';
 import { playDailyCheck, playPlan } from './play';
@@ -314,6 +314,7 @@ export function showHome() {
               h('div', { class: 'goal-bar' }, h('div', { style: { width: `${Math.round(goal.progress() * 100)}%` } })),
             )
           : null,
+        tipLine(),
       ),
     ),
   );

@@ -1,8 +1,8 @@
 ﻿import { h } from './dom';
 import { t, LANGS, loadLang, meta, type Lang, type I18nKey } from './i18n';
 import { store } from './storage';
-import { setBack } from './nav';
-import { SOCIAL } from './config';
+import { setBack, inApp } from './nav';
+import { SOCIAL, TIP_URL } from './config';
 
 /** Reflects language and accessibility settings on the document. */
 export function applySettings() {
@@ -67,6 +67,20 @@ export function socialLinks(): HTMLElement {
     links.push(h('a', { class: 'link-btn', href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.name));
   });
   return h('p', { class: 'center small social-links' }, ...links);
+}
+
+/**
+ * "Synapse Dojo is free, with no ads. Buy me a coffee": a quiet line linking the tip page, nothing given in return.
+ * Hidden in the Android app (and the installed PWA), where Google Play does not allow external payment links.
+ */
+export function tipLine(): HTMLElement | null {
+  if (inApp()) return null;
+  return h(
+    'p',
+    { class: 'center small muted tip-line' },
+    `${t('support.text')} `,
+    h('a', { class: 'link-btn', href: TIP_URL, target: '_blank', rel: 'noopener noreferrer' }, t('support.link')),
+  );
 }
 
 export function page(title: string, back: (() => void) | null, ...content: (HTMLElement | null)[]): HTMLElement {

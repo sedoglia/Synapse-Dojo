@@ -814,6 +814,8 @@ const ui: Locale['ui'] = {
   'transfer.err.invalid_data': 'Data simpanan tidak valid atau rusak.',
   'transfer.err.busy': 'Terlalu banyak transfer saat ini. Silakan coba lagi dalam satu jam.',
   'transfer.err.server': 'Kesalahan server. Silakan coba lagi nanti.',
+  'support.text': 'Synapse Dojo gratis dan tanpa iklan.',
+  'support.link': 'Traktir aku kopi ☕',
   'privacy.title': 'Privasi dan informasi hukum',
   'privacy.updated': 'Terakhir diperbarui: 5 Desember 2026',
   'settings.boardMinor': 'Di aplikasi Android, papan peringkat dan grup tidak tersedia bagi pengguna di bawah 18 tahun, berdasarkan usia yang diteruskan Google Play ke aplikasi. Latihan dan kemajuanmu tetap sama.',

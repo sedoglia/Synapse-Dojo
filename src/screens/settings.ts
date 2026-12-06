@@ -2,7 +2,7 @@ import { h, todayKey } from '../dom';
 import { store, parseSave, type Settings } from '../storage';
 import { t, dateText } from '../i18n';
 import { APP_NAME, VERSION, GITHUB_REPO, SITE_URL, CONTACT_EMAIL, ANDROID_PACKAGE } from '../config';
-import { render, page, applySettings, langSelect, setLang, socialLinks } from '../ui';
+import { render, page, applySettings, langSelect, setLang, socialLinks, tipLine } from '../ui';
 import { showHome } from './home';
 import { showOnboarding } from './onboarding';
 import { showPrivacy } from './privacy';
@@ -293,6 +293,7 @@ export function showSettings() {
         h('a', { class: 'link-btn', href: GITHUB_REPO, target: '_blank', rel: 'noopener noreferrer' }, 'GitHub'),
       ),
       socialLinks(),
+      tipLine(),
       h(
         'p',
         { class: 'muted small center' },
