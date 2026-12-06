@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.35.0] - 2026-12-06
+
+### Changed
+
+- **A tidier list of your challenges** (`src/screens/duels.ts`, `src/duel.ts`, `src/storage.ts`): "Your duels" is split into **Your turn** (results to reveal, group challenges with seats to take), **Waiting** and **Finished**, closed by default with won · lost · drawn, showing the last 5 and "Show the others". A finished challenge can be hidden on this device with ✕ (kept by the backup). Challenges never played on this side and those expired unanswered more than a day ago leave the list; the server keeps them 7 days as before, so the anonymous counts do not change. Texts in 25 languages (0a00b81).
+- **Fewer database reads** (`functions/api/duels/mine.ts`, `server/duels.ts`): the list of one's challenges is read in two queries instead of two per challenge (0a00b81).
+
 ## [0.34.2] - 2026-12-06
 
 ### Changed
