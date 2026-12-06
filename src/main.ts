@@ -14,9 +14,9 @@ import { clearInvite, leaveBoard, resumeBoardSync, takeInviteFromUrl } from './b
 import { watchForUpdates } from './update';
 import { showTransferImportDialog } from './transfer';
 import { startBackNavigation } from './nav';
-import { dailyPath, gamePath } from './seoPages';
+import { challengePath, dailyPath, gamePath } from './seoPages';
 import { takeDuelFromUrl } from './duel';
-import { showDuelLink } from './screens/duels';
+import { showDuelLink, showDuels } from './screens/duels';
 
 function takeTransferFromUrl(): string | null {
   const url = new URL(location.href);
@@ -29,28 +29,31 @@ function takeTransferFromUrl(): string | null {
 
 /**
  * `?play=<exercise id>&lang=<language>`: the "Play" button of a standalone game page (/games/<slug>) opens that
- * exercise straight away; `?daily` (from /daily) opens the daily challenge. The page's language is used only on a first visit; afterwards the saved one wins.
+ * exercise straight away; `?daily` (from /daily) opens the daily challenge; `?challenge` (from /challenge) opens the
+ * Challenges tab. The page's language is used only on a first visit; afterwards the saved one wins.
  */
-function takePlayFromUrl(): { ex: Exercise | null; daily: boolean; lang: string | null } {
+function takePlayFromUrl(): { ex: Exercise | null; daily: boolean; challenge: boolean; lang: string | null } {
   const url = new URL(location.href);
   const id = url.searchParams.get('play');
   const daily = url.searchParams.has('daily');
+  const challenge = url.searchParams.has('challenge');
   const lang = url.searchParams.get('lang');
-  if (id === null && !daily && lang === null) return { ex: null, daily: false, lang: null };
-  for (const k of ['play', 'daily', 'lang']) url.searchParams.delete(k);
+  if (id === null && !daily && !challenge && lang === null) return { ex: null, daily: false, challenge: false, lang: null };
+  for (const k of ['play', 'daily', 'challenge', 'lang']) url.searchParams.delete(k);
   history.replaceState(history.state, '', url.toString());
   const ex = (id && byId(id)) || null;
-  pointCanonicalAt(ex, daily, lang);
-  return { ex, daily, lang };
+  pointCanonicalAt(ex, daily, challenge, lang);
+  return { ex, daily, challenge, lang };
 }
 
 /**
- * Search engines that render the app at `?play=<id>` or `?daily` see a game, not the home page, and may ignore the
- * home's canonical: point it at the standalone page of that game (or of the daily challenge) in the link's language.
+ * Search engines that render the app at `?play=<id>`, `?daily` or `?challenge` see a game, not the home page, and may
+ * ignore the home's canonical: point it at the standalone page of that game (or of the daily challenge, or of the
+ * challenges) in the link's language.
  */
-function pointCanonicalAt(ex: Exercise | null, daily: boolean, lang: string | null): void {
+function pointCanonicalAt(ex: Exercise | null, daily: boolean, challenge: boolean, lang: string | null): void {
   const l = isLang(lang) ? lang : 'en';
-  const path = ex ? gamePath(l, ex.id) : daily ? dailyPath(l) : null;
+  const path = ex ? gamePath(l, ex.id) : daily ? dailyPath(l) : challenge ? challengePath(l) : null;
   const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (path && link) link.href = `${SITE_URL}${path}`;
 }
@@ -79,6 +82,7 @@ loadLang(store.fresh && isLang(incomingPlay.lang) ? incomingPlay.lang : startLan
   if (incomingDuel && !incomingTransfer) void showDuelLink(incomingDuel, firstScreen);
   else if (incomingPlay.ex && !incomingTransfer) playPractice(incomingPlay.ex, firstScreen);
   else if (incomingPlay.daily && !incomingTransfer) showDaily(firstScreen);
+  else if (incomingPlay.challenge && !incomingTransfer) showDuels(firstScreen);
   else firstScreen();
   startBackNavigation();
   resumeBoardSync();

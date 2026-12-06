@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SEO_SLUGS, SOCIAL, dailyPath, gamePath, gamesPath } from '../src/seoPages.ts';
+import { SEO_SLUGS, SOCIAL, challengePath, dailyPath, gamePath, gamesPath } from '../src/seoPages.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -184,7 +184,7 @@ const template = readFileSync(join(DIST, 'game.html'), 'utf8')
   .replace(/(href|src)="\.\//g, '$1="/');
 if (!template.includes('<!--seo-head-->') || !template.includes('<!--seo-body-->')) fail('placeholders missing in dist/game.html');
 
-function pageHtml({ lang, title, description, path, alternates, ld, body, langs = LANGS }) {
+function pageHtml({ lang, title, description, path, alternates, ld, body, langs = LANGS, image = null }) {
   const { rtl } = LANGS.find((l) => l.code === lang);
   const head = [
     `<title>${esc(title)}</title>`,
@@ -197,8 +197,8 @@ function pageHtml({ lang, title, description, path, alternates, ld, body, langs 
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${abs(path)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:image" content="${SITE}/icon-512.png" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image" content="${SITE}${image ?? '/icon-512.png'}" />`,
+    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
     jsonLd(ld),
   ].join('\n    ');
   return template
@@ -346,6 +346,7 @@ function hubPage(lang) {
           <p class="seo-lead">${esc(t(lang, 'seo.hubLead'))}</p>
           <a class="btn primary big seo-play" rel="nofollow" href="/?lang=${lang}">🚀 ${esc(t(lang, 'guide.ctaBtn'))}</a>
           <a class="btn" href="${dailyPath(lang)}">🔓 ${esc(t(lang, 'daily.pageTitle'))}</a>
+          <a class="btn" href="${challengePath(lang)}">⚔️ ${esc(t(lang, 'challenge.pageTitle'))}</a>
           <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang, 'indice-giochi')}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
         </header>
         ${sections.join('\n        ')}
@@ -415,6 +416,59 @@ function dailyPage(lang) {
     description: lead,
     path,
     alternates: dailyPath,
+    ld: {
+      '@context': 'https://schema.org',
+      '@graph': [{ ...app(lang), '@type': ['WebApplication', 'Game'], name: title, url: abs(path), description: lead }],
+    },
+    body,
+  });
+}
+
+// ---------- the challenges between friends, where the challenge videos lead ----------
+
+/** Hours an online duel stays open (DUEL_HOURS in src/duel.ts). */
+const DUEL_HOURS = Number(/export const DUEL_HOURS = (\d+);/.exec(read('src/duel.ts'))?.[1]);
+if (!DUEL_HOURS) fail('DUEL_HOURS not found in src/duel.ts');
+/** The two rival brains of the challenge videos (an AI-generated illustration, like the videos). */
+const RIVALS = '/img/rivals.webp';
+
+function challengePage(lang) {
+  const path = challengePath(lang);
+  const title = t(lang, 'challenge.pageTitle');
+  const lead = t(lang, 'challenge.pageLead');
+  const ways = [
+    ['🔗', t(lang, 'duel.challenge'), t(lang, 'duel.challengeSub').replace('{h}', String(DUEL_HOURS))],
+    ['🛋️', t(lang, 'duel.couch'), t(lang, 'duel.couchSub')],
+  ];
+  const body = `<div id="app"><div class="page seo-page">
+      ${topbar(lang, gamesPath(lang))}
+      <main class="content">
+        <article class="card seo-game">
+          <img class="seo-hero-img" src="${RIVALS}" width="880" height="498" alt="" />
+          <h1>⚔️ ${esc(title)}</h1>
+          <p class="seo-lead">${esc(lead)}</p>
+          <a class="btn primary big seo-play" rel="nofollow" href="/?challenge=1&amp;lang=${lang}">⚔️ ${esc(t(lang, 'challenge.play'))}</a>
+          <section class="how-box">
+            <h2>📋 ${esc(t(lang, 'intro.how'))}</h2>
+            <ul class="how-steps seo-ways">${ways.map(([i, b, s]) => `<li>${i} <b>${esc(b)}</b>: ${esc(s)}</li>`).join('')}</ul>
+            <p>${esc(t(lang, 'duel.rules'))} ${esc(t(lang, 'duel.revealRule'))}</p>
+          </section>
+          <p class="muted small">${esc(t(lang, 'duel.note'))}</p>
+          <p class="seo-part muted">${esc(t(lang, 'seo.part'))}</p>
+          <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang, 'sfide')}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
+        </article>
+        <p class="center"><a class="btn" href="${gamesPath(lang)}">${esc(t(lang, 'seo.all'))}</a></p>
+        ${langLinks(lang, challengePath)}
+        ${footer(lang)}
+      </main>
+    </div></div>`;
+  return pageHtml({
+    lang,
+    title: `${title} | Synapse Dojo`,
+    description: lead,
+    path,
+    alternates: challengePath,
+    image: '/img/rivals-share.jpg',
     ld: {
       '@context': 'https://schema.org',
       '@graph': [{ ...app(lang), '@type': ['WebApplication', 'Game'], name: title, url: abs(path), description: lead }],
@@ -722,6 +776,8 @@ for (const { code } of LANGS) {
   urls.push(gamesPath(code));
   write(dailyPath(code), dailyPage(code));
   urls.push(dailyPath(code));
+  write(challengePath(code), challengePage(code));
+  urls.push(challengePath(code));
   for (const ex of EXERCISES) {
     write(gamePath(code, ex.id), gamePage(code, ex));
     urls.push(gamePath(code, ex.id));
@@ -767,4 +823,4 @@ const entries = urls
 if (!sitemap.includes('</urlset>')) fail('dist/sitemap.xml has no </urlset>');
 writeFileSync(sitemapFile, sitemap.replace('</urlset>', `${entries}\n</urlset>`));
 
-console.log(`build-seo-pages: ${urls.length} pages (${EXERCISES.length} games × ${LANGS.length} languages + indexes, daily challenge and press kit), sitemap updated.`);
+console.log(`build-seo-pages: ${urls.length} pages (${EXERCISES.length} games × ${LANGS.length} languages + indexes, daily challenge, challenges and press kit), sitemap updated.`);
