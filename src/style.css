@@ -7677,6 +7677,17 @@ html {
   flex-wrap: wrap;
   margin: 0;
 }
+.seo-hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.seo-ways {
+  list-style: none;
+  padding-inline-start: 0;
+  text-align: start;
+}
 .seo-lead {
   font-size: 1.1rem;
   line-height: 1.45;

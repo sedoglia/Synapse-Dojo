@@ -66,6 +66,11 @@ export function dailyPath(lang: string): string {
   return lang === 'en' ? '/daily' : `/${lang.toLowerCase()}/daily`;
 }
 
+/** The public page of the challenges between friends: "/challenge" in English, "/it/challenge" in Italian. */
+export function challengePath(lang: string): string {
+  return lang === 'en' ? '/challenge' : `/${lang.toLowerCase()}/challenge`;
+}
+
 /** The page of one exercise in a language, or null for an exercise without a page. */
 export function gamePath(lang: string, id: string): string | null {
   const slug = SEO_SLUGS[id];
