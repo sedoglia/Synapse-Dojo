@@ -328,6 +328,7 @@ async function call(method: string, path: string, body?: unknown, anonymous = fa
 }
 
 async function failure(res: Response): Promise<BoardError> {
+  if (res.status === 401) return new BoardError('unknown_identity');
   const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
   if (res.status === 403 && code === 'human_check') return new BoardError('human_check');
   if (res.status === 404) return new BoardError('not_found');
@@ -350,12 +351,31 @@ export async function ensureIdentity(box: HTMLElement): Promise<void> {
   store.save();
 }
 
-/** If the server no longer knows this guest (deleted after a long pause), forget it: the next duel makes a new one. */
-function forgetGuest(res: Response) {
-  if (res.status === 401 && store.data.duelGuest && !store.data.board) {
-    store.data.duelGuest = null;
-    store.save();
+/**
+ * Runs a duel action with an identity: if the server no longer knew the one this device had (forgotten by the
+ * call), a new guest is made, with the human check in `box`, and the action is tried once more.
+ */
+export async function asDueler<T>(box: HTMLElement, action: () => Promise<T>): Promise<T> {
+  await ensureIdentity(box);
+  try {
+    return await action();
+  } catch (e) {
+    if (!(e instanceof BoardError && e.code === 'unknown_identity')) throw e;
+    await ensureIdentity(box);
+    return action();
   }
+}
+
+/**
+ * If the server no longer knows this device's identity (a leaderboard member or a duel guest deleted after a long
+ * pause), forget it, as the leaderboard does: the next duel makes a new guest.
+ */
+function forgetGuest(res: Response) {
+  if (res.status !== 401) return;
+  if (store.data.board) store.data.board = null;
+  else if (store.data.duelGuest) store.data.duelGuest = null;
+  else return;
+  store.save();
 }
 
 function remember(code: string, role: 'a' | 'b', open = false) {
