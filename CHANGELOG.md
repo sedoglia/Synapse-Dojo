@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.35.1] - 2026-12-07
+
+### Fixed
+
+- **Challenges with an identity the server no longer knows** (`src/duel.ts`, `src/screens/duels.ts`): a phone whose leaderboard membership had been deleted by the server (30 days without use) got "Something went wrong" at every challenge, for good. Now the app forgets that identity, as the leaderboard already did, makes a new guest and tries once more (918f83e).
+
 ## [0.35.0] - 2026-12-06
 
 ### Changed
