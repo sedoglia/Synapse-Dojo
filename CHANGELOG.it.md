@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.34.1] - 2026-12-06
+
+### Modificato
+
+- **Cinque sfide aperte al giorno** (`server/duels.ts`, `src/duel.ts`): gli iscritti alla classifica possono lanciare fino a 5 sfide aperte in 24 ore invece di 3, come le sfide di gruppo, così la bacheca ha più sfide da accettare finché i giocatori sono pochi. Lo dicono il messaggio del limite e la guida in 25 lingue, e le basi scientifiche; le sfide a un amico con il link o sul divano restano senza limite (2676dba).
+
 ## [0.34.0] - 2026-12-06
 
 ### Aggiunto

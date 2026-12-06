@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.34.1] - 2026-12-06
+
+### Changed
+
+- **Five open challenges a day** (`server/duels.ts`, `src/duel.ts`): leaderboard members can post up to 5 open challenges in 24 hours instead of 3, like group challenges, so the board has more challenges to accept while there are few players. The limit message and the guide say so in 25 languages, and so do the scientific foundations; challenges to a friend by link or on the couch still have no limit (2676dba).
+
 ## [0.34.0] - 2026-12-06
 
 ### Added
