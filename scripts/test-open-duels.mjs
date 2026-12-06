@@ -154,13 +154,14 @@ console.log('✓ a give-up or a game with nothing right is never a ghost, and it
 // D has played nothing on that seed but sees no challenge from C (closed by its ghost).
 assert.strictEqual((await board(D, 'flanker.5')).data.open.length, 0);
 
-// Three open challenges a day.
+// Five open challenges a day (A has already posted two).
 const a3 = await open(A, 'rotate', 3);
 assert.strictEqual(a3.status, 201);
-const a4 = await open(A, 'rotate', 3);
-assert.strictEqual(a4.status, 429);
-assert.strictEqual(a4.data.error, 'open_limit');
-console.log('✓ at most 3 open challenges a day');
+for (let i = 4; i <= 5; i++) assert.strictEqual((await open(A, 'rotate', 3)).status, 201, `open challenge ${i}`);
+const a6 = await open(A, 'rotate', 3);
+assert.strictEqual(a6.status, 429);
+assert.strictEqual(a6.data.error, 'open_limit');
+console.log('✓ at most 5 open challenges a day');
 
 // Word games: only between people with the same language, on the board and by link.
 const d1 = await open(D, 'anagrams', 2, 'it');

@@ -326,7 +326,7 @@ export function view(duel: DuelRow, players: PlayerRow[], me: string | null, now
 // ---- Open challenges and ghosts ----
 
 /** Open challenges a member may start in 24 hours: few, so the board stays a place to meet, not a grind. */
-export const OPEN_PER_DAY = 3;
+export const OPEN_PER_DAY = 5;
 /** How many open challenges the board shows at once. */
 export const BOARD_SIZE = 3;
 /** Ghosts are kept 30 days; an open challenge only reuses ghosts young enough to outlive it. */
