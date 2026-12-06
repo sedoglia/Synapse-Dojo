@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.34.0] - 2026-12-06
+
+### Aggiunto
+
+- **Pagina delle sfide** (`scripts/build-seo-pages.mjs`, `src/main.ts`, `src/seoPages.ts`): una pagina pubblica in /challenge (e /<lingua>/challenge) in 25 lingue, dove portano i video delle sfide. Mostra i due cervelli rivali dei video (un'illustrazione generata con l'IA), i due modi di sfidare, con un link o sul divano, le regole e un pulsante che apre l'app direttamente sulla scheda Sfide (`?challenge`). È nel sitemap, collegata dall'indice dei giochi, e l'anteprima del link usa la stessa immagine (8357fbb).
+
 ## [0.33.0] - 2026-12-06
 
 ### Aggiunto
