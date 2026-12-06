@@ -702,6 +702,8 @@ const ui: Locale['ui'] = {
   'transfer.err.invalid_data': 'I dati del salvataggio non sono validi o sono danneggiati.',
   'transfer.err.busy': 'Troppi trasferimenti in questo momento. Riprova tra un’ora.',
   'transfer.err.server': 'Errore del server. Riprova più tardi.',
+  'support.text': 'Synapse Dojo è gratis e senza pubblicità.',
+  'support.link': 'Offrimi un caffè ☕',
   'privacy.title': 'Privacy e note legali',
   'privacy.updated': 'Ultimo aggiornamento: 5 dicembre 2026',
   'settings.boardMinor': 'Nell’app per Android la classifica e i gruppi non sono disponibili per chi ha meno di 18 anni, secondo l’età che Google Play comunica all’app. Gli esercizi e i tuoi progressi restano come prima.',

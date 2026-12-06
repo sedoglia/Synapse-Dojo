@@ -9,6 +9,11 @@ export const SITE_URL = 'https://synapsedojo.com';
 export const VERSION = version;
 /** The official social profiles (defined in seoPages.ts, which the build script reads too). */
 export { SOCIAL } from './seoPages';
+/**
+ * The tip page (Ko-fi). Linked on the website only: never in the Android app, where Google Play's payments policy does
+ * not allow leading users to other payment methods. A plain link, no widget, so no third-party script or cookie.
+ */
+export const TIP_URL = 'https://ko-fi.com/N3B82BXOJ1';
 /** Official GitHub repository URL. */
 export const GITHUB_REPO = 'https://github.com/sedoglia/Synapse-Dojo';
 /** Shown on the privacy page: who to write to about the game or its data. */

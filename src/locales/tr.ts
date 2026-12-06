@@ -702,6 +702,8 @@ const ui: Locale['ui'] = {
   'transfer.err.invalid_data': 'Kayıt verileri geçersiz ya da bozuk.',
   'transfer.err.busy': 'Şu anda çok fazla aktarım var. Lütfen bir saat sonra tekrar dene.',
   'transfer.err.server': 'Sunucu hatası. Lütfen daha sonra tekrar dene.',
+  'support.text': 'Synapse Dojo ücretsiz ve reklamsız.',
+  'support.link': 'Bana bir kahve ısmarla ☕',
   'privacy.title': 'Gizlilik ve yasal notlar',
   'privacy.updated': 'Son güncelleme: 5 Aralık 2026',
   'settings.boardMinor': 'Android uygulamasında, Google Play’in uygulamaya ilettiği yaşa göre sıralama ve gruplar 18 yaşından küçükler için kullanılamaz. Egzersizler ve ilerlemen aynı kalır.',

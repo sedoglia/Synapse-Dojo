@@ -814,6 +814,8 @@ const ui: Locale['ui'] = {
   'transfer.err.invalid_data': '存檔資料無效或已損壞。',
   'transfer.err.busy': '目前傳輸請求過多，請一小時後重試。',
   'transfer.err.server': '伺服器錯誤，請稍後重試。',
+  'support.text': 'Synapse Dojo 免費且無廣告。',
+  'support.link': '請我喝杯咖啡 ☕',
   'privacy.title': '隱私與法律聲明',
   'privacy.updated': '最後更新：2026 年 12 月 5 日',
   'settings.boardMinor': '在 Android 應用程式中，根據 Google Play 提供給應用程式的年齡，未滿 18 歲的使用者無法使用排行榜和群組。練習和你的進度維持不變。',
