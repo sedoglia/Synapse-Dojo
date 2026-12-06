@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.33.0] - 2026-12-06
+
+### Aggiunto
+
+- **Riga «Offrimi un caffè»** (`src/ui.ts`, `src/config.ts`, `src/screens/home.ts`, `src/screens/settings.ts`): in fondo alla Home e nelle Impostazioni, una riga discreta «Synapse Dojo è gratis e senza pubblicità. Offrimi un caffè ☕» porta alla pagina Ko-fi per le mance, in 25 lingue. È un semplice link, senza widget, quindi senza script o cookie di terzi; non dà nulla in cambio. Nascosta nell'app Android (e nella PWA installata), perché la policy sui pagamenti di Google Play non permette link a metodi di pagamento esterni (66fc060).
+
 ## [0.32.1] - 2026-12-05
 
 ### Corretto

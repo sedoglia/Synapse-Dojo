@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.33.0] - 2026-12-06
+
+### Added
+
+- **"Buy me a coffee" line** (`src/ui.ts`, `src/config.ts`, `src/screens/home.ts`, `src/screens/settings.ts`): at the bottom of the home screen and in Settings, a quiet line "Synapse Dojo is free, with no ads. Buy me a coffee ☕" links the Ko-fi tip page, in 25 languages. A plain link, with no widget, so no third-party script or cookie; nothing is given in return. Hidden in the Android app (and the installed PWA), because Google Play's payments policy does not allow links to other payment methods (66fc060).
+
 ## [0.32.1] - 2026-12-05
 
 ### Fixed
