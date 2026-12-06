@@ -5,6 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.0-blue)](https://www.typescriptlang.org/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Offline%20Ready-success)](https://synapsedojo.com/)
 [![Languages](https://img.shields.io/badge/Languages-25-orange)](https://synapsedojo.com/)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/N3B82BXOJ1)
 
 > *Read this in [Italiano](README.it.md).*
 >
@@ -169,6 +170,12 @@ Everything fits in Cloudflare's free plan (Pages, Functions, Workers cron, D1 an
 ### Android app
 
 The same app can be published on Google Play as a **Trusted Web Activity**: an Android shell generated with [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) that opens the site full screen. Its configuration lives in `android/twa-manifest.json` and the domain verification file in `public/.well-known/assetlinks.json`. Every `npm run deploy` also updates the app; a new `.aab` package is needed only when the shell changes (name, icon, colours, package, minimum Android version or its native code). On phones without Chrome (for example Huawei phones without Google services) the same shell shows the site in its own WebView screen, whose sources are in `scripts/android-webview/` (`npm run android:patch` adds them to the generated project). The same folder holds the code that asks Google Play for the user's age range before opening the site and passes the page only whether the user is a minor; the information never leaves the device.
+
+---
+
+## ☕ Support
+
+Synapse Dojo is free, with no ads and nothing to buy. If you enjoy it, you can [buy me a coffee on Ko-fi](https://ko-fi.com/N3B82BXOJ1): a voluntary tip that helps pay for hosting and development, with nothing given in return. The link is on the website only, never inside the Android app.
 
 ---
 
