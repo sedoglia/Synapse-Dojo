@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.35.0] - 2026-12-06
+
+### Modificato
+
+- **Un elenco delle sfide più ordinato** (`src/screens/duels.ts`, `src/duel.ts`, `src/storage.ts`): «I tuoi duelli» è diviso in **Tocca a te** (risultati da scoprire, sfide di gruppo con posti liberi), **In attesa** e **Concluse**, chiusa di default con vinte · perse · pari, che mostra le ultime 5 e «Mostra le altre». Una sfida conclusa si può nascondere su questo dispositivo con ✕ (il backup lo conserva). Le sfide mai giocate dal proprio lato e quelle scadute senza risposta da più di un giorno escono dall'elenco; il server le conserva 7 giorni come prima, quindi i conteggi anonimi non cambiano. Testi in 25 lingue (0a00b81).
+- **Meno letture del database** (`functions/api/duels/mine.ts`, `server/duels.ts`): l'elenco delle proprie sfide si legge con due query invece di due per ogni sfida (0a00b81).
+
 ## [0.34.2] - 2026-12-06
 
 ### Modificato
