@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.34.0] - 2026-12-06
+
+### Added
+
+- **Challenges page** (`scripts/build-seo-pages.mjs`, `src/main.ts`, `src/seoPages.ts`): a public page at /challenge (and /<language>/challenge) in 25 languages, where the challenge videos lead. It shows the two rival brains of the videos (an AI-generated illustration), the two ways to challenge, by link or on the couch, the rules, and a button that opens the app straight on the Challenges tab (`?challenge`). It is in the sitemap and linked from the games index, and its link preview uses the same picture (8357fbb).
+
 ## [0.33.0] - 2026-12-06
 
 ### Added
