@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.35.1] - 2026-12-07
+
+### Corretto
+
+- **Sfide con un'identità che il server non riconosce più** (`src/duel.ts`, `src/screens/duels.ts`): un telefono con un'iscrizione alla classifica cancellata dal server (30 giorni senza usarla) riceveva «Qualcosa è andato storto» a ogni sfida, per sempre. Ora l'app dimentica quell'identità, come già faceva la classifica, crea un nuovo ospite e riprova una volta (918f83e).
+
 ## [0.35.0] - 2026-12-06
 
 ### Modificato
