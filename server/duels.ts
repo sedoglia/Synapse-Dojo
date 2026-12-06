@@ -255,6 +255,42 @@ export async function readDuel(env: Env, code: string): Promise<{ duel: DuelRow;
   return { duel, players: results };
 }
 
+/** Whether an open challenge has to get its ghost now (see loadDuel). */
+const ghostDue = (duel: DuelRow, players: PlayerRow[], now: number) =>
+  duel.kind === 'open' && !!duel.ghost && !duel.closed && !!players.find((p) => p.role === 'a')?.finished && !players.some((p) => p.role === 'b') && now >= duel.expires;
+
+/**
+ * Several duels and their players in two queries, whatever their number, in the order of `codes`; codes the server
+ * no longer has are left out. Open challenges whose ghost is due get it through loadDuel, one by one (rare).
+ */
+export async function loadDuels(env: Env, codes: string[], now = Date.now()): Promise<{ duel: DuelRow; players: PlayerRow[] }[]> {
+  if (!codes.length) return [];
+  const marks = codes.map(() => '?').join(',');
+  const { results: duels } = await env.DB.prepare(
+    `SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost, seats, grp, opened FROM duels WHERE code IN (${marks})`,
+  )
+    .bind(...codes)
+    .all<DuelRow>();
+  if (!duels.length) return [];
+  const { results: rows } = await env.DB.prepare(
+    `SELECT duel_id, role, player_id, name_code, started, finished, results, fresh FROM duel_players WHERE duel_id IN (${duels.map(() => '?').join(',')})`,
+  )
+    .bind(...duels.map((d) => d.id))
+    .all<PlayerRow & { duel_id: string }>();
+  const byCode = new Map(duels.map((d) => [d.code, d]));
+  const out = [];
+  for (const code of codes) {
+    const duel = byCode.get(code);
+    if (!duel) continue;
+    const players = rows.filter((r) => r.duel_id === duel.id).map(({ duel_id: _, ...p }) => p as PlayerRow);
+    if (ghostDue(duel, players, now)) {
+      const found = await loadDuel(env, code, now);
+      if (found) out.push(found);
+    } else out.push({ duel, players });
+  }
+  return out;
+}
+
 /**
  * A duel and its players. An open challenge that nobody took within its 24 hours gets its ghost now, as the other
  * player: the real result of someone who played the very same trials, always shown as a ghost, never as a person.
@@ -263,8 +299,7 @@ export async function loadDuel(env: Env, code: string, now = Date.now()): Promis
   const found = await readDuel(env, code);
   if (!found) return null;
   const { duel, players } = found;
-  const a = players.find((p) => p.role === 'a');
-  if (duel.kind !== 'open' || !duel.ghost || duel.closed || !a?.finished || players.some((p) => p.role === 'b') || now < duel.expires) return found;
+  if (!ghostDue(duel, players, now)) return found;
   const ghost = await env.DB.prepare('SELECT id, name_code, results FROM duel_ghosts WHERE id = ? AND results IS NOT NULL')
     .bind(duel.ghost)
     .first<{ id: string; name_code: number; results: string }>();

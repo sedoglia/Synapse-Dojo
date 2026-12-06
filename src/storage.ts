@@ -126,6 +126,8 @@ export interface DuelEntry {
   open?: boolean;
   /** Already counted for the social achievements, once the duel was over. */
   counted?: boolean;
+  /** Hidden from the list on this device by its owner (a finished challenge they no longer want to see). */
+  hidden?: boolean;
 }
 
 export interface DailyRecord {
@@ -342,13 +344,14 @@ function cleanDuels(saved: unknown): DuelEntry[] {
         /^\d{4}-\d{2}-\d{2}$/.test(d.added),
     )
     .slice(0, 50)
-    .map(({ code, role, seen, added, open, counted }) => ({
+    .map(({ code, role, seen, added, open, counted, hidden }) => ({
       code,
       role,
       seen,
       added,
       ...(open === true ? { open } : {}),
       ...(counted === true ? { counted } : {}),
+      ...(hidden === true ? { hidden } : {}),
     }));
 }
 
