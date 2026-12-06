@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.34.2] - 2026-12-06
+
+### Changed
+
+- **External links in the privacy notice** (`src/locales/*.ts`): the "No account, no cookies" section now says that the links to the social profiles and to Ko-fi open other sites, with their own rules, only if you tap them, in 25 languages (174d5f7).
+
 ## [0.34.1] - 2026-12-06
 
 ### Changed

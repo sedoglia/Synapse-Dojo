@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.34.2] - 2026-12-06
+
+### Modificato
+
+- **Link esterni nell'informativa privacy** (`src/locales/*.ts`): la sezione «Nessun account, nessun cookie» ora dice che i link ai profili social e a Ko-fi aprono altri siti, con le loro regole, solo se li tocchi, in 25 lingue (174d5f7).
+
 ## [0.34.1] - 2026-12-06
 
 ### Modificato
