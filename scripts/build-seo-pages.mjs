@@ -645,7 +645,7 @@ function pressPage(lang) {
         </section>
         <section class="card press-section">
           <h2>${esc(p.contactH)}</h2>
-          <p>${esc(p.contact)} <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+          <p>${esc(p.contact)} <!--email_off--><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a><!--/email_off--></p>
         </section>
         ${langLinks(lang, pressPath, PRESS_LANGS)}
         ${footer(lang)}
