@@ -533,7 +533,7 @@ const notNow = new Set<string>();
 export function waitingCard(back: () => void): HTMLElement | null {
   if (!openAvailable()) return null;
   const card = h('section', { class: 'card board-prompt', hidden: true });
-  openBoard()
+  openBoard(Infinity)
     .then((open) => {
       const c = open.find((x) => !notNow.has(x.code));
       const ex = c && exOf(c.games[0]);
