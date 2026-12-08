@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.37.1] - 2026-12-08
+
+### Fixed
+
+- **Open challenges posted before 0.37** (`src/duel.ts`): they did not count among those waiting, so "Open challenge" could say "you can post 4 more" with 4 challenges waiting. Now the duel list counts them too (05880eb).
+
 ## [0.37.0] - 2026-12-08
 
 ### Changed
