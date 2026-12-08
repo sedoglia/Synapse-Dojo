@@ -461,9 +461,9 @@ let boardCache: { at: number; lang: string; list: OpenChallenge[] } | null = nul
  * The challenge board: up to 3 open challenges suited to this player, oldest first. The server sends the challenges
  * waiting for someone and learns nothing about the player; the app keeps those within one level of its own training
  * level in that game (two after 8 hours of waiting, src/duelMatch.ts), any game, played or not, and the word games
- * only in its language.
+ * only in its language. `limit` is for the Home's card, which skips the challenges set aside with «Not now».
  */
-export async function openBoard(): Promise<OpenChallenge[]> {
+export async function openBoard(limit = BOARD_SIZE): Promise<OpenChallenge[]> {
   if (!openAvailable()) return [];
   const lang = duelLang();
   let list = boardCache && boardCache.lang === lang && Date.now() - boardCache.at < BOARD_CACHE_MS ? boardCache.list : null;
@@ -483,7 +483,7 @@ export async function openBoard(): Promise<OpenChallenge[]> {
       if (LANG_GAMES.includes(ex.id) && c.lang !== lang) return false;
       return suitsLevel(g.level, ownLevel(ex), c.expires, now);
     })
-    .slice(0, BOARD_SIZE);
+    .slice(0, limit);
 }
 
 /**
