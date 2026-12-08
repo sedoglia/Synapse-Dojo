@@ -1,14 +1,14 @@
 import { networkHash, readBody, type Handler } from '../../../server/board';
 import {
   DUELS_PER_HOUR,
-  OPEN_PER_DAY,
+  OPEN_WAITING,
   authenticateDueler,
   cleanLang,
   fail,
   insertDuel,
   json,
   loadDuel,
-  openToday,
+  openWaiting,
   status,
   takeSeat,
   tooMany,
@@ -63,7 +63,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     return json({ role: 'b', code: row.code, games: [game], a: row.name_code, ...taken });
   }
 
-  if ((await openToday(env, me.id, now)) >= OPEN_PER_DAY) return fail(429, 'open_limit');
+  if ((await openWaiting(env, me.id, now)) >= OPEN_WAITING) return fail(429, 'open_limit');
   const games: Game[] = [{ ex, level: level as number }];
   // The same cap per network as any new duel (functions/api/duels/index.ts).
   const net = await networkHash(request, `duel|${env.TURNSTILE_SECRET ?? ''}`);

@@ -180,25 +180,35 @@ console.log('✓ a give-up or a game with nothing right is never a ghost, and it
 // D has played nothing on that seed but sees no challenge from C (closed by its ghost).
 assert.strictEqual((await board(D, 'flanker.5')).data.open.length, 0);
 
-// Five open challenges a day (A has already posted two).
-const a3 = await open(A, 'rotate', 3);
-assert.strictEqual(a3.status, 201);
-for (let i = 4; i <= 5; i++) assert.strictEqual((await open(A, 'rotate', 3)).status, 201, `open challenge ${i}`);
-const a6 = await open(A, 'rotate', 3);
-assert.strictEqual(a6.status, 429);
-assert.strictEqual(a6.data.error, 'open_limit');
-console.log('✓ at most 5 open challenges a day');
+// At most 5 open challenges waiting at once (A may already have some waiting): no daily cap.
+const waitingOf = (who) =>
+  sql(`SELECT COUNT(*) AS n FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
+    WHERE d.kind = 'open' AND p.player_id = '${who.id}' AND d.expires > ${Date.now()}
+      AND NOT EXISTS (SELECT 1 FROM duel_players q WHERE q.duel_id = d.id AND q.role = 'b')`)[0].n;
+const posted = [];
+let refused;
+while ((refused = await open(A, 'rotate', 3)).status === 201) posted.push(refused);
+assert.strictEqual(refused.status, 429);
+assert.strictEqual(refused.data.error, 'open_limit');
+assert.strictEqual(waitingOf(A), 5);
+assert.ok(posted.length >= 3, `posted ${posted.length}`);
+const a3 = posted[0];
+console.log('✓ at most 5 open challenges waiting at once');
 
 // A challenge started over an hour ago and never finished was given up: the app forgets it, and so does the limit.
-sql(`UPDATE duels SET created = created - 7200000 WHERE code = '${a3.data.code}'`);
+sql(`UPDATE duels SET created = created - 7200000 WHERE code = '${posted[0].data.code}'`);
 assert.strictEqual((await open(A, 'rotate', 3)).status, 201, 'a given-up challenge does not count');
 assert.strictEqual((await open(A, 'rotate', 3)).status, 429);
-// The limit is per UTC day, as the app counts it: yesterday's challenges, even late in the evening, do not count.
-const dayStart = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
-sql(`UPDATE duel_players SET finished = COALESCE(finished, ${dayStart - 60_000}) WHERE role = 'a' AND duel_id IN (SELECT d.id FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a' WHERE d.kind = 'open' AND p.player_id = '${A.id}')`);
-sql(`UPDATE duels SET created = ${dayStart - 60_000} WHERE kind = 'open' AND id IN (SELECT duel_id FROM duel_players WHERE role = 'a' AND player_id = '${A.id}')`);
-assert.strictEqual((await open(A, 'rotate', 3)).status, 201, "yesterday's challenges do not count today");
-console.log('✓ the limit counts by UTC day, without the challenges given up');
+// Someone takes one: its place is free at once.
+await play(posted[1].data.code, A, [trials(10, 20)]);
+assert.strictEqual((await api('POST', `/api/duels/${posted[1].data.code}/start`, B, { lang: 'it' })).status, 200);
+assert.strictEqual((await open(A, 'rotate', 3)).status, 201, 'a taken challenge frees its place');
+assert.strictEqual((await open(A, 'rotate', 3)).status, 429);
+// One expires (a ghost answers it, or nobody): its place is free too.
+sql(`UPDATE duels SET expires = ${Date.now() - 1000} WHERE code = '${posted[2].data.code}'`);
+assert.strictEqual((await open(A, 'rotate', 3)).status, 201, 'an expired challenge frees its place');
+assert.strictEqual((await open(A, 'rotate', 3)).status, 429);
+console.log('✓ a place frees up when a challenge is taken, expires or is given up');
 
 // Word games: only between people with the same language, on the board and by link.
 const d1 = await open(D, 'anagrams', 2, 'it');

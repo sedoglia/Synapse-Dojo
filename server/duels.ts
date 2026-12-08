@@ -3,7 +3,6 @@ import { fail, json, randomSecret, sha256, type Env } from './board';
 import { recompute } from './verify';
 import { VERIFIED_GAMES } from '../src/trials';
 import { countStat, statKind } from './duelStats';
-import { utcDay } from '../src/duelMatch';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -362,8 +361,11 @@ export function view(duel: DuelRow, players: PlayerRow[], me: string | null, now
 
 // ---- Open challenges and ghosts ----
 
-/** Open challenges a member may start in 24 hours: few, so the board stays a place to meet, not a grind. */
-export const OPEN_PER_DAY = 5;
+/**
+ * Open challenges a player may have waiting at once: when someone takes one, there is room for another. Few, so one
+ * player never fills the board for everyone at their level; no daily cap, so whoever finds opponents keeps playing.
+ */
+export const OPEN_WAITING = 5;
 /** How many open challenges the board shows at once. */
 export const BOARD_SIZE = 3;
 /** Ghosts are kept 30 days; an open challenge only reuses ghosts young enough to outlive it. */
@@ -413,16 +415,16 @@ export function ghostOf(env: Env, duel: DuelRow, games: Game[], results: Score[]
 const GIVEN_UP_MS = 60 * 60_000;
 
 /**
- * Open challenges this player has posted today (UTC day, like the duel of the day), as the challenger: those played to
- * the end, and those still being played. The app counts the same way (openLeftToday in src/duel.ts), so «left today»
- * and the server's limit always agree.
+ * This player's open challenges still waiting for someone: played to the end (or being played), not expired and not
+ * taken. The app counts the same way (openLeft in src/duel.ts), so what it says is left and the server's limit agree.
  */
-export async function openToday(env: Env, playerId: string, now = Date.now()): Promise<number> {
+export async function openWaiting(env: Env, playerId: string, now = Date.now()): Promise<number> {
   const row = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
-      WHERE d.kind = 'open' AND p.player_id = ? AND d.created >= ? AND (p.finished IS NOT NULL OR d.created > ?)`,
+      WHERE d.kind = 'open' AND p.player_id = ? AND d.expires > ? AND (p.finished IS NOT NULL OR d.created > ?)
+        AND NOT EXISTS (SELECT 1 FROM duel_players q WHERE q.duel_id = d.id AND q.role = 'b')`,
   )
-    .bind(playerId, Date.parse(`${utcDay(now)}T00:00:00Z`), now - GIVEN_UP_MS)
+    .bind(playerId, now, now - GIVEN_UP_MS)
     .first<{ n: number }>();
   return row?.n ?? 0;
 }
