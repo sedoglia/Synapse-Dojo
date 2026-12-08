@@ -67,28 +67,38 @@ console.log(`=== OPEN CHALLENGES against ${BASE} ===`);
 sql('DELETE FROM duel_ghosts; DELETE FROM duel_players; DELETE FROM duels;');
 const [A, B, C, D] = [await member(), await member(), await member(), await member()];
 const G = (await api('POST', '/api/duels/guest', null, {})).data;
-assert.ok(A.id && B.id && C.id && D.id && G.id, 'members and guest created');
+const H = (await api('POST', '/api/duels/guest', null, {})).data;
+assert.ok(A.id && B.id && C.id && D.id && G.id && H.id, 'members and guests created');
 
-// Guests are not on the leaderboard: no open challenges, no board.
-assert.strictEqual((await open(G, 'flanker', 5)).status, 403);
-assert.strictEqual((await board(G, 'flanker.5')).status, 403);
-console.log('✓ guests cannot post or see open challenges');
+// The board for everyone: without an identity it lists the waiting challenges, and the app picks the suited ones.
+const list = (who, lang = 'it') => api('GET', `/api/duels/open?lang=${lang}`, who);
 
-// A posts an open challenge and plays it: it shows up only for suitable members.
+// A posts an open challenge and plays it: on the board only once played, never for A.
 const a1 = await open(A, 'flanker', 5);
 assert.strictEqual(a1.status, 201);
 assert.strictEqual((await board(B, 'flanker.5')).data.open.length, 0, 'not on the board before the challenger has played');
+assert.strictEqual((await list(null)).data.open.length, 0);
 await play(a1.data.code, A, [answers('flanker', 5, a1.data.seed, 14)]);
+const anon = (await list(null)).data.open;
+assert.strictEqual(anon.length, 1, 'anyone can see the board, with nothing sent about them');
+assert.strictEqual(anon[0].code, a1.data.code);
+assert.deepStrictEqual(anon[0].games, [{ ex: 'flanker', level: 5 }]);
+assert.strictEqual((await list(A)).data.open.length, 0, 'never one’s own');
+assert.strictEqual((await list(G)).data.open.length, 1, 'guests see it too');
+// The app before 0.36 sends its levels and gets the suited ones back.
 const seen = (await board(B, 'flanker.5,rotate.2')).data.open;
 assert.strictEqual(seen.length, 1);
 assert.strictEqual(seen[0].code, a1.data.code);
 assert.strictEqual(seen[0].a, A.nameCode);
 assert.ok(seen[0].expires > Date.now() + 23 * 3600_000, 'about 24 hours to answer');
 assert.strictEqual((await board(B, 'flanker.6')).data.open.length, 1, 'one level apart: suitable');
-assert.strictEqual((await board(B, 'flanker.7')).data.open.length, 0, 'two levels apart: not suitable');
-assert.strictEqual((await board(B, 'rotate.5')).data.open.length, 0, 'a game never played: not suitable');
+assert.strictEqual((await board(B, 'flanker.7')).data.open.length, 0, 'two levels apart: not yet');
 assert.strictEqual((await board(A, 'flanker.5')).data.open.length, 0, 'never one’s own');
-console.log('✓ board: only played games, level ±1, never one’s own');
+// After 8 hours of waiting, two levels apart too, never three.
+sql(`UPDATE duels SET expires = ${Date.now() + 15 * 3600_000} WHERE code = '${a1.data.code}'`);
+assert.strictEqual((await board(B, 'flanker.7')).data.open.length, 1, 'two levels apart after 8 hours');
+assert.strictEqual((await board(B, 'flanker.8')).data.open.length, 0, 'three levels apart: never');
+console.log('✓ board: for everyone, level ±1, ±2 after 8 hours, never one’s own');
 
 // The first to accept takes it; the second is refused and the board no longer shows it.
 const takeB = await api('POST', `/api/duels/${a1.data.code}/start`, B, { lang: 'it' });
@@ -104,11 +114,27 @@ assert.strictEqual(done1.ghost, false);
 assert.ok(done1.results.a && done1.results.b, 'both results once both have played');
 console.log('✓ first to accept takes it, the others are refused');
 
+// A guest posts an open challenge, and another guest takes it.
+const g1 = await open(G, 'rotate', 4);
+assert.strictEqual(g1.status, 201, 'guests post open challenges');
+await play(g1.data.code, G, [trials(12, 16)]);
+const takeH = await api('POST', `/api/duels/${g1.data.code}/start`, H, { lang: 'it' });
+assert.strictEqual(takeH.status, 200, 'and take them');
+console.log('✓ guests post and take open challenges');
+
 // Every finished first game is now an anonymous ghost on that seed: no player id is stored.
 const ghosts = sql(`SELECT * FROM duel_ghosts WHERE seed = '${a1.data.seed}'`);
 assert.strictEqual(ghosts.length, 2);
 assert.ok(ghosts.every((g) => g.owner !== A.id && g.owner !== B.id && !JSON.stringify(g).includes(A.id) && !JSON.stringify(g).includes(B.id)));
 console.log('✓ ghosts recorded without player ids');
+
+// Which games have a ghost ready at a player's level: flanker 5 for C and D, but not for A (who played that seed).
+const ghostsFor = async (who, games) => (await api('GET', `/api/duels/ghosts?lang=it&games=${games}`, who)).data.games;
+assert.deepStrictEqual(await ghostsFor(C, 'flanker.5,rotate.2'), ['flanker']);
+assert.deepStrictEqual(await ghostsFor(C, 'flanker.6'), [], 'another level: no ghost');
+assert.deepStrictEqual(await ghostsFor(A, 'flanker.5'), [], 'never one’s own ghost or trials already seen');
+assert.deepStrictEqual(await ghostsFor(null, 'flanker.5'), ['flanker']);
+console.log('✓ the games with a ghost ready');
 
 // C posts the same game and level: the challenge reuses that seed, and with nobody accepting the ghost answers it.
 const c1 = await open(C, 'flanker', 5);
@@ -211,6 +237,40 @@ assert.strictEqual(forA.bNew, true);
 assert.strictEqual(forNew.bNew, false, 'only the challenger is told');
 assert.strictEqual(forA.status, 'done');
 console.log('✓ a newcomer brought by a link is known to the challenger only');
+
+// The duel of the day: one game for everyone. The first plays and waits; the next one of a similar level answers.
+const VERIFIED = ['flanker', 'gonogo', 'msit', 'clash', 'dots', 'math'];
+const resultOf = (ex, level, seed, ok) => (VERIFIED.includes(ex) ? answers(ex, level, seed, ok) : trials(ok, 16));
+const daily = (who, level) => api('POST', '/api/duels/daily', who, { level, lang: 'it' });
+// Whatever today's game is, no challenge from the checks above may be waiting in it.
+sql(`UPDATE duels SET expires = ${Date.now() - 1000} WHERE kind = 'open' AND closed IS NULL`);
+const [P1, P2, P3] = [await member(), await member(), await member()];
+const p1 = await daily(P1, 4);
+assert.strictEqual(p1.status, 201);
+assert.strictEqual(p1.data.role, 'a', 'nobody waiting: plays first');
+const today = p1.data.games[0].ex;
+assert.ok(!['anagrams', 'fluency', 'vault', 'pairs'].includes(today), 'never a word game');
+assert.strictEqual(p1.data.games[0].level, 4);
+await play(p1.data.code, P1, [resultOf(today, 4, p1.data.seed, 10)]);
+const again = await daily(P1, 4);
+assert.strictEqual(again.status, 409);
+assert.strictEqual(again.data.error, 'daily_done', 'once a day');
+const p2 = await daily(P2, 5);
+assert.strictEqual(p2.status, 200);
+assert.strictEqual(p2.data.role, 'b', 'someone one level away was waiting: answered at once');
+assert.strictEqual(p2.data.code, p1.data.code);
+assert.strictEqual(p2.data.seed, p1.data.seed, 'on the very same trials');
+assert.deepStrictEqual(p2.data.games, [{ ex: today, level: 4 }], 'at the level of the challenge');
+assert.strictEqual(p2.data.a, P1.nameCode);
+const p2done = await play(p2.data.code, P2, [resultOf(today, 4, p2.data.seed, 9)]);
+assert.strictEqual(p2done.status, 'done');
+const p3 = await daily(P3, 9);
+assert.strictEqual(p3.data.role, 'a', 'nobody close to level 9: plays first');
+assert.strictEqual(p3.data.games[0].level, 9);
+const guestDaily = await daily(H, 4);
+assert.strictEqual(guestDaily.status, 201, 'guests play the duel of the day too');
+assert.strictEqual((await api('POST', '/api/duels/daily', P3, { level: 0 })).status, 400);
+console.log(`✓ duel of the day (${today}): first plays and waits, the next of a similar level answers at once, once a day`);
 
 // "Delete all data" also deletes one's ghosts (found through the keyed hash).
 const before = sql('SELECT COUNT(*) AS n FROM duel_ghosts')[0].n;
