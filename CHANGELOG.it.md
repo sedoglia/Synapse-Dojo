@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.36.3] - 2026-12-08
+
+### Corretto
+
+- **Limite delle sfide aperte** (`server/duels.ts`, `src/duel.ts`, `src/storage.ts`): l'app poteva dire «rimaste oggi: 2» mentre il server rispondeva che le 5 sfide del giorno erano finite, perché il server contava le ultime 24 ore e anche le sfide lasciate a metà. Ora app e server contano allo stesso modo: le sfide del giorno UTC, come il duello del giorno, giocate fino in fondo (906ab78).
+
 ## [0.36.2] - 2026-12-08
 
 ### Corretto
