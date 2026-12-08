@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.36.1] - 2026-12-08
+
+### Fixed
+
+- **"Not now" on the Home card** (`src/duel.ts`, `src/screens/duels.ts`): the "… is waiting for you" card only chose among the first 3 suitable challenges, so after three "Not now" it disappeared even when there were others. Now it moves on to the next one; the board still shows at most 3 (2c6bcb8).
+
 ## [0.36.0] - 2026-12-08
 
 ### Added
