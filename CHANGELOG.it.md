@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.36.2] - 2026-12-08
+
+### Corretto
+
+- **Titolo del duello del giorno** (`src/duel.ts`, `src/screens/duels.ts`): dopo la partita, nel risultato e in «I tuoi duelli» il duello del giorno si chiamava «Sfida aperta», perché per il server è una sfida aperta. Ora dice «Duello del giorno» (5a81dd0).
+
 ## [0.36.1] - 2026-12-08
 
 ### Corretto
