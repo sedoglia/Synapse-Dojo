@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.36.3] - 2026-12-08
+
+### Fixed
+
+- **Open challenge limit** (`server/duels.ts`, `src/duel.ts`, `src/storage.ts`): the app could say "left today: 2" while the server answered that the day's 5 challenges were used up, because the server counted the last 24 hours and the challenges given up halfway too. Now the app and the server count the same way: the challenges of the UTC day, like the duel of the day, played to the end (906ab78).
+
 ## [0.36.2] - 2026-12-08
 
 ### Fixed
