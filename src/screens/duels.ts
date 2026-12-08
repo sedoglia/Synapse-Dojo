@@ -32,7 +32,7 @@ import {
   duelLang,
   openAvailable,
   openBoard,
-  openLeftToday,
+  openLeft,
   ownLevel,
   knowsGame,
   ghostGames,
@@ -105,6 +105,8 @@ function errorLine(): HTMLElement {
 /** The "Challenges" tab: the two ways to challenge, then this device's online duels. */
 export function showDuels(onBack: () => void = showHome) {
   const back = () => onBack();
+  // Redrawn once the list has said which challenges were taken meanwhile (openLeft).
+  const openLeftLine = h('small', {}, t('duel.openSub', { n: openLeft() }));
   const list = h('div', { class: 'duel-list' }, h('p', { class: 'muted small' }, '…'));
   const board = h('section', { class: 'card duel-board', hidden: true });
   const online = onlineDuelsAvailable();
@@ -148,7 +150,7 @@ export function showDuels(onBack: () => void = showHome) {
               'button',
               { class: 'menu-card', onClick: () => pickOpenGame(() => showDuels(onBack)) },
               h('span', { class: 'menu-icon' }, '🌍'),
-              h('span', { class: 'menu-text' }, h('b', {}, t('duel.open')), h('small', {}, t('duel.openSub', { n: openLeftToday() }))),
+              h('span', { class: 'menu-text' }, h('b', {}, t('duel.open')), openLeftLine),
               h('span', { class: 'chev' }, '›'),
             )
           : null,
@@ -169,7 +171,10 @@ export function showDuels(onBack: () => void = showHome) {
       /* offline or server busy: no board this time */
     });
   myDuels()
-    .then((duels) => renderMine(list, duels, () => showDuels(onBack)))
+    .then((duels) => {
+      openLeftLine.textContent = t('duel.openSub', { n: openLeft() });
+      renderMine(list, duels, () => showDuels(onBack));
+    })
     .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, duelErrorText(e))));
 }
 
@@ -361,7 +366,7 @@ function pickGame(where: Where, back: () => void) {
  * "surprise me" draws among those first (a challenge left with no answer at all is the one ending to avoid).
  */
 function pickOpenGame(back: () => void) {
-  if (!openLeftToday()) return message(t('duel.openNone'), back);
+  if (!openLeft()) return message(t('duel.openNone'), back);
   const games = onlineGames();
   const choose = (ex: Exercise) => launch('open', [{ ex: ex.id, level: ownLevel(ex) }], () => pickOpenGame(back));
   const draw = (ghosts: Set<string>) => {
@@ -964,7 +969,7 @@ function rematchOf(info: Pick<DuelInfo, 'kind' | 'games' | 'seats' | 'group'>): 
   if (info.kind === 'team') return (back) => launch('team', info.games, back, { seats: info.seats ?? 2, ...(info.group ? { group: info.group } : {}) }, true);
   if (info.kind !== 'open') return (back) => launch(info.kind, info.games, back, undefined, true);
   const ex = exOf(info.games[0]);
-  if (!ex || !openAvailable() || !openLeftToday()) return null;
+  if (!ex || !openAvailable() || !openLeft()) return null;
   return (back) => launch('open', [{ ex: ex.id, level: levelChoices(ex)[1] }], back, undefined, true);
 }
 

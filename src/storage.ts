@@ -130,8 +130,9 @@ export interface DuelEntry {
   hidden?: boolean;
   /** The duel of the day of that UTC day ("2026-12-08"), posted or answered: one a day (src/duelMatch.ts). */
   daily?: string;
-  /** UTC day an open challenge was posted by this player: the limit of a few a day counts by it, as the server does. */
-  posted?: string;
+  /** An open challenge posted by this player: when it expires while nobody takes it, 0 once taken or over. The few
+   * that may wait at once are counted by it, as the server does (openWaiting in server/duels.ts). */
+  until?: number;
 }
 
 export interface DailyRecord {
@@ -348,7 +349,7 @@ function cleanDuels(saved: unknown): DuelEntry[] {
         /^\d{4}-\d{2}-\d{2}$/.test(d.added),
     )
     .slice(0, 50)
-    .map(({ code, role, seen, added, open, counted, hidden, daily, posted }) => ({
+    .map(({ code, role, seen, added, open, counted, hidden, daily, until }) => ({
       code,
       role,
       seen,
@@ -357,7 +358,7 @@ function cleanDuels(saved: unknown): DuelEntry[] {
       ...(counted === true ? { counted } : {}),
       ...(hidden === true ? { hidden } : {}),
       ...(typeof daily === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(daily) ? { daily } : {}),
-      ...(typeof posted === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(posted) ? { posted } : {}),
+      ...(typeof until === 'number' && Number.isFinite(until) && until >= 0 ? { until } : {}),
     }));
 }
 

@@ -3,14 +3,14 @@ import { GROUP_PER_DAY, MAX_SEATS, MIN_LINK_SEATS } from '../../../server/teams'
 import {
   DUELS_PER_HOUR,
   LANG_GAMES,
-  OPEN_PER_DAY,
+  OPEN_WAITING,
   OPEN_PER_PLAYER,
   authenticateDueler,
   cleanLang,
   fail,
   insertDuel,
   json,
-  openToday,
+  openWaiting,
   parseGames,
   tooMany,
   touch,
@@ -66,7 +66,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     }
   }
 
-  if (body.kind === 'open' && (await openToday(env, me.id, now)) >= OPEN_PER_DAY) return fail(429, 'open_limit');
+  if (body.kind === 'open' && (await openWaiting(env, me.id, now)) >= OPEN_WAITING) return fail(429, 'open_limit');
   const created = await insertDuel(env, me, { kind: body.kind as Kind, games, lang, net, seats, group, rematch: body.rematch === true }, now);
   if (!created) return fail(500, 'code_generation_failed');
   const { code, seed } = created;

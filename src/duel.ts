@@ -16,7 +16,7 @@ import { APP_NAME, SITE_URL } from './config';
 import { BoardError, boardAvailable, humanToken, socialAvailable } from './board';
 import { todayKey, shuffle } from './dom';
 import { VERIFIED_GAMES, gameSeed, type Answer } from './trials';
-import { dailyDuelGame, suitsLevel, utcDay } from './duelMatch';
+import { ANSWER_MS, dailyDuelGame, suitsLevel, utcDay } from './duelMatch';
 
 export { gameSeed, VERIFIED_GAMES };
 
@@ -381,8 +381,8 @@ function forgetGuest(res: Response) {
 
 function remember(code: string, role: 'a' | 'b', open = false, daily: string | null = null) {
   if (store.data.duels.some((d) => d.code === code)) return;
-  const posted = open && role === 'a' ? { posted: utcDay() } : {};
-  store.data.duels = [{ code, role, seen: false, added: todayKey(), ...(open ? { open } : {}), ...(daily ? { daily } : {}), ...posted }, ...store.data.duels].slice(0, 50);
+  const until = open && role === 'a' ? { until: Date.now() + ANSWER_MS } : {};
+  store.data.duels = [{ code, role, seen: false, added: todayKey(), ...(open ? { open } : {}), ...(daily ? { daily } : {}), ...until }, ...store.data.duels].slice(0, 50);
   boardCache = null;
   store.save();
 }
@@ -428,15 +428,18 @@ export async function createDuel(kind: DuelKind, games: DuelGame[], team?: TeamS
 // ---- Open challenges ----
 
 /** Open challenges one may start a day (the server counts the last 24 hours). */
-export const OPEN_PER_DAY = 5;
+export const OPEN_WAITING = 5;
 /**
  * Open challenges, the board and the duel of the day: for everyone who duels online, leaderboard members and guests
  * alike (not a minor in the Android app).
  */
 export const openAvailable = () => onlineDuelsAvailable();
-/** Open challenges left today: counted by UTC day, like the server (openToday in server/duels.ts); older saves by local day. */
-export const openLeftToday = () =>
-  Math.max(0, OPEN_PER_DAY - store.data.duels.filter((d) => d.open && d.role === 'a' && (d.posted ?? d.added) === (d.posted ? utcDay() : todayKey())).length);
+/**
+ * Open challenges this player may still post: up to 5 waiting at once, and one is free again as soon as someone takes
+ * one (or it expires). Counted like the server (openWaiting in server/duels.ts), from what the list last said.
+ */
+export const openLeft = (now = Date.now()) =>
+  Math.max(0, OPEN_WAITING - store.data.duels.filter((d) => d.open && d.role === 'a' && (d.until ?? 0) > now).length);
 
 /** This player's training level in a game: what an open challenge is posted at and matched on. */
 export const ownLevel = (ex: Exercise) => levelChoices(ex)[1];
@@ -573,6 +576,18 @@ export async function finishDuel(code: string, results: DuelScore[]): Promise<Du
  * Counts finished duels once each for the social achievements: a first duel, the same person met again (a rematch
  * accepted), three different people, and someone who started playing thanks to one's link. Never the wins.
  */
+/** Frees the place of an open challenge as soon as someone takes it or it is over (openLeft). */
+function noteWaiting(list: DuelInfo[], now = Date.now()) {
+  let changed = false;
+  for (const info of list) {
+    const entry = store.data.duels.find((d) => d.code === info.code);
+    if (!entry?.open || entry.role !== 'a' || !entry.until) continue;
+    const until = info.status === 'waiting' && info.b === null && info.expires > now ? info.expires : 0;
+    if (until !== entry.until) (entry.until = until), (changed = true);
+  }
+  if (changed) store.save();
+}
+
 function noteDuels(list: DuelInfo[]) {
   let changed = false;
   for (const info of list) {
@@ -608,6 +623,7 @@ export async function myDuels(): Promise<DuelInfo[]> {
   if (!res.ok) throw await failure(res);
   const list = ((await res.json()) as { duels: DuelInfo[] }).duels;
   noteDuels(list);
+  noteWaiting(list);
   const known = new Set(list.map((d) => d.code));
   const before = store.data.duels.length;
   store.data.duels = store.data.duels.filter((d) => known.has(d.code));
