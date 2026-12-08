@@ -3,6 +3,7 @@ import { fail, json, randomSecret, sha256, type Env } from './board';
 import { recompute } from './verify';
 import { VERIFIED_GAMES } from '../src/trials';
 import { countStat, statKind } from './duelStats';
+import { utcDay } from '../src/duelMatch';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -408,13 +409,20 @@ export function ghostOf(env: Env, duel: DuelRow, games: Game[], results: Score[]
   ).bind(crypto.randomUUID(), games[0].ex, games[0].level, duel.seed, duelLang(games.slice(0, 1), duel.lang), owner, nameCode, JSON.stringify(first), now);
 }
 
-/** Open challenges this player has started in the last 24 hours (as the challenger). */
+/** A challenge started this long ago and never finished was given up: it is never shown and does not count. */
+const GIVEN_UP_MS = 60 * 60_000;
+
+/**
+ * Open challenges this player has posted today (UTC day, like the duel of the day), as the challenger: those played to
+ * the end, and those still being played. The app counts the same way (openLeftToday in src/duel.ts), so «left today»
+ * and the server's limit always agree.
+ */
 export async function openToday(env: Env, playerId: string, now = Date.now()): Promise<number> {
   const row = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
-      WHERE d.kind = 'open' AND p.player_id = ? AND d.created > ?`,
+      WHERE d.kind = 'open' AND p.player_id = ? AND d.created >= ? AND (p.finished IS NOT NULL OR d.created > ?)`,
   )
-    .bind(playerId, now - DAY)
+    .bind(playerId, Date.parse(`${utcDay(now)}T00:00:00Z`), now - GIVEN_UP_MS)
     .first<{ n: number }>();
   return row?.n ?? 0;
 }

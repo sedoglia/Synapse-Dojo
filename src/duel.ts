@@ -381,7 +381,8 @@ function forgetGuest(res: Response) {
 
 function remember(code: string, role: 'a' | 'b', open = false, daily: string | null = null) {
   if (store.data.duels.some((d) => d.code === code)) return;
-  store.data.duels = [{ code, role, seen: false, added: todayKey(), ...(open ? { open } : {}), ...(daily ? { daily } : {}) }, ...store.data.duels].slice(0, 50);
+  const posted = open && role === 'a' ? { posted: utcDay() } : {};
+  store.data.duels = [{ code, role, seen: false, added: todayKey(), ...(open ? { open } : {}), ...(daily ? { daily } : {}), ...posted }, ...store.data.duels].slice(0, 50);
   boardCache = null;
   store.save();
 }
@@ -433,7 +434,9 @@ export const OPEN_PER_DAY = 5;
  * alike (not a minor in the Android app).
  */
 export const openAvailable = () => onlineDuelsAvailable();
-export const openLeftToday = () => Math.max(0, OPEN_PER_DAY - store.data.duels.filter((d) => d.open && d.role === 'a' && d.added === todayKey()).length);
+/** Open challenges left today: counted by UTC day, like the server (openToday in server/duels.ts); older saves by local day. */
+export const openLeftToday = () =>
+  Math.max(0, OPEN_PER_DAY - store.data.duels.filter((d) => d.open && d.role === 'a' && (d.posted ?? d.added) === (d.posted ? utcDay() : todayKey())).length);
 
 /** This player's training level in a game: what an open challenge is posted at and matched on. */
 export const ownLevel = (ex: Exercise) => levelChoices(ex)[1];
