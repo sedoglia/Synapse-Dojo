@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.37.1] - 2026-12-08
+
+### Corretto
+
+- **Sfide aperte lanciate prima della 0.37** (`src/duel.ts`): non contavano tra quelle in attesa, quindi «Sfida aperta» poteva dire «puoi lanciarne ancora 4» con 4 sfide in attesa. Ora l'elenco dei duelli le conta anche loro (05880eb).
+
 ## [0.37.0] - 2026-12-08
 
 ### Modificato
