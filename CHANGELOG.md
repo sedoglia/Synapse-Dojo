@@ -6,6 +6,24 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.36.0] - 2026-12-08
+
+### Added
+
+- **Duel of the day** (`functions/api/duels/daily.ts`, `src/duelMatch.ts`, `src/screens/duels.ts`): one game a day, the same for everyone, rotating through 16 trial games. "Find an opponent" matches you with the waiting open challenge closest to your level, or posts a new one; it can be played once a day. The card is in the Challenges tab and the Home subtitle mentions it (cf83f4a).
+- **A challenge is waiting for you** (`src/screens/home.ts`, `src/screens/duels.ts`): when the app opens, the Home shows an open challenge suited to your level, to accept or put off. No notifications (cf83f4a).
+- **Warm-up before a new game** (`src/screens/duels.ts`): before an online duel in a game never played, you do the guided practice first, so the first match is not played cold (cf83f4a).
+
+### Changed
+
+- **Open challenges for everyone** (`functions/api/duels/index.ts`, `functions/api/duels/[code]/start.ts`, `functions/api/duels/open.ts`): players not on the leaderboard can post and accept open challenges too, still at most 5 a day. The board arrives whole and the app filters it on the device, so the server no longer receives levels to show it; older apps still get the server-side filter (cf83f4a).
+- **Levels widen over time** (`src/duelMatch.ts`): an open challenge is shown to players within ±1 level; after 8 hours unanswered, within ±2. Each row says whether the game will be harder or easier than usual (cf83f4a).
+- **👻 on games with a ghost ready** (`functions/api/duels/ghosts.ts`): when picking the game for an open challenge, games with a recorded game to face right away show 👻, and "Surprise me" prefers them. Texts in 25 languages, privacy notice, guide and scientific foundations updated (cf83f4a).
+
+### Fixed
+
+- **Press kit email** (`scripts/build-seo-pages.mjs`): Cloudflare no longer turns the /press page address into a /cdn-cgi link that returned 404 (d1af492).
+
 ## [0.35.1] - 2026-12-07
 
 ### Fixed
