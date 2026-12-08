@@ -38,6 +38,7 @@ import {
   ghostGames,
   dailyDuelEx,
   dailyDuelDone,
+  duelTitle,
   joinDaily,
   type DailyMatch,
   myDuels,
@@ -286,7 +287,7 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
     open = () => showReveal(d, back);
   } else if (d.status === 'waiting' && me === 'a' && d.kind === 'open') {
     sub = d.b === null ? t('duel.onBoard', { time: timeLeft(d.expires) }) : t('duel.inProgress');
-    open = () => showPosted(d.games, mine ?? null, back);
+    open = () => showPosted(d.games, mine ?? null, back, d.code);
   } else if (d.status === 'waiting' && me === 'a') {
     sub = t('duel.waiting', { time: timeLeft(d.expires) });
     open = () => showSent(d.kind, d.games, d.code, mine ?? null, back);
@@ -304,7 +305,7 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
     h(
       'span',
       { class: 'menu-text' },
-      h('b', {}, `${t(`duel.kind.${d.kind}`)} · ${otherName}`),
+      h('b', {}, `${duelTitle(d.kind, d.code)} · ${otherName}`),
       h('small', {}, sub),
     ),
     h('span', { class: 'chev' }, '›'),
@@ -517,7 +518,7 @@ export function showDailyDuel(back: () => void) {
     } catch (e) {
       return showFailure(e, done);
     }
-    showPosted(match.games, scores, done);
+    showPosted(match.games, scores, done, match.code);
   });
 }
 
@@ -557,11 +558,11 @@ export function waitingCard(back: () => void): HTMLElement | null {
 }
 
 /** After playing an open challenge: it is on the board now; a ghost answers it if nobody does in time. */
-function showPosted(games: DuelGame[], mine: DuelScore[] | null, back: () => void) {
+function showPosted(games: DuelGame[], mine: DuelScore[] | null, back: () => void, code?: string) {
   sfx.fanfare();
   render(
     page(
-      t('duel.open'),
+      duelTitle('open', code),
       back,
       h(
         'section',
@@ -1136,7 +1137,7 @@ function showReveal(d: DuelInfo, back: () => void) {
   const again = rematchOf(d);
   markSeen(d.code);
   reveal({
-    title: t(`duel.kind.${d.kind}`),
+    title: duelTitle(d.kind, d.code),
     kind: d.kind,
     games: d.games,
     left: { name: t('duel.you'), scores: mine },
