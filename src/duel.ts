@@ -506,6 +506,10 @@ export const dailyDuelEx = (): Exercise | undefined => byId(dailyDuelGame(utcDay
 /** This device has played today's duel of the day. */
 export const dailyDuelDone = () => store.data.duels.some((d) => d.daily === utcDay());
 
+/** A challenge's title: «Duel of the day» for the one played from that card (the server only knows it as open), else its kind. */
+export const duelTitle = (kind: DuelKind, code?: string): string =>
+  code && store.data.duels.some((d) => d.code === code && d.daily) ? t('duel.daily') : t(`duel.kind.${kind}`);
+
 export interface DailyMatch {
   /** `b`: someone of this level was waiting, and this player answers them; `a`: this player plays first and waits. */
   role: 'a' | 'b';
