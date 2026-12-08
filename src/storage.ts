@@ -130,6 +130,8 @@ export interface DuelEntry {
   hidden?: boolean;
   /** The duel of the day of that UTC day ("2026-12-08"), posted or answered: one a day (src/duelMatch.ts). */
   daily?: string;
+  /** UTC day an open challenge was posted by this player: the limit of a few a day counts by it, as the server does. */
+  posted?: string;
 }
 
 export interface DailyRecord {
@@ -346,7 +348,7 @@ function cleanDuels(saved: unknown): DuelEntry[] {
         /^\d{4}-\d{2}-\d{2}$/.test(d.added),
     )
     .slice(0, 50)
-    .map(({ code, role, seen, added, open, counted, hidden, daily }) => ({
+    .map(({ code, role, seen, added, open, counted, hidden, daily, posted }) => ({
       code,
       role,
       seen,
@@ -355,6 +357,7 @@ function cleanDuels(saved: unknown): DuelEntry[] {
       ...(counted === true ? { counted } : {}),
       ...(hidden === true ? { hidden } : {}),
       ...(typeof daily === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(daily) ? { daily } : {}),
+      ...(typeof posted === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(posted) ? { posted } : {}),
     }));
 }
 

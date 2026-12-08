@@ -189,6 +189,17 @@ assert.strictEqual(a6.status, 429);
 assert.strictEqual(a6.data.error, 'open_limit');
 console.log('✓ at most 5 open challenges a day');
 
+// A challenge started over an hour ago and never finished was given up: the app forgets it, and so does the limit.
+sql(`UPDATE duels SET created = created - 7200000 WHERE code = '${a3.data.code}'`);
+assert.strictEqual((await open(A, 'rotate', 3)).status, 201, 'a given-up challenge does not count');
+assert.strictEqual((await open(A, 'rotate', 3)).status, 429);
+// The limit is per UTC day, as the app counts it: yesterday's challenges, even late in the evening, do not count.
+const dayStart = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+sql(`UPDATE duel_players SET finished = COALESCE(finished, ${dayStart - 60_000}) WHERE role = 'a' AND duel_id IN (SELECT d.id FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a' WHERE d.kind = 'open' AND p.player_id = '${A.id}')`);
+sql(`UPDATE duels SET created = ${dayStart - 60_000} WHERE kind = 'open' AND id IN (SELECT duel_id FROM duel_players WHERE role = 'a' AND player_id = '${A.id}')`);
+assert.strictEqual((await open(A, 'rotate', 3)).status, 201, "yesterday's challenges do not count today");
+console.log('✓ the limit counts by UTC day, without the challenges given up');
+
 // Word games: only between people with the same language, on the board and by link.
 const d1 = await open(D, 'anagrams', 2, 'it');
 await sleep(GAME_MS);
