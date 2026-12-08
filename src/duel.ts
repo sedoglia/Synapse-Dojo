@@ -576,12 +576,15 @@ export async function finishDuel(code: string, results: DuelScore[]): Promise<Du
  * Counts finished duels once each for the social achievements: a first duel, the same person met again (a rematch
  * accepted), three different people, and someone who started playing thanks to one's link. Never the wins.
  */
-/** Frees the place of an open challenge as soon as someone takes it or it is over (openLeft). */
+/**
+ * Frees the place of an open challenge as soon as someone takes it or it is over (openLeft). A challenge posted before
+ * 0.37 has no `until` yet: the list gives it one, so it is counted while it waits.
+ */
 function noteWaiting(list: DuelInfo[], now = Date.now()) {
   let changed = false;
   for (const info of list) {
     const entry = store.data.duels.find((d) => d.code === info.code);
-    if (!entry?.open || entry.role !== 'a' || !entry.until) continue;
+    if (!entry?.open || entry.role !== 'a' || entry.until === 0) continue;
     const until = info.status === 'waiting' && info.b === null && info.expires > now ? info.expires : 0;
     if (until !== entry.until) (entry.until = until), (changed = true);
   }
