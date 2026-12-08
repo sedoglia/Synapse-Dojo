@@ -14,7 +14,7 @@ import { showSettings } from './settings';
 import { showGuide } from './guide';
 import { showBoard } from './board';
 import { showBoardJoin } from './boardJoin';
-import { showDuels, duelsHomeSub } from './duels';
+import { showDuels, duelsHomeSub, waitingCard } from './duels';
 import { homeShown } from '../update';
 import { boardErrorText, BoardError, clearInvite, fetchBoard, fetchCommunity, joinGroup, previewGroup, socialAvailable } from '../board';
 
@@ -273,6 +273,7 @@ export function showHome() {
         { class: 'content menu' },
         langOfferCard(),
         inviteCard(),
+        waitingCard(showHome),
         promptCard(),
         menuCard(
           plan.complete ? '✅' : '🏋️',

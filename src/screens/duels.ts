@@ -14,7 +14,6 @@ import { XP, addXp, checkBadges } from '../rewards';
 import { isMinor } from '../ageSignal';
 import { BoardError, boardErrorText, nickname } from '../board';
 import { clock } from '../daily';
-import { showBoardJoin } from './boardJoin';
 import {
   DUEL_HOURS,
   couchGames,
@@ -34,6 +33,13 @@ import {
   openAvailable,
   openBoard,
   openLeftToday,
+  ownLevel,
+  knowsGame,
+  ghostGames,
+  dailyDuelEx,
+  dailyDuelDone,
+  joinDaily,
+  type DailyMatch,
   myDuels,
   onlineDuelsAvailable,
   onlineGames,
@@ -135,6 +141,7 @@ export function showDuels(onBack: () => void = showHome) {
           h('span', { class: 'menu-text' }, h('b', {}, t('duel.couch')), h('small', {}, t('duel.couchSub'))),
           h('span', { class: 'chev' }, '›'),
         ),
+        openAvailable() ? dailyDuelCard(() => showDuels(onBack)) : null,
         openAvailable()
           ? h(
               'button',
@@ -143,15 +150,7 @@ export function showDuels(onBack: () => void = showHome) {
               h('span', { class: 'menu-text' }, h('b', {}, t('duel.open')), h('small', {}, t('duel.openSub', { n: openLeftToday() }))),
               h('span', { class: 'chev' }, '›'),
             )
-          : online
-            ? h(
-                'button',
-                { class: 'menu-card', onClick: () => showBoardJoin(() => showDuels(onBack), () => showDuels(onBack)) },
-                h('span', { class: 'menu-icon' }, '🌍'),
-                h('span', { class: 'menu-text' }, h('b', {}, t('duel.open')), h('small', {}, t('duel.openJoin'))),
-                h('span', { class: 'chev' }, '›'),
-              )
-            : null,
+          : null,
         isMinor() ? h('p', { class: 'muted small' }, t('duel.minorNote')) : null,
       ),
       board,
@@ -160,15 +159,14 @@ export function showDuels(onBack: () => void = showHome) {
   );
   if (!online) return;
   // The board shows up only when there is at least one challenge suited to this player.
-  if (openAvailable())
-    openBoard()
-      .then((open) => {
-        if (open.length) board.replaceChildren(h('h3', {}, t('duel.board')), h('p', { class: 'muted small' }, t('duel.boardSub')), ...open.map((c) => boardRow(c, () => showDuels(onBack))));
-        board.hidden = !open.length;
-      })
-      .catch(() => {
-        /* offline or server busy: no board this time */
-      });
+  openBoard()
+    .then((open) => {
+      if (open.length) board.replaceChildren(h('h3', {}, t('duel.board')), h('p', { class: 'muted small' }, t('duel.boardSub')), ...open.map((c) => boardRow(c, () => showDuels(onBack))));
+      board.hidden = !open.length;
+    })
+    .catch(() => {
+      /* offline or server busy: no board this time */
+    });
   myDuels()
     .then((duels) => renderMine(list, duels, () => showDuels(onBack)))
     .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, duelErrorText(e))));
@@ -357,35 +355,64 @@ function pickGame(where: Where, back: () => void) {
 
 /**
  * An open challenge: a game (or "surprise me") at the player's own training level, played at once; then it waits on
- * the board for someone within one level. Leaderboard members only, a few a day.
+ * the board for someone within one level (two after 8 hours). A few a day. The games marked 👻 have a ghost ready
+ * at this level: a challenge there is always answered, by someone's real play if nobody takes it in time, so
+ * "surprise me" draws among those first (a challenge left with no answer at all is the one ending to avoid).
  */
 function pickOpenGame(back: () => void) {
   if (!openLeftToday()) return message(t('duel.openNone'), back);
   const games = onlineGames();
-  const played = games.filter((ex) => store.hasLevel(ex.id) || store.data.runs.some((r) => r.ex === ex.id));
-  const choose = (ex: Exercise) => launch('open', [{ ex: ex.id, level: levelChoices(ex)[1] }], () => pickOpenGame(back));
-  const surprise = played.length ? played : games;
+  const choose = (ex: Exercise) => launch('open', [{ ex: ex.id, level: ownLevel(ex) }], () => pickOpenGame(back));
+  const draw = (ghosts: Set<string>) => {
+    const played = games.filter(knowsGame);
+    const tiers = [played.filter((ex) => ghosts.has(ex.id)), games.filter((ex) => ghosts.has(ex.id)), played, games];
+    const pool = tiers.find((x) => x.length) ?? games;
+    choose(pool[Math.floor(secureRandom() * pool.length)]);
+  };
+  let ghosts = new Set<string>();
+  const grid = h('div', { class: 'ex-grid' });
+  const legend = h('p', { class: 'muted small', hidden: true }, t('duel.ghostLegend'));
+  const fill = () =>
+    grid.replaceChildren(
+      ...games.map((ex) =>
+        h(
+          'button',
+          { class: 'ex-card', onClick: () => choose(ex) },
+          h('span', { class: 'ex-icon' }, ex.icon),
+          h('b', {}, ghosts.has(ex.id) ? `${t(ex.name)} 👻` : t(ex.name)),
+        ),
+      ),
+    );
+  fill();
   render(
     page(
       t('duel.open'),
       back,
       h('p', { class: 'muted small' }, t('duel.openHow', { h: DUEL_HOURS })),
-      h('button', { class: 'btn primary', onClick: () => choose(surprise[Math.floor(secureRandom() * surprise.length)]) }, `🎲 ${t('duel.surprise')}`),
-      h(
-        'div',
-        { class: 'ex-grid' },
-        ...games.map((ex) =>
-          h('button', { class: 'ex-card', onClick: () => choose(ex) }, h('span', { class: 'ex-icon' }, ex.icon), h('b', {}, t(ex.name))),
-        ),
-      ),
+      h('button', { class: 'btn primary', onClick: () => draw(ghosts) }, `🎲 ${t('duel.surprise')}`),
+      legend,
+      grid,
     ),
   );
+  ghostGames()
+    .then((found) => {
+      ghosts = found;
+      legend.hidden = !found.size;
+      fill();
+    })
+    .catch(() => {
+      /* offline or server busy: no marks, "surprise me" draws among the games played */
+    });
 }
 
-/** A challenge on the board: game, level, who posted it and when it ends. Opening it shows the usual accept page. */
+/**
+ * A challenge on the board: game, level, who posted it and when it ends; a level other than one's own is said in
+ * words, never as a rank. Opening it shows the usual accept page.
+ */
 function boardRow(c: OpenChallenge, back: () => void): HTMLElement {
   const g = c.games[0];
   const ex = exOf(g);
+  const own = ex ? ownLevel(ex) : g.level;
   return h(
     'button',
     { class: 'menu-card', onClick: () => void showDuelLink(c.code, back) },
@@ -394,11 +421,139 @@ function boardRow(c: OpenChallenge, back: () => void): HTMLElement {
       'span',
       { class: 'menu-text' },
       h('b', {}, ex ? t(ex.name) : g.ex),
-      ex?.levels ? h('small', {}, `${t('common.level')}: ${levelText(ex, g.level)}`) : null,
+      ex?.levels
+        ? h(
+            'small',
+            {},
+            `${t('common.level')}: ${levelText(ex, g.level)}${g.level > own ? ` · ${t('duel.harderForYou')}` : g.level < own ? ` · ${t('duel.easierForYou')}` : ''}`,
+          )
+        : null,
       h('small', {}, `${nickname(c.a)} · ⏳ ${t('duel.endsIn', { time: timeLeft(c.expires) })}`),
     ),
     h('span', { class: 'chev' }, '›'),
   );
+}
+
+// ---- The duel of the day ----
+
+/** The Challenges tab's entry for the duel of the day: today's game, or that it has been played. */
+function dailyDuelCard(back: () => void): HTMLElement | null {
+  const ex = dailyDuelEx();
+  if (!ex) return null;
+  const done = dailyDuelDone();
+  return h(
+    'button',
+    { class: `menu-card ${done ? 'done' : ''}`, onClick: () => (done ? message(t('duel.dailyDone'), back) : showDailyDuel(back)) },
+    h('span', { class: 'menu-icon' }, done ? '✅' : '📅'),
+    h(
+      'span',
+      { class: 'menu-text' },
+      h('b', {}, t('duel.daily')),
+      h('small', {}, done ? t('duel.dailyDoneSub') : t('duel.dailySub', { game: `${ex.icon} ${t(ex.name)}` })),
+    ),
+    h('span', { class: 'chev' }, '›'),
+  );
+}
+
+/**
+ * The duel of the day: one game for everyone today. The server finds someone of this player's level who has already
+ * played it and is waiting (the player answers them on the same trials), or posts this player's challenge, which waits
+ * for the next one of a similar level (and a ghost if nobody comes in 24 hours). The training level does not change.
+ */
+export function showDailyDuel(back: () => void) {
+  const ex = dailyDuelEx();
+  if (!ex) return back();
+  if (dailyDuelDone()) return message(t('duel.dailyDone'), back);
+  const box = h('div', { class: 'turnstile-box' });
+  const error = errorLine();
+  const go = h('button', { class: 'btn big primary' }, `⚔️ ${t('duel.dailyFind')}`);
+  render(
+    page(
+      t('duel.daily'),
+      back,
+      h(
+        'section',
+        { class: 'card intro' },
+        h('div', { class: 'intro-icon' }, ex.icon),
+        h('h2', {}, t(ex.name)),
+        ex.levels ? h('p', { class: 'muted' }, `${t('common.level')}: ${levelText(ex, ownLevel(ex))}`) : null,
+        h('p', {}, t('duel.dailyHow', { h: DUEL_HOURS })),
+        h('p', { class: 'muted small' }, `⚔️ ${ruleText(ex.id)}`),
+        go,
+        box,
+        error,
+      ),
+    ),
+  );
+  go.addEventListener('click', async () => {
+    go.disabled = true;
+    error.textContent = '';
+    let match: DailyMatch;
+    try {
+      match = await asDueler(box, () => joinDaily());
+    } catch (e) {
+      error.textContent = duelErrorText(e);
+      go.disabled = e instanceof BoardError && e.code === 'daily_done';
+      return;
+    }
+    const done = () => showDuels(back);
+    if (match.role === 'b') {
+      const name = nickname(match.a ?? 0);
+      const rivals = match.rival.map((marks) => (marks ? { name, marks } : null));
+      const { scores, complete } = await playGames(match.games, match.seed, t('duel.dailyFound', { name }), rivals, true);
+      let after: DuelInfo;
+      try {
+        after = await finishDuel(match.code, complete ? scores : givenUp(match.games, scores));
+      } catch (e) {
+        return complete ? showFailure(e, done) : done();
+      }
+      return after.status === 'done' ? showReveal(after, done) : done();
+    }
+    const { scores, complete } = await playGames(match.games, match.seed, null, [], true);
+    // Quitting before the end sends nothing: the challenge is never shown to anyone and the server drops it.
+    if (!complete) return done();
+    try {
+      await finishDuel(match.code, scores);
+    } catch (e) {
+      return showFailure(e, done);
+    }
+    showPosted(match.games, scores, done);
+  });
+}
+
+// ---- On the Home ----
+
+/** Challenges set aside with «Not now» on the Home, until the app is closed. */
+const notNow = new Set<string>();
+
+/**
+ * The Home's card when someone of this player's level is waiting on the board: who, which game, until when, and
+ * Accept. Shown only when the app is opened, never as a notification, and only while such a challenge exists.
+ */
+export function waitingCard(back: () => void): HTMLElement | null {
+  if (!openAvailable()) return null;
+  const card = h('section', { class: 'card board-prompt', hidden: true });
+  openBoard()
+    .then((open) => {
+      const c = open.find((x) => !notNow.has(x.code));
+      const ex = c && exOf(c.games[0]);
+      if (!c || !ex) return;
+      card.replaceChildren(
+        h('h3', {}, `⚔️ ${t('duel.waitingTitle', { name: nickname(c.a) })}`),
+        h('p', { class: 'small' }, t('duel.waitingText', { game: `${ex.icon} ${t(ex.name)}`, time: timeLeft(c.expires) })),
+        h(
+          'div',
+          { class: 'row left' },
+          h('button', { class: 'btn primary', onClick: () => void showDuelLink(c.code, back) }, t('duel.accept')),
+          h('button', { class: 'btn ghost', onClick: () => (notNow.add(c.code), card.remove()) }, t('duel.decline')),
+        ),
+      );
+      card.hidden = false;
+    })
+    .catch(() => {
+      /* offline or server busy: no card */
+    });
+  return card;
 }
 
 /** After playing an open challenge: it is on the board now; a ghost answers it if nobody does in time. */
@@ -488,7 +643,10 @@ function pickLevel(where: Where, kind: Kind, exs: Exercise[], back: () => void, 
 // ---- Playing ----
 
 /** Before each game of a duel: its rules, who wins, and an optional practice round (not seeded, not counted). */
-function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | null, rival: Rival | null): Promise<'start' | null> {
+function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | null, rival: Rival | null, warmup = false): Promise<'start' | null> {
+  // A game this player has never played: a practice round first. Against someone, a new task goes worse than alone
+  // (social facilitation: Zajonc 1965; Bond & Titus 1983), so the duel starts once the game is no longer new.
+  const mustPractise = warmup && ex.practice !== false && !knowsGame(ex);
   return new Promise((resolve) => {
     const practise = async () => {
       const run = await runExercise(ex, 'practice', ex.levels?.start ?? 1);
@@ -512,13 +670,16 @@ function duelIntro(ex: Exercise, game: DuelGame, step: string, who: string | nul
           h('p', { class: 'duel-rule' }, `⚔️ ${ruleText(ex.id)}`),
           ex.levels ? h('div', { class: 'muted' }, `${t('common.level')}: ${levelText(ex, game.level)}`) : null,
           rival ? h('p', { class: 'muted small' }, `👤 ${t('duel.liveNote', { name: rival.name })}`) : null,
+          mustPractise ? h('p', { class: 'duel-turn' }, `🎓 ${t('duel.warmup')}`) : null,
           howBox(ex.how),
           exampleCard(ex.id, t(ex.example)),
           h(
             'div',
             { class: 'row' },
-            h('button', { class: 'btn big primary', onClick: () => resolve('start') }, t('common.start')),
-            ex.practice !== false ? h('button', { class: 'btn big ghost', onClick: practise }, `🎓 ${t('intro.practice')}`) : null,
+            mustPractise ? null : h('button', { class: 'btn big primary', onClick: () => resolve('start') }, t('common.start')),
+            ex.practice !== false
+              ? h('button', { class: `btn big ${mustPractise ? 'primary' : 'ghost'}`, onClick: practise }, `🎓 ${t('intro.practice')}`)
+              : null,
           ),
           whyBox(ex),
         ),
@@ -536,6 +697,8 @@ async function playGames(
   seed: string,
   who: string | null,
   rivals: (Rival | null)[] = [],
+  /** Online: a game never played needs a practice round first (duelIntro). */
+  warmup = false,
 ): Promise<{ scores: DuelScore[]; complete: boolean }> {
   const scores: DuelScore[] = [];
   for (let i = 0; i < games.length; i++) {
@@ -543,7 +706,7 @@ async function playGames(
     if (!ex) return { scores, complete: false };
     const step = games.length > 1 ? t('duel.step', { i: i + 1, n: games.length }) : t('duel.kind.duel');
     const rival = rivals[i] ?? null;
-    if (!(await duelIntro(ex, games[i], step, who, rival))) return { scores, complete: false };
+    if (!(await duelIntro(ex, games[i], step, who, rival, warmup))) return { scores, complete: false };
     const run = await runExercise(ex, 'duel', games[i].level, null, gameSeed(seed, i, ex.id), rival);
     if (!run) return { scores, complete: false };
     scores.push(duelScore(ex, run.ctx, run.res, run.ms));
@@ -626,7 +789,7 @@ async function launch(kind: Kind, games: DuelGame[], back: () => void, team?: Te
       go.disabled = false;
       return;
     }
-    const { scores, complete } = await playGames(games, created.seed, null);
+    const { scores, complete } = await playGames(games, created.seed, null, [], true);
     // The challenger who quits sends nothing: the duel is never shown to anyone and the server drops it.
     if (!complete) {
       store.data.duels = store.data.duels.filter((d) => d.code !== created.code);
@@ -761,7 +924,7 @@ export async function showDuelLink(code: string, next: () => void) {
       accept.disabled = e instanceof BoardError && (e.code === 'taken' || e.code === 'expired');
       return;
     }
-    const { scores, complete } = await playGames(info.games, seed, null, rivals);
+    const { scores, complete } = await playGames(info.games, seed, null, rivals, true);
     let after: DuelInfo;
     try {
       // Quitting after accepting gives up the games left: one attempt each.
@@ -1038,9 +1201,10 @@ async function couch(kind: Kind, games: DuelGame[], back: () => void) {
   });
 }
 
-/** The home screen's line for the tab: results waiting to be revealed, if any. */
+/** The home screen's line for the tab: results waiting to be revealed, if any, else today's duel of the day. */
 export function duelsHomeSub(): HTMLElement {
-  const sub = h('small', {}, t('duel.homeSub'));
+  const daily = openAvailable() && !dailyDuelDone() ? dailyDuelEx() : undefined;
+  const sub = h('small', {}, daily ? `📅 ${t('duel.dailyHome', { game: `${daily.icon} ${t(daily.name)}` })}` : t('duel.homeSub'));
   if (onlineDuelsAvailable() && store.data.duels.some((d) => !d.seen)) {
     myDuels()
       .then((list) => {
@@ -1202,7 +1366,7 @@ function showTeamLink(info: DuelInfo, next: () => void) {
       buttons.forEach((b) => (b.disabled = e instanceof BoardError && e.code === 'expired'));
       return;
     }
-    const { scores, complete } = await playGames(info.games, seed, t('duel.teamTurn', { team: teamName(team) }));
+    const { scores, complete } = await playGames(info.games, seed, t('duel.teamTurn', { team: teamName(team) }), [], true);
     let after: DuelInfo;
     try {
       after = await finishDuel(info.code, complete ? scores : givenUp(info.games, scores));

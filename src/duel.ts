@@ -16,6 +16,7 @@ import { APP_NAME, SITE_URL } from './config';
 import { BoardError, boardAvailable, humanToken, socialAvailable } from './board';
 import { todayKey, shuffle } from './dom';
 import { VERIFIED_GAMES, gameSeed, type Answer } from './trials';
+import { dailyDuelGame, suitsLevel, utcDay } from './duelMatch';
 
 export { gameSeed, VERIFIED_GAMES };
 
@@ -332,7 +333,7 @@ async function failure(res: Response): Promise<BoardError> {
   const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
   if (res.status === 403 && code === 'human_check') return new BoardError('human_check');
   if (res.status === 404) return new BoardError('not_found');
-  if (code === 'taken' || code === 'expired' || code === 'open_limit' || code === 'group_limit') return new BoardError(code);
+  if (code === 'taken' || code === 'expired' || code === 'open_limit' || code === 'group_limit' || code === 'daily_done') return new BoardError(code);
   if (code === 'full') return new BoardError('team_full');
   return new BoardError('server');
 }
@@ -378,9 +379,10 @@ function forgetGuest(res: Response) {
   store.save();
 }
 
-function remember(code: string, role: 'a' | 'b', open = false) {
+function remember(code: string, role: 'a' | 'b', open = false, daily: string | null = null) {
   if (store.data.duels.some((d) => d.code === code)) return;
-  store.data.duels = [{ code, role, seen: false, added: todayKey(), ...(open ? { open } : {}) }, ...store.data.duels].slice(0, 50);
+  store.data.duels = [{ code, role, seen: false, added: todayKey(), ...(open ? { open } : {}), ...(daily ? { daily } : {}) }, ...store.data.duels].slice(0, 50);
+  boardCache = null;
   store.save();
 }
 
@@ -424,20 +426,21 @@ export async function createDuel(kind: DuelKind, games: DuelGame[], team?: TeamS
 
 // ---- Open challenges ----
 
-/** Open challenges a member may start a day (the server counts the last 24 hours). */
+/** Open challenges one may start a day (the server counts the last 24 hours). */
 export const OPEN_PER_DAY = 5;
-/** Only leaderboard members take part in open challenges: they meet people they don't know. */
-export const openAvailable = () => onlineDuelsAvailable() && !!store.data.board;
+/**
+ * Open challenges, the board and the duel of the day: for everyone who duels online, leaderboard members and guests
+ * alike (not a minor in the Android app).
+ */
+export const openAvailable = () => onlineDuelsAvailable();
 export const openLeftToday = () => Math.max(0, OPEN_PER_DAY - store.data.duels.filter((d) => d.open && d.role === 'a' && d.added === todayKey()).length);
 
-/** Games this player has played at least once, with their training level: what the board matches on (±1). */
-function playedLevels(): string {
-  const played = new Set(store.data.runs.map((r) => r.ex));
-  return onlineGames()
-    .filter((ex) => played.has(ex.id) || store.hasLevel(ex.id))
-    .map((ex) => `${ex.id}.${Math.round(store.level(ex.id, ex.levels?.start ?? 1))}`)
-    .join(',');
-}
+/** This player's training level in a game: what an open challenge is posted at and matched on. */
+export const ownLevel = (ex: Exercise) => levelChoices(ex)[1];
+
+/** Whether this player has ever played a game (trained, practised or reached a level in it). */
+export const knowsGame = (ex: Exercise) =>
+  store.hasLevel(ex.id) || store.data.practiced.includes(ex.id) || store.data.runs.some((r) => r.ex === ex.id);
 
 export interface OpenChallenge {
   code: string;
@@ -445,15 +448,86 @@ export interface OpenChallenge {
   expires: number;
   /** The challenger's nickname code. */
   a: number;
+  lang?: string | null;
 }
 
-/** The challenge board: up to 3 open challenges suited to this player, oldest first. */
+/** How many open challenges the board shows at once. */
+const BOARD_SIZE = 3;
+/** The board is asked again after this long: the Home and the Challenges tab share one answer meanwhile. */
+const BOARD_CACHE_MS = 3 * 60_000;
+let boardCache: { at: number; lang: string; list: OpenChallenge[] } | null = null;
+
+/**
+ * The challenge board: up to 3 open challenges suited to this player, oldest first. The server sends the challenges
+ * waiting for someone and learns nothing about the player; the app keeps those within one level of its own training
+ * level in that game (two after 8 hours of waiting, src/duelMatch.ts), any game, played or not, and the word games
+ * only in its language.
+ */
 export async function openBoard(): Promise<OpenChallenge[]> {
-  const games = playedLevels();
-  if (!openAvailable() || !games) return [];
-  const res = await call('GET', `/open?lang=${encodeURIComponent(duelLang())}&games=${games}`);
+  if (!openAvailable()) return [];
+  const lang = duelLang();
+  let list = boardCache && boardCache.lang === lang && Date.now() - boardCache.at < BOARD_CACHE_MS ? boardCache.list : null;
+  if (!list) {
+    const res = await call('GET', `/open?lang=${encodeURIComponent(lang)}`);
+    if (!res.ok) throw await failure(res);
+    list = ((await res.json()) as { open: OpenChallenge[] }).open;
+    boardCache = { at: Date.now(), lang, list };
+  }
+  const mine = new Set(store.data.duels.map((d) => d.code));
+  const now = Date.now();
+  return list
+    .filter((c) => {
+      const g = c.games[0];
+      const ex = g && byId(g.ex);
+      if (!ex || mine.has(c.code) || c.expires <= now || !DUEL_GAMES.includes(ex.id)) return false;
+      if (LANG_GAMES.includes(ex.id) && c.lang !== lang) return false;
+      return suitsLevel(g.level, ownLevel(ex), c.expires, now);
+    })
+    .slice(0, BOARD_SIZE);
+}
+
+/**
+ * The games that have a ghost ready at this player's level: an open challenge in one of them is always answered, by
+ * someone's real play on the same trials if nobody takes it in time.
+ */
+export async function ghostGames(): Promise<Set<string>> {
+  const games = onlineGames()
+    .map((ex) => `${ex.id}.${ownLevel(ex)}`)
+    .join(',');
+  const res = await call('GET', `/ghosts?lang=${encodeURIComponent(duelLang())}&games=${games}`);
   if (!res.ok) throw await failure(res);
-  return ((await res.json()) as { open: OpenChallenge[] }).open;
+  return new Set(((await res.json()) as { games: string[] }).games);
+}
+
+// ---- The duel of the day ----
+
+/** Today's game of the duel of the day, the same for everyone (it changes at midnight UTC). */
+export const dailyDuelEx = (): Exercise | undefined => byId(dailyDuelGame(utcDay()));
+/** This device has played today's duel of the day. */
+export const dailyDuelDone = () => store.data.duels.some((d) => d.daily === utcDay());
+
+export interface DailyMatch {
+  /** `b`: someone of this level was waiting, and this player answers them; `a`: this player plays first and waits. */
+  role: 'a' | 'b';
+  code: string;
+  seed: string;
+  games: DuelGame[];
+  /** The challenger's nickname code, when answering. */
+  a?: number;
+  rival: (number[] | null)[];
+}
+
+/** Finds an opponent for the duel of the day, or posts this player's challenge on its game (functions/api/duels/daily.ts). */
+export async function joinDaily(): Promise<DailyMatch> {
+  const ex = dailyDuelEx();
+  if (!ex) throw new BoardError('server');
+  const res = await call('POST', '/daily', { level: ownLevel(ex), lang: duelLang(), fresh: store.fresh });
+  forgetGuest(res);
+  if (!res.ok) throw await failure(res);
+  const body = (await res.json()) as DailyMatch;
+  const rival = Array.isArray(body.rival) ? body.rival.map((m) => (Array.isArray(m) && m.every((x) => x === 0 || x === 1) ? (m as number[]) : null)) : [];
+  remember(body.code, body.role, true, utcDay());
+  return { ...body, rival };
 }
 
 /** What a link shows before accepting: who challenges, which games, until when. */

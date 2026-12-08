@@ -62,6 +62,8 @@ type ErrorCode =
   | 'taken'
   | 'expired'
   | 'open_limit'
+  // The duel of the day: already played today.
+  | 'daily_done'
   // Team matches: the chosen team has no free seat; the group has had its challenges for today.
   | 'team_full'
   | 'group_limit'
@@ -91,6 +93,7 @@ export function boardErrorText(e: unknown): string {
   if (code === 'taken') return t('duel.taken');
   if (code === 'expired') return t('duel.expiredLink');
   if (code === 'open_limit') return t('duel.openNone');
+  if (code === 'daily_done') return t('duel.dailyDone');
   if (code === 'team_full') return t('duel.teamFull');
   if (code === 'group_limit') return t('duel.groupLimit');
   return t(`groups.err.${code}`);

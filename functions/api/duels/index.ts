@@ -1,31 +1,27 @@
-import { isMember, networkHash, randomSecret, readBody, type Handler } from '../../../server/board';
+import { isMember, networkHash, readBody, type Handler } from '../../../server/board';
 import { GROUP_PER_DAY, MAX_SEATS, MIN_LINK_SEATS } from '../../../server/teams';
 import {
-  CHALLENGER_TIME,
   DUELS_PER_HOUR,
   LANG_GAMES,
   OPEN_PER_DAY,
   OPEN_PER_PLAYER,
   authenticateDueler,
   cleanLang,
-  duelLang,
   fail,
-  ghostOwner,
+  insertDuel,
   json,
-  newDuelCode,
+  openToday,
   parseGames,
-  pickGhost,
-  seenBy,
   tooMany,
   touch,
+  type Kind,
 } from '../../../server/duels';
-import { countStat, statKind } from '../../../server/duelStats';
 
 /**
  * POST /api/duels { kind: 'duel' | 'series' | 'open' | 'team', games: [{ ex, level }], lang?, seats?, group? } — the
  * challenger starts a duel and plays at once: the server draws the seed and records when the challenger started.
  * Returns { code, seed }.
- * An open challenge (leaderboard members only, a few a day) reuses, when there is one, the seed of a ghost: someone
+ * An open challenge (anyone who duels online, members and guests, a few a day) reuses, when there is one, the seed of a ghost: someone
  * else's real result on the same game and level, which the challenger meets if nobody takes the challenge in time.
  * A team match ('team', one game) has `seats` people per team, the challenger in the first seat of team 🔵; with
  * `group` it is a group challenge, posted in that private group of the leaderboard (its members only, a few a day).
@@ -70,40 +66,10 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     }
   }
 
-  let seed = randomSecret().slice(0, 16);
-  const owner = await ghostOwner(env, me.id);
-  let ghost: string | null = null;
-  if (body.kind === 'open') {
-    if (me.guest) return fail(403, 'members_only');
-    const today = await env.DB.prepare(
-      `SELECT COUNT(*) AS n FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
-        WHERE d.kind = 'open' AND p.player_id = ? AND d.created > ?`,
-    )
-      .bind(me.id, now - 24 * 3_600_000)
-      .first<{ n: number }>();
-    if ((today?.n ?? 0) >= OPEN_PER_DAY) return fail(429, 'open_limit');
-    const picked = await pickGhost(env, games[0], duelLang(games, lang), owner, now);
-    if (picked) ({ id: ghost, seed } = picked);
-  }
-
-  const db = env.DB;
-  let code = '';
-  for (let i = 0; i < 5 && !code; i++) {
-    const candidate = newDuelCode();
-    if (!(await db.prepare('SELECT 1 FROM duels WHERE code = ?').bind(candidate).first())) code = candidate;
-  }
-  if (!code) return fail(500, 'code_generation_failed');
-  const id = crypto.randomUUID();
-  await db.batch([
-    db.prepare('INSERT INTO duels (id, code, kind, games, seed, created, expires, net, lang, ghost, seats, grp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, code, body.kind, JSON.stringify(games), seed, now, now + CHALLENGER_TIME, net, lang, ghost, seats, group),
-    db.prepare('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, ?, ?)')
-      .bind(id, seats ? 'a1' : 'a', me.id, me.nameCode, now),
-    seenBy(env, seed, games, lang, owner, me.nameCode, now),
-    countStat(db, statKind({ kind: body.kind as string, grp: group }), 'created', now),
-    // A rematch (the app says so) shows whether a duel makes people want another.
-    ...(body.rematch === true ? [countStat(db, statKind({ kind: body.kind as string, grp: group }), 'rematches', now)] : []),
-  ]);
+  if (body.kind === 'open' && (await openToday(env, me.id, now)) >= OPEN_PER_DAY) return fail(429, 'open_limit');
+  const created = await insertDuel(env, me, { kind: body.kind as Kind, games, lang, net, seats, group, rematch: body.rematch === true }, now);
+  if (!created) return fail(500, 'code_generation_failed');
+  const { code, seed } = created;
   await touch(env, me);
   return json({ code, seed }, 201);
 };

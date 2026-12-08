@@ -1,7 +1,8 @@
 // Shared code for the duel API in functions/api/duels/ (see src/duel.ts and migrations/0008_duels.sql).
-import { fail, json, sha256, type Env } from './board';
+import { fail, json, randomSecret, sha256, type Env } from './board';
 import { recompute } from './verify';
 import { VERIFIED_GAMES } from '../src/trials';
+import { countStat, statKind } from './duelStats';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -405,6 +406,117 @@ export function ghostOf(env: Env, duel: DuelRow, games: Game[], results: Score[]
     `INSERT INTO duel_ghosts (id, ex, level, seed, lang, owner, name_code, results, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (owner, seed) DO UPDATE SET results = excluded.results, name_code = excluded.name_code, created = excluded.created`,
   ).bind(crypto.randomUUID(), games[0].ex, games[0].level, duel.seed, duelLang(games.slice(0, 1), duel.lang), owner, nameCode, JSON.stringify(first), now);
+}
+
+/** Open challenges this player has started in the last 24 hours (as the challenger). */
+export async function openToday(env: Env, playerId: string, now = Date.now()): Promise<number> {
+  const row = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
+      WHERE d.kind = 'open' AND p.player_id = ? AND d.created > ?`,
+  )
+    .bind(playerId, now - DAY)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+/**
+ * Creates a duel with the challenger in its first seat and their clock started; an open challenge reuses, when there
+ * is one, the seed of a ghost (see pickGhost). Returns the code and the seed, or null if no free code was found.
+ */
+export async function insertDuel(
+  env: Env,
+  me: Dueler,
+  o: { kind: Kind; games: Game[]; lang: string | null; net: string | null; seats?: number | null; group?: string | null; rematch?: boolean },
+  now = Date.now(),
+): Promise<{ code: string; seed: string } | null> {
+  let seed = randomSecret().slice(0, 16);
+  const owner = await ghostOwner(env, me.id);
+  let ghost: string | null = null;
+  if (o.kind === 'open') {
+    const picked = await pickGhost(env, o.games[0], duelLang(o.games, o.lang), owner, now);
+    if (picked) ({ id: ghost, seed } = picked);
+  }
+  const db = env.DB;
+  let code = '';
+  for (let i = 0; i < 5 && !code; i++) {
+    const candidate = newDuelCode();
+    if (!(await db.prepare('SELECT 1 FROM duels WHERE code = ?').bind(candidate).first())) code = candidate;
+  }
+  if (!code) return null;
+  const id = crypto.randomUUID();
+  const group = o.group ?? null;
+  const kind = statKind({ kind: o.kind, grp: group });
+  await db.batch([
+    db.prepare('INSERT INTO duels (id, code, kind, games, seed, created, expires, net, lang, ghost, seats, grp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, code, o.kind, JSON.stringify(o.games), seed, now, now + CHALLENGER_TIME, o.net, o.lang, ghost, o.seats ?? null, group),
+    db.prepare('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, ?, ?)')
+      .bind(id, o.seats ? 'a1' : 'a', me.id, me.nameCode, now),
+    seenBy(env, seed, o.games, o.lang, owner, me.nameCode, now),
+    countStat(db, kind, 'created', now),
+    // A rematch (the app says so) shows whether a duel makes people want another.
+    ...(o.rematch ? [countStat(db, kind, 'rematches', now)] : []),
+  ]);
+  return { code, seed };
+}
+
+/**
+ * The second player takes a duel or an open challenge (not a team match): their clock starts and only now do they get
+ * the seed. Returns null if someone else took it first. `rival`: for the fast games (LIVE_GAMES), the challenger's
+ * answers trial by trial, shown as a live ghost; null for the others, where the opponent is revealed only at the end.
+ */
+export async function takeSeat(
+  env: Env,
+  me: Dueler,
+  duel: DuelRow,
+  players: PlayerRow[],
+  fresh: boolean,
+  now = Date.now(),
+): Promise<{ seed: string; rival: (number[] | null)[] } | null> {
+  const games = JSON.parse(duel.games) as Game[];
+  // The primary key (duel, role) makes the first of two simultaneous starts win.
+  const res = await env.DB.prepare('INSERT OR IGNORE INTO duel_players (duel_id, role, player_id, name_code, started, fresh) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(duel.id, 'b', me.id, me.nameCode, now, fresh ? 1 : null)
+    .run();
+  if (!res.meta.changes) return null;
+  await env.DB.batch([
+    seenBy(env, duel.seed, games, duel.lang, await ghostOwner(env, me.id), me.nameCode, now),
+    countStat(env.DB, statKind(duel), 'accepted', now),
+    ...(fresh ? [countStat(env.DB, statKind(duel), 'newcomers', now)] : []),
+  ]);
+  const first = JSON.parse(players.find((p) => p.role === 'a')?.results ?? '[]') as { marks?: unknown }[];
+  const rival = games.map((g, i) => {
+    const marks = first[i]?.marks;
+    return LIVE_GAMES.includes(g.ex) && Array.isArray(marks) ? (marks as number[]) : null;
+  });
+  return { seed: duel.seed, rival };
+}
+
+/** An open challenge someone could take now, with what the board and the duel of the day need of it. */
+export interface WaitingChallenge {
+  id: string;
+  code: string;
+  games: string;
+  expires: number;
+  lang: string | null;
+  name_code: number;
+}
+
+/**
+ * Open challenges waiting for someone, oldest first: the challenger has played, nobody has taken them, they have not
+ * expired. With a player, never their own and never trials they have already seen.
+ */
+export async function waitingChallenges(env: Env, me: Dueler | null, now = Date.now(), limit = 200): Promise<WaitingChallenge[]> {
+  const { results } = await env.DB.prepare(
+    `SELECT d.id, d.code, d.games, d.expires, d.lang, a.name_code
+       FROM duels d JOIN duel_players a ON a.duel_id = d.id AND a.role = 'a'
+      WHERE d.kind = 'open' AND d.closed IS NULL AND d.expires > ?1 AND a.finished IS NOT NULL AND a.player_id != ?2
+        AND NOT EXISTS (SELECT 1 FROM duel_players b WHERE b.duel_id = d.id AND b.role = 'b')
+        AND d.seed NOT IN (SELECT seed FROM duel_ghosts WHERE owner = ?3)
+      ORDER BY d.expires LIMIT ?4`,
+  )
+    .bind(now, me?.id ?? '', me ? await ghostOwner(env, me.id) : '', limit)
+    .all<WaitingChallenge>();
+  return results;
 }
 
 export const tooMany = () => json({ error: 'limit' }, 429, { 'Retry-After': '3600' });
