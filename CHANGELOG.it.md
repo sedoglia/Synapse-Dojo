@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.36.1] - 2026-12-08
+
+### Corretto
+
+- **«Non ora» sulla scheda della Home** (`src/duel.ts`, `src/screens/duels.ts`): la scheda «… ti aspetta» sceglieva solo tra le prime 3 sfide adatte, quindi dopo tre «Non ora» spariva anche se ce n'erano altre. Ora passa alla successiva; la bacheca ne mostra sempre al massimo 3 (2c6bcb8).
+
 ## [0.36.0] - 2026-12-08
 
 ### Aggiunto
