@@ -6,6 +6,24 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.36.0] - 2026-12-08
+
+### Aggiunto
+
+- **Duello del giorno** (`functions/api/duels/daily.ts`, `src/duelMatch.ts`, `src/screens/duels.ts`): ogni giorno un gioco, uguale per tutti, scelto a rotazione tra 16 giochi a prove. «Trova un avversario» abbina alla sfida aperta in attesa più vicina al proprio livello oppure ne pubblica una nuova; si gioca una volta al giorno. La scheda è nella scheda Sfide e il sottotitolo della Home lo ricorda (cf83f4a).
+- **Una sfida ti aspetta** (`src/screens/home.ts`, `src/screens/duels.ts`): quando si apre l'app, la Home mostra una sfida aperta adatta al proprio livello, da accettare o rimandare. Nessuna notifica (cf83f4a).
+- **Riscaldamento prima di un gioco nuovo** (`src/screens/duels.ts`): prima di un duello online in un gioco mai giocato si fa la prova guidata, così il primo confronto non si gioca a freddo (cf83f4a).
+
+### Modificato
+
+- **Sfide aperte per tutti** (`functions/api/duels/index.ts`, `functions/api/duels/[code]/start.ts`, `functions/api/duels/open.ts`): anche chi non è iscritto alla classifica pubblica e accetta sfide aperte, sempre al massimo 5 al giorno. La bacheca arriva intera e l'app la filtra sul dispositivo, quindi il server non riceve più i livelli per mostrarla; le app precedenti ricevono ancora il filtro dal server (cf83f4a).
+- **Livelli più larghi col tempo** (`src/duelMatch.ts`): una sfida aperta si mostra a chi ha un livello di ±1; dopo 8 ore senza risposta anche a ±2. Ogni riga dice se il gioco sarà più difficile o più facile del solito (cf83f4a).
+- **👻 sui giochi con un fantasma pronto** (`functions/api/duels/ghosts.ts`): nella scelta del gioco per una sfida aperta, i giochi con una partita registrata da affrontare subito hanno 👻, e «Sorprendimi» li preferisce. Testi in 25 lingue, informativa, guida e basi scientifiche aggiornate (cf83f4a).
+
+### Corretto
+
+- **Email del kit stampa** (`scripts/build-seo-pages.mjs`): Cloudflare non trasforma più l'indirizzo della pagina /press in un link a /cdn-cgi che rispondeva 404 (d1af492).
+
 ## [0.35.1] - 2026-12-07
 
 ### Corretto
