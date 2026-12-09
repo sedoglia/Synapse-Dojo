@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.38.1] - 2026-12-09
+
+### Corretto
+
+- **Scheda Sfide vuota** (`src/screens/board.ts`): quando nessuno ha ancora finito una sfida nella settimana, invita a lanciarne una («anche chi perde prende punti») invece di dire di allenarsi. Testo in 25 lingue (1cb3db8).
+
 ## [0.38.0] - 2026-12-09
 
 ### Aggiunto
