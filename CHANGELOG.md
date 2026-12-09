@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.38.1] - 2026-12-09
+
+### Fixed
+
+- **Empty Challenges tab** (`src/screens/board.ts`): when nobody has finished a challenge yet this week, it invites you to send one ("the loser earns points too") instead of telling you to train. Text in 25 languages (1cb3db8).
+
 ## [0.38.0] - 2026-12-09
 
 ### Added
