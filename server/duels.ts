@@ -3,6 +3,7 @@ import { fail, json, randomSecret, sha256, type Env } from './board';
 import { recompute } from './verify';
 import { VERIFIED_GAMES } from '../src/trials';
 import { countStat, statKind } from './duelStats';
+import { settleDuel } from './duelPoints';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -238,6 +239,8 @@ export interface PlayerRow {
   finished: number | null;
   results: string | null;
   fresh: number | null;
+  /** Challenge points credited to this seat (server/duelPoints.ts); null until the duel ends. */
+  pts: number | null;
 }
 
 const GHOST_PREFIX = 'ghost:';
@@ -249,7 +252,7 @@ export async function readDuel(env: Env, code: string): Promise<{ duel: DuelRow;
     .first<DuelRow>();
   if (!duel) return null;
   const { results } = await env.DB.prepare(
-    'SELECT role, player_id, name_code, started, finished, results, fresh FROM duel_players WHERE duel_id = ?',
+    'SELECT role, player_id, name_code, started, finished, results, fresh, pts FROM duel_players WHERE duel_id = ?',
   )
     .bind(duel.id)
     .all<PlayerRow>();
@@ -274,7 +277,7 @@ export async function loadDuels(env: Env, codes: string[], now = Date.now()): Pr
     .all<DuelRow>();
   if (!duels.length) return [];
   const { results: rows } = await env.DB.prepare(
-    `SELECT duel_id, role, player_id, name_code, started, finished, results, fresh FROM duel_players WHERE duel_id IN (${duels.map(() => '?').join(',')})`,
+    `SELECT duel_id, role, player_id, name_code, started, finished, results, fresh, pts FROM duel_players WHERE duel_id IN (${duels.map(() => '?').join(',')})`,
   )
     .bind(...duels.map((d) => d.id))
     .all<PlayerRow & { duel_id: string }>();
@@ -310,7 +313,10 @@ export async function loadDuel(env: Env, code: string, now = Date.now()): Promis
       .bind(duel.id, 'b', GHOST_PREFIX + ghost.id, ghost.name_code, duel.expires, duel.expires, `[${ghost.results}]`),
     env.DB.prepare('UPDATE duels SET closed = ? WHERE id = ? AND closed IS NULL').bind(now, duel.id),
   ]);
-  return readDuel(env, code);
+  const closed = await readDuel(env, code);
+  // The challenger gets the ghost's challenge point (server/duelPoints.ts).
+  if (closed) await settleDuel(env, closed.duel, closed.players, now);
+  return closed;
 }
 
 export function status(duel: DuelRow, players: PlayerRow[], now = Date.now()): 'open' | 'waiting' | 'done' | 'expired' {

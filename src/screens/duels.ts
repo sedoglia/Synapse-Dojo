@@ -69,6 +69,10 @@ import {
   teamInviteText,
   teamResultText,
   teamScore,
+  fetchRivals,
+  rivalsShown,
+  RIVALS_SHOWN,
+  type Rivalry,
 } from '../duel';
 import { LANGS, isLang } from '../i18n';
 import { burstConfetti, levelText, practiceDone, runExercise, whyBox, playPractice } from './play';
@@ -109,6 +113,7 @@ export function showDuels(onBack: () => void = showHome) {
   const openLeftLine = h('small', {}, t('duel.openSub', { n: openLeft() }));
   const list = h('div', { class: 'duel-list' }, h('p', { class: 'muted small' }, '…'));
   const board = h('section', { class: 'card duel-board', hidden: true });
+  const rivals = h('section', { class: 'card duel-rivals', hidden: true });
   const online = onlineDuelsAvailable();
   render(
     page(
@@ -157,6 +162,7 @@ export function showDuels(onBack: () => void = showHome) {
         isMinor() ? h('p', { class: 'muted small' }, t('duel.minorNote')) : null,
       ),
       board,
+      rivals,
       online ? h('section', { class: 'card' }, h('h3', {}, t('duel.mine')), list) : null,
     ),
   );
@@ -170,12 +176,67 @@ export function showDuels(onBack: () => void = showHome) {
     .catch(() => {
       /* offline or server busy: no board this time */
     });
+  // The private rivalries, only when there is one (two duels finished with the same person).
+  fetchRivals()
+    .then((found) => {
+      if (found.length) rivals.replaceChildren(...rivalsSection(found));
+      rivals.hidden = !found.length;
+    })
+    .catch(() => {
+      /* offline or server busy: no rivalries this time */
+    });
   myDuels()
     .then((duels) => {
       openLeftLine.textContent = t('duel.openSub', { n: openLeft() });
       renderMine(list, duels, () => showDuels(onBack));
     })
     .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, duelErrorText(e))));
+}
+
+// ---- Private rivalries ----
+
+/** «4 – 3», always from this player's side. */
+const rivalScore = (r: Rivalry) => `${r.mine} – ${r.theirs}`;
+
+/**
+ * What a rivalry says besides the score: how many duels it counts, the draws, and how many were decided by one right
+ * answer or less, so a run of defeats reads as close games when it was (information, not a verdict: Reeve & Deci 1996).
+ */
+const rivalDetail = (r: Rivalry) =>
+  [t('duel.rivalry.counted', { n: r.n }), r.draws ? t('duel.rivalry.draws', { n: r.draws }) : '', r.close ? t('duel.rivalry.close', { n: r.close }) : '']
+    .filter(Boolean)
+    .join(' · ');
+
+/** The rivalries in the Challenges tab: the most recent few, with a line on who sees them. */
+function rivalsSection(list: Rivalry[]): HTMLElement[] {
+  return [
+    h('h3', {}, t('duel.rivals')),
+    h(
+      'ol',
+      { class: 'board-list' },
+      ...list.slice(0, RIVALS_SHOWN).map((r) =>
+        h(
+          'li',
+          { class: 'board-row' },
+          h('span', { class: 'board-rank', 'aria-hidden': 'true' }, '⚔️'),
+          h('span', { class: 'board-name' }, nickname(r.name)),
+          h('span', { class: 'board-value' }, h('b', {}, rivalScore(r)), h('small', {}, rivalDetail(r))),
+        ),
+      ),
+    ),
+    h('p', { class: 'muted small' }, t('duel.rivalsNote')),
+  ];
+}
+
+/** The rivalry under a duel's result, above the rematch: the score of the two players' last duels. */
+function rivalryCard(r: Rivalry, name: string): HTMLElement {
+  return h(
+    'div',
+    { class: 'duel-rivalry' },
+    h('p', {}, `⚔️ ${t('duel.rivalry.title', { name })}`),
+    h('p', { class: 'duel-score' }, rivalScore(r)),
+    h('p', { class: 'muted small' }, rivalDetail(r)),
+  );
 }
 
 // ---- The list of one's challenges ----
@@ -998,6 +1059,8 @@ function reveal(opts: {
   share: (() => string) | null;
   /** Said before the reveal: the other side is a ghost, never a person playing now. */
   intro?: string;
+  /** The private rivalry with the other player, shown under the result once it is known. */
+  rivalry?: Promise<HTMLElement | null>;
 }) {
   const { games, left, right } = opts;
   const { mine, theirs, per } = tally(left.scores, right.scores);
@@ -1083,10 +1146,13 @@ function reveal(opts: {
     if (opts.levelNote) notes.push(opts.levelNote);
     if (verified([...left.scores, ...right.scores])) notes.push(`🛡️ ${t('duel.verified')}`);
     const status = h('p', { class: 'muted small', role: 'status' });
+    const rivalBox = h('div', {});
+    void opts.rivalry?.then((el) => el && rivalBox.replaceChildren(el));
     end.append(
       h('h2', {}, headline),
       h('p', { class: 'daily-squares big' }, per.map(square).join('')),
       ...notes.map((n) => h('p', { class: 'muted small' }, n)),
+      rivalBox,
       // Achievements for taking part (a first duel, a rematch, a newcomer brought along), never for winning.
       ...newBadges(),
       h('p', { class: 'muted small' }, t('duel.note')),
@@ -1152,6 +1218,16 @@ function showReveal(d: DuelInfo, back: () => void) {
     back,
     rematch: again ? () => again(back) : null,
     intro: d.ghost ? t('duel.ghostIntro', { name }) : undefined,
+    // A duel with a person (never a ghost) may have made or moved a rivalry: the server has just counted it.
+    rivalry:
+      !d.ghost && other !== null && rivalsShown()
+        ? fetchRivals()
+            .then((list) => {
+              const r = list.find((x) => x.name === other);
+              return r ? rivalryCard(r, name) : null;
+            })
+            .catch(() => null)
+        : undefined,
     share: () => {
       const { mine: w, theirs: l, per } = tally(mine, theirs);
       return resultText(d.kind, d.games, per, w, l);

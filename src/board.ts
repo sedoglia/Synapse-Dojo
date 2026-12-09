@@ -14,7 +14,7 @@ import { isMinor } from './ageSignal';
 
 export const AGE_BANDS = ['u30', '30-49', '50-64', '65-74', '75+'] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];
-export type Metric = 'days' | 'improvement' | 'best';
+export type Metric = 'days' | 'improvement' | 'best' | 'duels';
 
 export interface BoardRow {
   /** Shared by equal values ("two players at #3"). */

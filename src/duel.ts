@@ -17,6 +17,7 @@ import { BoardError, boardAvailable, humanToken, socialAvailable } from './board
 import { todayKey, shuffle } from './dom';
 import { VERIFIED_GAMES, gameSeed, type Answer } from './trials';
 import { ANSWER_MS, dailyDuelGame, suitsLevel, utcDay } from './duelMatch';
+import { compareScores, tally } from './duelCompare';
 
 export { gameSeed, VERIFIED_GAMES };
 
@@ -160,27 +161,7 @@ function rawScore(ex: Exercise, ctx: Ctx, res: ExerciseResult, ms: number): Duel
   return { m: 'score', ok: Math.round(res.score), n: 100, ms: Math.round(ms), marks };
 }
 
-/** Who did better: 1 if `a`, -1 if `b`, 0 for a draw. */
-export function compareScores(a: DuelScore, b: DuelScore): number {
-  const sign = (v: number) => (v > 0 ? 1 : v < 0 ? -1 : 0);
-  if (a.ok !== b.ok) return sign(a.ok - b.ok);
-  // A game given up (no answers at all) loses to one played, even played badly.
-  if ((a.n === 0) !== (b.n === 0)) return a.n === 0 ? -1 : 1;
-  if (a.m === 'lock' && a.n !== b.n) return sign(b.n - a.n);
-  // Same right answers: fewer mistakes wins (in these games the number of answers is not fixed).
-  if (a.m === 'solve' && a.n !== b.n) return sign(b.n - a.n);
-  // With no right answer there is no time to compare (in the puzzles it would only add up the timers that ran out).
-  if ((a.m === 'trials' || a.m === 'solve') && a.ok === 0) return 0;
-  // A time of 0 means no right answer was timed (only held back in Go/No-Go): it never beats a measured time.
-  if (a.m === 'trials' && (a.ms === 0 || b.ms === 0)) return a.ms === b.ms ? 0 : a.ms === 0 ? -1 : 1;
-  return sign(b.ms - a.ms);
-}
-
-/** Games won by each side in a duel or series: [mine, theirs] from the point of view of `me`. */
-export function tally(me: DuelScore[], them: DuelScore[]): { mine: number; theirs: number; per: number[] } {
-  const per = me.map((s, i) => (them[i] ? compareScores(s, them[i]) : 0));
-  return { mine: per.filter((v) => v > 0).length, theirs: per.filter((v) => v < 0).length, per };
-}
+export { compareScores, tally };
 
 /** 🟩 won, 🟥 lost, 🟨 draw. */
 export const square = (v: number) => (v > 0 ? '🟩' : v < 0 ? '🟥' : '🟨');
@@ -423,6 +404,40 @@ export async function createDuel(kind: DuelKind, games: DuelGame[], team?: TeamS
   const r = (await res.json()) as { code: string; seed: string };
   remember(r.code, 'a', kind === 'open');
   return r;
+}
+
+// ---- Private rivalries ----
+
+/**
+ * The running score with someone this player has finished at least two duels with, over their last 10 duels: seen
+ * only by the two of them, never in a ranking, never shared, and no prize depends on it (server/duelPoints.ts).
+ */
+export interface Rivalry {
+  /** The other player's nickname code. */
+  name: number;
+  mine: number;
+  theirs: number;
+  draws: number;
+  /** Duels decided by one right answer or less. */
+  close: number;
+  /** Duels counted, at most 10. */
+  n: number;
+  last: number;
+}
+
+/** Rivalries shown in the Challenges tab. */
+export const RIVALS_SHOWN = 5;
+
+/** Whether this player sees their rivalries: online duels and the setting on. */
+export const rivalsShown = () => onlineDuelsAvailable() && store.data.settings.rivals !== false;
+
+/** This player's rivalries, the most recent first; none without an identity or with the setting off. */
+export async function fetchRivals(): Promise<Rivalry[]> {
+  if (!rivalsShown() || !identity()) return [];
+  const res = await call('GET', '/rivals');
+  forgetGuest(res);
+  if (!res.ok) throw await failure(res);
+  return ((await res.json()) as { rivals: Rivalry[] }).rivals;
 }
 
 // ---- Open challenges ----

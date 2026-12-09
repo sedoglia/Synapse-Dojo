@@ -1,12 +1,14 @@
+import { DUELS_ROW } from '../../server/duelPoints';
 import { AGE_BANDS, ALL, authenticate, fail, isExId, isMember, json, parseCounts, readableWeek, DAY_CAP, type Handler, type Player } from '../../server/board';
 
 /**
- * GET /api/board?metric=days|improvement|best&ex=<id>&band=<age band>&pace=relaxed&group=<id>&week=YYYY-Www
+ * GET /api/board?metric=days|improvement|best|duels&ex=<id>&band=<age band>&pace=relaxed&group=<id>&week=YYYY-Www
  * Returns the top 3, the total and, for a signed-in player, their rank with the 5 players just above and below:
  * people see a race they can win, not a list of 100 names.
  * days (consistency): points for training days and activities (see consistencyPoints), overall only.
  * improvement: change of level, overall or per exercise. best: best level this week on one exercise;
- * relaxed-pace players are ranked apart. group: only that group's members (the caller must be one of them).
+ * relaxed-pace players are ranked apart. duels: challenge points (server/duelPoints.ts), how many challenges and
+ * with how many people, never wins; overall only. group: only that group's members (the caller must be one of them).
  *
  * `rank` is shared by equal values (two players with 40 points are both #3), as in sport, and whoever sent
  * results first shouldn't look ahead. `pos` is the place in the list: ties are broken by who reached the value
@@ -16,6 +18,7 @@ const METRICS = {
   days: { col: 'points', at: 'points_at' },
   improvement: { col: 'improvement', at: 'improvement_at' },
   best: { col: 'best', at: 'best_at' },
+  duels: { col: 'points', at: 'points_at' },
 } as const;
 const TOP = 3;
 const NEAR = 5;
@@ -39,8 +42,10 @@ export const onRequestGet: Handler = async ({ request, env, waitUntil }) => {
   const metric = q.get('metric') ?? 'days';
   if (!(metric in METRICS)) return fail(400, 'bad_metric');
   const { col, at } = METRICS[metric as keyof typeof METRICS];
-  const ex = q.get('ex') ?? ALL;
-  if (!isExId(ex) || (metric === 'days' && ex !== ALL) || (metric === 'best' && ex === ALL)) return fail(400, 'bad_ex');
+  const asked = q.get('ex') ?? ALL;
+  if (!isExId(asked) || ((metric === 'days' || metric === 'duels') && asked !== ALL) || (metric === 'best' && asked === ALL)) return fail(400, 'bad_ex');
+  // The challenge points have their own row per player and week.
+  const ex = metric === 'duels' ? DUELS_ROW : asked;
   const band = q.get('band');
   if (band !== null && !AGE_BANDS.includes(band)) return fail(400, 'bad_age_band');
   const week = readableWeek(q.get('week'));

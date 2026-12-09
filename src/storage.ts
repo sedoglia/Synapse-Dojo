@@ -31,6 +31,8 @@ export interface Settings {
   shareOffer: boolean;
   /** Count this device, anonymously, in the weekly total of people who trained (shown on the home screen). */
   community: boolean;
+  /** Show the private rivalries: the running score with people one keeps challenging (only the two of them see it). */
+  rivals: boolean;
 }
 
 export interface LevelPoint {
@@ -159,7 +161,7 @@ function defaults(): SaveData {
     badges: {},
     bestStreak: 0,
     counters: {},
-    settings: { lang, sound: true, relaxed: false, bigText: false, shareOffer: true, community: true },
+    settings: { lang, sound: true, relaxed: false, bigText: false, shareOffer: true, community: true, rivals: true },
     board: null,
     boardInvite: null,
     boardPrompt: {},
@@ -253,7 +255,7 @@ function cleanSettings(saved: unknown): Partial<Settings> {
   const s = saved as Record<string, unknown>;
   const out: Partial<Settings> = {};
   if (typeof s.lang === 'string') out.lang = s.lang as Lang;
-  for (const k of ['sound', 'relaxed', 'bigText', 'shareOffer', 'community'] as const) if (typeof s[k] === 'boolean') out[k] = s[k];
+  for (const k of ['sound', 'relaxed', 'bigText', 'shareOffer', 'community', 'rivals'] as const) if (typeof s[k] === 'boolean') out[k] = s[k];
   return out;
 }
 
