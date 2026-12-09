@@ -324,6 +324,7 @@ async function failure(res: Response): Promise<BoardError> {
     code === 'group_limit' ||
     code === 'daily_done' ||
     code === 'rematch_pending' ||
+    code === 'rematch_incoming' ||
     code === 'rematch_limit'
   )
     return new BoardError(code);
@@ -447,6 +448,8 @@ export interface Rivalry {
   last: number;
   /** A direct rematch from this player is already waiting for the other one. */
   pending?: boolean;
+  /** The code of a direct rematch the other one has played for this player: answer it, never send one back. */
+  incoming?: string | null;
 }
 
 /** Rivalries shown in the Challenges tab. */

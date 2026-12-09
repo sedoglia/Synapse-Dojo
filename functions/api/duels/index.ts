@@ -1,6 +1,6 @@
 import { isMember, networkHash, readBody, type Handler } from '../../../server/board';
 import { GROUP_PER_DAY, MAX_SEATS, MIN_LINK_SEATS } from '../../../server/teams';
-import { REMATCH_WAITING, neutralGame, rematchesWaiting, rivalByName } from '../../../server/rematch';
+import { REMATCH_WAITING, neutralGame, rematchFrom, rematchesWaiting, rivalByName } from '../../../server/rematch';
 import {
   DUELS_PER_HOUR,
   LANG_GAMES,
@@ -80,6 +80,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     if (games[0].ex !== (await neutralGame(env, me.id, rival))) return fail(409, 'rematch_game');
     const waiting = await rematchesWaiting(env, me.id, rival.other, now);
     if (waiting.toTarget) return fail(409, 'rematch_pending');
+    if (await rematchFrom(env, me.id, rival.other, now)) return fail(409, 'rematch_incoming');
     if (waiting.total >= REMATCH_WAITING) return fail(429, 'rematch_limit');
     target = { id: rival.other, name: rival.name };
   }

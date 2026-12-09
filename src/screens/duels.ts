@@ -232,9 +232,11 @@ function rivalsSection(list: Rivalry[], back: () => void): HTMLElement[] {
           h(
             'span',
             { class: 'rival-actions' },
-            r.pending
-              ? h('small', { class: 'muted' }, `⏳ ${t('duel.rivalPending')}`)
-              : h('button', { class: 'btn small-btn primary', onClick: () => directRematch(r.name, back) }, `🎲 ${t('duel.rivalRematch')}`),
+            r.incoming
+              ? h('button', { class: 'btn small-btn primary', onClick: () => void showDuelLink(r.incoming!, back) }, `⚔️ ${t('duel.rivalAnswer')}`)
+              : r.pending
+                ? h('small', { class: 'muted' }, `⏳ ${t('duel.rivalPending')}`)
+                : h('button', { class: 'btn small-btn primary', onClick: () => directRematch(r.name, back) }, `🎲 ${t('duel.rivalRematch')}`),
             h('button', { class: 'btn small-btn ghost', onClick: () => muteRivalry(r.name, back) }, `🔕 ${t('duel.rivalMute')}`),
           ),
         ),
@@ -278,9 +280,11 @@ function rivalryCard(r: Rivalry, name: string, back: () => void): HTMLElement {
     h('p', {}, `⚔️ ${t('duel.rivalry.title', { name })}`),
     h('p', { class: 'duel-score' }, rivalScore(r)),
     h('p', { class: 'muted small' }, rivalDetail(r)),
-    r.pending
-      ? h('p', { class: 'muted small' }, `⏳ ${t('duel.rivalPending')}`)
-      : h('button', { class: 'btn small-btn', onClick: () => directRematch(r.name, back) }, `🎲 ${t('duel.rivalRematch')}`),
+    r.incoming
+      ? h('button', { class: 'btn small-btn', onClick: () => void showDuelLink(r.incoming!, back) }, `⚔️ ${t('duel.rivalAnswer')}`)
+      : r.pending
+        ? h('p', { class: 'muted small' }, `⏳ ${t('duel.rivalPending')}`)
+        : h('button', { class: 'btn small-btn', onClick: () => directRematch(r.name, back) }, `🎲 ${t('duel.rivalRematch')}`),
   );
 }
 

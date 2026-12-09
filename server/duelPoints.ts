@@ -151,6 +151,8 @@ export interface RivalryView {
   last: number;
   /** This player has a direct rematch waiting for the other one (server/rematch.ts): one at a time per rivalry. */
   pending: boolean;
+  /** The code of a direct rematch the other one has played for this player, to answer it: rematches never cross. */
+  incoming: string | null;
 }
 
 /**
@@ -162,13 +164,16 @@ export async function rivalriesOf(env: Env, me: string, limit = 20, now = Date.n
     `SELECT x.history, x.updated, x.side,
             COALESCE((SELECT name_code FROM players WHERE id = x.other), (SELECT name_code FROM duel_guests WHERE id = x.other)) AS name,
             EXISTS (SELECT 1 FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
-                     WHERE d.target = x.other AND p.player_id = ?1 AND d.closed IS NULL AND d.expires > ?3) AS pending
+                     WHERE d.target = x.other AND p.player_id = ?1 AND d.closed IS NULL AND d.expires > ?3) AS pending,
+            (SELECT d.code FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
+              WHERE d.target = ?1 AND p.player_id = x.other AND p.finished IS NOT NULL AND d.closed IS NULL AND d.expires > ?3
+                AND NOT EXISTS (SELECT 1 FROM duel_players b WHERE b.duel_id = d.id AND b.role = 'b') LIMIT 1) AS incoming
        FROM (SELECT history, updated, CASE WHEN a_id = ?1 THEN b_id ELSE a_id END AS other, CASE WHEN a_id = ?1 THEN 1 ELSE -1 END AS side
                FROM rivalries WHERE (a_id = ?1 AND muted_a = 0) OR (b_id = ?1 AND muted_b = 0)) x
       ORDER BY x.updated DESC LIMIT ?2`,
   )
     .bind(me, limit, now)
-    .all<{ history: string; updated: number; name: number | null; pending: number; side: number }>();
+    .all<{ history: string; updated: number; name: number | null; pending: number; incoming: string | null; side: number }>();
   const out: RivalryView[] = [];
   for (const row of results) {
     const h = JSON.parse(row.history) as RivalryEntry[];
@@ -183,6 +188,7 @@ export async function rivalriesOf(env: Env, me: string, limit = 20, now = Date.n
       n: h.length,
       last: row.updated,
       pending: row.pending === 1,
+      incoming: row.incoming,
     });
   }
   return out;

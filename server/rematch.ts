@@ -90,6 +90,22 @@ export async function rematchesWaiting(env: Env, me: string, target: string, now
   return { total: row?.total ?? 0, toTarget: row?.toTarget ?? 0 };
 }
 
+/**
+ * A direct rematch `other` has open for `me` (played or still being played, not taken, not expired): while there is
+ * one, `me` answers it rather than sending one back, so two rematches never cross.
+ */
+export async function rematchFrom(env: Env, me: string, other: string, now = Date.now()): Promise<boolean> {
+  const row = await env.DB.prepare(
+    `SELECT 1 FROM duels d JOIN duel_players a ON a.duel_id = d.id AND a.role = 'a'
+      WHERE d.target = ?1 AND a.player_id = ?2 AND d.closed IS NULL AND d.expires > ?3
+        AND NOT EXISTS (SELECT 1 FROM duel_players b WHERE b.duel_id = d.id AND b.role = 'b')
+      LIMIT 1`,
+  )
+    .bind(me, other, now)
+    .first();
+  return row !== null;
+}
+
 /** A direct rematch waiting for this player. */
 export interface IncomingRematch {
   code: string;
