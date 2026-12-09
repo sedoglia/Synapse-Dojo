@@ -1,6 +1,7 @@
-import { type Handler } from '../../../server/board';
+import { readBody, type Handler } from '../../../server/board';
 import { authenticateDueler, fail, json, touch } from '../../../server/duels';
 import { rivalriesOf } from '../../../server/duelPoints';
+import { muteRivalry, rivalByName } from '../../../server/rematch';
 
 /**
  * GET /api/duels/rivals — this player's private rivalries: for each person they have finished at least two duels
@@ -13,4 +14,21 @@ export const onRequestGet: Handler = async ({ request, env }) => {
   const rivals = await rivalriesOf(env, me.id);
   await touch(env, me);
   return json({ rivals });
+};
+
+/**
+ * POST /api/duels/rivals { rival: <nickname code>, mute: true } — this player mutes their rivalry with someone: they no
+ * longer see it and receive no direct rematch from that person. The other player is never told: they still see the
+ * rivalry, and their rematches simply expire.
+ */
+export const onRequestPost: Handler = async ({ request, env }) => {
+  const me = await authenticateDueler(request, env);
+  if (!me) return fail(401, 'unauthorized');
+  const body = await readBody(request);
+  if (!body || body.mute !== true || !Number.isInteger(body.rival)) return fail(400, 'bad_body');
+  const rival = await rivalByName(env, me.id, body.rival as number);
+  if (!rival) return fail(404, 'not_found');
+  await muteRivalry(env, me.id, rival.other);
+  await touch(env, me);
+  return json({ ok: true });
 };

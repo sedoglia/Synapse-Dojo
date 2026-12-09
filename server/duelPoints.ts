@@ -149,23 +149,31 @@ export interface RivalryView {
   n: number;
   /** When the last one ended. */
   last: number;
+  /** This player has a direct rematch waiting for the other one (server/rematch.ts): one at a time per rivalry. */
+  pending: boolean;
 }
 
-/** This player's rivalries with at least RIVALRY_MIN duels, the most recent first. */
-export async function rivalriesOf(env: Env, me: string, limit = 20): Promise<RivalryView[]> {
+/**
+ * This player's rivalries with at least RIVALRY_MIN duels, the most recent first. A rivalry this player muted is left
+ * out (the other player still sees it, and is never told).
+ */
+export async function rivalriesOf(env: Env, me: string, limit = 20, now = Date.now()): Promise<RivalryView[]> {
   const { results } = await env.DB.prepare(
-    `SELECT r.a_id, r.b_id, r.history, r.updated,
-            COALESCE((SELECT name_code FROM players WHERE id = CASE WHEN r.a_id = ?1 THEN r.b_id ELSE r.a_id END),
-                     (SELECT name_code FROM duel_guests WHERE id = CASE WHEN r.a_id = ?1 THEN r.b_id ELSE r.a_id END)) AS name
-       FROM rivalries r WHERE r.a_id = ?1 OR r.b_id = ?1 ORDER BY r.updated DESC LIMIT ?2`,
+    `SELECT x.history, x.updated, x.side,
+            COALESCE((SELECT name_code FROM players WHERE id = x.other), (SELECT name_code FROM duel_guests WHERE id = x.other)) AS name,
+            EXISTS (SELECT 1 FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
+                     WHERE d.target = x.other AND p.player_id = ?1 AND d.closed IS NULL AND d.expires > ?3) AS pending
+       FROM (SELECT history, updated, CASE WHEN a_id = ?1 THEN b_id ELSE a_id END AS other, CASE WHEN a_id = ?1 THEN 1 ELSE -1 END AS side
+               FROM rivalries WHERE (a_id = ?1 AND muted_a = 0) OR (b_id = ?1 AND muted_b = 0)) x
+      ORDER BY x.updated DESC LIMIT ?2`,
   )
-    .bind(me, limit)
-    .all<{ a_id: string; b_id: string; history: string; updated: number; name: number | null }>();
+    .bind(me, limit, now)
+    .all<{ history: string; updated: number; name: number | null; pending: number; side: number }>();
   const out: RivalryView[] = [];
   for (const row of results) {
     const h = JSON.parse(row.history) as RivalryEntry[];
     if (h.length < RIVALRY_MIN || row.name === null) continue; // the other player is gone: nobody to challenge
-    const side = row.a_id === me ? 1 : -1;
+    const side = row.side;
     out.push({
       name: row.name,
       mine: h.filter((e) => e.r === side).length,
@@ -174,6 +182,7 @@ export async function rivalriesOf(env: Env, me: string, limit = 20): Promise<Riv
       close: h.filter((e) => e.c === 1).length,
       n: h.length,
       last: row.updated,
+      pending: row.pending === 1,
     });
   }
   return out;

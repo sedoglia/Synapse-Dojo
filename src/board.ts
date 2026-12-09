@@ -67,6 +67,9 @@ type ErrorCode =
   // Team matches: the chosen team has no free seat; the group has had its challenges for today.
   | 'team_full'
   | 'group_limit'
+  // Direct rematches: one already waiting for that person; REMATCH_WAITING waiting in all.
+  | 'rematch_pending'
+  | 'rematch_limit'
   // Duels: the server no longer knows this device's identity (a member or guest deleted after a long pause).
   | 'unknown_identity';
 
@@ -96,6 +99,8 @@ export function boardErrorText(e: unknown): string {
   if (code === 'daily_done') return t('duel.dailyDone');
   if (code === 'team_full') return t('duel.teamFull');
   if (code === 'group_limit') return t('duel.groupLimit');
+  if (code === 'rematch_pending') return t('duel.rematchPending');
+  if (code === 'rematch_limit') return t('duel.rematchLimit');
   return t(`groups.err.${code}`);
 }
 

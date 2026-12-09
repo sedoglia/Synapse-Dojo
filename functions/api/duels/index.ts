@@ -1,5 +1,6 @@
 import { isMember, networkHash, readBody, type Handler } from '../../../server/board';
 import { GROUP_PER_DAY, MAX_SEATS, MIN_LINK_SEATS } from '../../../server/teams';
+import { REMATCH_WAITING, neutralGame, rematchesWaiting, rivalByName } from '../../../server/rematch';
 import {
   DUELS_PER_HOUR,
   LANG_GAMES,
@@ -25,6 +26,8 @@ import {
  * else's real result on the same game and level, which the challenger meets if nobody takes the challenge in time.
  * A team match ('team', one game) has `seats` people per team, the challenger in the first seat of team 🔵; with
  * `group` it is a group challenge, posted in that private group of the leaderboard (its members only, a few a day).
+ * With `rival` (a nickname code) it is a direct rematch from a private rivalry (server/rematch.ts): one game, the one
+ * the server picks on neutral ground (GET /api/duels/rematch), delivered to that person only, with no link.
  */
 export const onRequestPost: Handler = async ({ request, env }) => {
   const me = await authenticateDueler(request, env);
@@ -67,7 +70,26 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   }
 
   if (body.kind === 'open' && (await openWaiting(env, me.id, now)) >= OPEN_WAITING) return fail(429, 'open_limit');
-  const created = await insertDuel(env, me, { kind: body.kind as Kind, games, lang, net, seats, group, rematch: body.rematch === true }, now);
+
+  let target: { id: string; name: number } | null = null;
+  if (body.rival !== undefined) {
+    if (body.kind !== 'duel' || !Number.isInteger(body.rival)) return fail(400, 'bad_rival');
+    const rival = await rivalByName(env, me.id, body.rival as number);
+    if (!rival || rival.mutedByMe) return fail(404, 'not_found');
+    // Neutral ground: only the game the server picked, never one the challenger chose.
+    if (games[0].ex !== (await neutralGame(env, me.id, rival))) return fail(409, 'rematch_game');
+    const waiting = await rematchesWaiting(env, me.id, rival.other, now);
+    if (waiting.toTarget) return fail(409, 'rematch_pending');
+    if (waiting.total >= REMATCH_WAITING) return fail(429, 'rematch_limit');
+    target = { id: rival.other, name: rival.name };
+  }
+
+  const created = await insertDuel(
+    env,
+    me,
+    { kind: body.kind as Kind, games, lang, net, seats, group, rematch: body.rematch === true || target !== null, target },
+    now,
+  );
   if (!created) return fail(500, 'code_generation_failed');
   const { code, seed } = created;
   await touch(env, me);
