@@ -1324,7 +1324,7 @@ const ui: Locale['ui'] = {
   'settings.community': 'Cuéntame en el total anónimo de los últimos 7 días',
   'settings.communityHint': 'Una vez por semana el juego solo le dice al servidor que alguien ha entrenado, sin tu nombre ni tus resultados: es el número de personas que ves en la pantalla de inicio.',
   'settings.rivals': 'Mostrar las rivalidades en los duelos',
-  'settings.rivalsHint': 'Con quien hayas terminado al menos 2 duelos ves el marcador de los últimos 10. Solo lo veis vosotros dos.',
+  'settings.rivalsHint': 'Con quien hayas terminado al menos 2 duelos ves el marcador de los últimos 10. Solo lo veis vosotros dos. Desde ahí también puedes pedir una revancha directa; si lo desactivas, no ves ni recibes revanchas.',
   'privacy.communityH': 'Recuento anónimo de quién entrena',
   'privacy.community': 'Salvo que lo desactives en Ajustes, en una actividad y como máximo una vez cada 7 días, el juego envía a su servidor una petición que solo contiene la fecha de hoy: sirve para contar cuántas personas entrenaron en los últimos 7 días, la cifra que se muestra en la pantalla de inicio. No lleva identificadores, nombres ni resultados y no está ligada a la clasificación. Para que una misma red no infle el total, el servidor guarda una huella de la red calculada con una clave secreta y el día, que no permite obtener tu dirección IP ni comparar días distintos; se borra a las 2 semanas junto con los recuentos. La base jurídica es el interés legítimo en mostrar en la pantalla de inicio, solo de forma agregada, cuántas personas entrenan y en evitar que esa cifra se falsee; puedes oponerte en cualquier momento desactivando la opción.',
 

@@ -1364,7 +1364,7 @@ export const ui = {
   'settings.community': 'Count me in the anonymous 7-day total',
   'settings.communityHint': 'Once a week the game tells the server only that someone trained, without your name or results: that is the number of people shown on the home screen.',
   'settings.rivals': 'Show rivalries in duels',
-  'settings.rivalsHint': 'With anyone you have finished at least 2 duels with, you see the score of your last 10. Only the two of you see it.',
+  'settings.rivalsHint': 'With anyone you have finished at least 2 duels with, you see the score of your last 10. Only the two of you see it. From there you can also ask for a direct rematch; turned off, you neither see nor receive rematches.',
   'privacy.communityH': 'Anonymous count of who trains',
   'privacy.community': 'Unless you turn it off in Settings, at an activity and at most once every 7 days the game sends its server a request containing only today’s date: it is used to count how many people trained in the last 7 days, the number shown on the home screen. It carries no identifier, name or result and is not linked to the leaderboard. To stop one network from inflating the total, the server keeps a hash of the network made with a secret key and the day, which cannot be turned back into your IP address nor compared across days; it is deleted after 2 weeks together with the counts. The legal basis is the legitimate interest in showing on the home screen, in aggregate form only, how many people are training, and in keeping that number from being inflated; you can object at any time by turning the option off.',
 

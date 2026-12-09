@@ -80,6 +80,7 @@ synapse-dojo/
 ├── server/teams.ts         sfide a squadre e di gruppo: posti, stato, cosa vede ogni giocatore e membro del gruppo
 ├── server/duelStats.ts     conteggi giornalieri anonimi delle sfide (imbuto e fattore K, letti da scripts/duel-stats.mjs)
 ├── server/duelPoints.ts   punti della classifica Sfide e rivalità private, assegnati alla chiusura di un duello
+├── server/rematch.ts      rivincita diretta dalla rivalità: gioco neutro scelto dal server, limiti, consegna e silenziamento
 ├── server/verify.ts        ricalcola il risultato di un gioco di un duello dalle risposte e dalle prove ricostruite dal seme
 ├── migrations/             schema del database D1 di classifica e duelli (applicato in automatico dal deploy)
 ├── cleanup/                Worker con cron che applica ogni notte le regole di conservazione di classifica e duelli

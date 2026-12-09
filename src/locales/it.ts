@@ -1362,7 +1362,7 @@ const ui: Locale['ui'] = {
   'settings.community': 'Contami nel totale anonimo degli ultimi 7 giorni',
   'settings.communityHint': 'Una volta a settimana il gioco dice al server solo che qualcuno si è allenato, senza nome né risultati: è il numero di persone che vedi nella schermata iniziale.',
   'settings.rivals': 'Mostra le rivalità nei duelli',
-  'settings.rivalsHint': 'Con chi hai finito almeno 2 duelli vedi il conto degli ultimi 10. Lo vedete solo voi due.',
+  'settings.rivalsHint': 'Con chi hai finito almeno 2 duelli vedi il conto degli ultimi 10. Lo vedete solo voi due. Da lì puoi anche chiedere una rivincita diretta; se lo spegni non vedi né ricevi rivincite.',
   'privacy.communityH': 'Conteggio anonimo di chi si allena',
   'privacy.community': 'Se non lo disattivi nelle Impostazioni, a un’attività e al massimo una volta ogni 7 giorni il gioco invia al proprio server una richiesta che contiene solo la data di oggi: serve a contare quante persone si sono allenate negli ultimi 7 giorni, il numero mostrato nella schermata iniziale. Non contiene identificativi, nomi o risultati e non è collegata alla classifica. Per evitare che una stessa rete gonfi il totale, il server conserva un’impronta della rete calcolata con una chiave segreta e con il giorno, che non permette di risalire al tuo indirizzo IP né di confrontare giorni diversi; viene cancellata dopo 2 settimane insieme ai conteggi. La base giuridica è il legittimo interesse a mostrare nella schermata iniziale, solo in forma aggregata, quante persone si allenano e a evitare che il numero venga falsato; puoi opporti in qualsiasi momento disattivando l’opzione.',
 
