@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.38.0] - 2026-12-09
+
+### Aggiunto
+
+- **Classifica delle sfide** (`server/duelPoints.ts`, `functions/api/board.ts`, `src/screens/board.ts`): una quarta scheda «Sfide» nella classifica settimanale conta quante sfide giochi e con quante persone, non quante ne vinci. Chi vince e chi perde prendono gli stessi punti: 3 per un duello, 5 per una serie, 3 per una sfida a squadre, 1 se risponde un fantasma, +2 la prima volta nella settimana con una persona nuova; fino a 15 punti al giorno e 2 duelli al giorno con la stessa persona. I punti li calcola il server alla chiusura del duello (b34192d).
+- **Rivalità private** (`functions/api/duels/rivals.ts`, `src/screens/duels.ts`): dopo due duelli finiti con la stessa persona, il conto degli ultimi 10 duelli e quanti sono stati di misura, visibile solo a voi due, nella scheda Sfide e sotto il risultato. Nessun premio; si può nascondere nelle Impostazioni e si cancella dopo 60 giorni senza duelli. Testi in 25 lingue, privacy, guida e basi scientifiche aggiornati (b34192d).
+
 ## [0.37.1] - 2026-12-08
 
 ### Corretto

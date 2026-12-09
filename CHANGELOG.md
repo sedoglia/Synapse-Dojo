@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.38.0] - 2026-12-09
+
+### Added
+
+- **Challenge leaderboard** (`server/duelPoints.ts`, `functions/api/board.ts`, `src/screens/board.ts`): a fourth "Challenges" tab in the weekly leaderboard counts how many challenges you play and with how many people, not how many you win. Winner and loser earn the same points: 3 for a duel, 5 for a series, 3 for a team challenge, 1 when a ghost answers, +2 the first time in the week with someone new; up to 15 points a day and 2 duels a day with the same person. The server computes the points when the duel closes (b34192d).
+- **Private rivalries** (`functions/api/duels/rivals.ts`, `src/screens/duels.ts`): after two finished duels with the same person, the tally of the last 10 duels and how many were close, seen only by the two of you, in the Challenges tab and under the result. No prizes; it can be hidden in Settings and is deleted after 60 days without duels. Texts in 25 languages, privacy, guide and scientific foundations updated (b34192d).
+
 ## [0.37.1] - 2026-12-08
 
 ### Fixed
