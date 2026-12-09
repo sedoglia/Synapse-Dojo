@@ -1285,6 +1285,7 @@ const ui: Locale['ui'] = {
   'board.players': '{n} người chơi tuần này',
   'board.reset': 'Tuần mới bắt đầu vào thứ Hai: mọi người bắt đầu lại từ số không.',
   'board.empty': 'Tuần này chưa có ai ở đây. Hãy tập và trở thành người đầu tiên!',
+  'board.emptyDuels': 'Tuần này chưa có thử thách nào kết thúc. Gửi một thử thách: người thua cũng được điểm!',
   'board.notYet': 'Bạn chưa có tên trên bảng này: hãy tập trong tuần này để xuất hiện.',
   'board.loading': 'Đang tải…',
   'board.err.offline': 'Không có kết nối. Hãy thử lại khi bạn trực tuyến.',

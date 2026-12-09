@@ -1292,6 +1292,7 @@ export const ui = {
   'board.players': '{n} players this week',
   'board.reset': 'A new week starts on Monday: everyone starts again from zero.',
   'board.empty': 'Nobody here yet this week. Train and be the first!',
+  'board.emptyDuels': 'No finished challenges yet this week. Send one: the loser earns points too!',
   'board.notYet': 'You are not on this board yet: train this week to appear.',
   'board.loading': 'Loading…',
   'board.err.offline': 'No connection. Try again when you are online.',

@@ -1254,6 +1254,7 @@ const ui: Locale['ui'] = {
   'board.players': '本週 {n} 位玩家',
   'board.reset': '每週一開始新的一週：所有人都從零開始。',
   'board.empty': '本週這裡還沒有人。去訓練，成為第一個吧！',
+  'board.emptyDuels': '本週還沒有完成的挑戰。發起一個吧：輸的人也能得分！',
   'board.notYet': '你還不在這個排行榜上：本週訓練一下就會出現。',
   'board.loading': '載入中…',
   'board.err.offline': '沒有網路連線。連上網路後再試一次。',

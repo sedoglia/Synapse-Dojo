@@ -61,7 +61,7 @@ function row(r: BoardRow): HTMLElement {
 
 /** Top 3, then (after a gap if needed) the player with their neighbours: a race close enough to win. */
 function list(res: BoardResult): HTMLElement {
-  if (!res.total) return h('p', { class: 'muted center' }, t('board.empty'));
+  if (!res.total) return h('p', { class: 'muted center' }, t(metric === 'duels' ? 'board.emptyDuels' : 'board.empty'));
   const rows = [...res.top];
   const near = res.me ? [...res.above, res.me, ...res.below].filter((r) => r.pos > res.top.length) : [];
   const gap = near.length > 0 && near[0].pos > res.top.length + 1;

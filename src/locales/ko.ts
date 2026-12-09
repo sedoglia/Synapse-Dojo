@@ -1285,6 +1285,7 @@ const ui: Locale['ui'] = {
   'board.players': '이번 주 플레이어 {n}명',
   'board.reset': '월요일에 새 주가 시작돼요. 모두 0부터 다시 시작해요.',
   'board.empty': '이번 주에는 아직 아무도 없어요. 훈련하고 첫 번째가 되어 보세요!',
+  'board.emptyDuels': '이번 주에는 아직 끝난 도전이 없어요. 하나 보내 보세요: 져도 점수를 받아요!',
   'board.notYet': '아직 이 순위표에 없어요. 이번 주에 훈련하면 나타나요.',
   'board.loading': '불러오는 중…',
   'board.err.offline': '연결되지 않았어요. 온라인 상태에서 다시 시도하세요.',
