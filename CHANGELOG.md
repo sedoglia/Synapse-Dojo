@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.39.1] - 2026-12-10
+
+### Fixed
+
+- **Crossing rematches** (`server/rematch.ts`, `server/duelPoints.ts`, `src/screens/duels.ts`): when the other person has already asked you for a rematch, the rivalry shows "Answer the rematch" instead of "Direct rematch", and the server no longer accepts a rematch the other way while theirs is open. Texts in 25 languages (6315019).
+
 ## [0.39.0] - 2026-12-10
 
 ### Added
