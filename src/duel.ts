@@ -283,6 +283,9 @@ export interface DuelInfo {
   lang?: string | null;
   /** For the challenger: the other player had never played before opening the link («Bridge»). */
   bNew?: boolean;
+  /** A direct rematch from a rivalry (no link), for the player whose nickname code is `to`. */
+  direct?: boolean;
+  to?: number | null;
   /** Results: always one's own, the other's only once both have played. */
   results: { a?: DuelScore[]; b?: DuelScore[] };
   /** Team matches: people per team, the group it was posted in (a group challenge), and who sits on each team. */
@@ -314,7 +317,16 @@ async function failure(res: Response): Promise<BoardError> {
   const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
   if (res.status === 403 && code === 'human_check') return new BoardError('human_check');
   if (res.status === 404) return new BoardError('not_found');
-  if (code === 'taken' || code === 'expired' || code === 'open_limit' || code === 'group_limit' || code === 'daily_done') return new BoardError(code);
+  if (
+    code === 'taken' ||
+    code === 'expired' ||
+    code === 'open_limit' ||
+    code === 'group_limit' ||
+    code === 'daily_done' ||
+    code === 'rematch_pending' ||
+    code === 'rematch_limit'
+  )
+    return new BoardError(code);
   if (code === 'full') return new BoardError('team_full');
   return new BoardError('server');
 }
@@ -390,14 +402,24 @@ export const duelLang = () => store.data.settings.lang;
  * The challenger starts a duel: the server draws the seed and starts the challenger's clock. For an open challenge
  * the seed may be a ghost's, so that someone's real play on the same trials can answer it if nobody takes it.
  */
-/** `rematch`: started from a result's Rematch button, for the server's anonymous count of rematches. */
-export async function createDuel(kind: DuelKind, games: DuelGame[], team?: TeamSetup, rematch = false): Promise<{ code: string; seed: string }> {
+/**
+ * `rematch`: started from a result's Rematch button, for the server's anonymous count of rematches. `rival`: a direct
+ * rematch from a private rivalry, for that nickname code only, on the game the server picked (rematchGame).
+ */
+export async function createDuel(
+  kind: DuelKind,
+  games: DuelGame[],
+  team?: TeamSetup,
+  rematch = false,
+  rival?: number,
+): Promise<{ code: string; seed: string }> {
   const res = await call('POST', '', {
     kind,
     games,
     lang: duelLang(),
     ...(team ? { seats: team.seats, ...(team.group ? { group: team.group } : {}) } : {}),
     ...(rematch ? { rematch: true } : {}),
+    ...(rival !== undefined ? { rival } : {}),
   });
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
@@ -423,6 +445,8 @@ export interface Rivalry {
   /** Duels counted, at most 10. */
   n: number;
   last: number;
+  /** A direct rematch from this player is already waiting for the other one. */
+  pending?: boolean;
 }
 
 /** Rivalries shown in the Challenges tab. */
@@ -438,6 +462,44 @@ export async function fetchRivals(): Promise<Rivalry[]> {
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   return ((await res.json()) as { rivals: Rivalry[] }).rivals;
+}
+
+// ---- Direct rematches ----
+// From a private rivalry, with no link (server/rematch.ts): the server picks the game on neutral ground, the rematch is
+// delivered to that one person when they open the app (never a notification) and expires unanswered like any duel.
+
+/** The game of a direct rematch with a rival: chosen by the server, never by the players. */
+export async function rematchGame(rival: number): Promise<string> {
+  const res = await call('GET', `/rematch?rival=${rival}`);
+  forgetGuest(res);
+  if (!res.ok) throw await failure(res);
+  return ((await res.json()) as { ex: string }).ex;
+}
+
+/** A direct rematch waiting for this player. */
+export interface IncomingRematch {
+  code: string;
+  games: DuelGame[];
+  expires: number;
+  /** The challenger's nickname code. */
+  a: number;
+}
+
+/** Direct rematches waiting for this player, not yet started here; none with the rivalries switched off. */
+export async function incomingRematches(): Promise<IncomingRematch[]> {
+  if (!rivalsShown() || !identity()) return [];
+  const res = await call('GET', '/rematches');
+  forgetGuest(res);
+  if (!res.ok) throw await failure(res);
+  const list = ((await res.json()) as { rematches: IncomingRematch[] }).rematches;
+  return list.filter((r) => !store.data.duels.some((d) => d.code === r.code));
+}
+
+/** Mutes the rivalry with someone: it disappears here and their rematches no longer arrive. They are never told. */
+export async function muteRival(rival: number): Promise<void> {
+  const res = await call('POST', '/rivals', { rival, mute: true });
+  forgetGuest(res);
+  if (!res.ok) throw await failure(res);
 }
 
 // ---- Open challenges ----

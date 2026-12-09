@@ -228,6 +228,9 @@ export interface DuelRow {
   grp: string | null;
   /** Someone not playing in it has opened its link (counted once, server/duelStats.ts). */
   opened?: number | null;
+  /** A direct rematch (server/rematch.ts): the one player who may take it, and their nickname. */
+  target?: string | null;
+  target_name?: number | null;
 }
 
 export interface PlayerRow {
@@ -247,7 +250,7 @@ const GHOST_PREFIX = 'ghost:';
 export const isGhost = (p: PlayerRow | undefined) => !!p?.player_id.startsWith(GHOST_PREFIX);
 
 export async function readDuel(env: Env, code: string): Promise<{ duel: DuelRow; players: PlayerRow[] } | null> {
-  const duel = await env.DB.prepare('SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost, seats, grp, opened FROM duels WHERE code = ?')
+  const duel = await env.DB.prepare('SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost, seats, grp, opened, target, target_name FROM duels WHERE code = ?')
     .bind(code)
     .first<DuelRow>();
   if (!duel) return null;
@@ -271,7 +274,7 @@ export async function loadDuels(env: Env, codes: string[], now = Date.now()): Pr
   if (!codes.length) return [];
   const marks = codes.map(() => '?').join(',');
   const { results: duels } = await env.DB.prepare(
-    `SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost, seats, grp, opened FROM duels WHERE code IN (${marks})`,
+    `SELECT id, code, kind, games, seed, created, expires, closed, lang, ghost, seats, grp, opened, target, target_name FROM duels WHERE code IN (${marks})`,
   )
     .bind(...codes)
     .all<DuelRow>();
@@ -361,6 +364,9 @@ export function view(duel: DuelRow, players: PlayerRow[], me: string | null, now
     lang: duelLang(JSON.parse(duel.games) as Game[], duel.lang),
     /** For the challenger only: the other player had never played before this link (the «Bridge» achievement). */
     bNew: mine?.role === 'a' && b?.fresh === 1,
+    /** A direct rematch from a rivalry: no link, for one person only, whose nickname is `to`. */
+    direct: !!duel.target,
+    to: duel.target_name ?? null,
     results,
   };
 }
@@ -442,7 +448,17 @@ export async function openWaiting(env: Env, playerId: string, now = Date.now()):
 export async function insertDuel(
   env: Env,
   me: Dueler,
-  o: { kind: Kind; games: Game[]; lang: string | null; net: string | null; seats?: number | null; group?: string | null; rematch?: boolean },
+  o: {
+    kind: Kind;
+    games: Game[];
+    lang: string | null;
+    net: string | null;
+    seats?: number | null;
+    group?: string | null;
+    rematch?: boolean;
+    /** A direct rematch: the one player it is for (server/rematch.ts). */
+    target?: { id: string; name: number } | null;
+  },
   now = Date.now(),
 ): Promise<{ code: string; seed: string } | null> {
   let seed = randomSecret().slice(0, 16);
@@ -463,8 +479,9 @@ export async function insertDuel(
   const group = o.group ?? null;
   const kind = statKind({ kind: o.kind, grp: group });
   await db.batch([
-    db.prepare('INSERT INTO duels (id, code, kind, games, seed, created, expires, net, lang, ghost, seats, grp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, code, o.kind, JSON.stringify(o.games), seed, now, now + CHALLENGER_TIME, o.net, o.lang, ghost, o.seats ?? null, group),
+    db.prepare(
+      'INSERT INTO duels (id, code, kind, games, seed, created, expires, net, lang, ghost, seats, grp, target, target_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    ).bind(id, code, o.kind, JSON.stringify(o.games), seed, now, now + CHALLENGER_TIME, o.net, o.lang, ghost, o.seats ?? null, group, o.target?.id ?? null, o.target?.name ?? null),
     db.prepare('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, ?, ?)')
       .bind(id, o.seats ? 'a1' : 'a', me.id, me.nameCode, now),
     seenBy(env, seed, o.games, o.lang, owner, me.nameCode, now),

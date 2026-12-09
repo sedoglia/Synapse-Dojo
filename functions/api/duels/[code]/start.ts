@@ -38,6 +38,8 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   if (!found) return fail(404, 'not_found');
   const { duel, players } = found;
   if (players.some((p) => p.player_id === me.id)) return fail(409, 'taken');
+  // A direct rematch is for one person: to anyone else it does not exist.
+  if (duel.target && duel.target !== me.id) return fail(404, 'not_found');
   const games = JSON.parse(duel.games) as Game[];
   const body = await readBody(request);
   if (duelLang(games, duel.lang) && cleanLang(body?.lang) !== duel.lang) return fail(409, 'lang');
