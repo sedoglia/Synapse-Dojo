@@ -99,7 +99,7 @@ assert.strictEqual(await points(B), 8);
 const ra = await rivals(A);
 const rb = await rivals(B);
 assert.strictEqual(ra.length, 1);
-assert.deepStrictEqual({ ...ra[0], last: 0 }, { name: B.nameCode, mine: 1, theirs: 1, draws: 0, close: 1, n: 2, last: 0, pending: false });
+assert.deepStrictEqual({ ...ra[0], last: 0 }, { name: B.nameCode, mine: 1, theirs: 1, draws: 0, close: 1, n: 2, last: 0, pending: false, incoming: null });
 assert.deepStrictEqual([rb[0].name, rb[0].mine, rb[0].theirs], [A.nameCode, 1, 1], 'each sees it from their own side');
 assert.deepStrictEqual(await rivals(C), [], 'nobody else sees it');
 console.log('✓ the rivalry after two duels, from each side, close games counted');

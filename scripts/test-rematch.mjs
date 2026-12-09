@@ -127,17 +127,31 @@ console.log('✓ played like any duel; the next rematch goes to another game');
 
 // At most 3 rematches waiting in all.
 for (const x of [C, D, E, F]) fakeRivalry(A, x);
+let toC = null;
 for (const x of [C, D, E]) {
   const g = (await pick(A, x)).data.ex;
   const r = await send(A, x, g);
   assert.strictEqual(r.status, 201, JSON.stringify(r.data));
   if (x === C) {
+    toC = r.data.code;
+    const early = await pick(C, A);
+    assert.deepStrictEqual([early.status, early.data.error], [409, 'rematch_incoming'], 'no crossing even before A has played');
     await sleep(GAME_MS);
     assert.strictEqual((await api('POST', `/api/duels/${r.data.code}/finish`, A, { results: [result(g, r.data.seed, 8)] })).status, 200);
   }
 }
 assert.strictEqual((await pick(A, F)).status, 429, 'a fourth one waits');
 console.log('✓ at most 3 rematches waiting');
+
+// Rematches never cross: C answers A's instead of sending one back.
+const rCA = (await rivals(C)).find((r) => r.name === A.nameCode);
+assert.deepStrictEqual([rCA.incoming, rCA.pending], [toC, false]);
+const back = await pick(C, A);
+assert.deepStrictEqual([back.status, back.data.error], [409, 'rematch_incoming']);
+const posts = await Promise.all(VERIFIED.map((g) => send(C, A, g)));
+assert.ok(posts.every((r) => r.status === 409) && posts.some((r) => r.data.error === 'rematch_incoming'), 'nor by POST');
+assert.strictEqual((await rivals(A)).find((r) => r.name === C.nameCode).incoming, null);
+console.log('✓ rematches never cross: the other one answers instead');
 
 // C mutes the rivalry: it disappears for C, the rematch is no longer delivered; A sees nothing different.
 assert.strictEqual((await incoming(C)).length, 1);
