@@ -1357,7 +1357,7 @@ const ui: Locale['ui'] = {
   'settings.community': 'Licz mnie w anonimowej sumie z 7 dni',
   'settings.communityHint': 'Raz w tygodniu gra informuje serwer tylko o tym, że ktoś trenował, bez twojego imienia i wyników: to liczba osób pokazywana na ekranie głównym.',
   'settings.rivals': 'Pokazuj rywalizacje w pojedynkach',
-  'settings.rivalsHint': 'Z każdym, z kim ukończyłeś co najmniej 2 pojedynki, widzisz wynik ostatnich 10. Widzicie go tylko wy dwoje.',
+  'settings.rivalsHint': 'Z każdym, z kim ukończyłeś co najmniej 2 pojedynki, widzisz wynik ostatnich 10. Widzicie go tylko wy dwoje. Stamtąd możesz też poprosić o bezpośredni rewanż; po wyłączeniu nie widzisz ani nie dostajesz rewanży.',
   'privacy.communityH': 'Anonimowy licznik osób, które trenują',
   'privacy.community': 'Jeśli nie wyłączysz tego w Ustawieniach, przy aktywności i najwyżej raz na 7 dni gra wysyła na swój serwer zapytanie zawierające tylko dzisiejszą datę: służy ono do policzenia, ile osób trenowało w ostatnich 7 dniach, czyli liczby pokazywanej na ekranie głównym. Nie zawiera żadnego identyfikatora, imienia ani wyniku i nie jest powiązane z rankingiem. Aby jedna sieć nie zawyżała sumy, serwer przechowuje skrót (hash) sieci utworzony z tajnym kluczem i datą dnia, którego nie da się zamienić z powrotem na twój adres IP ani porównać między dniami; jest usuwany po 2 tygodniach razem z licznikami. Podstawą prawną jest prawnie uzasadniony interes polegający na pokazywaniu na ekranie głównym, wyłącznie w formie zbiorczej, ile osób trenuje, i na zapobieganiu zawyżaniu tej liczby; możesz w każdej chwili wnieść sprzeciw, wyłączając tę opcję.',
 

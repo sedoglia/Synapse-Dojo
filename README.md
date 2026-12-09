@@ -79,6 +79,7 @@ synapse-dojo/
 ├── server/teams.ts         Team and group challenges: seats, status, what each player and group member may see
 ├── server/duelStats.ts     Anonymous daily counts of the challenges (funnel and K factor, read by scripts/duel-stats.mjs)
 ├── server/duelPoints.ts   Challenges leaderboard points and private rivalries, settled when a duel closes
+├── server/rematch.ts      direct rematch from a rivalry: neutral game picked by the server, limits, delivery and muting
 ├── server/verify.ts        Recomputes a duel game's result from its answers and the trials rebuilt from the seed
 ├── migrations/             D1 database schema for the leaderboard and duels (applied automatically on deploy)
 ├── cleanup/                Cron Worker that applies the leaderboard and duel retention rules every night

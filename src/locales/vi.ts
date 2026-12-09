@@ -1357,7 +1357,7 @@ const ui: Locale['ui'] = {
   'settings.community': 'Tính tôi vào tổng số ẩn danh 7 ngày',
   'settings.communityHint': 'Mỗi tuần một lần, trò chơi chỉ báo cho máy chủ biết rằng có người đã tập, không kèm tên hay kết quả của bạn: đó là con số người tập hiển thị trên màn hình chính.',
   'settings.rivals': 'Hiện các cuộc kình địch trong trận đấu',
-  'settings.rivalsHint': 'Với bất kỳ ai bạn đã đấu xong ít nhất 2 trận, bạn thấy tỉ số 10 trận gần nhất. Chỉ hai người thấy.',
+  'settings.rivalsHint': 'Với bất kỳ ai bạn đã đấu xong ít nhất 2 trận, bạn thấy tỉ số 10 trận gần nhất. Chỉ hai người thấy. Từ đó bạn cũng có thể mời tái đấu trực tiếp; nếu tắt, bạn không thấy và không nhận lời mời tái đấu.',
   'privacy.communityH': 'Lượt đếm ẩn danh số người tập',
   'privacy.community': 'Trừ khi bạn tắt trong Cài đặt, khi có hoạt động và tối đa 7 ngày một lần, trò chơi gửi tới máy chủ của nó một yêu cầu chỉ chứa ngày hôm nay: yêu cầu này dùng để đếm số người đã tập trong 7 ngày qua, con số hiển thị trên màn hình chính. Nó không mang mã định danh, tên hay kết quả nào và không liên kết với bảng xếp hạng. Để một mạng không thể làm tổng số bị đội lên, máy chủ lưu một giá trị băm của mạng được tạo bằng một khóa bí mật và ngày, không thể chuyển ngược lại thành địa chỉ IP của bạn cũng như không thể so sánh giữa các ngày; giá trị này bị xóa sau 2 tuần cùng với các lượt đếm. Cơ sở pháp lý là lợi ích chính đáng trong việc hiển thị trên màn hình chính, chỉ ở dạng tổng hợp, số người đang tập luyện, và giữ cho con số đó không bị thổi phồng; bạn có thể phản đối bất cứ lúc nào bằng cách tắt tùy chọn này.',
 

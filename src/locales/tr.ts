@@ -1357,7 +1357,7 @@ const ui: Locale['ui'] = {
   'settings.community': 'Beni 7 günlük anonim toplama dahil et',
   'settings.communityHint': 'Oyun haftada bir kez sunucuya, adını ya da sonuçlarını göndermeden, yalnızca birinin antrenman yaptığını bildirir: ana ekranda gösterilen kişi sayısı budur.',
   'settings.rivals': 'Düellolarda rekabetleri göster',
-  'settings.rivalsHint': 'En az 2 düellosunu bitirdiğin herkesle son 10 düellonun skorunu görürsün. Onu yalnızca ikiniz görürsünüz.',
+  'settings.rivalsHint': 'En az 2 düellosunu bitirdiğin herkesle son 10 düellonun skorunu görürsün. Onu yalnızca ikiniz görürsünüz. Oradan doğrudan rövanş da isteyebilirsin; kapatırsan rövanş görmez ve almazsın.',
   'privacy.communityH': 'Kimlerin antrenman yaptığının anonim sayımı',
   'privacy.community': 'Ayarlar’dan kapatmadıkça, oyun bir etkinlik sırasında ve en fazla 7 günde bir kez sunucusuna yalnızca bugünün tarihini içeren bir istek gönderir: bu istek, son 7 günde kaç kişinin antrenman yaptığını, yani ana ekranda gösterilen sayıyı hesaplamak için kullanılır. Hiçbir kimlik, ad ya da sonuç içermez ve sıralamaya bağlı değildir. Tek bir ağın toplamı şişirmesini önlemek için sunucu, ağın gizli bir anahtar ve günle oluşturulmuş bir özetini (hash) saklar; bu özet IP adresine geri çevrilemez ve günler arasında karşılaştırılamaz; sayımlarla birlikte 2 hafta sonra silinir. Hukuki dayanak, kaç kişinin antrenman yaptığını ana ekranda yalnızca toplu biçimde göstermeye ve bu sayının şişirilmesini önlemeye yönelik meşru menfaattir; seçeneği kapatarak istediğin zaman itiraz edebilirsin.',
 
