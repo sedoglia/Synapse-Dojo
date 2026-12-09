@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.39.1] - 2026-12-10
+
+### Corretto
+
+- **Rivincite incrociate** (`server/rematch.ts`, `server/duelPoints.ts`, `src/screens/duels.ts`): se l'altra persona ti ha già chiesto una rivincita, nella rivalità compare «Rispondi alla rivincita» al posto di «Rivincita diretta», e il server non accetta più una rivincita in senso opposto finché la sua è aperta. Testi in 25 lingue (6315019).
+
 ## [0.39.0] - 2026-12-10
 
 ### Aggiunto
