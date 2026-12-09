@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.39.0] - 2026-12-10
+
+### Added
+
+- **Direct rematch from a rivalry** (`server/rematch.ts`, `functions/api/duels/rematch.ts`, `functions/api/duels/rematches.ts`, `src/screens/duels.ts`): from a private rivalry you can ask for a rematch with no link. The app always picks the game among the 7 games the server verifies, leaving out those the two played in their last 10 duels; the other person finds it in "Your turn" and on the Home screen when they open the app, with no notification. One rematch waiting per pair and 3 in all, 24-hour deadline, points as in a normal duel, guests included. A rivalry can also be muted: it disappears only for whoever mutes it, who gets no more rematches from that person. Migration 0013; texts in 25 languages, guide, privacy, scientific foundations and READMEs updated (42032ab).
+
 ## [0.38.1] - 2026-12-09
 
 ### Fixed

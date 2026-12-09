@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.39.0] - 2026-12-10
+
+### Aggiunto
+
+- **Rivincita diretta dalla rivalità** (`server/rematch.ts`, `functions/api/duels/rematch.ts`, `functions/api/duels/rematches.ts`, `src/screens/duels.ts`): da una rivalità privata si chiede una rivincita senza link. Il gioco lo sceglie sempre l'app tra i 7 giochi verificati dal server, escludendo quelli giocati tra i due negli ultimi 10 duelli; l'altra persona la trova in «Tocca a te» e nella Home quando apre l'app, senza notifiche. Una rivincita in attesa per coppia e 3 in tutto, scadenza 24 ore, punti come un duello normale, ospiti inclusi. Una rivalità si può anche silenziare: sparisce solo per chi la silenzia, che non riceve più rivincite da quella persona. Migrazione 0013; testi in 25 lingue, guida, privacy, basi scientifiche e README aggiornati (42032ab).
+
 ## [0.38.1] - 2026-12-09
 
 ### Corretto
