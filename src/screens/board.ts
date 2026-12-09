@@ -17,7 +17,7 @@ import {
 } from '../board';
 import { showGroups } from './groups';
 
-const METRICS: Metric[] = ['days', 'improvement', 'best'];
+const METRICS: Metric[] = ['days', 'improvement', 'best', 'duels'];
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 // The last view stays selected while the app is open.
@@ -39,7 +39,7 @@ const currentBand = (): AgeBand | '' => (metric === 'best' ? (bestBand ?? ((stor
 const lastExercise = () => store.data.runs[store.data.runs.length - 1]?.ex ?? EXERCISES[0].id;
 
 function valueText(m: Metric, v: number): string {
-  if (m === 'days') return t('board.value.points', { n: v });
+  if (m === 'days' || m === 'duels') return t('board.value.points', { n: v });
   if (m === 'improvement') return t('board.value.improvement', { v: `${v > 0 ? '+' : ''}${num(v)}` });
   return String(Math.round(v));
 }
@@ -87,8 +87,9 @@ export function showBoard(onBack: () => void, groupId?: string) {
     try {
       const res = await fetchBoard({
         metric,
-        ex: metric === 'days' ? undefined : ex || undefined,
-        band: currentBand() || undefined,
+        ex: metric === 'days' || metric === 'duels' ? undefined : ex || undefined,
+        // The challenge points measure taking part, not ability: one board for every age.
+        band: metric === 'duels' ? undefined : currentBand() || undefined,
         group: group || undefined,
       });
       if (mine === request) box.replaceChildren(list(res));
@@ -172,7 +173,7 @@ export function showBoard(onBack: () => void, groupId?: string) {
       ),
       h('p', { class: 'muted small' }, t(`board.explain.${metric}`), metric === 'best' && store.data.settings.relaxed ? ` ${t('board.explain.relaxed')}` : ''),
       store.data.board ? scopeRow : null,
-      h('div', { class: 'board-filters' }, metric === 'days' ? null : exSelect, bandSelect),
+      metric === 'duels' ? null : h('div', { class: 'board-filters' }, metric === 'days' ? null : exSelect, bandSelect),
       bandHint,
       box,
       h('p', { class: 'muted small center' }, `🔄 ${t('board.reset')}`),

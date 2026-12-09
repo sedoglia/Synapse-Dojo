@@ -18,6 +18,7 @@ import {
 } from '../../../../server/duels';
 import { allPlayed, anyView } from '../../../../server/teams';
 import { countStat, statKind } from '../../../../server/duelStats';
+import { settleDuel } from '../../../../server/duelPoints';
 
 /**
  * POST /api/duels/:code/finish { results } — a player's results, accepted once and only within a plausible time
@@ -67,5 +68,7 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   await touch(env, me);
 
   const fresh = await loadDuel(env, code);
+  // Challenge points and rivalries, once the duel (or both teams) has results to settle.
+  if (fresh) await settleDuel(env, fresh.duel, fresh.players, now);
   return fresh ? json(anyView(fresh.duel, fresh.players, me.id, now)) : fail(404, 'not_found');
 };

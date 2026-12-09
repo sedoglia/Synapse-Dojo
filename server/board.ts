@@ -1,5 +1,6 @@
 // Shared code for the leaderboard API in functions/api/ (kept outside functions/ so it isn't a route).
 import { statsBeforeCleanup } from './duelStats.ts';
+import { cleanRivalries, deleteRivalriesOf } from './duelPoints.ts';
 
 export interface Env {
   DB: D1Database;
@@ -188,12 +189,13 @@ export const REASSIGN_OWNERS = `UPDATE friend_groups SET owner = COALESCE(
   WHERE NOT EXISTS (SELECT 1 FROM group_members o WHERE o.group_id = friend_groups.id AND o.player_id = friend_groups.owner)`;
 
 /**
- * The duels a player took part in, whole: the other player's side too. Removing only one side would leave the
+ * The duels a player took part in, whole (the other player's side too), and their private rivalries. Removing only one side would leave the
  * duel open for someone else to take, and a duel is worth nothing to the other player without both results.
  */
 export const deleteDuelsOf = (db: D1Database, id: string) => [
   db.prepare('DELETE FROM duels WHERE id IN (SELECT duel_id FROM duel_players WHERE player_id = ?)').bind(id),
   db.prepare('DELETE FROM duel_players WHERE duel_id NOT IN (SELECT id FROM duels)'),
+  deleteRivalriesOf(db, id),
 ];
 
 /** Everything the server keeps about a player: results, group memberships and bans, the player itself. */
@@ -252,6 +254,8 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     // Group challenges of a group that no longer exists (deleted when its last member left): nobody can see them.
     db.prepare(`DELETE FROM duel_players WHERE duel_id IN (${ORPHAN_GROUP_DUELS})`),
     db.prepare(`DELETE FROM duels WHERE id IN (${ORPHAN_GROUP_DUELS})`),
+    // Private rivalries: 60 days after their last duel, or as soon as one of the two players is gone.
+    ...cleanRivalries(db, now.getTime()),
   ]);
   return {
     entries: (weeks.meta.changes ?? 0) + (idleEntries.meta.changes ?? 0),

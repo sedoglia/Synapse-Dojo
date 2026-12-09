@@ -9,7 +9,7 @@ import { showPrivacy } from './privacy';
 import { showGuide } from './guide';
 import { showLicense } from './license';
 import { isMinor } from '../ageSignal';
-import { boardAvailable, boardErrorText, leaveBoard, nickname, updateBoardProfile, syncBoard } from '../board';
+import { boardAvailable, boardErrorText, leaveBoard, nickname, socialAvailable, updateBoardProfile, syncBoard } from '../board';
 import { deleteDuelGuest } from '../duel';
 import { showBoard } from './board';
 import { ageSelect, joinCard } from './boardJoin';
@@ -78,7 +78,7 @@ async function importSave(file: File) {
   else showOnboarding();
 }
 
-function toggle(key: 'sound' | 'relaxed' | 'bigText' | 'shareOffer' | 'community', label: string): HTMLElement {
+function toggle(key: 'sound' | 'relaxed' | 'bigText' | 'shareOffer' | 'community' | 'rivals', label: string): HTMLElement {
   const box = h('input', {
     type: 'checkbox',
     checked: store.data.settings[key],
@@ -214,6 +214,9 @@ export function showSettings() {
         // Only where the server exists: a copy opened from a file never sends anything.
         boardAvailable() ? toggle('community', t('settings.community')) : null,
         boardAvailable() ? h('p', { class: 'muted small' }, t('settings.communityHint')) : null,
+        // The private rivalries of the online duels (not for a minor in the Android app, who has no online duels).
+        socialAvailable() ? toggle('rivals', t('settings.rivals')) : null,
+        socialAvailable() ? h('p', { class: 'muted small' }, t('settings.rivalsHint')) : null,
       ),
       (() => {
         const time = h('input', { class: 'input time', type: 'time', value: '18:00' });

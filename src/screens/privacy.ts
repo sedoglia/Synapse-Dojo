@@ -4,7 +4,7 @@ import { CONTACT } from '../config';
 import { render, page } from '../ui';
 import { VERIFIED_GAMES } from '../trials';
 
-const SECTIONS = ['data', 'cookies', 'board', 'duels', 'openDuels', 'teams', 'age', 'community', 'transfer', 'share', 'hosting', 'stats', 'medical'] as const;
+const SECTIONS = ['data', 'cookies', 'board', 'duels', 'openDuels', 'teams', 'rivals', 'age', 'community', 'transfer', 'share', 'hosting', 'stats', 'medical'] as const;
 
 /** The games whose duel results the server recomputes from the answers (src/trials.ts), by name. */
 export const verifiedGameNames = () => VERIFIED_GAMES.map((id) => t(`ex.${id}.name` as I18nKey)).join(', ');

@@ -7867,12 +7867,31 @@ html {
   flex-direction: column;
   gap: 10px;
 }
-.duel-board[hidden] {
+.duel-board[hidden],
+.duel-rivals[hidden] {
   display: none;
 }
 .duel-board h3,
-.duel-board p {
+.duel-board p,
+.duel-rivals h3,
+.duel-rivals p {
   margin: 0;
+}
+.duel-rivals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* The private rivalry under a duel's result: the running score of the two players' last duels. */
+.duel-rivalry {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  text-align: center;
+}
+.duel-rivalry p {
+  margin: 2px 0;
 }
 .duel-ghost-note {
   margin: 0 0 12px;
