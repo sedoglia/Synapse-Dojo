@@ -1254,6 +1254,7 @@ const ui: Locale['ui'] = {
   'board.players': '{n} jugadores esta semana',
   'board.reset': 'El lunes empieza una nueva semana: todos vuelven a empezar de cero.',
   'board.empty': 'Aún no hay nadie esta semana. ¡Entrena y estrena la clasificación!',
+  'board.emptyDuels': 'Aún no hay desafíos terminados esta semana. ¡Lanza uno: también quien pierde gana puntos!',
   'board.notYet': 'Aún no estás en esta clasificación: entrena esta semana para aparecer.',
   'board.loading': 'Cargando…',
   'board.err.offline': 'Sin conexión. Vuelve a intentarlo cuando estés en línea.',

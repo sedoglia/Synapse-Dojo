@@ -1254,6 +1254,7 @@ const ui: Locale['ui'] = {
   'board.players': '{n} pemain minggu ini',
   'board.reset': 'Minggu baru dimulai hari Senin: semua orang mulai lagi dari nol.',
   'board.empty': 'Belum ada siapa pun minggu ini. Berlatihlah dan jadilah yang pertama!',
+  'board.emptyDuels': 'Belum ada tantangan yang selesai minggu ini. Kirim satu: yang kalah juga dapat poin!',
   'board.notYet': 'Kamu belum ada di peringkat ini: berlatihlah minggu ini agar muncul.',
   'board.loading': 'Memuat…',
   'board.err.offline': 'Tidak ada koneksi. Coba lagi saat kamu online.',

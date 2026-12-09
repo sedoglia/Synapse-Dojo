@@ -1285,6 +1285,7 @@ const ui: Locale['ui'] = {
   'board.players': 'Bu hafta {n} oyuncu',
   'board.reset': 'Yeni hafta pazartesi başlar: herkes yeniden sıfırdan başlar.',
   'board.empty': 'Bu hafta burada henüz kimse yok. Antrenman yap ve ilk sen ol!',
+  'board.emptyDuels': 'Bu hafta henüz biten bir meydan okuma yok. Bir tane gönder: kaybeden de puan alır!',
   'board.notYet': 'Henüz bu sıralamada değilsin: görünmek için bu hafta antrenman yap.',
   'board.loading': 'Yükleniyor…',
   'board.err.offline': 'Bağlantı yok. Çevrim içi olduğunda tekrar dene.',
