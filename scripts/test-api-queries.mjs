@@ -6,7 +6,7 @@
 // 1. Leaderboard: ranks, places, neighbours and totals against a brute-force count, on random boards with ties,
 //    for every metric, age band, pace and group; and the edge-cache key, which ignores extra parameters.
 // 2. Ghosts ready for an open challenge, against a brute-force reading of the table.
-// 3. Rivalry by nickname, group challenges in order, a player's duels deleted whole, last-seen written once an hour.
+// 3. Rivalry by nickname, a refused rematch marked once a day per side, group challenges in order, a player's duels deleted whole, last-seen written once an hour.
 // 4. Bodies: size limit without Content-Length, Turnstile hostname, names that only exist on Object.prototype.
 import assert from 'node:assert';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -32,7 +32,7 @@ const { onRequestGet: groupChallenges } = await import('../functions/api/groups/
 const { onRequestGet: me } = await import('../functions/api/me.ts');
 const { isoWeek, readBody, humanCheck, deleteDuelsOf, cleanUp } = await import('../server/board.ts');
 const { parseGames, ghostOwner, GHOST_PICK_DAYS, LANG_GAMES } = await import('../server/duels.ts');
-const { rivalByName } = await import('../server/rematch.ts');
+const { rivalByName, markBlocked } = await import('../server/rematch.ts');
 
 // ---- A D1 database on node:sqlite, as much of the API as the handlers use ----
 const MIGRATIONS = new URL('../migrations/', import.meta.url);
@@ -327,6 +327,13 @@ console.log(`1. Leaderboard: ${checkedViews} views checked against a brute-force
   assert.strictEqual(g.mutedByMe, a.id < guest);
   assert.strictEqual(await rivalByName(env, a.id, nameOf(c.id)), null, 'no rivalry with c');
   assert.strictEqual(await rivalByName(env, c.id, nameOf(a.id)), null);
+  // A refused rematch writes once a day per player and rivalry, never again until the next day.
+  const day1 = Date.parse('2026-12-11T10:00:00Z');
+  assert.strictEqual(await markBlocked(env, a.id, b.id, day1), true, 'first refusal of the day');
+  assert.strictEqual(await markBlocked(env, a.id, b.id, day1 + 3_600_000), false, 'asked again the same day: no write');
+  assert.strictEqual(await markBlocked(env, b.id, a.id, day1), true, 'the other side counts on its own');
+  assert.strictEqual(await markBlocked(env, a.id, b.id, day1 + 86_400_000), true, 'the next day');
+  assert.strictEqual(await markBlocked(env, a.id, c.id, day1), false, 'no rivalry, nothing written');
 
   // Group challenges: newest first, the ones whose creator has not played hidden from others.
   const groupId = randomUUID();
