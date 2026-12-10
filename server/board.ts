@@ -232,7 +232,7 @@ export async function cleanUp(db: D1Database, now = new Date()) {
   const duelCutoff = now.getTime() - KEEP_DUEL_DAYS * DAY;
   const guestCutoff = now.getTime() - KEEP_GUEST_DAYS * DAY;
   const ghostCutoff = now.getTime() - KEEP_DUEL_GHOST_DAYS * DAY;
-  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, , , , , duelPlayers, duels, guests, ghosts, , groupDuels] = await db.batch([
+  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, hours, , , , , duelPlayers, duels, guests, ghosts, , groupDuels] = await db.batch([
     db.prepare('DELETE FROM entries WHERE week < ?').bind(oldWeek),
     db.prepare(`DELETE FROM entries WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
     db.prepare(`DELETE FROM group_members WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
@@ -243,6 +243,7 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     db.prepare(DROP_ORPHAN_BANS),
     db.prepare('DELETE FROM temp_transfers WHERE created < ?').bind(transferCutoff),
     db.prepare('DELETE FROM community_days WHERE day < ?').bind(dayKey(new Date(now.getTime() - KEEP_COMMUNITY_DAYS * DAY))),
+    db.prepare('DELETE FROM community_hours WHERE hour < ?').bind(Math.floor((now.getTime() - KEEP_COMMUNITY_DAYS * DAY) / 3_600_000)),
     // The anonymous daily counts of the challenges: how the duels about to go ended, distinct challengers.
     ...statsBeforeCleanup(db, OLD_DUELS, duelCutoff, now.getTime()),
     // Duels: 7 days after they closed, or after they expired unanswered; players first, never relying on foreign keys.
@@ -263,7 +264,7 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     groups: groups.meta.changes ?? 0,
     bans: (bansIdle.meta.changes ?? 0) + (bansOrphan.meta.changes ?? 0),
     transfers: transfers.meta.changes ?? 0,
-    pings: pings.meta.changes ?? 0,
+    pings: (pings.meta.changes ?? 0) + (hours.meta.changes ?? 0),
     duels: duels.meta.changes ?? 0,
     duelPlayers: duelPlayers.meta.changes ?? 0,
     guests: guests.meta.changes ?? 0,
