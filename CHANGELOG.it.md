@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.41.2] - 2026-12-11
+
+### Sicurezza
+
+- **Le richieste ripetute a rivincita e rivalità non scrivono più nel database** (`functions/api/duels/rematch.ts`, `functions/api/duels/rivals.ts`, `server/rematch.ts`, `migrations/0016_rematch_blocked.sql`): ogni rivincita rifiutata aggiornava un contatore anonimo, così un membro con una rivalità poteva consumare da solo, ripetendo la richiesta, la quota giornaliera di scritture del database e fermare il salvataggio di sfide, punteggi e trasferimenti per tutti fino al giorno dopo. Ora il rifiuto si conta al massimo una volta al giorno per giocatore e rivalità, e silenziare una rivalità già silenziata non scrive niente (eeaab7c).
+
 ## [0.41.1] - 2026-12-10
 
 ### Corretto
