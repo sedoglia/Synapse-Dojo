@@ -4,6 +4,7 @@ import { levelScore, DETRAIN_DAYS } from './adaptive';
 import { EXERCISES, type Exercise } from './exercises';
 import { t, nicknames } from './i18n';
 import { isMinor } from './ageSignal';
+import { communityDue } from './community';
 
 /**
  * Opt-in weekly leaderboard (API in functions/api/). It ranks showing up and getting better, not raw ability:
@@ -395,11 +396,6 @@ export interface CommunityTotals {
  */
 export const COMMUNITY_MIN_PEOPLE = 20;
 
-/** Days between two signals from the same device: each one counts in the 7-day total once. */
-const COMMUNITY_EVERY_DAYS = 7;
-/** The same in hours: the server sums the last 168 clock hours, so the signals must be at least that far apart. */
-const COMMUNITY_EVERY_MS = COMMUNITY_EVERY_DAYS * 24 * 3_600_000;
-
 /**
  * How many people trained in the last 7 days, or `people: null` when the number is below the threshold.
  * Null when the server can't be reached. Asked without the player's key: the totals are the same for everyone.
@@ -422,13 +418,9 @@ let pinging = false;
  */
 export function pingCommunity() {
   const today = todayKey();
-  const last = store.data.communityDay;
-  const lastAt = store.data.communityAt;
   const now = Date.now();
   if (pinging || !store.data.settings.community || !boardAvailable() || !store.activeDays().has(today)) return;
-  if (lastAt && lastAt <= now && now - lastAt < COMMUNITY_EVERY_MS) return;
-  // Signals sent before the hours were kept: only their day is known, so the old 7-day rule still applies to them.
-  if (!lastAt && last && last <= today && daysBetween(last, today) < COMMUNITY_EVERY_DAYS) return;
+  if (!communityDue(store.data.communityDay, store.data.communityAt, today, now)) return;
   pinging = true;
   fetch(`${API}ping`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: today }) })
     .then((res) => {
