@@ -13,6 +13,7 @@
     "build:web": "tsc && npm run check:api && vite build --mode web && node scripts/build-seo-pages.mjs",
     "check:anagrams": "node scripts/check-anagrams.mjs",
     "test:transfers": "node --import ./scripts/ts-hooks.mjs scripts/test-transfers.mjs",
+    "test:community": "node --import ./scripts/ts-hooks.mjs scripts/test-community.mjs",
     "check:i18n": "node scripts/verify-i18n.mjs",
     "check:api": "wrangler types server/worker-configuration.d.ts && tsc -p tsconfig.api.json",
     "dev:api": "wrangler d1 migrations apply synapse-board --local && wrangler pages dev dist --port 8788",
