@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.40.0] - 2026-12-10
+
+### Aggiunto
+
+- **Misure anonime delle funzioni nuove** (`server/duelStats.ts`, `scripts/duel-stats.mjs`): i conteggi giornalieri anonimi delle sfide contano anche le rivincite dirette (con il loro imbuto, quante arrivano dopo una vittoria, una sconfitta o un pareggio e quante richieste fermano i limiti), le rivalità nate e silenziate, i duelli del giorno giocati e quelli che hanno trovato qualcuno in attesa, e le sfide accettate dalla scheda della Home (l'app lo segnala con un sì che non viene salvato con il duello). Solo numeri per giorno e tipo, senza giocatori, duelli o reti, nessuna migrazione. Lo script stampa anche quanti giocatori hanno punti nella classifica Sfide. Privacy in 25 lingue e basi scientifiche aggiornate (23cad6d).
+
 ## [0.39.2] - 2026-12-10
 
 ### Modificato

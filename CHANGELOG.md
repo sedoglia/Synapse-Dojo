@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.40.0] - 2026-12-10
+
+### Added
+
+- **Anonymous measures of the new features** (`server/duelStats.ts`, `scripts/duel-stats.mjs`): the challenges' anonymous daily counts also count direct rematches (with their funnel, how many come after a win, a defeat or a draw, and how many requests the limits stop), rivalries born and muted, duels of the day played and those that found someone waiting, and challenges accepted from the Home's card (the app says so with a yes that is not saved with the duel). Numbers per day and kind only, with no player, duel or network, and no migration. The script also prints how many players have points in the Challenges leaderboard. Privacy in 25 languages and scientific foundations updated (23cad6d).
+
 ## [0.39.2] - 2026-12-10
 
 ### Changed
