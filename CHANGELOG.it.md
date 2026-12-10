@@ -6,6 +6,25 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.41.1] - 2026-12-10
+
+### Corretto
+
+- **Il conteggio dei 7 giorni non cala più a mezzogiorno** (`migrations/0015_community_hours_spread.sql`): la 0014 aveva messo i segnali di ogni giorno, contati prima che si tenessero le ore, al suo mezzogiorno (UTC), così per una settimana il totale comprendeva 8 giorni fino a mezzogiorno e poi ne perdeva uno intero di colpo. Ognuno di quei giorni è distribuito invece sulle sue 24 ore (quello di oggi sulle ore già passate), così i giorni vecchi escono dalla finestra un'ora alla volta (25456e7).
+- **Chi usa l'app non viene più cancellato come inattivo** (`server/board.ts`, `server/duels.ts`): per un membro della classifica il server aggiornava l'ultimo accesso solo all'invio dei risultati, al cambio di profilo o alla fine di un duello con punti, così chi smetteva di allenarsi ma continuava a guardare la classifica del suo gruppo veniva cancellato dopo 30 giorni. Ora ogni richiesta firmata da un membro o da un ospite dei duelli conta come uso (classifica, gruppi, sfide), con al massimo una scrittura l'ora, come dice l'informativa (e655960).
+
+### Modificato
+
+- **Letture del database più leggere** (`functions/api/board.ts`, `functions/api/duels/ghosts.ts`, `server/rematch.ts`, `functions/api/groups/[id]/challenges.ts`): la classifica calcola tutti i rank con una sola query raggruppata invece di un conteggio sull'intera settimana per ogni valore mostrato, e i conteggi leggono solo l'indice di `entries` (stessa risposta, circa 7 volte più veloce con 10.000 giocatori); i fantasmi pronti per una sfida aperta, la rivalità per soprannome e le sfide di un gruppo usano gli indici invece di leggere tabelle intere (2 query invece di circa 40 per un gruppo); cancellare i duelli di un giocatore non legge più tutti i posti; la pulizia notturna toglie anche i risultati il cui giocatore non c'è più (e655960).
+
+### Sicurezza
+
+- **Protezioni delle API** (`functions/api/`, `server/board.ts`, `functions/d/[code].ts`): le chiavi della cache all'edge di `/api/board` e `/api/stats` contengono solo i parametri validi, così aggiungerne altri non salta più la cache per arrivare al database; i corpi delle richieste vengono rifiutati oltre il limite anche se inviati senza `Content-Length`; la verifica Turnstile deve essere stata risolta sull'host che la chiede; le risposte delle API hanno `nosniff` e la pagina dei link delle sfide una Content-Security-Policy restrittiva; i nomi di giochi e metriche si controllano con `Object.hasOwn`, così `toString` o `constructor` non passano più (e655960).
+
+### Aggiunto
+
+- **Test** (`scripts/test-community.mjs`, `scripts/test-api-queries.mjs`): `npm run test:community` fa girare i veri ping, stats, pulizia notturna e migrazioni 0014/0015 su un database in memoria con un orologio simulato (1.500 dispositivi in 16 fusi orari per 42 giorni, molti dispositivi dietro un indirizzo) (cd5dbac); `npm run test:api` confronta 1.020 viste della classifica con un conteggio a forza bruta e controlla classifiche piccole e vuote, fantasmi, rivalità, chiavi della cache, limiti dei corpi e Turnstile (e655960).
+
 ## [0.41.0] - 2026-12-10
 
 ### Modificato

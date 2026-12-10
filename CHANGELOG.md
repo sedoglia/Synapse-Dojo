@@ -6,6 +6,25 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.41.1] - 2026-12-10
+
+### Fixed
+
+- **The 7-day count no longer drops at noon** (`migrations/0015_community_hours_spread.sql`): 0014 had placed each day's signals, counted before the hours were kept, at its noon (UTC), so for a week the total held 8 days until noon and then lost a whole day at once. Each of those days is spread over its 24 hours instead (today's over the hours already gone by), so the old days leave the window an hour at a time (25456e7).
+- **Members who use the app are no longer deleted as idle** (`server/board.ts`, `server/duels.ts`): for a leaderboard member the server moved the "last seen" date only on sending results, changing profile or ending a duel with points, so someone who stopped training but kept reading their group's leaderboard was deleted after 30 days. Now every request a member or a duel guest signs counts as use (leaderboard, groups, challenges), written at most once an hour, as the privacy notice says (e655960).
+
+### Changed
+
+- **Lighter database reads** (`functions/api/board.ts`, `functions/api/duels/ghosts.ts`, `server/rematch.ts`, `functions/api/groups/[id]/challenges.ts`): the leaderboard computes every rank in one grouped query instead of one count over the whole week per value shown, and counts read only the index of `entries` (same answer, about 7 times faster with 10,000 players); the ghosts ready for an open challenge, a rivalry by nickname and a group's challenges use indexes instead of reading whole tables (2 queries instead of about 40 for a group); deleting a player's duels no longer reads every seat; the nightly cleanup also removes results whose player is gone (e655960).
+
+### Security
+
+- **API protections** (`functions/api/`, `server/board.ts`, `functions/d/[code].ts`): the edge-cache keys of `/api/board` and `/api/stats` hold only valid parameters, so adding others no longer skips the cache to reach the database; request bodies are refused past their limit even when sent without `Content-Length`; the Turnstile check must have been solved on the host that asks; API answers carry `nosniff` and the duel-link page a strict Content-Security-Policy; game and metric names are checked with `Object.hasOwn`, so `toString` or `constructor` no longer pass (e655960).
+
+### Added
+
+- **Tests** (`scripts/test-community.mjs`, `scripts/test-api-queries.mjs`): `npm run test:community` runs the real ping, stats, nightly cleanup and migrations 0014/0015 on an in-memory database with a simulated clock (1,500 devices in 16 time zones for 42 days, many devices behind one address) (cd5dbac); `npm run test:api` checks 1,020 leaderboard views against a brute-force count, small and empty boards, ghosts, rivalries, the cache keys, body limits and Turnstile (e655960).
+
 ## [0.41.0] - 2026-12-10
 
 ### Changed
