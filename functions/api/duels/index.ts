@@ -1,5 +1,6 @@
 import { isMember, networkHash, readBody, type Handler } from '../../../server/board';
 import { GROUP_PER_DAY, MAX_SEATS, MIN_LINK_SEATS } from '../../../server/teams';
+import { countStat, type StatMetric } from '../../../server/duelStats';
 import { REMATCH_WAITING, neutralGame, rematchFrom, rematchesWaiting, rivalByName } from '../../../server/rematch';
 import {
   DUELS_PER_HOUR,
@@ -72,6 +73,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   if (body.kind === 'open' && (await openWaiting(env, me.id, now)) >= OPEN_WAITING) return fail(429, 'open_limit');
 
   let target: { id: string; name: number } | null = null;
+  let after: StatMetric | null = null;
   if (body.rival !== undefined) {
     if (body.kind !== 'duel' || !Number.isInteger(body.rival)) return fail(400, 'bad_rival');
     const rival = await rivalByName(env, me.id, body.rival as number);
@@ -83,6 +85,9 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     if (await rematchFrom(env, me.id, rival.other, now)) return fail(409, 'rematch_incoming');
     if (waiting.total >= REMATCH_WAITING) return fail(429, 'rematch_limit');
     target = { id: rival.other, name: rival.name };
+    // How the challenger's last duel with this rival ended, from their side (a rivalry is stored with a_id < b_id).
+    const last = (rival.history.at(-1)?.r ?? 0) * (me.id < rival.other ? 1 : -1);
+    after = last > 0 ? 'after_win' : last < 0 ? 'after_loss' : 'after_draw';
   }
 
   const created = await insertDuel(
@@ -93,6 +98,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   );
   if (!created) return fail(500, 'code_generation_failed');
   const { code, seed } = created;
+  if (after) await countStat(env.DB, 'direct', after, now).run();
   await touch(env, me);
   return json({ code, seed }, 201);
 };

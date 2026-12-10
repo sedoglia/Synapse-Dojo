@@ -76,7 +76,9 @@ const incoming = async (who) => (await api('GET', '/api/duels/rematches', who)).
 const rivals = async (who) => (await api('GET', '/api/duels/rivals', who)).data.rivals;
 
 console.log(`=== DIRECT REMATCH against ${BASE} ===`);
-sql('DELETE FROM rivalries; DELETE FROM duel_players; DELETE FROM duels; DELETE FROM duel_ghosts;');
+sql('DELETE FROM rivalries; DELETE FROM duel_players; DELETE FROM duels; DELETE FROM duel_ghosts; DELETE FROM duel_stats;');
+/** Today's anonymous count of a metric (server/duelStats.ts). */
+const stat = (kind, metric) => sql(`SELECT COALESCE(SUM(n), 0) AS n FROM duel_stats WHERE kind = '${kind}' AND metric = '${metric}'`)[0].n;
 const [A, B, C, D, E, F] = [await member(), await member(), await member(), await member(), await member(), await member()];
 const G = await guest();
 
@@ -115,7 +117,7 @@ assert.deepStrictEqual([mineA.direct, mineA.to, mineA.status], [true, B.nameCode
 console.log('✓ delivered to B only, once A has played; one at a time');
 
 // B plays it: a duel like any other, the rivalry moves on.
-assert.strictEqual((await api('POST', `/api/duels/${code}/start`, B, { lang: 'it' })).status, 200);
+assert.strictEqual((await api('POST', `/api/duels/${code}/start`, B, { lang: 'it', home: true })).status, 200);
 await sleep(GAME_MS);
 const done = await api('POST', `/api/duels/${code}/finish`, B, { results: [result(ex, seed, 11)] });
 assert.strictEqual(done.data.status, 'done');
@@ -173,5 +175,30 @@ console.log('✓ guests send rematches too');
 assert.strictEqual((await api('DELETE', '/api/me', C)).status, 200);
 assert.strictEqual(sql(`SELECT COUNT(*) AS n FROM rivalries WHERE a_id = '${C.id}' OR b_id = '${C.id}'`)[0].n, 0);
 console.log('✓ deleted with the player');
+
+// The anonymous daily counts (server/duelStats.ts): numbers only, for the direct rematches and the rivalries.
+const E2 = await member();
+assert.strictEqual((await api('POST', '/api/duels/daily', E2, { level: 3, lang: 'it' })).status, 201);
+assert.deepStrictEqual(
+  {
+    created: stat('direct', 'created'),
+    accepted: stat('direct', 'accepted'),
+    home: stat('direct', 'home'),
+    done: stat('direct', 'done'),
+    after: stat('direct', 'after_win') + stat('direct', 'after_loss') + stat('direct', 'after_draw'),
+    blocked: stat('direct', 'blocked'),
+    duelCreated: stat('duel', 'created'),
+    formed: stat('rivalry', 'formed'),
+    muted: stat('rivalry', 'muted'),
+    daily: stat('daily', 'played'),
+  },
+  // 5 rematches, each counted once as after a win, a defeat or a draw; 4 refusals: one already waiting for B, two
+  // while A's was open for C, the fourth in all; only A–B became a rivalry by playing (the others were written in).
+  { created: 5, accepted: 1, home: 1, done: 1, after: 5, blocked: 4, duelCreated: 2, formed: 1, muted: 1, daily: 1 },
+);
+// A lost the second duel to B just before asking for the first rematch.
+assert.ok(stat('direct', 'after_loss') >= 1);
+assert.strictEqual(sql("SELECT COUNT(*) AS n FROM duel_stats WHERE kind NOT IN ('duel', 'direct', 'rivalry', 'daily', 'open')")[0].n, 0);
+console.log('✓ anonymous daily counts: direct rematches, after a win or a defeat, refusals, rivalries, duel of the day, Home');
 
 console.log('All direct rematch checks passed.');
