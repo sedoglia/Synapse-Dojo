@@ -1,5 +1,5 @@
 // Shared code for the duel API in functions/api/duels/ (see src/duel.ts and migrations/0008_duels.sql).
-import { fail, json, randomSecret, sha256, type Env } from './board';
+import { fail, json, markSeen, randomSecret, sha256, type Env } from './board';
 import { recompute } from './verify';
 import { VERIFIED_GAMES } from '../src/trials';
 import { countStat, statKind } from './duelStats';
@@ -101,33 +101,26 @@ export interface Dueler {
   guest: boolean;
 }
 
-/** The player from `Authorization: Bearer <id>.<secret>`: a leaderboard member or a duel guest. */
+/** The player from `Authorization: Bearer <id>.<secret>`: a leaderboard member or a duel guest. Marks them as seen (SEEN_EVERY in board.ts). */
 export async function authenticateDueler(request: Request, env: Env): Promise<Dueler | null> {
   const m = /^Bearer ([0-9a-f-]{36})\.([\w-]{20,100})$/.exec(request.headers.get('Authorization') ?? '');
   if (!m) return null;
   const hash = await sha256(m[2]);
-  const player = await env.DB.prepare('SELECT secret_hash, name_code FROM players WHERE id = ?')
+  const player = await env.DB.prepare('SELECT secret_hash, name_code, last_seen FROM players WHERE id = ?')
     .bind(m[1])
-    .first<{ secret_hash: string; name_code: number }>();
-  if (player) return player.secret_hash === hash ? { id: m[1], nameCode: player.name_code, guest: false } : null;
-  const guest = await env.DB.prepare('SELECT secret_hash, name_code FROM duel_guests WHERE id = ?')
+    .first<{ secret_hash: string; name_code: number; last_seen: number }>();
+  if (player) {
+    if (player.secret_hash !== hash) return null;
+    await markSeen(env.DB, 'players', m[1], player.last_seen);
+    return { id: m[1], nameCode: player.name_code, guest: false };
+  }
+  const guest = await env.DB.prepare('SELECT secret_hash, name_code, last_seen FROM duel_guests WHERE id = ?')
     .bind(m[1])
-    .first<{ secret_hash: string; name_code: number }>();
+    .first<{ secret_hash: string; name_code: number; last_seen: number }>();
   if (!guest || guest.secret_hash !== hash) return null;
+  await markSeen(env.DB, 'duel_guests', m[1], guest.last_seen);
   return { id: m[1], nameCode: guest.name_code, guest: true };
 }
-
-/**
- * Guests and members are kept for weeks after they were last seen: moving that date once an hour is enough. The app
- * reads several lists each time it opens, and a write on every read would cost far more than the reads themselves.
- */
-export const SEEN_EVERY = HOUR;
-
-/** Keeps a guest alive while it duels (members are kept alive by the leaderboard). At most one write an hour. */
-export const touch = (env: Env, d: Dueler, now = Date.now()) =>
-  d.guest
-    ? env.DB.prepare('UPDATE duel_guests SET last_seen = ?1 WHERE id = ?2 AND last_seen < ?3').bind(now, d.id, now - SEEN_EVERY).run()
-    : Promise.resolve();
 
 export interface Game {
   ex: string;

@@ -31,7 +31,7 @@ const { onRequestGet: ghosts } = await import('../functions/api/duels/ghosts.ts'
 const { onRequestGet: groupChallenges } = await import('../functions/api/groups/[id]/challenges.ts');
 const { onRequestGet: me } = await import('../functions/api/me.ts');
 const { isoWeek, readBody, humanCheck, deleteDuelsOf, cleanUp } = await import('../server/board.ts');
-const { parseGames, touch, ghostOwner, GHOST_PICK_DAYS, LANG_GAMES } = await import('../server/duels.ts');
+const { parseGames, ghostOwner, GHOST_PICK_DAYS, LANG_GAMES } = await import('../server/duels.ts');
 const { rivalByName } = await import('../server/rematch.ts');
 
 // ---- A D1 database on node:sqlite, as much of the API as the handlers use ----
@@ -351,22 +351,36 @@ console.log(`1. Leaderboard: ${checkedViews} views checked against a brute-force
   assert.deepStrictEqual(db.q('SELECT duel_id, player_id FROM duel_players').map((r) => [r.duel_id, r.player_id]), [['other', c.id]]);
   assert.strictEqual(db.q('SELECT COUNT(*) AS n FROM rivalries WHERE a_id = ? OR b_id = ?', a.id, a.id)[0].n, 0);
 
-  // Last seen: written on the first read, then not again within the hour.
-  db.q('UPDATE duel_guests SET last_seen = 0');
-  await touch(env, { id: guest, guest: true, nameCode: 777 }, 10_000_000);
-  assert.strictEqual(db.q('SELECT last_seen FROM duel_guests')[0].last_seen, 10_000_000);
-  await touch(env, { id: guest, guest: true, nameCode: 777 }, 10_000_000 + 30 * 60_000);
-  assert.strictEqual(db.q('SELECT last_seen FROM duel_guests')[0].last_seen, 10_000_000, 'not again within the hour');
-  await touch(env, { id: guest, guest: true, nameCode: 777 }, 10_000_000 + 61 * 60_000);
-  assert.strictEqual(db.q('SELECT last_seen FROM duel_guests')[0].last_seen, 10_000_000 + 61 * 60_000);
-  assert.strictEqual((await me(ctx(db, 'https://synapsedojo.com/api/me', b))).status, 200);
-  const seen = db.q('SELECT last_seen FROM players WHERE id = ?', b.id)[0].last_seen;
-  assert.ok(seen > 0, '/api/me marks the player seen');
-  db.q('UPDATE players SET last_seen = ? WHERE id = ?', seen - 1, b.id);
-  await me(ctx(db, 'https://synapsedojo.com/api/me', b));
-  assert.strictEqual(db.q('SELECT last_seen FROM players WHERE id = ?', b.id)[0].last_seen, seen - 1, 'not again within the hour');
+  // Last seen: any request a member or a guest signs counts as use (the cleanup deletes them after weeks without it):
+  // the leaderboard, a group, the challenges. Written when older than an hour, never more often, never on a bad secret.
+  const gSecret = 'guest-secret-0123456789abcdef';
+  const g2 = { id: randomUUID(), secret: gSecret };
+  db.q('INSERT INTO duel_guests (id, secret_hash, name_code, created, last_seen) VALUES (?, ?, ?, ?, ?)', g2.id, sha(gSecret), 778, 0, 0);
+  const lastSeen = (table, id) => db.q(`SELECT last_seen FROM ${table} WHERE id = ?`, id)[0].last_seen;
+  const requests = [
+    ['players', b, () => board(ctx(db, 'https://synapsedojo.com/api/board?metric=days', b))],
+    ['players', b, () => groupChallenges(ctx(db, 'https://synapsedojo.com/x', b, { params: { id: groupId } }))],
+    ['players', b, () => ghosts(ctx(db, 'https://synapsedojo.com/api/duels/ghosts?games=flanker.3', b))],
+    ['players', b, () => me(ctx(db, 'https://synapsedojo.com/api/me', b))],
+    ['duel_guests', g2, () => ghosts(ctx(db, 'https://synapsedojo.com/api/duels/ghosts?games=flanker.3', g2))],
+  ];
+  for (const [table, who, send] of requests) {
+    const now = Date.now();
+    db.q(`UPDATE ${table} SET last_seen = ? WHERE id = ?`, now - 2 * 3_600_000, who.id);
+    await send();
+    assert.ok(lastSeen(table, who.id) >= now, `${table}: a read marks them seen`);
+    db.q(`UPDATE ${table} SET last_seen = ? WHERE id = ?`, now - 30 * 60_000, who.id);
+    await send();
+    assert.strictEqual(lastSeen(table, who.id), now - 30 * 60_000, `${table}: not again within the hour`);
+  }
+  for (const [table, who] of [['players', b], ['duel_guests', g2]]) {
+    db.q(`UPDATE ${table} SET last_seen = 5 WHERE id = ?`, who.id);
+    await ghosts(ctx(db, 'https://synapsedojo.com/api/duels/ghosts?games=flanker.3', { id: who.id, secret: 'wrong-secret-0123456789' }));
+    await board(ctx(db, 'https://synapsedojo.com/api/board?metric=days', { id: who.id, secret: 'wrong-secret-0123456789' }));
+    assert.strictEqual(lastSeen(table, who.id), 5, `${table}: a wrong secret marks nothing`);
+  }
 
-  console.log('3. Rivalry by nickname, group challenges, duels deleted whole, last seen once an hour: ok');
+  console.log('3. Rivalry by nickname, group challenges, duels deleted whole, any signed request marks seen, once an hour: ok');
 }
 
 // ---- 4. Bodies, Turnstile, prototype names ----

@@ -120,14 +120,27 @@ export function randomSecret(): string {
 /** A random 31-bit number; the app turns it into an adjective + animal + number nickname in each language. */
 export const randomNameCode = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
 
-/** The player from `Authorization: Bearer <id>.<secret>`, or null. */
+/**
+ * Players and duel guests are deleted after weeks without use (cleanUp): every request they sign counts as use, so
+ * reading the leaderboard, a group or the challenges keeps them as much as sending results. The date moves at most
+ * once an hour, written only when it is older, so a read costs no write.
+ */
+export const SEEN_EVERY = 3_600_000;
+
+/** Marks a player (or a duel guest) as seen now, if the date stored is older than SEEN_EVERY. */
+export async function markSeen(db: D1Database, table: 'players' | 'duel_guests', id: string, lastSeen: number, now = Date.now()) {
+  if (lastSeen < now - SEEN_EVERY) await db.prepare(`UPDATE ${table} SET last_seen = ? WHERE id = ?`).bind(now, id).run();
+}
+
+/** The player from `Authorization: Bearer <id>.<secret>`, or null. Marks them as seen (see SEEN_EVERY). */
 export async function authenticate(request: Request, env: Env): Promise<Player | null> {
   const m = /^Bearer ([0-9a-f-]{36})\.([\w-]{20,100})$/.exec(request.headers.get('Authorization') ?? '');
   if (!m) return null;
-  const row = await env.DB.prepare('SELECT id, secret_hash, name_code, age_band, last_submit FROM players WHERE id = ?')
+  const row = await env.DB.prepare('SELECT id, secret_hash, name_code, age_band, last_submit, last_seen FROM players WHERE id = ?')
     .bind(m[1])
-    .first<Player & { secret_hash: string }>();
+    .first<Player & { secret_hash: string; last_seen: number }>();
   if (!row || row.secret_hash !== (await sha256(m[2]))) return null;
+  await markSeen(env.DB, 'players', row.id, row.last_seen);
   return { id: row.id, name_code: row.name_code, age_band: row.age_band, last_submit: row.last_submit };
 }
 

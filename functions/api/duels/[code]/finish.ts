@@ -13,7 +13,6 @@ import {
   loadDuel,
   normalizeDuelCode,
   parseResults,
-  touch,
   type Game,
 } from '../../../../server/duels';
 import { allPlayed, anyView } from '../../../../server/teams';
@@ -65,7 +64,6 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
         : null;
   const ghost = ghostOf(env, duel, games, results, await ghostOwner(env, me.id), me.nameCode, now);
   await db.batch([update, ...(after ? [after] : []), ...(ghost ? [ghost] : []), ...(closing ? [countStat(db, statKind(duel), 'done', now)] : [])]);
-  await touch(env, me);
 
   const fresh = await loadDuel(env, code);
   // Challenge points and rivalries, once the duel (or both teams) has results to settle.

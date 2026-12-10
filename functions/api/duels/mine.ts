@@ -1,5 +1,5 @@
 import { type Handler } from '../../../server/board';
-import { authenticateDueler, fail, isDuelCode, json, loadDuels, normalizeDuelCode, touch } from '../../../server/duels';
+import { authenticateDueler, fail, isDuelCode, json, loadDuels, normalizeDuelCode } from '../../../server/duels';
 import { anyView } from '../../../server/teams';
 
 /**
@@ -15,6 +15,5 @@ export const onRequestGet: Handler = async ({ request, env }) => {
   for (const found of await loadDuels(env, [...new Set(codes)])) {
     if (found.players.some((p) => p.player_id === me.id)) duels.push(anyView(found.duel, found.players, me.id));
   }
-  await touch(env, me);
   return json({ duels });
 };

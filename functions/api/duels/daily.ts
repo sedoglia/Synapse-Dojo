@@ -12,7 +12,6 @@ import {
   status,
   takeSeat,
   tooMany,
-  touch,
   waitingChallenges,
   type Game,
 } from '../../../server/duels';
@@ -61,7 +60,6 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     const taken = await takeSeat(env, me, found.duel, found.players, body.fresh === true, now);
     if (!taken) continue; // someone else took it a moment ago: the next one
     await env.DB.batch([countStat(env.DB, 'daily', 'played', now), countStat(env.DB, 'daily', 'matched', now)]);
-    await touch(env, me);
     return json({ role: 'b', code: row.code, games: [game], a: row.name_code, ...taken });
   }
 
@@ -76,6 +74,5 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const created = await insertDuel(env, me, { kind: 'open', games, lang: cleanLang(body.lang), net }, now);
   if (!created) return fail(500, 'code_generation_failed');
   await countStat(env.DB, 'daily', 'played', now).run();
-  await touch(env, me);
   return json({ role: 'a', code: created.code, seed: created.seed, games }, 201);
 };

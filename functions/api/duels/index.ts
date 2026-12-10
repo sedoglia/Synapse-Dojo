@@ -15,7 +15,6 @@ import {
   openWaiting,
   parseGames,
   tooMany,
-  touch,
   type Kind,
 } from '../../../server/duels';
 
@@ -99,6 +98,5 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   if (!created) return fail(500, 'code_generation_failed');
   const { code, seed } = created;
   if (after) await countStat(env.DB, 'direct', after, now).run();
-  await touch(env, me);
   return json({ code, seed }, 201);
 };
