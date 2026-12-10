@@ -40,7 +40,7 @@ export const onRequestGet: Handler = async ({ request, env, waitUntil }) => {
   const url = new URL(request.url);
   const q = url.searchParams;
   const metric = q.get('metric') ?? 'days';
-  if (!(metric in METRICS)) return fail(400, 'bad_metric');
+  if (!Object.hasOwn(METRICS, metric)) return fail(400, 'bad_metric');
   const { col, at } = METRICS[metric as keyof typeof METRICS];
   const asked = q.get('ex') ?? ALL;
   if (!isExId(asked) || ((metric === 'days' || metric === 'duels') && asked !== ALL) || (metric === 'best' && asked === ALL)) return fail(400, 'bad_ex');
@@ -61,9 +61,14 @@ export const onRequestGet: Handler = async ({ request, env, waitUntil }) => {
   const db = env.DB;
   if (group && !(player && (await isMember(db, group, player.id)))) return fail(403, 'not_member');
 
-  // The public part is the same for everyone: serve it from the edge cache.
+  // The public part is the same for everyone: serve it from the edge cache. The key holds only the parameters read
+  // above, in a fixed order, so that adding random ones to the address can't skip the cache and reach the database.
+  const pace = metric === 'best' && q.get('pace') === 'relaxed' ? 'relaxed' : null;
+  const canonical = new URLSearchParams({ metric, ex: asked, week });
+  if (band) canonical.set('band', band);
+  if (pace) canonical.set('pace', pace);
   const cache = caches.default;
-  const cacheKey = new Request(url.toString(), { method: 'GET' });
+  const cacheKey = new Request(`${url.origin}${url.pathname}?${canonical}`, { method: 'GET' });
   if (!player) {
     const hit = await cache.match(cacheKey);
     if (hit) return hit;
@@ -77,51 +82,77 @@ export const onRequestGet: Handler = async ({ request, env, waitUntil }) => {
   }
   if (metric === 'best') {
     filters.push('e.relaxed = ?');
-    args.push(q.get('pace') === 'relaxed' ? 1 : 0);
+    args.push(pace ? 1 : 0);
   }
   if (group) {
     filters.push('e.player_id IN (SELECT player_id FROM group_members WHERE group_id = ?)');
     args.push(group);
   }
-  const from = `FROM entries e JOIN players p ON p.id = e.player_id WHERE ${filters.join(' AND ')}`;
-  const select = `SELECT e.player_id, p.name_code, p.age_band, e.${col} AS value, e.${at} AS reached, e.days, e.day_counts ${from}`;
-  const count = (where: string, ...more: number[]) => db.prepare(`SELECT COUNT(*) AS n ${from} AND ${where}`).bind(...args, ...more);
+  const where = filters.join(' AND ');
+  // Counting reads only the index of `entries`; players are joined only to filter by age band. (Their rows go
+  // together: deletePlayer and the nightly cleanUp delete a player's entries with the player.)
+  const counted = `FROM entries e ${band ? 'JOIN players p ON p.id = e.player_id ' : ''}WHERE ${where}`;
+  const select = `SELECT e.player_id, p.name_code, p.age_band, e.${col} AS value, e.${at} AS reached, e.days, e.day_counts
+    FROM entries e JOIN players p ON p.id = e.player_id WHERE ${where}`;
   const n = (r: D1Result) => (r.results[0] as { n: number }).n;
 
-  const [total, top] = await db.batch([
-    db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(...args),
+  const [total, top, own] = await db.batch([
+    db.prepare(`SELECT COUNT(*) AS n ${counted}`).bind(...args),
     db.prepare(`${select} ORDER BY e.${col} DESC, e.${at} ASC LIMIT ${TOP}`).bind(...args),
+    ...(player ? [db.prepare(`${select} AND e.player_id = ?`).bind(...args, player.id)] : []),
   ]);
   const topRows = top.results as unknown as Row[];
   const placed: { row: Row; pos: number }[] = topRows.map((row, i) => ({ row, pos: i + 1 }));
+  let upRows: Row[] = [];
+  let downRows: Row[] = [];
+  let tiedAhead = 0;
+
+  const mine = own?.results[0] as Row | undefined;
+  if (mine) {
+    // Ahead in the list = higher value, or the same value reached earlier.
+    const ahead = `(e.${col} > ? OR (e.${col} = ? AND e.${at} < ?))`;
+    const behind = `(e.${col} < ? OR (e.${col} = ? AND e.${at} > ?))`;
+    const key = [mine.value, mine.value, mine.reached];
+    const [ties, up, down] = await db.batch([
+      // Those with a higher value are counted below, with the ranks; here only the ties who got there first.
+      db.prepare(`SELECT COUNT(*) AS n ${counted} AND e.${col} = ? AND e.${at} < ?`).bind(...args, mine.value, mine.reached),
+      db.prepare(`${select} AND ${ahead} ORDER BY e.${col} ASC, e.${at} DESC LIMIT ${NEAR}`).bind(...args, ...key),
+      db.prepare(`${select} AND ${behind} ORDER BY e.${col} DESC, e.${at} ASC LIMIT ${NEAR}`).bind(...args, ...key),
+    ]);
+    tiedAhead = n(ties);
+    upRows = up.results as unknown as Row[];
+    downRows = down.results as unknown as Row[];
+  }
+
+  // Shared rank: 1 + the players with a strictly higher value. One query counts, per value, every player from the
+  // lowest value shown upwards (index rows only), instead of one count over the board per value shown.
+  const shown = [...topRows, ...(mine ? [mine, ...upRows, ...downRows] : [])].map((r) => r.value);
+  const perValue = shown.length
+    ? ((
+        await db
+          .prepare(`SELECT e.${col} AS value, COUNT(*) AS n ${counted} AND e.${col} >= ? GROUP BY e.${col} ORDER BY e.${col} DESC`)
+          .bind(...args, Math.min(...shown))
+          .all<{ value: number; n: number }>()
+      ).results)
+    : [];
+  const rankOf = new Map<number, number>();
+  let higher = 0;
+  for (const { value, n: count } of perValue) {
+    rankOf.set(value, higher + 1);
+    higher += count;
+  }
+
   let me: { row: Row; pos: number } | null = null;
   let above: { row: Row; pos: number }[] = [];
   let below: { row: Row; pos: number }[] = [];
-
-  if (player) {
-    const mine = await db.prepare(`${select} AND e.player_id = ?`).bind(...args, player.id).first<Row>();
-    if (mine) {
-      // Ahead in the list = higher value, or the same value reached earlier.
-      const ahead = `(e.${col} > ? OR (e.${col} = ? AND e.${at} < ?))`;
-      const behind = `(e.${col} < ? OR (e.${col} = ? AND e.${at} > ?))`;
-      const key = [mine.value, mine.value, mine.reached];
-      const [aheadCount, up, down] = await db.batch([
-        count(ahead, ...key),
-        db.prepare(`${select} AND ${ahead} ORDER BY e.${col} ASC, e.${at} DESC LIMIT ${NEAR}`).bind(...args, ...key),
-        db.prepare(`${select} AND ${behind} ORDER BY e.${col} DESC, e.${at} ASC LIMIT ${NEAR}`).bind(...args, ...key),
-      ]);
-      const pos = n(aheadCount) + 1;
-      me = { row: mine, pos };
-      above = (up.results as unknown as Row[]).map((row, i) => ({ row, pos: pos - 1 - i })).reverse();
-      below = (down.results as unknown as Row[]).map((row, i) => ({ row, pos: pos + 1 + i }));
-      placed.push(me, ...above, ...below);
-    }
+  if (mine) {
+    // Place in the list: everyone with a higher value, plus the ties who reached it first.
+    const pos = rankOf.get(mine.value)! + tiedAhead;
+    me = { row: mine, pos };
+    above = upRows.map((row, i) => ({ row, pos: pos - 1 - i })).reverse();
+    below = downRows.map((row, i) => ({ row, pos: pos + 1 + i }));
+    placed.push(me, ...above, ...below);
   }
-
-  // Shared rank: 1 + the players with a strictly higher value (one count per distinct value shown).
-  const values = [...new Set(placed.map((p) => p.row.value))];
-  const counts = values.length ? await db.batch(values.map((v) => count(`e.${col} > ?`, v))) : [];
-  const rankOf = new Map(values.map((v, i) => [v, n(counts[i]) + 1]));
   const out = ({ row, pos }: { row: Row; pos: number }) => ({
     rank: rankOf.get(row.value)!,
     pos,

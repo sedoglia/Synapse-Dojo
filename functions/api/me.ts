@@ -4,7 +4,6 @@ import { ghostOwner } from '../../server/duels';
 export const onRequestGet: Handler = async ({ request, env }) => {
   const player = await authenticate(request, env);
   if (!player) return fail(401, 'unauthorized');
-  await env.DB.prepare('UPDATE players SET last_seen = ? WHERE id = ?').bind(Date.now(), player.id).run();
   return json({ nameCode: player.name_code, ageBand: player.age_band });
 };
 

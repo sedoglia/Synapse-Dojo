@@ -1,5 +1,5 @@
 import { type Handler } from '../../../server/board';
-import { authenticateDueler, fail, json, touch } from '../../../server/duels';
+import { authenticateDueler, fail, json } from '../../../server/duels';
 import { incomingRematches } from '../../../server/rematch';
 
 /**
@@ -11,6 +11,5 @@ export const onRequestGet: Handler = async ({ request, env }) => {
   const me = await authenticateDueler(request, env);
   if (!me) return fail(401, 'unauthorized');
   const rematches = await incomingRematches(env, me);
-  await touch(env, me);
   return json({ rematches });
 };

@@ -1,5 +1,5 @@
 import { type Handler } from '../../../server/board';
-import { authenticateDueler, fail, json, touch } from '../../../server/duels';
+import { authenticateDueler, fail, json } from '../../../server/duels';
 import { countStat } from '../../../server/duelStats';
 import { REMATCH_WAITING, neutralGame, rematchFrom, rematchesWaiting, rivalByName } from '../../../server/rematch';
 
@@ -32,6 +32,5 @@ export const onRequestGet: Handler = async ({ request, env }) => {
     return refused;
   }
   const ex = await neutralGame(env, me.id, rival);
-  await touch(env, me);
   return json({ ex });
 };

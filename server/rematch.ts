@@ -31,13 +31,15 @@ export interface RivalRow {
 
 /** The rivalry of `me` with someone, by their nickname code; null if there is none (or not yet: RIVALRY_MIN duels). */
 export async function rivalByName(env: Env, me: string, name: number): Promise<RivalRow | null> {
+  // From this player's few rivalries to each opponent's nickname, by id: name_code has no index, and looking the
+  // nickname up among all players and guests would read both tables whole.
   const { results } = await env.DB.prepare(
     `SELECT x.other, x.history, x.mine, x.theirs FROM (
         SELECT CASE WHEN a_id = ?1 THEN b_id ELSE a_id END AS other, history,
                CASE WHEN a_id = ?1 THEN muted_a ELSE muted_b END AS mine,
                CASE WHEN a_id = ?1 THEN muted_b ELSE muted_a END AS theirs
           FROM rivalries WHERE a_id = ?1 OR b_id = ?1) x
-      WHERE x.other IN (SELECT id FROM players WHERE name_code = ?2 UNION SELECT id FROM duel_guests WHERE name_code = ?2)`,
+      WHERE COALESCE((SELECT name_code FROM players WHERE id = x.other), (SELECT name_code FROM duel_guests WHERE id = x.other)) = ?2`,
   )
     .bind(me, name)
     .all<{ other: string; history: string; mine: number; theirs: number }>();

@@ -1,5 +1,5 @@
 import { type Handler } from '../../../server/board';
-import { BOARD_SIZE, LANG_GAMES, METRIC, authenticateDueler, cleanLang, json, touch, waitingChallenges, type Game } from '../../../server/duels';
+import { BOARD_SIZE, LANG_GAMES, METRIC, authenticateDueler, cleanLang, json, waitingChallenges, type Game } from '../../../server/duels';
 import { suitsLevel } from '../../../src/duelMatch';
 
 /** How many waiting challenges the board sends when the app picks the suitable ones itself. */
@@ -32,7 +32,6 @@ export const onRequestGet: Handler = async ({ request, env }) => {
       open.push({ code: row.code, games: [game], expires: row.expires, a: row.name_code, lang: row.lang });
       if (open.length === LIST_SIZE) break;
     }
-    if (me) await touch(env, me);
     return json({ open });
   }
 
@@ -40,7 +39,7 @@ export const onRequestGet: Handler = async ({ request, env }) => {
   for (const part of asked.split(',').slice(0, 60)) {
     const [ex, raw] = part.split('.');
     const level = Number(raw);
-    if (ex in METRIC && Number.isInteger(level) && level >= 1 && level <= 20) levels.set(ex, level);
+    if (Object.hasOwn(METRIC, ex) && Number.isInteger(level) && level >= 1 && level <= 20) levels.set(ex, level);
   }
   const open = [];
   for (const row of rows) {
@@ -50,6 +49,5 @@ export const onRequestGet: Handler = async ({ request, env }) => {
     open.push({ code: row.code, games: [game], expires: row.expires, a: row.name_code });
     if (open.length === BOARD_SIZE) break;
   }
-  if (me) await touch(env, me);
   return json({ open });
 };

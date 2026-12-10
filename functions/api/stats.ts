@@ -26,7 +26,8 @@ export const onRequestGet: Handler = async ({ request, env, waitUntil }) => {
   if (!today || !date) return fail(400, 'bad_date');
 
   const cache = caches.default;
-  const cacheKey = new Request(url.toString(), { method: 'GET' });
+  // Only the date in the key: other parameters added to the address must not skip the cache and reach the database.
+  const cacheKey = new Request(`${url.origin}${url.pathname}?date=${date}`, { method: 'GET' });
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
 

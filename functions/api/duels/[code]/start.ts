@@ -13,7 +13,6 @@ import {
   seenBy,
   status,
   takeSeat,
-  touch,
   type Game,
 } from '../../../../server/duels';
 import { countStat, statKind } from '../../../../server/duelStats';
@@ -68,7 +67,6 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
       seenBy(env, duel.seed, games, duel.lang, await ghostOwner(env, me.id), me.nameCode, now),
       ...accepted(env.DB, duel, body.fresh === true, now),
     ]);
-    await touch(env, me);
     return json({ seed: duel.seed, rival: games.map(() => null) });
   }
   const st = status(duel, players);
@@ -78,7 +76,6 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   if (!taken) return fail(409, 'taken');
   // Accepted from the Home's card: only this yes, counted and forgotten (server/duelStats.ts).
   if (body?.home === true) await countStat(env.DB, statKind(duel), 'home').run();
-  await touch(env, me);
   return json(taken);
 };
 

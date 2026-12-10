@@ -11,25 +11,27 @@ export const onRequestGet: Handler = async ({ request, env }) => {
   const me = await authenticateDueler(request, env);
   const url = new URL(request.url);
   const lang = cleanLang(url.searchParams.get('lang'));
-  const wanted = new Set<string>();
+  // [ex, level, 1 if the ghost must be in the player's language]: one per game and level asked.
+  const wanted = new Map<string, [string, number, number]>();
   for (const part of (url.searchParams.get('games') ?? '').split(',').slice(0, 60)) {
     const [ex, raw] = part.split('.');
     const level = Number(raw);
-    if (ex in METRIC && Number.isInteger(level) && level >= 1 && level <= 20) wanted.add(`${ex}.${level}`);
+    if (Object.hasOwn(METRIC, ex) && Number.isInteger(level) && level >= 1 && level <= 20) {
+      wanted.set(`${ex}.${level}`, [ex, level, LANG_GAMES.includes(ex) ? 1 : 0]);
+    }
   }
   if (!wanted.size) return json({ games: [] });
   const owner = me ? await ghostOwner(env, me.id) : '';
+  // One indexed lookup per game and level asked (duel_ghosts_game), stopping at the first ghost found: never the
+  // whole table, which grows with every duel played.
   const { results } = await env.DB.prepare(
-    `SELECT DISTINCT ex, level, lang FROM duel_ghosts
-      WHERE created > ?1 AND results IS NOT NULL AND owner != ?2
-        AND seed NOT IN (SELECT seed FROM duel_ghosts WHERE owner = ?2)`,
+    `SELECT DISTINCT json_extract(w.value, '$[0]') AS ex FROM json_each(?1) w
+      WHERE EXISTS (SELECT 1 FROM duel_ghosts g
+              WHERE g.ex = json_extract(w.value, '$[0]') AND g.level = json_extract(w.value, '$[1]') AND g.created > ?2
+                AND (json_extract(w.value, '$[2]') = 0 OR g.lang IS ?3) AND g.results IS NOT NULL AND g.owner != ?4
+                AND g.seed NOT IN (SELECT seed FROM duel_ghosts WHERE owner = ?4))`,
   )
-    .bind(Date.now() - GHOST_PICK_DAYS * 86_400_000, owner)
-    .all<{ ex: string; level: number; lang: string | null }>();
-  const games = new Set<string>();
-  for (const g of results) {
-    if (LANG_GAMES.includes(g.ex) && g.lang !== lang) continue;
-    if (wanted.has(`${g.ex}.${g.level}`)) games.add(g.ex);
-  }
-  return json({ games: [...games] });
+    .bind(JSON.stringify([...wanted.values()]), Date.now() - GHOST_PICK_DAYS * 86_400_000, lang, owner)
+    .all<{ ex: string }>();
+  return json({ games: results.map((g) => g.ex) });
 };
