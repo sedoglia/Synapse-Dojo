@@ -397,6 +397,8 @@ export const COMMUNITY_MIN_PEOPLE = 20;
 
 /** Days between two signals from the same device: each one counts in the 7-day total once. */
 const COMMUNITY_EVERY_DAYS = 7;
+/** The same in hours: the server sums the last 168 clock hours, so the signals must be at least that far apart. */
+const COMMUNITY_EVERY_MS = COMMUNITY_EVERY_DAYS * 24 * 3_600_000;
 
 /**
  * How many people trained in the last 7 days, or `people: null` when the number is below the threshold.
@@ -414,20 +416,25 @@ let pinging = false;
 
 /**
  * Adds this device to the anonymous total of people who trained in the last 7 days: a request with only today's
- * date, no id, sent at an activity at most once every 7 days, so each device counts once in any 7-day total.
+ * date, no id, sent at an activity at most once every 168 hours, so each device counts once in any 7-day total.
  * Off when the player turned it off in Settings; retried at the next activity or start-up if the device was
  * offline. Never blocks or fails the game.
  */
 export function pingCommunity() {
   const today = todayKey();
   const last = store.data.communityDay;
+  const lastAt = store.data.communityAt;
+  const now = Date.now();
   if (pinging || !store.data.settings.community || !boardAvailable() || !store.activeDays().has(today)) return;
-  if (last && last <= today && daysBetween(last, today) < COMMUNITY_EVERY_DAYS) return;
+  if (lastAt && lastAt <= now && now - lastAt < COMMUNITY_EVERY_MS) return;
+  // Signals sent before the hours were kept: only their day is known, so the old 7-day rule still applies to them.
+  if (!lastAt && last && last <= today && daysBetween(last, today) < COMMUNITY_EVERY_DAYS) return;
   pinging = true;
   fetch(`${API}ping`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: today }) })
     .then((res) => {
       if (!res.ok) return;
       store.data.communityDay = today;
+      store.data.communityAt = now;
       store.save();
     })
     .catch(() => {

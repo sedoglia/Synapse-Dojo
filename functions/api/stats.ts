@@ -4,12 +4,14 @@ import { ALL, DAY_CAP, fail, isoWeek, json, localDay, parseCounts, shiftDay, typ
  * GET /api/stats?date=YYYY-MM-DD (the player's local date)
  * How many people trained in the 7 days ending on that date, for the home screen: others are training too (social
  * proof). A rolling window, so the number never drops to zero on Mondays.
- * `people` comes from the anonymous signals (see ping.ts); since players can turn those off, it is never less than
+ * `people` comes from the anonymous signals of the last 168 hours (see ping.ts), so it doesn't drop at midnight; since players can turn those off, it is never less than
  * the leaderboard players who trained in the window. `players` and `activities` are the leaderboard's own totals,
  * activities counted up to DAY_CAP a day as consistency points are. Totals only, never a player, so the answer
  * is the same for everyone and comes from the edge cache.
  */
 const CACHE_SECONDS = 300;
+const HOUR = 3_600_000;
+const WINDOW_HOURS = 7 * 24;
 
 interface Entry {
   player_id: string;
@@ -29,11 +31,13 @@ export const onRequestGet: Handler = async ({ request, env, waitUntil }) => {
   if (hit) return hit;
 
   // The window is this ISO week up to today plus the end of the previous week (the days after today's weekday).
-  const from = shiftDay(date, -6);
   const lastWeek = isoWeek(new Date(`${shiftDay(date, -7)}T00:00:00Z`));
+  // The signals: the last 168 clock hours, this one included, the same for every time zone. A device signals at most
+  // once every 168 hours, so it counts once.
+  const hour = Math.floor(Date.now() / HOUR);
   const db = env.DB;
   const [pings, board] = await db.batch([
-    db.prepare('SELECT COALESCE(SUM(n), 0) AS people FROM community_days WHERE day BETWEEN ? AND ?').bind(from, date),
+    db.prepare('SELECT COALESCE(SUM(n), 0) AS people FROM community_hours WHERE hour > ?').bind(hour - WINDOW_HOURS),
     db
       .prepare('SELECT player_id, week, day_counts FROM entries WHERE ex = ? AND days > 0 AND week IN (?, ?)')
       .bind(ALL, today.week, lastWeek),

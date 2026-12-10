@@ -2,8 +2,9 @@ import { fail, localDay, networkHash, readBody, type Handler } from '../../serve
 
 /**
  * POST /api/ping { date: "YYYY-MM-DD" } — "someone trained", for the anonymous total of the last 7 days.
- * The app sends it at an activity, at most once every 7 days, unless the player turned it off; the server counts
- * the signals per day and /api/stats sums the last 7. Nothing identifies the sender: the network is stored only as
+ * The app sends it at an activity, at most once every 168 hours, unless the player turned it off; the server counts
+ * the signals per clock hour (community_hours) and /api/stats sums the last 168, so the total rolls hour by hour
+ * instead of dropping at midnight. Nothing identifies the sender: the network is stored only as
  * a hash keyed with the day (it can't be traced back, nor linked across days), and only to limit how much one
  * network can add.
  *
@@ -26,7 +27,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const date = body!.date as string;
   const net = (await networkHash(request, `community|${env.TURNSTILE_SECRET ?? ''}|${date}`)) ?? 'unknown';
   const hour = Math.floor(Date.now() / HOUR) * HOUR;
-  await env.DB.prepare(
+  const counted = await env.DB.prepare(
     `INSERT INTO community_days (day, net, n, hour_start, hour_n) VALUES (?1, ?2, 1, ?3, 1)
      ON CONFLICT (day, net) DO UPDATE SET
        n = n + 1,
@@ -36,5 +37,11 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   )
     .bind(date, net, hour, DAY_LIMIT, HOUR_LIMIT)
     .run();
+  // Accepted (not over a network's limits): it counts in the clock hour it arrived, for the rolling 168-hour total.
+  if (counted.meta.changes) {
+    await env.DB.prepare('INSERT INTO community_hours (hour, n) VALUES (?, 1) ON CONFLICT (hour) DO UPDATE SET n = n + 1')
+      .bind(hour / HOUR)
+      .run();
+  }
   return new Response(null, { status: 204 });
 };
