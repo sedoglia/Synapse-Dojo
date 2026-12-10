@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.41.2] - 2026-12-11
+
+### Security
+
+- **Repeated rematch and rivalry requests no longer write to the database** (`functions/api/duels/rematch.ts`, `functions/api/duels/rivals.ts`, `server/rematch.ts`, `migrations/0016_rematch_blocked.sql`): every refused rematch bumped an anonymous counter, so a member with a rivalry could, by repeating the request, use up the database's daily write quota alone and stop challenges, scores and transfers from being saved for everyone until the next day. A refusal is now counted at most once a day per player and rivalry, and muting a rivalry that is already muted writes nothing (eeaab7c).
+
 ## [0.41.1] - 2026-12-10
 
 ### Fixed
