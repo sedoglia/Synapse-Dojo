@@ -117,9 +117,17 @@ export async function authenticateDueler(request: Request, env: Env): Promise<Du
   return { id: m[1], nameCode: guest.name_code, guest: true };
 }
 
-/** Keeps a guest alive while it duels (members are kept alive by the leaderboard). */
-export const touch = (env: Env, d: Dueler) =>
-  d.guest ? env.DB.prepare('UPDATE duel_guests SET last_seen = ? WHERE id = ?').bind(Date.now(), d.id).run() : Promise.resolve();
+/**
+ * Guests and members are kept for weeks after they were last seen: moving that date once an hour is enough. The app
+ * reads several lists each time it opens, and a write on every read would cost far more than the reads themselves.
+ */
+export const SEEN_EVERY = HOUR;
+
+/** Keeps a guest alive while it duels (members are kept alive by the leaderboard). At most one write an hour. */
+export const touch = (env: Env, d: Dueler, now = Date.now()) =>
+  d.guest
+    ? env.DB.prepare('UPDATE duel_guests SET last_seen = ?1 WHERE id = ?2 AND last_seen < ?3').bind(now, d.id, now - SEEN_EVERY).run()
+    : Promise.resolve();
 
 export interface Game {
   ex: string;
@@ -136,7 +144,7 @@ export function parseGames(kind: unknown, value: unknown): Game[] | null {
   for (const g of value) {
     if (typeof g !== 'object' || g === null) return null;
     const { ex, level } = g as Record<string, unknown>;
-    if (typeof ex !== 'string' || !(ex in METRIC) || !Number.isInteger(level) || (level as number) < 1 || (level as number) > 20) return null;
+    if (typeof ex !== 'string' || !Object.hasOwn(METRIC, ex) || !Number.isInteger(level) || (level as number) < 1 || (level as number) > 20) return null;
     if (games.some((x) => x.ex === ex)) return null;
     games.push({ ex, level: level as number });
   }

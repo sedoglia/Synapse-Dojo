@@ -1,5 +1,5 @@
 import { authenticate, fail, isMember, json, type Handler } from '../../../../server/board';
-import { loadDuel } from '../../../../server/duels';
+import { loadDuels } from '../../../../server/duels';
 import { GROUP_LIST, teamStatus, teamView } from '../../../../server/teams';
 
 /**
@@ -17,9 +17,8 @@ export const onRequestGet: Handler = async ({ request, env, params }) => {
     .bind(id, GROUP_LIST)
     .all<{ code: string }>();
   const challenges = [];
-  for (const { code } of results) {
-    const found = await loadDuel(env, code);
-    if (!found) continue;
+  // All of them and their players in two queries, newest first (loadDuels keeps the order of the codes).
+  for (const found of await loadDuels(env, results.map((r) => r.code))) {
     const mine = found.players.some((p) => p.player_id === player.id);
     if (!mine && teamStatus(found.duel, found.players) === 'open') continue;
     challenges.push(teamView(found.duel, found.players, player.id));

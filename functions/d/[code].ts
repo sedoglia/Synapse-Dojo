@@ -78,6 +78,14 @@ export const onRequestGet: Handler = async ({ request, env, params }) => {
 <meta http-equiv="refresh" content="0;url=${to}">
 </head><body><p><a href="${to}">${esc(info.title)}</a></p></body></html>`;
   return new Response(html, {
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex',
+      // A page with no script, no style and one image: nothing else may load, and nobody may frame it.
+      'Content-Security-Policy': "default-src 'none'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    },
   });
 };

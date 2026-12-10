@@ -40,7 +40,7 @@ export const onRequestGet: Handler = async ({ request, env }) => {
   for (const part of asked.split(',').slice(0, 60)) {
     const [ex, raw] = part.split('.');
     const level = Number(raw);
-    if (ex in METRIC && Number.isInteger(level) && level >= 1 && level <= 20) levels.set(ex, level);
+    if (Object.hasOwn(METRIC, ex) && Number.isInteger(level) && level >= 1 && level <= 20) levels.set(ex, level);
   }
   const open = [];
   for (const row of rows) {

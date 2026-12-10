@@ -38,16 +38,45 @@ const DAY = 86_400_000;
 export const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
+    // public/_headers covers the static files only: the Functions' answers carry their own.
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers },
   });
 
 export const fail = (status: number, error: string) => json({ error }, status);
 
+/**
+ * The body as text, read piece by piece and dropped as soon as it passes `max` bytes: a body sent without
+ * Content-Length (chunked) is never held in memory whole before being refused. Null if too large.
+ */
+async function readLimited(request: Request, max: number): Promise<string | null> {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder().decode(all);
+}
+
 /** Parses a small JSON object body, or returns null. */
 export async function readBody(request: Request, max = MAX_BODY): Promise<Record<string, unknown> | null> {
   if (Number(request.headers.get('Content-Length') ?? 0) > max) return null;
-  const text = await request.text();
-  if (text.length > max) return null;
+  const text = await readLimited(request, max);
+  if (text === null) return null;
   try {
     const v: unknown = JSON.parse(text);
     return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
@@ -113,7 +142,12 @@ export async function humanCheck(request: Request, env: Env, token: unknown): Pr
   if (ip) form.append('remoteip', ip);
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
-    return ((await res.json()) as { success?: boolean }).success === true;
+    const out = (await res.json()) as { success?: boolean; hostname?: string };
+    if (out.success !== true) return false;
+    // The check must have been solved on the site that is asking (synapsedojo.com, the app, a preview deployment), not
+    // on another page that embeds the same widget. Cloudflare's test keys always answer "example.com": not checked.
+    const testKey = /^[123]x0{20,}/.test(env.TURNSTILE_SECRET);
+    return testKey || out.hostname === new URL(request.url).hostname;
   } catch {
     return false;
   }
@@ -193,8 +227,10 @@ export const REASSIGN_OWNERS = `UPDATE friend_groups SET owner = COALESCE(
  * duel open for someone else to take, and a duel is worth nothing to the other player without both results.
  */
 export const deleteDuelsOf = (db: D1Database, id: string) => [
+  // Duels first (read from the player's seats), then every seat of those duels, by duel id: an indexed lookup, never a
+  // pass over all the seats of every duel.
   db.prepare('DELETE FROM duels WHERE id IN (SELECT duel_id FROM duel_players WHERE player_id = ?)').bind(id),
-  db.prepare('DELETE FROM duel_players WHERE duel_id NOT IN (SELECT id FROM duels)'),
+  db.prepare('DELETE FROM duel_players WHERE duel_id IN (SELECT duel_id FROM duel_players WHERE player_id = ?)').bind(id),
   deleteRivalriesOf(db, id),
 ];
 

@@ -1,10 +1,12 @@
 import { AGE_BANDS, authenticate, deletePlayer, fail, json, randomNameCode, readBody, type Handler } from '../../server/board';
-import { ghostOwner } from '../../server/duels';
+import { SEEN_EVERY, ghostOwner } from '../../server/duels';
 
 export const onRequestGet: Handler = async ({ request, env }) => {
   const player = await authenticate(request, env);
   if (!player) return fail(401, 'unauthorized');
-  await env.DB.prepare('UPDATE players SET last_seen = ? WHERE id = ?').bind(Date.now(), player.id).run();
+  // Players are kept 30 days after they were last seen: one write an hour at most (SEEN_EVERY), not one per read.
+  const now = Date.now();
+  await env.DB.prepare('UPDATE players SET last_seen = ?1 WHERE id = ?2 AND last_seen < ?3').bind(now, player.id, now - SEEN_EVERY).run();
   return json({ nameCode: player.name_code, ageBand: player.age_band });
 };
 
