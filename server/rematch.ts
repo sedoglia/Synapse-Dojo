@@ -137,6 +137,21 @@ export async function incomingRematches(env: Env, me: Dueler, now = Date.now()):
   return results.map((r) => ({ ...r, games: JSON.parse(r.games) as IncomingRematch['games'] }));
 }
 
+/**
+ * Marks that `me` was refused a rematch with `other` today: true only the first time in the UTC day, so the refusal is
+ * counted once (server/duelStats.ts) and asking again writes nothing (the update then matches no row).
+ */
+export async function markBlocked(env: Env, me: string, other: string, now = Date.now()): Promise<boolean> {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const res = await env.DB.prepare(
+    `UPDATE rivalries SET blocked_a = CASE WHEN a_id = ?1 THEN ?3 ELSE blocked_a END, blocked_b = CASE WHEN b_id = ?1 THEN ?3 ELSE blocked_b END
+      WHERE (a_id = ?1 AND b_id = ?2 AND blocked_a IS NOT ?3) OR (b_id = ?1 AND a_id = ?2 AND blocked_b IS NOT ?3)`,
+  )
+    .bind(me, other, day)
+    .run();
+  return res.meta.changes > 0;
+}
+
 /** `me` mutes their rivalry with `other`: they stop seeing it and receive no rematch from them. */
 export const muteRivalry = (env: Env, me: string, other: string) =>
   env.DB.prepare(

@@ -1,7 +1,7 @@
 import { type Handler } from '../../../server/board';
 import { authenticateDueler, fail, json } from '../../../server/duels';
 import { countStat } from '../../../server/duelStats';
-import { REMATCH_WAITING, neutralGame, rematchFrom, rematchesWaiting, rivalByName } from '../../../server/rematch';
+import { REMATCH_WAITING, markBlocked, neutralGame, rematchFrom, rematchesWaiting, rivalByName } from '../../../server/rematch';
 
 /**
  * GET /api/duels/rematch?rival=<nickname code> — the game of a direct rematch with someone this player has a rivalry
@@ -26,9 +26,10 @@ export const onRequestGet: Handler = async ({ request, env }) => {
       : waiting.total >= REMATCH_WAITING
         ? fail(429, 'rematch_limit')
         : null;
-  // Asked for one when the app could not give it: whether the limits are too tight (server/duelStats.ts).
+  // Asked for one when the app could not give it: whether the limits are too tight (server/duelStats.ts). Counted once
+  // a day per player and rivalry, so that asking again and again costs no write.
   if (refused) {
-    await countStat(env.DB, 'direct', 'blocked').run();
+    if (await markBlocked(env, me.id, rival.other)) await countStat(env.DB, 'direct', 'blocked').run();
     return refused;
   }
   const ex = await neutralGame(env, me.id, rival);

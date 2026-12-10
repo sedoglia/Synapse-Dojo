@@ -28,8 +28,11 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   if (!body || body.mute !== true || !Number.isInteger(body.rival)) return fail(400, 'bad_body');
   const rival = await rivalByName(env, me.id, body.rival as number);
   if (!rival) return fail(404, 'not_found');
-  await muteRivalry(env, me.id, rival.other);
-  // Only the number of rivalries muted each day (server/duelStats.ts), once per rivalry.
-  if (!rival.mutedByMe) await countStat(env.DB, 'rivalry', 'muted').run();
+  // Already muted: nothing to write, however often it is asked. Otherwise only the number of rivalries muted each day
+  // (server/duelStats.ts), once per rivalry.
+  if (!rival.mutedByMe) {
+    await muteRivalry(env, me.id, rival.other);
+    await countStat(env.DB, 'rivalry', 'muted').run();
+  }
   return json({ ok: true });
 };

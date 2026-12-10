@@ -14,7 +14,7 @@
 // and metric are free text (no migration needed):
 // - kind 'direct', a direct rematch from a rivalry (server/rematch.ts), with the usual funnel (created, accepted, done,
 //   expired) and: after_win / after_loss / after_draw (how the challenger's last duel with that rival ended, to see
-//   whether rematches chase losses), blocked (asked for one while one was already waiting, or at the limit);
+//   whether rematches chase losses), blocked (asked for one while one was already waiting, or at the limit; once a day per player and rivalry);
 // - kind 'rivalry': formed (two people finished their RIVALRY_MIN-th duel together), muted;
 // - kind 'daily', the duel of the day: played (posted or taken), matched (taken: someone of that level was waiting);
 // - metric 'home' under any kind: a challenge accepted from the Home's card (the app says so with a yes, never stored).
