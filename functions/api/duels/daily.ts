@@ -16,6 +16,7 @@ import {
   waitingChallenges,
   type Game,
 } from '../../../server/duels';
+import { countStat } from '../../../server/duelStats';
 import { dailyDuelGame, postedAt, suitsLevel, utcDay } from '../../../src/duelMatch';
 
 /**
@@ -59,6 +60,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     if (!found || status(found.duel, found.players, now) !== 'waiting' || found.players.some((p) => p.role === 'b')) continue;
     const taken = await takeSeat(env, me, found.duel, found.players, body.fresh === true, now);
     if (!taken) continue; // someone else took it a moment ago: the next one
+    await env.DB.batch([countStat(env.DB, 'daily', 'played', now), countStat(env.DB, 'daily', 'matched', now)]);
     await touch(env, me);
     return json({ role: 'b', code: row.code, games: [game], a: row.name_code, ...taken });
   }
@@ -73,6 +75,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   }
   const created = await insertDuel(env, me, { kind: 'open', games, lang: cleanLang(body.lang), net }, now);
   if (!created) return fail(500, 'code_generation_failed');
+  await countStat(env.DB, 'daily', 'played', now).run();
   await touch(env, me);
   return json({ role: 'a', code: created.code, seed: created.seed, games }, 201);
 };

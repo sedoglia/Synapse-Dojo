@@ -477,7 +477,7 @@ export async function insertDuel(
   if (!code) return null;
   const id = crypto.randomUUID();
   const group = o.group ?? null;
-  const kind = statKind({ kind: o.kind, grp: group });
+  const kind = statKind({ kind: o.kind, grp: group, target: o.target?.id });
   await db.batch([
     db.prepare(
       'INSERT INTO duels (id, code, kind, games, seed, created, expires, net, lang, ghost, seats, grp, target, target_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',

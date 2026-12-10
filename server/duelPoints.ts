@@ -10,6 +10,7 @@
 // keeps a bad streak from becoming a permanent verdict. No prize ever depends on it.
 import { isoWeek, type Env } from './board';
 import { isGhost, type DuelRow, type PlayerRow } from './duels';
+import { countStat } from './duelStats';
 import { tally, type Comparable } from '../src/duelCompare';
 
 /** The row of `entries` that holds a member's challenge points for a week. */
@@ -130,10 +131,13 @@ async function recordRivalry(env: Env, x: PlayerRow, y: PlayerRow, now: number) 
   const db = env.DB;
   const row = await db.prepare('SELECT history FROM rivalries WHERE a_id = ? AND b_id = ?').bind(a.player_id, b.player_id).first<{ history: string }>();
   const history = [...(row ? (JSON.parse(row.history) as RivalryEntry[]) : []), entry].slice(-RIVALRY_LENGTH);
-  await db
-    .prepare('INSERT INTO rivalries (a_id, b_id, history, updated) VALUES (?, ?, ?, ?) ON CONFLICT (a_id, b_id) DO UPDATE SET history = excluded.history, updated = excluded.updated')
-    .bind(a.player_id, b.player_id, JSON.stringify(history), now)
-    .run();
+  await db.batch([
+    db
+      .prepare('INSERT INTO rivalries (a_id, b_id, history, updated) VALUES (?, ?, ?, ?) ON CONFLICT (a_id, b_id) DO UPDATE SET history = excluded.history, updated = excluded.updated')
+      .bind(a.player_id, b.player_id, JSON.stringify(history), now),
+    // A rivalry is born when it starts being shown: only the number per day (server/duelStats.ts).
+    ...(history.length === RIVALRY_MIN ? [countStat(db, 'rivalry', 'formed', now)] : []),
+  ]);
 }
 
 /** One rivalry as one of its two players sees it. */

@@ -1,5 +1,6 @@
 import { type Handler } from '../../../server/board';
 import { authenticateDueler, fail, json, touch } from '../../../server/duels';
+import { countStat } from '../../../server/duelStats';
 import { REMATCH_WAITING, neutralGame, rematchFrom, rematchesWaiting, rivalByName } from '../../../server/rematch';
 
 /**
@@ -18,9 +19,18 @@ export const onRequestGet: Handler = async ({ request, env }) => {
   const rival = await rivalByName(env, me.id, name);
   if (!rival || rival.mutedByMe) return fail(404, 'not_found');
   const waiting = await rematchesWaiting(env, me.id, rival.other);
-  if (waiting.toTarget) return fail(409, 'rematch_pending');
-  if (await rematchFrom(env, me.id, rival.other)) return fail(409, 'rematch_incoming');
-  if (waiting.total >= REMATCH_WAITING) return fail(429, 'rematch_limit');
+  const refused = waiting.toTarget
+    ? fail(409, 'rematch_pending')
+    : (await rematchFrom(env, me.id, rival.other))
+      ? fail(409, 'rematch_incoming')
+      : waiting.total >= REMATCH_WAITING
+        ? fail(429, 'rematch_limit')
+        : null;
+  // Asked for one when the app could not give it: whether the limits are too tight (server/duelStats.ts).
+  if (refused) {
+    await countStat(env.DB, 'direct', 'blocked').run();
+    return refused;
+  }
   const ex = await neutralGame(env, me.id, rival);
   await touch(env, me);
   return json({ ex });

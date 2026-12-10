@@ -76,6 +76,7 @@ import {
   rematchGame,
   incomingRematches,
   muteRival,
+  fromHome,
   type IncomingRematch,
 } from '../duel';
 import { LANGS, isLang } from '../i18n';
@@ -686,7 +687,7 @@ export function waitingCard(back: () => void): HTMLElement | null {
           h(
             'div',
             { class: 'row left' },
-            h('button', { class: 'btn primary', onClick: () => void showDuelLink(r.code, back) }, t('duel.accept')),
+            h('button', { class: 'btn primary', onClick: () => (fromHome.add(r.code), void showDuelLink(r.code, back)) }, t('duel.accept')),
             h('button', { class: 'btn ghost', onClick: () => (notNow.add(r.code), card.remove()) }, t('duel.decline')),
           ),
         );
@@ -706,7 +707,7 @@ export function waitingCard(back: () => void): HTMLElement | null {
         h(
           'div',
           { class: 'row left' },
-          h('button', { class: 'btn primary', onClick: () => void showDuelLink(c.code, back) }, t('duel.accept')),
+          h('button', { class: 'btn primary', onClick: () => (fromHome.add(c.code), void showDuelLink(c.code, back)) }, t('duel.accept')),
           h('button', { class: 'btn ghost', onClick: () => (notNow.add(c.code), card.remove()) }, t('duel.decline')),
         ),
       );

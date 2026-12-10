@@ -632,9 +632,18 @@ export async function previewDuel(code: string): Promise<DuelInfo> {
  * The second player accepts: the seed is revealed only now, and their clock starts. In a team match, `team` is the
  * team whose first free seat this player takes.
  */
+/** Challenges opened from the Home's card in this session: accepting one says so, for the anonymous daily counts. */
+export const fromHome = new Set<string>();
+
 export async function startDuel(code: string, team?: 'a' | 'b'): Promise<{ seed: string; rival: (number[] | null)[] }> {
-  // Someone who had never played: the challenger's link brought them here («Bridge»). Only this yes/no is sent.
-  const res = await call('POST', `/${encodeURIComponent(code)}/start`, { lang: duelLang(), fresh: store.fresh, ...(team ? { team } : {}) });
+  // Someone who had never played: the challenger's link brought them here («Bridge»). Only this yes/no is sent, and
+  // whether the challenge was opened from the Home's card (counted, never stored with the duel).
+  const res = await call('POST', `/${encodeURIComponent(code)}/start`, {
+    lang: duelLang(),
+    fresh: store.fresh,
+    ...(team ? { team } : {}),
+    ...(fromHome.has(code) ? { home: true } : {}),
+  });
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   remember(code, team ?? 'b');

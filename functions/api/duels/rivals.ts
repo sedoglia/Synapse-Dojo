@@ -1,6 +1,7 @@
 import { readBody, type Handler } from '../../../server/board';
 import { authenticateDueler, fail, json, touch } from '../../../server/duels';
 import { rivalriesOf } from '../../../server/duelPoints';
+import { countStat } from '../../../server/duelStats';
 import { muteRivalry, rivalByName } from '../../../server/rematch';
 
 /**
@@ -29,6 +30,8 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const rival = await rivalByName(env, me.id, body.rival as number);
   if (!rival) return fail(404, 'not_found');
   await muteRivalry(env, me.id, rival.other);
+  // Only the number of rivalries muted each day (server/duelStats.ts), once per rivalry.
+  if (!rival.mutedByMe) await countStat(env.DB, 'rivalry', 'muted').run();
   await touch(env, me);
   return json({ ok: true });
 };

@@ -24,6 +24,7 @@ import { countStat, statKind } from '../../../../server/duelStats';
  * Body { lang }: a duel with word games is played only in the challenger's language. An open challenge from the
  * board is taken this way too, by members and guests alike: the first to start it takes it off the board.
  * Body { fresh: true } from someone who had never played: the challenger then earns «Bridge».
+ * Body { home: true } when accepted from the Home's card: only counted, in the anonymous daily numbers.
  * The answer adds `rival`: for the fast games (LIVE_GAMES), the challenger's answers trial by trial, right or wrong,
  * shown as a live ghost while playing; null for the other games, where the opponent is revealed only at the end.
  * A team match: body { team: 'a' | 'b' } takes the first free seat of that team (409 'full' if none). A group
@@ -75,6 +76,8 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   if (st !== 'waiting' || players.some((p) => p.role === 'b')) return fail(409, st === 'expired' ? 'expired' : 'taken');
   const taken = await takeSeat(env, me, duel, players, body?.fresh === true);
   if (!taken) return fail(409, 'taken');
+  // Accepted from the Home's card: only this yes, counted and forgotten (server/duelStats.ts).
+  if (body?.home === true) await countStat(env.DB, statKind(duel), 'home').run();
   await touch(env, me);
   return json(taken);
 };

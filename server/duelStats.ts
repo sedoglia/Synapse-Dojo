@@ -9,11 +9,36 @@
 // a week after it ended: expired (nobody answered), ghost (an open challenge answered by a ghost), done (a team
 // match closed at its deadline with both teams played). Set by the nightly cleanup: challengers and challengers7,
 // the distinct challengers of the previous day and of the 7 days ending then.
+//
+// The features that came later, with the same rule (a number per day, nothing else) and the same table, whose kind
+// and metric are free text (no migration needed):
+// - kind 'direct', a direct rematch from a rivalry (server/rematch.ts), with the usual funnel (created, accepted, done,
+//   expired) and: after_win / after_loss / after_draw (how the challenger's last duel with that rival ended, to see
+//   whether rematches chase losses), blocked (asked for one while one was already waiting, or at the limit);
+// - kind 'rivalry': formed (two people finished their RIVALRY_MIN-th duel together), muted;
+// - kind 'daily', the duel of the day: played (posted or taken), matched (taken: someone of that level was waiting);
+// - metric 'home' under any kind: a challenge accepted from the Home's card (the app says so with a yes, never stored).
 
-export type StatMetric = 'created' | 'rematches' | 'opened' | 'accepted' | 'newcomers' | 'done';
+export type StatMetric =
+  | 'created'
+  | 'rematches'
+  | 'opened'
+  | 'accepted'
+  | 'newcomers'
+  | 'done'
+  | 'home'
+  | 'after_win'
+  | 'after_loss'
+  | 'after_draw'
+  | 'blocked'
+  | 'formed'
+  | 'muted'
+  | 'played'
+  | 'matched';
 
-/** The kind a duel is counted under: a team match posted in a group is a group challenge. */
-export const statKind = (duel: { kind: string; grp?: string | null }) => (duel.grp ? 'group' : duel.kind);
+/** The kind a duel is counted under: a team match posted in a group is a group challenge, a duel with a recipient a direct rematch. */
+export const statKind = (duel: { kind: string; grp?: string | null; target?: string | null }) =>
+  duel.grp ? 'group' : duel.target ? 'direct' : duel.kind;
 
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
@@ -49,7 +74,8 @@ export function statsBeforeCleanup(db: D1Database, oldDuels: string, cutoff: num
     db
       .prepare(
         `INSERT INTO duel_stats (day, kind, metric, n)
-          SELECT strftime('%Y-%m-%d', d.expires / 1000, 'unixepoch'), CASE WHEN d.grp IS NOT NULL THEN 'group' ELSE d.kind END, ${outcome}, COUNT(*)
+          SELECT strftime('%Y-%m-%d', d.expires / 1000, 'unixepoch'),
+                 CASE WHEN d.grp IS NOT NULL THEN 'group' WHEN d.target IS NOT NULL THEN 'direct' ELSE d.kind END, ${outcome}, COUNT(*)
             FROM duels d WHERE d.closed IS NULL AND d.id IN (${oldDuels}) GROUP BY 1, 2, 3
           ON CONFLICT (day, kind, metric) DO UPDATE SET n = n + excluded.n`,
       )

@@ -29,8 +29,8 @@ function sql(command) {
 
 const rows = sql(`SELECT day, kind, metric, n FROM duel_stats WHERE day BETWEEN '${from}' AND '${to}' ORDER BY day`);
 const sum = (metric, kinds) => rows.filter((r) => r.metric === metric && (!kinds || kinds.includes(r.kind))).reduce((s, r) => s + r.n, 0);
-const KINDS = ['duel', 'series', 'team', 'open', 'group'];
-const METRICS = ['created', 'rematches', 'opened', 'accepted', 'newcomers', 'done', 'ghost', 'expired'];
+const KINDS = ['duel', 'series', 'team', 'open', 'group', 'direct'];
+const METRICS = ['created', 'rematches', 'opened', 'accepted', 'home', 'newcomers', 'done', 'ghost', 'expired'];
 
 console.log(`Challenges from ${from} to ${to} (${where === '--local' ? 'local' : 'production'} database)\n`);
 console.table(Object.fromEntries(KINDS.map((k) => [k, Object.fromEntries(METRICS.map((m) => [m, sum(m, [k])]))])));
@@ -50,3 +50,21 @@ console.log(`Rematches:            ${sum('rematches')} (${pct(sum('rematches'), 
 console.log(`Distinct challengers: ${challengers} in the 7 days to ${latest?.day ?? '–'}`);
 console.log(`New players by link:  ${newcomers}`);
 console.log(`K factor:             ${challengers ? (newcomers / challengers).toFixed(2) : '–'}${days === 7 ? '' : ' (newcomers over the whole window, challengers over its last 7 days)'}`);
+
+// The features that came later (server/duelStats.ts): direct rematches, rivalries, the duel of the day, the Home's card.
+const direct = (m) => sum(m, ['direct']);
+const asked = direct('after_win') + direct('after_loss') + direct('after_draw');
+console.log(`
+Direct rematches:     ${direct('created')} sent, ${direct('accepted')} accepted (${pct(direct('accepted'), direct('created'))}), ${direct('done')} played to the end, ${direct('expired')} expired`);
+console.log(`  after a win:        ${direct('after_win')} (${pct(direct('after_win'), asked)})`);
+console.log(`  after a defeat:     ${direct('after_loss')} (${pct(direct('after_loss'), asked)})`);
+console.log(`  after a draw:       ${direct('after_draw')}`);
+console.log(`  refused by a limit: ${direct('blocked')} (one already waiting, one incoming, or 3 in all)`);
+console.log(`Rivalries:            ${sum('formed', ['rivalry'])} born, ${sum('muted', ['rivalry'])} muted`);
+console.log(`Duel of the day:      ${sum('played', ['daily'])} played, ${sum('matched', ['daily'])} found someone waiting (${pct(sum('matched', ['daily']), sum('played', ['daily']))})`);
+console.log(`Accepted from Home:   ${sum('home')} (${pct(sum('home'), sum('accepted'))} of the seats taken)`);
+
+// The Challenges leaderboard: how many people earned challenge points in the last two weeks (rows of the leaderboard
+// itself, kept 2 weeks: only counted here, never listed).
+const board = sql(`SELECT week, COUNT(*) AS players FROM entries WHERE ex = '_duels' GROUP BY week ORDER BY week DESC LIMIT 2`);
+for (const w of board) console.log(`Challenges leaderboard ${w.week}: ${w.players} players with points`);
