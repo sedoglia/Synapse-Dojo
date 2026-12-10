@@ -30,7 +30,7 @@ const { onRequestGet: stats } = await import('../functions/api/stats.ts');
 const { onRequestGet: ghosts } = await import('../functions/api/duels/ghosts.ts');
 const { onRequestGet: groupChallenges } = await import('../functions/api/groups/[id]/challenges.ts');
 const { onRequestGet: me } = await import('../functions/api/me.ts');
-const { isoWeek, readBody, humanCheck, deleteDuelsOf } = await import('../server/board.ts');
+const { isoWeek, readBody, humanCheck, deleteDuelsOf, cleanUp } = await import('../server/board.ts');
 const { parseGames, touch, ghostOwner, GHOST_PICK_DAYS, LANG_GAMES } = await import('../server/duels.ts');
 const { rivalByName } = await import('../server/rematch.ts');
 
@@ -182,6 +182,67 @@ for (let round = 0; round < 6; round++) {
   }
 }
 console.log(`1. Leaderboard: ${checkedViews} views checked against a brute-force count (ties, bands, pace, groups): ok`);
+
+// Small boards, written out by hand: empty, one player, two tied, the viewer last.
+{
+  const db = newDb();
+  const view = async (who, q = 'metric=days') => {
+    const res = await board(ctx(db, `https://synapsedojo.com/api/board?${q}`, who));
+    const body = await res.json();
+    assert.strictEqual(res.status, 200, JSON.stringify(body));
+    return body;
+  };
+  const put = (p, points, at) =>
+    db.q(
+      "INSERT INTO entries (player_id, week, ex, days, points, updated, points_at, day_counts) VALUES (?, ?, '_all', 1, ?, 1, ?, '[1,0,0,0,0,0,0]')",
+      p.id, week, points, at,
+    );
+  const brief = (r) => r && { rank: r.rank, pos: r.pos, value: r.value, me: !!r.me };
+  const shape = (r) => ({ total: r.total, top: r.top.map(brief), me: brief(r.me), above: r.above.map(brief), below: r.below.map(brief) });
+
+  const [p1, p2, p3, p4] = [addPlayer(db), addPlayer(db), addPlayer(db), addPlayer(db)];
+  const empty = { total: 0, top: [], me: null, above: [], below: [] };
+  assert.deepStrictEqual(shape(await view(null)), empty, 'empty board, anonymous');
+  assert.deepStrictEqual(shape(await view(p1)), empty, 'empty board, a member with no results');
+  assert.deepStrictEqual(shape(await view(p1, 'metric=best&ex=flanker&pace=relaxed')), empty, 'empty relaxed board');
+
+  put(p1, 30, 100);
+  const one = { rank: 1, pos: 1, value: 30, me: true };
+  assert.deepStrictEqual(shape(await view(p1)), { total: 1, top: [one], me: one, above: [], below: [] }, 'alone on the board');
+  assert.deepStrictEqual(shape(await view(p2)), { total: 1, top: [{ ...one, me: false }], me: null, above: [], below: [] }, 'not on it');
+
+  put(p2, 30, 200); // same points, reached later: same rank, second place
+  assert.deepStrictEqual(shape(await view(p2)), {
+    total: 2,
+    top: [{ rank: 1, pos: 1, value: 30, me: false }, { rank: 1, pos: 2, value: 30, me: true }],
+    me: { rank: 1, pos: 2, value: 30, me: true },
+    above: [{ rank: 1, pos: 1, value: 30, me: false }],
+    below: [],
+  }, 'two tied');
+
+  put(p3, 20, 50);
+  put(p4, 10, 10);
+  const r = shape(await view(p4));
+  assert.deepStrictEqual(r.me, { rank: 4, pos: 4, value: 10, me: true }, 'last, below everyone');
+  assert.deepStrictEqual(r.above.map((x) => [x.rank, x.pos]), [[1, 1], [1, 2], [3, 3]], 'tied pair shares rank 1, next is 3');
+  assert.deepStrictEqual(r.below, []);
+  assert.deepStrictEqual(shape(await view(p1)).below.map((x) => [x.rank, x.pos]), [[1, 2], [3, 3], [4, 4]], 'first, above everyone');
+
+  // A result whose player is gone (impossible with D1's foreign keys, simulated here with them off): the nightly
+  // cleanup removes it, so the counts that read only `entries` never include it.
+  db.sqlite.exec('PRAGMA foreign_keys = OFF');
+  db.q("INSERT INTO entries (player_id, week, ex, points, updated, points_at) VALUES ('gone', ?, '_all', 99, 1, 1)", week);
+  db.sqlite.exec('PRAGMA foreign_keys = ON');
+  assert.strictEqual((await view(p4)).total, 5, 'counted until the cleanup');
+  db.q('UPDATE players SET last_seen = ?', Date.now()); // active players: the cleanup must keep them
+  const removed = await cleanUp(db);
+  assert.strictEqual(db.q("SELECT COUNT(*) AS n FROM entries WHERE player_id = 'gone'")[0].n, 0, 'orphan result deleted');
+  assert.ok(removed.entries >= 1);
+  assert.deepStrictEqual(shape(await view(p4)).me, { rank: 4, pos: 4, value: 10, me: true }, 'ranks as before the orphan');
+  assert.strictEqual((await view(p4)).total, 4);
+  assert.strictEqual(db.q('SELECT COUNT(*) AS n FROM entries')[0].n, 4, 'the real results stay');
+  console.log('   small boards (empty, one, two tied, viewer first and last) and results without a player: ok');
+}
 
 {
   const db = newDb();

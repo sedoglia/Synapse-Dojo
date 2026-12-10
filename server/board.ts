@@ -268,7 +268,7 @@ export async function cleanUp(db: D1Database, now = new Date()) {
   const duelCutoff = now.getTime() - KEEP_DUEL_DAYS * DAY;
   const guestCutoff = now.getTime() - KEEP_GUEST_DAYS * DAY;
   const ghostCutoff = now.getTime() - KEEP_DUEL_GHOST_DAYS * DAY;
-  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, hours, , , , , duelPlayers, duels, guests, ghosts, , groupDuels] = await db.batch([
+  const [weeks, idleEntries, , bansIdle, players, , groups, bansOrphan, transfers, pings, hours, , , , , duelPlayers, duels, guests, ghosts, , groupDuels, , , orphanEntries] = await db.batch([
     db.prepare('DELETE FROM entries WHERE week < ?').bind(oldWeek),
     db.prepare(`DELETE FROM entries WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
     db.prepare(`DELETE FROM group_members WHERE player_id IN (${idlePlayers})`).bind(idle, idleGhost),
@@ -293,9 +293,12 @@ export async function cleanUp(db: D1Database, now = new Date()) {
     db.prepare(`DELETE FROM duels WHERE id IN (${ORPHAN_GROUP_DUELS})`),
     // Private rivalries: 60 days after their last duel, or as soon as one of the two players is gone.
     ...cleanRivalries(db, now.getTime()),
+    // Results whose player no longer exists. None should: a player's entries go with them, and D1 enforces the foreign
+    // key. But the leaderboard counts read only `entries` (functions/api/board.ts), so one left behind would count.
+    db.prepare('DELETE FROM entries WHERE player_id NOT IN (SELECT id FROM players)'),
   ]);
   return {
-    entries: (weeks.meta.changes ?? 0) + (idleEntries.meta.changes ?? 0),
+    entries: (weeks.meta.changes ?? 0) + (idleEntries.meta.changes ?? 0) + (orphanEntries.meta.changes ?? 0),
     players: players.meta.changes ?? 0,
     groups: groups.meta.changes ?? 0,
     bans: (bansIdle.meta.changes ?? 0) + (bansOrphan.meta.changes ?? 0),
