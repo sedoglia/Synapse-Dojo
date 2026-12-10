@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.41.0] - 2026-12-10
+
+### Modificato
+
+- **Conteggio di chi si allena, ora per ora** (`functions/api/ping.ts`, `functions/api/stats.ts`, `migrations/0014_community_hours.sql`): il numero «Negli ultimi 7 giorni si sono allenate N persone» somma le ultime 168 ore invece di 7 giorni di calendario, così non cala più di colpo a mezzanotte. Il server conta i segnali accettati per ora (tabella `community_hours`, riempita con i conteggi giornalieri già presenti messi a mezzogiorno UTC) e la pulizia notturna li cancella dopo 14 giorni; l'app manda il segnale ogni 168 ore invece che ogni 7 giorni di calendario, così ogni dispositivo conta una volta sola nella finestra (a431ad6).
+
 ## [0.40.0] - 2026-12-10
 
 ### Aggiunto

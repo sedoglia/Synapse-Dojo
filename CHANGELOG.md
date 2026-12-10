@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.41.0] - 2026-12-10
+
+### Changed
+
+- **Count of people who trained, hour by hour** (`functions/api/ping.ts`, `functions/api/stats.ts`, `migrations/0014_community_hours.sql`): the number "N people trained in the last 7 days" sums the last 168 hours instead of 7 calendar days, so it no longer drops suddenly at midnight. The server counts the accepted signals per hour (table `community_hours`, filled with the existing daily counts placed at noon UTC) and the nightly cleanup deletes them after 14 days; the app sends its signal every 168 hours instead of every 7 calendar days, so each device counts once in the window (a431ad6).
+
 ## [0.40.0] - 2026-12-10
 
 ### Added
