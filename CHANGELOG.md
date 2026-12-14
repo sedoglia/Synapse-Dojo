@@ -6,6 +6,16 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.42.0] - 2026-12-14
+
+### Changed
+
+- **From a game's page, Start comes first** (`src/screens/play.ts`, `src/main.ts`): who opened a game from its page on the site (`/games/<slug>` → "Play") found the same explanation again, with Start below the bottom of a phone's screen. The buttons now sit right under the game's name, Start as the main one and the guided practice second; the explanation stays below. Every other way into a game is unchanged (8716ec4).
+
+### Added
+
+- **Anonymous count of visits from a game's page** (`functions/api/funnel.ts`, `server/duelStats.ts`, `scripts/duel-stats.mjs`): the app tells the server whether it opened, whether the first round was started and whether it was finished. Only a number per day and step is kept (`duel_stats`, kind `page`), with no id and no network fingerprint, at most 20,000 a day per step so a loop can't use up the database's writes. Off with the anonymous count in Settings; the privacy notice says so in every language. `scripts/duel-stats.mjs` prints the steps apart from the challenges (8716ec4).
+
 ## [0.41.2] - 2026-12-11
 
 ### Security
