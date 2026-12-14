@@ -17,7 +17,9 @@
 //   whether rematches chase losses), blocked (asked for one while one was already waiting, or at the limit; once a day per player and rivalry);
 // - kind 'rivalry': formed (two people finished their RIVALRY_MIN-th duel together), muted;
 // - kind 'daily', the duel of the day: played (posted or taken), matched (taken: someone of that level was waiting);
-// - metric 'home' under any kind: a challenge accepted from the Home's card (the app says so with a yes, never stored).
+// - metric 'home' under any kind: a challenge accepted from the Home's card (the app says so with a yes, never stored);
+// - kind 'page', not a challenge: how far visitors who opened a game from its page on the site got (functions/api/funnel.ts):
+//   arrived (the app opened), started (the first round begun), done (the first round finished).
 
 export type StatMetric =
   | 'created'
@@ -34,7 +36,14 @@ export type StatMetric =
   | 'formed'
   | 'muted'
   | 'played'
-  | 'matched';
+  | 'matched'
+  | FunnelStep;
+
+/** The steps of a visit from a game's page to its first finished round (functions/api/funnel.ts). */
+export const FUNNEL_STEPS = ['arrived', 'started', 'done'] as const;
+export type FunnelStep = (typeof FUNNEL_STEPS)[number];
+/** At most this many a day for one step: real visits stay far below it, a loop stops there without writing. */
+export const FUNNEL_DAY_CAP = 20_000;
 
 /** The kind a duel is counted under: a team match posted in a group is a group challenge, a duel with a recipient a direct rematch. */
 export const statKind = (duel: { kind: string; grp?: string | null; target?: string | null }) =>
@@ -42,11 +51,11 @@ export const statKind = (duel: { kind: string; grp?: string | null; target?: str
 
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-/** Adds one to a metric of today. */
-export const countStat = (db: D1Database, kind: string, metric: StatMetric, now = Date.now()) =>
+/** Adds one to a metric of today; with `cap`, not once it has reached it (nothing is written then). */
+export const countStat = (db: D1Database, kind: string, metric: StatMetric, now = Date.now(), cap = Number.MAX_SAFE_INTEGER) =>
   db
-    .prepare('INSERT INTO duel_stats (day, kind, metric, n) VALUES (?, ?, ?, 1) ON CONFLICT (day, kind, metric) DO UPDATE SET n = n + 1')
-    .bind(day(now), kind, metric);
+    .prepare('INSERT INTO duel_stats (day, kind, metric, n) VALUES (?, ?, ?, 1) ON CONFLICT (day, kind, metric) DO UPDATE SET n = n + 1 WHERE n < ?')
+    .bind(day(now), kind, metric, cap);
 
 /** Aggregated counts are not personal data, but nobody needs them forever. */
 const KEEP_STATS_DAYS = 730;

@@ -10,7 +10,7 @@ import { showDaily } from './screens/daily';
 import { applySettings } from './ui';
 import { showHome } from './screens/home';
 import { showOnboarding } from './screens/onboarding';
-import { clearInvite, leaveBoard, resumeBoardSync, takeInviteFromUrl } from './board';
+import { clearInvite, countFunnel, leaveBoard, resumeBoardSync, takeInviteFromUrl } from './board';
 import { watchForUpdates } from './update';
 import { showTransferImportDialog } from './transfer';
 import { startBackNavigation } from './nav';
@@ -80,7 +80,10 @@ loadLang(store.fresh && isLang(incomingPlay.lang) ? incomingPlay.lang : startLan
   const firstScreen = () => (store.data.name ? showHome() : showOnboarding());
   // From a game page: that exercise first, then the usual first screen (where a newcomer picks a name).
   if (incomingDuel && !incomingTransfer) void showDuelLink(incomingDuel, firstScreen);
-  else if (incomingPlay.ex && !incomingTransfer) playPractice(incomingPlay.ex, firstScreen);
+  else if (incomingPlay.ex && !incomingTransfer) {
+    countFunnel('arrived');
+    void playPractice(incomingPlay.ex, firstScreen, true);
+  }
   else if (incomingPlay.daily && !incomingTransfer) showDaily(firstScreen);
   else if (incomingPlay.challenge && !incomingTransfer) showDuels(firstScreen);
   else firstScreen();
