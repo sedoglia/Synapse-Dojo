@@ -6,6 +6,16 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.42.0] - 2026-12-14
+
+### Modificato
+
+- **Dalla pagina di un gioco, «Start!» viene per primo** (`src/screens/play.ts`, `src/main.ts`): chi apriva un gioco dalla sua pagina sul sito (`/games/<slug>` → «Gioca») ritrovava la stessa spiegazione, con «Start!» sotto il bordo dello schermo del telefono. Ora i pulsanti stanno subito sotto il nome del gioco, «Start!» come principale e la pratica guidata come seconda; la spiegazione resta sotto. Gli altri modi di aprire un gioco non cambiano (8716ec4).
+
+### Aggiunto
+
+- **Conteggio anonimo delle visite da una pagina del gioco** (`functions/api/funnel.ts`, `server/duelStats.ts`, `scripts/duel-stats.mjs`): l'app dice al server se si è aperta, se la prima partita è iniziata e se è finita. Si conserva solo un numero al giorno per passo (`duel_stats`, tipo `page`), senza identificativi né impronta della rete, al massimo 20.000 al giorno per passo, così un ciclo non può esaurire le scritture del database. Si spegne con il conteggio anonimo nelle Impostazioni; l'informativa lo dice in tutte le lingue. `scripts/duel-stats.mjs` stampa i passi separati dalle sfide (8716ec4).
+
 ## [0.41.2] - 2026-12-11
 
 ### Sicurezza
