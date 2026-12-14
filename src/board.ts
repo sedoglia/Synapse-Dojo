@@ -435,6 +435,25 @@ export function pingCommunity() {
     .finally(() => (pinging = false));
 }
 
+/** A step of a visit that opened a game from its page on the site: the app opened, the first round begun, finished. */
+export type FunnelStep = 'arrived' | 'started' | 'done';
+
+/**
+ * Tells the server how far a visit from a game's page got (functions/api/funnel.ts), for an anonymous count per day
+ * and step: nothing else is sent. Off with the anonymous count in Settings. Never retried, never blocks the game.
+ */
+export function countFunnel(step: FunnelStep) {
+  if (!store.data.settings.community || !boardAvailable()) return;
+  fetch(`${API}funnel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ step }),
+    keepalive: true,
+  }).catch(() => {
+    /* offline: this one is simply not counted */
+  });
+}
+
 // ---- Groups of friends ----
 
 export interface Group {

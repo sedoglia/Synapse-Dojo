@@ -27,7 +27,9 @@ function sql(command) {
   return JSON.parse(out.slice(out.search(/^\[/m)))[0].results;
 }
 
-const rows = sql(`SELECT day, kind, metric, n FROM duel_stats WHERE day BETWEEN '${from}' AND '${to}' ORDER BY day`);
+const all = sql(`SELECT day, kind, metric, n FROM duel_stats WHERE day BETWEEN '${from}' AND '${to}' ORDER BY day`);
+// Kind 'page' is not a challenge: visits from a game's page on the site (functions/api/funnel.ts), printed at the end.
+const rows = all.filter((r) => r.kind !== 'page');
 const sum = (metric, kinds) => rows.filter((r) => r.metric === metric && (!kinds || kinds.includes(r.kind))).reduce((s, r) => s + r.n, 0);
 const KINDS = ['duel', 'series', 'team', 'open', 'group', 'direct'];
 const METRICS = ['created', 'rematches', 'opened', 'accepted', 'home', 'newcomers', 'done', 'ghost', 'expired'];
@@ -68,3 +70,16 @@ console.log(`Accepted from Home:   ${sum('home')} (${pct(sum('home'), sum('accep
 // itself, kept 2 weeks: only counted here, never listed).
 const board = sql(`SELECT week, COUNT(*) AS players FROM entries WHERE ex = '_duels' GROUP BY week ORDER BY week DESC LIMIT 2`);
 for (const w of board) console.log(`Challenges leaderboard ${w.week}: ${w.players} players with points`);
+
+// Visits from a game's page on the site (/games/<slug> → "Play"): the app opened, the first round begun, finished.
+const page = all.filter((r) => r.kind === 'page');
+if (page.length) {
+  const byDay = {};
+  for (const r of page) (byDay[r.day] ??= { arrived: 0, started: 0, done: 0 })[r.metric] = r.n;
+  console.log('\nFrom a game page to its first round (arrived → started → done):');
+  console.table(
+    Object.fromEntries(
+      Object.entries(byDay).map(([d, v]) => [d, { ...v, 'started %': pct(v.started, v.arrived), 'done %': pct(v.done, v.arrived) }]),
+    ),
+  );
+}
