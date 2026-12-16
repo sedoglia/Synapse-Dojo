@@ -1176,7 +1176,8 @@ a.btn {
   color: var(--accent);
 }
 .echo-grid {
-  width: min(100%, 320px);
+  /* Smaller on short screens, so that the texts above and the buttons below still fit. */
+  width: min(100%, 320px, 44dvh);
   aspect-ratio: 1;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2523,6 +2524,7 @@ html.big-text {
 .echo-timer {
   width: min(100%, 320px);
   height: 6px;
+  flex-shrink: 0; /* where space is short it used to be squeezed to nothing */
   border-radius: 99px;
   background: var(--surface-2);
   overflow: hidden;
