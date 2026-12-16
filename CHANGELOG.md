@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.42.1] - 2026-12-16
+
+### Fixed
+
+- **Echo's time bar no longer vanishes on short screens** (`src/style.css`): at 360×640 the layout squeezed the bar that shows the time left to answer, down to nothing where the texts take two lines (Italian, German, Russian, Tamil, Japanese), and the grid covered part of the question. The bar now keeps its height and the grid shrinks with the screen; on taller screens nothing changes (129a0b5).
+
 ## [0.42.0] - 2026-12-14
 
 ### Changed
