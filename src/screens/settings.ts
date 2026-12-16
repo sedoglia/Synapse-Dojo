@@ -4,7 +4,7 @@ import { t, dateText } from '../i18n';
 import { APP_NAME, VERSION, GITHUB_REPO, SITE_URL, CONTACT_EMAIL, ANDROID_PACKAGE } from '../config';
 import { render, page, applySettings, langSelect, setLang, socialLinks, tipLine } from '../ui';
 import { showHome } from './home';
-import { showOnboarding } from './onboarding';
+import { showOnboarding, showStart } from './onboarding';
 import { showPrivacy } from './privacy';
 import { showGuide } from './guide';
 import { showLicense } from './license';
@@ -75,7 +75,7 @@ async function importSave(file: File) {
   if (store.data.board) syncBoard();
   alert(t('settings.importDone'));
   if (store.data.name) showSettings();
-  else showOnboarding();
+  else showStart();
 }
 
 function toggle(key: 'sound' | 'relaxed' | 'bigText' | 'shareOffer' | 'community' | 'rivals', label: string): HTMLElement {

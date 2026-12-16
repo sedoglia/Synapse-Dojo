@@ -249,7 +249,7 @@ export function showHome() {
         ),
 
         h('div', { class: 'logo' }, h('img', { src: './icon.svg', alt: '' }), h('span', {}, APP_NAME)),
-        h('h1', {}, t('home.hello', { name })),
+        h('h1', {}, name ? t('home.hello', { name }) : t('onboard.title')),
         h('p', { class: 'muted' }, t('home.how')),
         h(
           'div',

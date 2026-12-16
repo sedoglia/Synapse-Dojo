@@ -3,11 +3,13 @@ import { store } from '../storage';
 import { t, type I18nKey } from '../i18n';
 import { APP_NAME, GITHUB_REPO } from '../config';
 import { render, langPicker, socialLinks } from '../ui';
-import { DOMAINS } from '../exercises';
+import { byId, DOMAINS } from '../exercises';
 import { communityLine, showHome } from './home';
 import { showPrivacy } from './privacy';
 import { showGuide } from './guide';
 import { showLicense } from './license';
+import { playPractice } from './play';
+import { showTraining } from './training';
 import { showTransferImportDialog } from '../transfer';
 import { gamesPath } from '../seoPages';
 
@@ -31,25 +33,71 @@ function pageLink(href: string, label: string, open: () => void) {
   );
 }
 
-export function showOnboarding() {
+/** The game a newcomer starts with: one tap when the screen turns green, nothing to read or to work out first. */
+const FIRST_GAME = 'reaction';
+
+const hasPlayed = () => store.data.runs.length > 0 || store.data.checks.length > 0;
+
+/** The screen the app opens on: the welcome until a first exercise is finished, then home, with or without a name. */
+export function showStart() {
+  if (store.data.name || hasPlayed()) showHome();
+  else showOnboarding();
+}
+
+/** Where a newcomer lands after a first game: the name is asked only now, once, and can be left out. */
+export function showAfterGame() {
+  if (!store.data.name && hasPlayed() && !store.data.counters.nameAsked) showAskName();
+  else showStart();
+}
+
+function showAskName() {
+  store.bump('nameAsked');
+  store.save();
   const input = h('input', {
+    id: 'ask-name',
     class: 'input',
     placeholder: t('onboard.placeholder'),
     maxlength: 24,
-    autofocus: true,
+    autocomplete: 'nickname',
   });
-
-  const startWithName = (rawName: string) => {
-    const name = rawName.trim();
+  const submit = (e: Event) => {
+    e.preventDefault();
+    const name = input.value.trim();
     if (!name) return input.focus();
     store.data.name = name;
     store.save();
     showHome();
   };
+  render(
+    h(
+      'div',
+      { class: 'page onboard' },
+      h(
+        'main',
+        { class: 'content onboard-content' },
+        h(
+          'form',
+          { class: 'card landing-start-card', onSubmit: submit },
+          h('h2', {}, h('label', { for: 'ask-name' }, t('onboard.ask'))),
+          h('p', { class: 'muted small' }, t('landing.startCardDesc')),
+          h(
+            'div',
+            { class: 'start-input-group' },
+            input,
+            h('button', { class: 'btn primary big', type: 'submit' }, t('onboard.go')),
+            h('button', { class: 'btn ghost', type: 'button', onClick: showHome }, t('prompt.later')),
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
-  const submit = (e: Event) => {
-    e.preventDefault();
-    startWithName(input.value);
+export function showOnboarding() {
+  const playFirst = () => {
+    const ex = byId(FIRST_GAME);
+    if (ex) void playPractice(ex, showAfterGame, 'welcome');
+    else showTraining();
   };
 
   render(
@@ -83,6 +131,13 @@ export function showOnboarding() {
           h('span', {}, APP_NAME),
         ),
         h('h1', { class: 'landing-title' }, t('landing.heroTitle')),
+        // Right under the title: in most languages the texts below would push it off a phone's first screen.
+        h(
+          'div',
+          { class: 'start-input-group landing-start' },
+          h('button', { class: 'btn primary big', type: 'button', onClick: playFirst }, `🚀 ${t('seo.play')}`),
+          h('button', { class: 'btn ghost', type: 'button', onClick: showTraining }, t('seo.all')),
+        ),
         h('p', { class: 'landing-sub' }, t('landing.heroSub')),
         h(
           'div',
@@ -93,25 +148,12 @@ export function showOnboarding() {
         communityLine(),
       ),
 
-      // Primary Start / Join Card
       h(
         'main',
         { class: 'content onboard-content' },
         h(
-          'form',
-          { class: 'card landing-start-card', onSubmit: submit },
-          h('h2', {}, t('landing.startCardTitle')),
-          h('p', { class: 'muted small' }, t('landing.startCardDesc')),
-          h(
-            'div',
-            { class: 'start-input-group' },
-            h('label', { class: 'visually-hidden' }, t('onboard.ask'), input),
-            h('button', { class: 'btn primary big', type: 'submit' }, `🚀 ${t('onboard.go')}`),
-          ),
-        ),
-        h(
           'div',
-          { class: 'center small', style: { margin: '-10px 0 18px' } },
+          { class: 'center small' },
           h('span', { class: 'muted' }, `${t('transfer.onboardPrompt')} `),
           h(
             'button',
@@ -230,9 +272,4 @@ export function showOnboarding() {
       ),
     ),
   );
-
-  // If on desktop or tablet, focus input for quick typing
-  if (window.innerWidth > 600) {
-    input.focus();
-  }
 }

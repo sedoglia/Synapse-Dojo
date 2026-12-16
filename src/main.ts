@@ -8,8 +8,7 @@ import { byId, type Exercise } from './exercises';
 import { playPractice } from './screens/play';
 import { showDaily } from './screens/daily';
 import { applySettings } from './ui';
-import { showHome } from './screens/home';
-import { showOnboarding } from './screens/onboarding';
+import { showAfterGame, showStart } from './screens/onboarding';
 import { clearInvite, countFunnel, leaveBoard, resumeBoardSync, takeInviteFromUrl } from './board';
 import { watchForUpdates } from './update';
 import { showTransferImportDialog } from './transfer';
@@ -77,23 +76,19 @@ loadLang(store.fresh && isLang(incomingPlay.lang) ? incomingPlay.lang : startLan
   // A first visit already starts in the device's language: nothing to offer later.
   if (store.fresh) store.data.langOffer = deviceLang();
   applySettings();
-  const firstScreen = () => (store.data.name ? showHome() : showOnboarding());
-  // From a game page: that exercise first, then the usual first screen (where a newcomer picks a name).
-  if (incomingDuel && !incomingTransfer) void showDuelLink(incomingDuel, firstScreen);
+  // From a game page: that exercise first, then the usual first screen (a newcomer who finished it can pick a name).
+  if (incomingDuel && !incomingTransfer) void showDuelLink(incomingDuel, showAfterGame);
   else if (incomingPlay.ex && !incomingTransfer) {
     countFunnel('arrived');
-    void playPractice(incomingPlay.ex, firstScreen, true);
+    void playPractice(incomingPlay.ex, showAfterGame, 'page');
   }
-  else if (incomingPlay.daily && !incomingTransfer) showDaily(firstScreen);
-  else if (incomingPlay.challenge && !incomingTransfer) showDuels(firstScreen);
-  else firstScreen();
+  else if (incomingPlay.daily && !incomingTransfer) showDaily(showAfterGame);
+  else if (incomingPlay.challenge && !incomingTransfer) showDuels(showAfterGame);
+  else showStart();
   startBackNavigation();
   resumeBoardSync();
   if (incomingTransfer) {
-    showTransferImportDialog(incomingTransfer, () => {
-      if (store.data.name) showHome();
-      else showOnboarding();
-    });
+    showTransferImportDialog(incomingTransfer, showStart);
   }
 });
 
