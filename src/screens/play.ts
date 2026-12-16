@@ -64,14 +64,14 @@ export function burstConfetti(container: HTMLElement) {
 
 /**
  * Intro card with an illustrated example. First-timers are steered to a guided practice round.
- * `fromPage`: opened from the game's page on the site, which has just explained the game: the buttons come first,
+ * `first`: a visitor's first game, opened from its page on the site or from the welcome screen: the buttons come first,
  * right under the name, with Start as the main one, so the first tap needs no scrolling; the explanation stays below.
  */
-export function intro(ex: Exercise, step: string | null, fromPage = false): Promise<IntroChoice> {
+export function intro(ex: Exercise, step: string | null, first = false): Promise<IntroChoice> {
   return new Promise((resolve) => {
     const level = ex.levels && store.hasLevel(ex.id) ? store.level(ex.id, ex.levels.start) : null;
     const canPractice = ex.practice !== false;
-    const firstTime = !fromPage && canPractice && !store.data.practiced.includes(ex.id);
+    const firstTime = !first && canPractice && !store.data.practiced.includes(ex.id);
     const startBtn = h('button', { class: `btn big ${firstTime ? '' : 'primary'}`, onClick: () => resolve('start') }, t('common.start'));
     const practiceBtn = canPractice
       ? h('button', { class: `btn big ${firstTime ? 'primary' : 'ghost'}`, onClick: () => resolve('practice') }, `🎓 ${t('intro.practice')}`)
@@ -87,14 +87,14 @@ export function intro(ex: Exercise, step: string | null, fromPage = false): Prom
           h('div', { class: 'intro-icon' }, ex.icon),
           h('h2', {}, t(ex.name)),
           h('span', { class: `chip domain-${ex.domain}` }, t(`domain.${ex.domain}`)),
-          fromPage ? buttons : null,
+          first ? buttons : null,
           h('p', {}, t(ex.desc)),
           howBox(ex.how),
           exampleCard(ex.id, t(ex.example)),
           level !== null ? h('div', { class: 'muted' }, `${t('common.level')}: ${levelText(ex, level)}`) : null,
           ex.levels ? h('p', { class: 'tip' }, `💡 ${t('intro.tip')}`) : null,
           firstTime ? h('p', { class: 'muted small' }, t('intro.practiceFirst')) : null,
-          fromPage ? null : buttons,
+          first ? null : buttons,
           whyBox(ex),
         ),
       ),
@@ -318,14 +318,18 @@ function surpriseCard(xp: number): HTMLElement {
 
 type After = 'retry' | 'next' | 'menu' | 'quit';
 
+/** Where a visitor's first game was opened from. */
+type FirstGame = 'page' | 'welcome';
+
 /**
- * Intro → (optional practice) → exercise → saved result. `step` is set inside the daily plan. `fromPage`: the first
- * round of a visit from the game's page on the site, whose start and end are counted anonymously (countFunnel).
+ * Intro → (optional practice) → exercise → saved result. `step` is set inside the daily plan. `from`: the
+ * first round of a visitor, from the welcome screen or from the game's page on the site; only the latter's start and
+ * end are counted anonymously (countFunnel).
  */
-async function practiceRound(ex: Exercise, step: { i: number; n: number } | null, fromPage = false): Promise<After> {
-  const choice = await intro(ex, step ? t('plan.step', step) : null, fromPage);
+async function practiceRound(ex: Exercise, step: { i: number; n: number } | null, from?: FirstGame): Promise<After> {
+  const choice = await intro(ex, step ? t('plan.step', step) : null, !!from);
   if (!choice) return 'quit';
-  if (fromPage) countFunnel('started');
+  if (from === 'page') countFunnel('started');
 
   if (!store.data.practiced.includes(ex.id)) {
     store.data.practiced.push(ex.id);
@@ -350,7 +354,7 @@ async function practiceRound(ex: Exercise, step: { i: number; n: number } | null
   store.addRun({ ex: ex.id, date: todayKey(), score, detail: res.detail });
   if (res.level !== undefined) store.setLevel(ex.id, res.level);
   syncBoard();
-  if (fromPage) countFunnel('done');
+  if (from === 'page') countFunnel('done');
   store.data.bestStreak = Math.max(store.data.bestStreak, ctx.bestStreak);
   store.bump('levelUps', ctx.levelUps);
   const isBest = prevBest === null || score > prevBest;
@@ -450,9 +454,9 @@ async function practiceRound(ex: Exercise, step: { i: number; n: number } | null
   });
 }
 
-/** `fromPage`: opened from the game's page on the site (see practiceRound); only its first round counts as such. */
-export async function playPractice(ex: Exercise, onDone: () => void = showTraining, fromPage = false) {
-  let after = await practiceRound(ex, null, fromPage);
+/** `from`: a visitor's first game (see practiceRound); only its first round counts as such. */
+export async function playPractice(ex: Exercise, onDone: () => void = showTraining, from?: FirstGame) {
+  let after = await practiceRound(ex, null, from);
   while (after === 'retry') after = await practiceRound(ex, null);
   onDone();
 }
