@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.43.0] - 2026-12-17
+
+### Modificato
+
+- **La prima visita comincia con una partita, non con il nome** (`src/screens/onboarding.ts`, `src/screens/play.ts`, `src/screens/home.ts`, `src/main.ts`): la schermata di benvenuto chiedeva il nome prima di far giocare. Ora «Gioca ora» e «Tutti i giochi» stanno subito sotto il titolo, nella prima schermata di un telefono 360×640 in tutte le 25 lingue; «Gioca ora» apre Tempo di Reazione. Il nome si chiede una volta sola, dopo quella prima partita, e si può saltare: la Home si apre anche senza, e si può mettere più tardi dalle Impostazioni. Vale anche per chi arriva dalla pagina di un gioco o dal link di una sfida (#223).
+
 ## [0.42.1] - 2026-12-16
 
 ### Corretto

@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.43.0] - 2026-12-17
+
+### Changed
+
+- **The first visit starts with a game, not with a name** (`src/screens/onboarding.ts`, `src/screens/play.ts`, `src/screens/home.ts`, `src/main.ts`): the welcome screen asked for a name before letting anyone play. "Play now" and "All games" now sit right under the title, on the first screen of a 360×640 phone in all 25 languages; "Play now" opens Simple Reaction. The name is asked once, after that first game, and can be skipped: home opens without it, and it can be set later in Settings. The same goes for who arrives from a game's page or a challenge link (#223).
+
 ## [0.42.1] - 2026-12-16
 
 ### Fixed
