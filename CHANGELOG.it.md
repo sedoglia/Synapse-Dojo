@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.42.1] - 2026-12-16
+
+### Corretto
+
+- **La barra del tempo di Eco non sparisce più sugli schermi bassi** (`src/style.css`): a 360×640 il layout schiacciava la barra che mostra il tempo rimasto per rispondere, fino a farla sparire dove i testi occupano due righe (italiano, tedesco, russo, tamil, giapponese), e la griglia copriva parte della domanda. Ora la barra mantiene la sua altezza e la griglia si riduce con lo schermo; sugli schermi più alti non cambia niente (129a0b5).
+
 ## [0.42.0] - 2026-12-14
 
 ### Modificato
