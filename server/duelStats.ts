@@ -42,8 +42,12 @@ export type StatMetric =
 /** The steps of a visit from a game's page to its first finished round (functions/api/funnel.ts). */
 export const FUNNEL_STEPS = ['arrived', 'started', 'done'] as const;
 export type FunnelStep = (typeof FUNNEL_STEPS)[number];
-/** At most this many a day for one step: real visits stay far below it, a loop stops there without writing. */
-export const FUNNEL_DAY_CAP = 20_000;
+/**
+ * At most this many a day for each step: a loop stops there without writing, so the funnel can take at most 14,000 of
+ * the database's 100,000 daily writes. Arrivals come from every visit to a game's page (1,336 on 2026-12-17, with the
+ * ads running), the later steps only from those who play (under 60 a day): each cap stays well above its real count.
+ */
+export const FUNNEL_DAY_CAP: Record<FunnelStep, number> = { arrived: 10_000, started: 2_000, done: 2_000 };
 
 /** The kind a duel is counted under: a team match posted in a group is a group challenge, a duel with a recipient a direct rematch. */
 export const statKind = (duel: { kind: string; grp?: string | null; target?: string | null }) =>
