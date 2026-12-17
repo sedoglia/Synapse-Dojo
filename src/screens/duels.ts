@@ -213,38 +213,69 @@ const rivalDetail = (r: Rivalry) =>
     .filter(Boolean)
     .join(' · ');
 
+/** Whether this player leads, trails or is level: a quiet colour on the score, so the list reads at a glance. */
+const rivalTrend = (r: Rivalry) => (r.mine > r.theirs ? 'ahead' : r.mine < r.theirs ? 'behind' : 'level');
+
 /**
- * The rivalries in the Challenges tab: the most recent few, with a line on who sees them. Each has its direct rematch
- * (or, while one is waiting, a note that it was sent) and a way to mute it.
+ * One rivalry as a compact line, name and score, that opens on a tap to show the detail, the direct rematch (or, while
+ * one is waiting, a note that it was sent) and the mute. Only one is open at a time; one with a rematch to answer is
+ * open from the start and marked, so it is not missed.
  */
-function rivalsSection(list: Rivalry[], back: () => void): HTMLElement[] {
-  return [
-    h('h3', {}, t('duel.rivals')),
+function rivalRow(r: Rivalry, back: () => void): HTMLElement {
+  return h(
+    'li',
+    {},
     h(
-      'ol',
-      { class: 'board-list' },
-      ...list.slice(0, RIVALS_SHOWN).map((r) =>
+      'details',
+      { class: 'duel-rival', name: 'rival', open: !!r.incoming },
+      h(
+        'summary',
+        { class: 'board-row' },
+        h('span', { class: 'board-rank', 'aria-hidden': 'true' }, r.incoming ? '🔔' : '⚔️'),
+        h('span', { class: 'board-name' }, nickname(r.name)),
+        h('b', { class: `rival-score ${rivalTrend(r)}` }, rivalScore(r)),
+      ),
+      h(
+        'div',
+        { class: 'rival-body' },
+        h('small', { class: 'muted' }, rivalDetail(r)),
         h(
-          'li',
-          { class: 'board-row duel-rival' },
-          h('span', { class: 'board-rank', 'aria-hidden': 'true' }, '⚔️'),
-          h('span', { class: 'board-name' }, nickname(r.name)),
-          h('span', { class: 'board-value' }, h('b', {}, rivalScore(r)), h('small', {}, rivalDetail(r))),
-          h(
-            'span',
-            { class: 'rival-actions' },
-            r.incoming
-              ? h('button', { class: 'btn small-btn primary', onClick: () => void showDuelLink(r.incoming!, back) }, `⚔️ ${t('duel.rivalAnswer')}`)
-              : r.pending
-                ? h('small', { class: 'muted' }, `⏳ ${t('duel.rivalPending')}`)
-                : h('button', { class: 'btn small-btn primary', onClick: () => directRematch(r.name, back) }, `🎲 ${t('duel.rivalRematch')}`),
-            h('button', { class: 'btn small-btn ghost', onClick: () => muteRivalry(r.name, back) }, `🔕 ${t('duel.rivalMute')}`),
-          ),
+          'span',
+          { class: 'rival-actions' },
+          r.incoming
+            ? h('button', { class: 'btn small-btn primary', onClick: () => void showDuelLink(r.incoming!, back) }, `⚔️ ${t('duel.rivalAnswer')}`)
+            : r.pending
+              ? h('small', { class: 'muted' }, `⏳ ${t('duel.rivalPending')}`)
+              : h('button', { class: 'btn small-btn primary', onClick: () => directRematch(r.name, back) }, `🎲 ${t('duel.rivalRematch')}`),
+          h('button', { class: 'btn small-btn ghost', onClick: () => muteRivalry(r.name, back) }, `🔕 ${t('duel.rivalMute')}`),
         ),
       ),
     ),
-    h('p', { class: 'muted small' }, t('duel.rivalsNote')),
-  ];
+  );
+}
+
+/**
+ * The rivalries in the Challenges tab, most recent first, with a line on who sees them. The first few are listed and
+ * «Show all» brings the rest (the server sends up to 20); those with a rematch to answer always come first.
+ */
+function rivalsSection(list: Rivalry[], back: () => void): HTMLElement[] {
+  const sorted = [...list.filter((r) => r.incoming), ...list.filter((r) => !r.incoming)];
+  const rows = h('ol', { class: 'board-list rival-list' }, ...sorted.slice(0, RIVALS_SHOWN).map((r) => rivalRow(r, back)));
+  const more =
+    sorted.length > RIVALS_SHOWN
+      ? h(
+          'button',
+          {
+            class: 'btn small-btn ghost rival-more',
+            onClick: (e: Event) => {
+              rows.append(...sorted.slice(RIVALS_SHOWN).map((r) => rivalRow(r, back)));
+              (e.currentTarget as HTMLElement).remove();
+            },
+          },
+          t('duel.rivalsMore', { n: sorted.length }),
+        )
+      : null;
+  return [h('h3', {}, t('duel.rivals')), rows, ...(more ? [more] : []), h('p', { class: 'muted small' }, t('duel.rivalsNote'))];
 }
 
 /** Mutes a rivalry after asking: it disappears here, and the other player is never told. */
