@@ -1351,7 +1351,9 @@ export const ui = {
   'prompt.text': 'Would you like to compare your consistency and improvement with other players, or with friends in a private group? It is entirely optional: join only if you like, and leave whenever you want.',
   'prompt.join': 'Find out more',
   'prompt.later': 'Not now',
-  'prompt.never': 'Don’t ask again',
+  'prompt.never': 'Don’t ask again',
+  'rate.title': 'Do you like Synapse Dojo?',
+  'rate.text': 'If you enjoy it, a review on Google Play helps other people find it. It only takes a few seconds.',
   'settings.boardGroups': 'Groups with friends',
 
   'board.players1': '1 player this week',

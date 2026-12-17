@@ -1313,7 +1313,9 @@ const ui: Locale['ui'] = {
   'prompt.text': 'Que tal comparar sua constância e sua evolução com outros jogadores, ou com amigos em um grupo privado? É totalmente opcional: participe só se quiser e saia quando quiser.',
   'prompt.join': 'Saiba mais',
   'prompt.later': 'Agora não',
-  'prompt.never': 'Não perguntar de novo',
+  'prompt.never': 'Não perguntar de novo',
+  'rate.title': 'Gosta do Synapse Dojo?',
+  'rate.text': 'Se você se diverte, uma avaliação no Google Play ajuda outras pessoas a encontrá-lo. Leva só alguns segundos.',
   'settings.boardGroups': 'Grupos de amigos',
 
   'board.bandHint': 'Informe sua faixa etária nas Configurações para se comparar com pessoas da sua idade.',

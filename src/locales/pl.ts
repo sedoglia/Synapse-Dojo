@@ -1344,7 +1344,9 @@ const ui: Locale['ui'] = {
   'prompt.text': 'Chcesz porównywać swoją regularność i postępy z innymi graczami albo ze znajomymi w prywatnej grupie? To całkowicie opcjonalne: dołącz tylko, jeśli chcesz, i wyjdź, kiedy zechcesz.',
   'prompt.join': 'Dowiedz się więcej',
   'prompt.later': 'Nie teraz',
-  'prompt.never': 'Nie pytaj więcej',
+  'prompt.never': 'Nie pytaj więcej',
+  'rate.title': 'Podoba ci się Synapse Dojo?',
+  'rate.text': 'Jeśli sprawia ci frajdę, opinia w Google Play pomoże innym je znaleźć. To zajmie tylko kilka sekund.',
   'settings.boardGroups': 'Grupy znajomych',
 
   'board.players1': 'Gracze w tym tygodniu: 1',

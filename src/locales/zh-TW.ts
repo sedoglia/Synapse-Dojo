@@ -1313,7 +1313,9 @@ const ui: Locale['ui'] = {
   'prompt.text': '想和其他玩家，或在私人小組裡和朋友，比一比你的堅持和進步嗎？這完全是可選的：想參加再參加，隨時都能退出。',
   'prompt.join': '了解更多',
   'prompt.later': '以後再說',
-  'prompt.never': '不再詢問',
+  'prompt.never': '不再詢問',
+  'rate.title': '喜歡 Synapse Dojo 嗎？',
+  'rate.text': '如果你玩得開心，在 Google Play 留下一則評論能幫助更多人發現它。只需要幾秒鐘。',
   'settings.boardGroups': '好友小組',
 
   'board.bandHint': '在設定中選擇你的年齡層，就能和同齡人比較。',

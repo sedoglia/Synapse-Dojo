@@ -1313,7 +1313,9 @@ const ui: Locale['ui'] = {
   'prompt.text': 'Möchtest du deine Beständigkeit und deinen Fortschritt mit anderen Spielern vergleichen, oder mit Freunden in einer privaten Gruppe? Es ist völlig freiwillig: Mach nur mit, wenn du Lust hast, und tritt aus, wann du willst.',
   'prompt.join': 'Mehr erfahren',
   'prompt.later': 'Nicht jetzt',
-  'prompt.never': 'Nicht mehr fragen',
+  'prompt.never': 'Nicht mehr fragen',
+  'rate.title': 'Gefällt dir Synapse Dojo?',
+  'rate.text': 'Wenn es dir Spaß macht, hilft eine Bewertung bei Google Play anderen, es zu finden. Das dauert nur ein paar Sekunden.',
   'settings.boardGroups': 'Freundesgruppen',
 
   'board.bandHint': 'Gib in den Einstellungen deine Altersgruppe an, um dich mit Gleichaltrigen zu vergleichen.',
