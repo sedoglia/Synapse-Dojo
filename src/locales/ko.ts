@@ -1344,7 +1344,9 @@ const ui: Locale['ui'] = {
   'prompt.text': '다른 플레이어나 비공개 그룹의 친구들과 꾸준함과 향상도를 비교해 볼까요? 완전히 선택 사항이에요. 원할 때만 참여하고, 언제든 나갈 수 있어요.',
   'prompt.join': '자세히 알아보기',
   'prompt.later': '나중에',
-  'prompt.never': '다시 묻지 않기',
+  'prompt.never': '다시 묻지 않기',
+  'rate.title': 'Synapse Dojo가 마음에 드시나요?',
+  'rate.text': '재미있으셨다면 Google Play에 리뷰를 남겨 주세요. 다른 사람들이 앱을 찾는 데 도움이 됩니다. 몇 초면 충분해요.',
   'settings.boardGroups': '친구 그룹',
 
   'board.players1': '이번 주 플레이어 1명',

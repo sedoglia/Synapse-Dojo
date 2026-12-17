@@ -1,7 +1,7 @@
 import { h, todayKey } from '../dom';
 import { store } from '../storage';
 import { num, t, tIn, deviceLang, LANGS, type Lang } from '../i18n';
-import { APP_NAME } from '../config';
+import { ANDROID_PACKAGE, APP_NAME } from '../config';
 import { render, rankName, xpBar, langPicker, setLang, tipLine } from '../ui';
 import { currentPlan } from '../stats';
 import { playerLevel, nextBadge, XP } from '../rewards';
@@ -16,6 +16,7 @@ import { showBoard } from './board';
 import { showBoardJoin } from './boardJoin';
 import { showDuels, duelsHomeSub, waitingCard } from './duels';
 import { homeShown } from '../update';
+import { inApp } from '../nav';
 import { boardErrorText, BoardError, clearInvite, fetchBoard, fetchCommunity, joinGroup, previewGroup, socialAvailable } from '../board';
 
 /** The suggestion to join appears from the very first visit and comes back a week after "Not now". */
@@ -51,6 +52,56 @@ function promptCard(): HTMLElement | null {
       h('button', { class: 'btn primary', onClick: () => showBoardJoin(showHome, () => showBoard(showHome)) }, t('prompt.join')),
       h('button', { class: 'btn', onClick: () => hide({ snoozed: snoozeDate() }) }, t('prompt.later')),
       h('button', { class: 'btn ghost', onClick: () => hide({ never: true }) }, t('prompt.never')),
+    ),
+  );
+}
+
+/** Asked only of regulars: 3 days with some training and 5 finished exercises. */
+const RATE_DAYS = 3;
+const RATE_RUNS = 5;
+/** "Not now" brings it back after two weeks, at most twice; then it stops on its own. */
+const RATE_SNOOZE_DAYS = 14;
+const RATE_MAX_SNOOZES = 2;
+
+/** A date as a number (20261217), so it fits in the counters the save data already validates. */
+const dayNumber = (d = new Date()) => Number(todayKey(d).replaceAll('-', ''));
+
+/**
+ * In the Android app, a regular player is asked once whether they would rate it on Google Play: the store's rating
+ * is what tells new people the app is worth installing. Never during an exercise, never in the browser (there is no
+ * store page to open), never again after rating it or "Don't ask again". It asks for a review, not for five stars,
+ * and offers nothing in return, as Google Play's rules require.
+ */
+function rateCard(): HTMLElement | null {
+  const c = store.data.counters;
+  if (!inApp() || !/Android/i.test(navigator.userAgent)) return null;
+  if (c.rateDone || c.rateNever || (c.rateSnoozed ?? 0) > RATE_MAX_SNOOZES) return null;
+  if ((c.rateUntil ?? 0) > dayNumber()) return null;
+  if (store.activeDays().size < RATE_DAYS || store.data.runs.length < RATE_RUNS) return null;
+  const answer = (counter: string, value = 1) => {
+    c[counter] = value;
+    store.save();
+  };
+  const later = () => {
+    const d = new Date();
+    d.setDate(d.getDate() + RATE_SNOOZE_DAYS);
+    answer('rateUntil', dayNumber(d));
+    store.bump('rateSnoozed');
+    store.save();
+    showHome();
+  };
+  return h(
+    'section',
+    { class: 'card board-prompt rate-prompt' },
+    h('h3', {}, `⭐ ${t('rate.title')}`),
+    h('p', { class: 'small' }, t('rate.text')),
+    h(
+      'div',
+      { class: 'row left' },
+      // A real link, so the phone opens the store app; the card is gone when the player comes back.
+      h('a', { class: 'btn primary', href: `market://details?id=${ANDROID_PACKAGE}`, onClick: () => (answer('rateDone'), setTimeout(showHome, 500)) }, t('settings.rate')),
+      h('button', { class: 'btn', onClick: later }, t('prompt.later')),
+      h('button', { class: 'btn ghost', onClick: () => (answer('rateNever'), showHome()) }, t('prompt.never')),
     ),
   );
 }
@@ -274,7 +325,8 @@ export function showHome() {
         langOfferCard(),
         inviteCard(),
         waitingCard(showHome),
-        promptCard(),
+        // One request at a time: the leaderboard suggestion waits while the rating one is on screen.
+        rateCard() ?? promptCard(),
         menuCard(
           plan.complete ? '✅' : '🏋️',
           plan.complete ? `${planTitle} ✓ · ${t('plan.again')}` : planTitle,

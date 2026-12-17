@@ -1344,7 +1344,9 @@ const ui: Locale['ui'] = {
   'prompt.text': 'Düzenliliğini ve gelişimini diğer oyuncularla ya da özel bir grupta arkadaşlarınla karşılaştırmak ister misin? Tamamen isteğe bağlıdır: yalnızca istersen katıl, dilediğin zaman ayrıl.',
   'prompt.join': 'Daha fazla bilgi',
   'prompt.later': 'Şimdi değil',
-  'prompt.never': 'Bir daha sorma',
+  'prompt.never': 'Bir daha sorma',
+  'rate.title': 'Synapse Dojo’yu beğendin mi?',
+  'rate.text': 'Hoşuna gidiyorsa, Google Play’de bir değerlendirme başkalarının da onu bulmasına yardım eder. Sadece birkaç saniye sürer.',
   'settings.boardGroups': 'Arkadaş grupları',
 
   'board.players1': 'Bu hafta 1 oyuncu',

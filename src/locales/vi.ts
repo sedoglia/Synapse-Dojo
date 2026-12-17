@@ -1344,7 +1344,9 @@ const ui: Locale['ui'] = {
   'prompt.text': 'Bạn có muốn so sự đều đặn và tiến bộ của mình với những người chơi khác, hoặc với bạn bè trong một nhóm riêng không? Việc này hoàn toàn tùy chọn: chỉ tham gia nếu bạn thích, và rời đi bất cứ khi nào bạn muốn.',
   'prompt.join': 'Tìm hiểu thêm',
   'prompt.later': 'Để sau',
-  'prompt.never': 'Đừng hỏi lại',
+  'prompt.never': 'Đừng hỏi lại',
+  'rate.title': 'Bạn thích Synapse Dojo chứ?',
+  'rate.text': 'Nếu bạn thấy vui, một đánh giá trên Google Play sẽ giúp người khác tìm thấy ứng dụng. Chỉ mất vài giây thôi.',
   'settings.boardGroups': 'Nhóm bạn bè',
 
   'board.players1': '1 người chơi tuần này',

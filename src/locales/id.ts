@@ -1313,7 +1313,9 @@ const ui: Locale['ui'] = {
   'prompt.text': 'Mau membandingkan konsistensi dan peningkatanmu dengan pemain lain, atau dengan teman di grup pribadi? Ini sepenuhnya opsional: ikut hanya jika kamu mau, dan keluar kapan saja.',
   'prompt.join': 'Pelajari lebih lanjut',
   'prompt.later': 'Nanti saja',
-  'prompt.never': 'Jangan tanya lagi',
+  'prompt.never': 'Jangan tanya lagi',
+  'rate.title': 'Suka Synapse Dojo?',
+  'rate.text': 'Kalau kamu menikmatinya, ulasan di Google Play membantu orang lain menemukannya. Hanya perlu beberapa detik.',
   'settings.boardGroups': 'Grup teman',
 
   'board.bandHint': 'Atur kelompok usiamu di Pengaturan untuk membandingkan diri dengan orang seusiamu.',

@@ -1313,7 +1313,9 @@ const ui: Locale['ui'] = {
   'prompt.text': '継続や成長をほかのプレイヤーと、あるいは友だちだけのグループで比べてみませんか？ 参加はまったくの任意です。やりたいときだけ参加して、いつでも退出できます。',
   'prompt.join': 'くわしく見る',
   'prompt.later': 'あとで',
-  'prompt.never': '今後は表示しない',
+  'prompt.never': '今後は表示しない',
+  'rate.title': 'Synapse Dojo は気に入りましたか？',
+  'rate.text': '楽しんでいただけているなら、Google Play でのレビューがほかの人がアプリを見つける助けになります。数秒で終わります。',
   'settings.boardGroups': '友だちグループ',
 
   'board.bandHint': '同年代の人と比べるには、設定で年齢層を選んでください。',
