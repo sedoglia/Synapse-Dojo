@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.44.1] - 2026-12-18
+
+### Changed
+
+- Rivalries in the Challenges tab are now compact lines, name and score (green when ahead, orange when behind), that open on a tap to show the detail, the direct rematch and Mute, one at a time. Rematches waiting for an answer come first, already open. "Show all" lists the rivalries beyond the first five (02700e7).
+
 ## [0.44.0] - 2026-12-17
 
 ### Added
