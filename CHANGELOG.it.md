@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.44.2] - 2026-12-18
+
+### Sicurezza
+
+- **Tetto giornaliero di `/api/funnel` per passo** (`server/duelStats.ts`, `functions/api/funnel.ts`): il conteggio anonimo dalla pagina di un gioco alla partita si fermava a 20.000 per passo e giorno, così un abuso poteva consumare fino a 60.000 delle 100.000 scritture giornaliere del database. Ora gli arrivi si fermano a 10.000 e le partite iniziate e finite a 2.000 ciascuna, sempre molto sopra i valori reali: al massimo 14.000 scritture (67bd620).
+
 ## [0.44.1] - 2026-12-18
 
 ### Modificato

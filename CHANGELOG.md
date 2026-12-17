@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.44.2] - 2026-12-18
+
+### Security
+
+- **Daily cap of `/api/funnel` per step** (`server/duelStats.ts`, `functions/api/funnel.ts`): the anonymous count from a game's page to the game stopped at 20,000 per step and day, so abuse could use up to 60,000 of the database's 100,000 daily writes. Arrivals now stop at 10,000 and games started and finished at 2,000 each, still far above the real counts: 14,000 writes at most (67bd620).
+
 ## [0.44.1] - 2026-12-18
 
 ### Changed
