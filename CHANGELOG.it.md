@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.44.0] - 2026-12-17
+
+### Aggiunto
+
+- Nell'app Android, a chi gioca da qualche giorno (3 giorni di gioco, 5 esercizi finiti) viene chiesto una volta, con garbo, se vuole recensire l'app su Google Play. «Non ora» lo ripropone dopo due settimane, al massimo due volte; «Non chiedermelo più» vuol dire mai. Mai nel browser né durante un gioco (4dfa038).
+
 ## [0.43.0] - 2026-12-17
 
 ### Modificato
