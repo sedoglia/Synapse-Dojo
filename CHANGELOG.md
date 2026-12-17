@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.44.0] - 2026-12-17
+
+### Added
+
+- In the Android app, regular players (3 days of play, 5 finished exercises) are asked once, gently, whether they would review the app on Google Play. "Not now" brings it back after two weeks, at most twice; "Don't ask again" means never. Never in the browser or during a game (4dfa038).
+
 ## [0.43.0] - 2026-12-17
 
 ### Changed
