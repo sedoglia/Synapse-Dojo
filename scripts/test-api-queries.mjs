@@ -8,6 +8,7 @@
 // 2. Ghosts ready for an open challenge, against a brute-force reading of the table.
 // 3. Rivalry by nickname, a refused rematch marked once a day per side, group challenges in order, a player's duels deleted whole, last-seen written once an hour.
 // 4. Bodies: size limit without Content-Length, Turnstile hostname, names that only exist on Object.prototype.
+// 5. Funnel: each step stops at its own daily cap, and a request past it writes nothing.
 import assert from 'node:assert';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
@@ -30,6 +31,8 @@ const { onRequestGet: stats } = await import('../functions/api/stats.ts');
 const { onRequestGet: ghosts } = await import('../functions/api/duels/ghosts.ts');
 const { onRequestGet: groupChallenges } = await import('../functions/api/groups/[id]/challenges.ts');
 const { onRequestGet: me } = await import('../functions/api/me.ts');
+const { onRequestPost: funnel } = await import('../functions/api/funnel.ts');
+const { FUNNEL_DAY_CAP } = await import('../server/duelStats.ts');
 const { isoWeek, readBody, humanCheck, deleteDuelsOf, cleanUp } = await import('../server/board.ts');
 const { parseGames, ghostOwner, GHOST_PICK_DAYS, LANG_GAMES } = await import('../server/duels.ts');
 const { rivalByName, markBlocked } = await import('../server/rematch.ts');
@@ -431,6 +434,29 @@ console.log(`1. Leaderboard: ${checkedViews} views checked against a brute-force
   }
   assert.deepStrictEqual(parseGames('duel', [{ ex: 'flanker', level: 3 }]), [{ ex: 'flanker', level: 3 }]);
   console.log('4. Bodies without Content-Length, Turnstile hostname, names from Object.prototype refused: ok');
+}
+
+// ---- 5. Funnel caps ----
+{
+  const db = newDb();
+  const post = (step) =>
+    funnel({ ...ctx(db, 'https://synapsedojo.com/api/funnel'), request: new Request('https://synapsedojo.com/api/funnel', { method: 'POST', body: JSON.stringify({ step }) }) });
+  const today = new Date().toISOString().slice(0, 10);
+  const count = (step) => db.q("SELECT n FROM duel_stats WHERE kind = 'page' AND metric = ?", step)[0]?.n ?? 0;
+  assert.deepStrictEqual(FUNNEL_DAY_CAP, { arrived: 10_000, started: 2_000, done: 2_000 });
+  for (const step of ['arrived', 'started', 'done']) {
+    assert.strictEqual((await post(step)).status, 204);
+    assert.strictEqual(count(step), 1, step);
+    db.q("UPDATE duel_stats SET n = ? WHERE kind = 'page' AND metric = ? AND day = ?", FUNNEL_DAY_CAP[step] - 1, step, today);
+    await post(step);
+    assert.strictEqual(count(step), FUNNEL_DAY_CAP[step], `${step} reaches its cap`);
+    const before = db.sqlite.prepare('SELECT total_changes() AS c').get().c;
+    assert.strictEqual((await post(step)).status, 204);
+    assert.strictEqual(count(step), FUNNEL_DAY_CAP[step], `${step} stays at its cap`);
+    assert.strictEqual(db.sqlite.prepare('SELECT total_changes() AS c').get().c, before, `${step} past the cap writes nothing`);
+  }
+  assert.strictEqual((await post('toString')).status, 400);
+  console.log('5. Funnel: 10,000 arrivals, 2,000 starts and ends a day, nothing written past the cap: ok');
 }
 
 console.log('=== ALL API QUERY AND PROTECTION TESTS PASSED ===');
