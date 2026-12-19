@@ -9,10 +9,12 @@
 //
 //   node scripts/build-seo-pages.mjs      (run by `npm run build`, after vite build)
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SEO_SLUGS, SOCIAL, challengePath, dailyPath, gamePath, gamesPath } from '../src/seoPages.ts';
+import { SEO_SLUGS, SOCIAL, SUDOKU_TECH_SLUGS, challengePath, dailyPath, gamePath, gamesPath, sudokuPath } from '../src/seoPages.ts';
+import { BELT_LIST } from '../src/sudoku/belts.ts';
+import { LESSON_LANGS, PAGE_TEXTS, lessonText, registerLessons } from '../src/sudoku/lessons.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -347,6 +349,7 @@ function hubPage(lang) {
           <a class="btn primary big seo-play" rel="nofollow" href="/?lang=${lang}">🚀 ${esc(t(lang, 'guide.ctaBtn'))}</a>
           <a class="btn" href="${dailyPath(lang)}">🔓 ${esc(t(lang, 'daily.pageTitle'))}</a>
           <a class="btn" href="${challengePath(lang)}">⚔️ ${esc(t(lang, 'challenge.pageTitle'))}</a>
+          <a class="btn" href="${sudokuPath(lang)}">🔢 ${esc(t(lang, 'sudoku.title'))}</a>
           <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang, 'indice-giochi')}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
         </header>
         ${sections.join('\n        ')}
@@ -419,6 +422,118 @@ function dailyPage(lang) {
     ld: {
       '@context': 'https://schema.org',
       '@graph': [{ ...app(lang), '@type': ['WebApplication', 'Game'], name: title, url: abs(path), description: lead }],
+    },
+    body,
+  });
+}
+
+// ---------- the Sudoku Dojo: its page in every language, and a page per technique where the lessons are written ----------
+
+// The lessons of every language (the app loads them on demand; here they are all read from their files).
+for (const file of readdirSync(new URL('../src/sudoku/lessons/', import.meta.url))) {
+  if (file.endsWith('.json')) registerLessons(file.slice(0, -5), JSON.parse(readFileSync(new URL(`../src/sudoku/lessons/${file}`, import.meta.url), 'utf8')));
+}
+const TECH_LANGS = LANGS.filter((l) => LESSON_LANGS.includes(l.code));
+const techPath = (lang, id) => `${sudokuPath(lang)}/${SUDOKU_TECH_SLUGS[id]}`;
+const beltName = (lang, b) => t(lang, `sudoku.belt.${b}`);
+
+function sudokuPage(lang) {
+  const path = sudokuPath(lang);
+  const title = t(lang, 'sudoku.pageTitle');
+  const lead = t(lang, 'sudoku.pageLead');
+  const steps = t(lang, 'sudoku.pageHow').split('\n').filter((s) => s.trim());
+  const withTech = LESSON_LANGS.includes(lang);
+  const belts = BELT_LIST.map((b) => {
+    const items = b.lessons.map((l) => {
+      const name = esc(lessonText(lang, l).name);
+      return withTech && SUDOKU_TECH_SLUGS[l] ? `<li><a href="${techPath(lang, l)}">${name}</a></li>` : `<li>${name}</li>`;
+    });
+    return `<li><b>${b.emoji} ${esc(beltName(lang, b.id))}</b><ul>${items.join('')}</ul></li>`;
+  });
+  const body = `<div id="app"><div class="page seo-page">
+      ${topbar(lang, gamesPath(lang))}
+      <main class="content">
+        <article class="card seo-game">
+          <div class="intro-icon" aria-hidden="true">🔢</div>
+          <h1>${esc(title)}</h1>
+          <p class="seo-lead">${esc(lead)}</p>
+          <a class="btn primary big seo-play" rel="nofollow" href="/?sudoku=1&amp;lang=${lang}">▶ ${esc(t(lang, 'sudoku.play'))}</a>
+          <a class="btn" rel="nofollow" href="/?sudoku=daily&amp;lang=${lang}">📅 ${esc(t(lang, 'sudoku.daily').replace(' #{n}', '').replace('#{n}', '').trim())}</a>
+          <section class="how-box">
+            <h2>📋 ${esc(t(lang, 'intro.how'))}</h2>
+            <ol class="how-steps">${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+          </section>
+          <section class="seo-why">
+            <h2>🥋 ${esc(t(lang, 'sudoku.pageBelts'))}</h2>
+            <p>${esc(t(lang, 'sudoku.pathLead'))}</p>
+            <ul class="seo-belts">${belts.join('')}</ul>
+          </section>
+          <p class="muted small">${esc(t(lang, 'sudoku.honest'))}</p>
+          <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang, 'sudoku')}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
+        </article>
+        <p class="center"><a class="btn" href="${gamesPath(lang)}">${esc(t(lang, 'seo.all'))}</a></p>
+        ${langLinks(lang, sudokuPath)}
+        ${footer(lang)}
+      </main>
+    </div></div>`;
+  return pageHtml({
+    lang,
+    title: `${title} | Synapse Dojo`,
+    description: lead,
+    path,
+    alternates: sudokuPath,
+    ld: {
+      '@context': 'https://schema.org',
+      '@graph': [{ ...app(lang), '@type': ['WebApplication', 'Game'], name: t(lang, 'sudoku.title'), url: abs(path), description: lead }],
+    },
+    body,
+  });
+}
+
+function techPage(lang, id) {
+  const path = techPath(lang, id);
+  const text = lessonText(lang, id);
+  const p = PAGE_TEXTS[lang];
+  const belt = BELT_LIST.find((b) => b.lessons.includes(id));
+  const title = p.title.replace('{name}', text.name);
+  const lead = p.lead.replace('{name}', text.name);
+  const generic = (s) => s.replaceAll('{d}', 'X');
+  const order = BELT_LIST.flatMap((b) => b.lessons).filter((l) => SUDOKU_TECH_SLUGS[l]);
+  const i = order.indexOf(id);
+  const prev = order[i - 1];
+  const next = order[i + 1];
+  const nav = [prev ? `<a class="link-btn" href="${techPath(lang, prev)}">← ${esc(lessonText(lang, prev).name)}</a>` : '', next ? `<a class="link-btn" href="${techPath(lang, next)}">${esc(lessonText(lang, next).name)} →</a>` : ''].filter(Boolean).join('<br />');
+  const body = `<div id="app"><div class="page seo-page">
+      ${topbar(lang, sudokuPath(lang))}
+      <main class="content">
+        <article class="card seo-game">
+          <div class="intro-icon" aria-hidden="true">${belt.emoji}</div>
+          <h1>${esc(title)}</h1>
+          <p class="muted">${esc(p.belt)}: ${belt.emoji} ${esc(beltName(lang, belt.id))}</p>
+          <p class="seo-lead">${esc(lead)}</p>
+          <section class="how-box">
+            <h2>📋 ${esc(text.name)}</h2>
+            <ol class="how-steps">${text.steps.map((s) => `<li>${esc(generic(s))}</li>`).join('')}</ol>
+          </section>
+          <p class="guide-example">💡 ${esc(generic(text.tip))}</p>
+          <a class="btn primary big seo-play" rel="nofollow" href="/?sudoku=${id}&amp;lang=${lang}">▶ ${esc(p.try)}</a>
+          <p class="center">${nav}</p>
+        </article>
+        <p class="center"><a class="btn" href="${sudokuPath(lang)}">🔢 ${esc(p.all)}</a></p>
+        ${langLinks(lang, (l) => techPath(l, id), TECH_LANGS)}
+        ${footer(lang)}
+      </main>
+    </div></div>`;
+  return pageHtml({
+    lang,
+    title: `${title} | Synapse Dojo`,
+    description: lead,
+    path,
+    alternates: (l) => techPath(l, id),
+    langs: TECH_LANGS,
+    ld: {
+      '@context': 'https://schema.org',
+      '@graph': [{ '@type': 'HowTo', name: title, description: lead, url: abs(path), step: text.steps.map((s, k) => ({ '@type': 'HowToStep', position: k + 1, text: generic(s) })) }],
     },
     body,
   });
@@ -778,9 +893,17 @@ for (const { code } of LANGS) {
   urls.push(dailyPath(code));
   write(challengePath(code), challengePage(code));
   urls.push(challengePath(code));
+  write(sudokuPath(code), sudokuPage(code));
+  urls.push(sudokuPath(code));
   for (const ex of EXERCISES) {
     write(gamePath(code, ex.id), gamePage(code, ex));
     urls.push(gamePath(code, ex.id));
+  }
+}
+for (const { code } of TECH_LANGS) {
+  for (const id of Object.keys(SUDOKU_TECH_SLUGS)) {
+    write(techPath(code, id), techPage(code, id));
+    urls.push(techPath(code, id));
   }
 }
 for (const { code } of PRESS_LANGS) {
@@ -793,7 +916,7 @@ rmSync(join(DIST, 'game.html'));
 /** The last change to what the pages are made of, as the sitemap's date (today if git is not available). */
 let lastmod = new Date().toISOString().slice(0, 10);
 try {
-  const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src/locales', 'src/exercises', 'src/seoPages.ts', 'scripts/build-seo-pages.mjs', 'game.html'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src/locales', 'src/exercises', 'src/seoPages.ts', 'src/sudoku/lessons.ts', 'src/sudoku/lessons', 'src/sudoku/belts.ts', 'scripts/build-seo-pages.mjs', 'game.html'], { cwd: ROOT, encoding: 'utf8' }).trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(out)) lastmod = out;
 } catch {
   /* not a git checkout */

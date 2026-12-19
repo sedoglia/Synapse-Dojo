@@ -6,7 +6,9 @@ compatibility_date = "2026-06-01"
 workers_dev = false
 
 [triggers]
-crons = ["0 3 * * *"] # 03:00 UTC, every day
+# 03:00 UTC every day: cleanup; every 15 minutes: the optional Sudoku reminders that fall due (server/push.ts).
+# The reminders need the secrets VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (`npx wrangler secret put …`).
+crons = ["0 3 * * *", "*/15 * * * *"]
 
 [observability]
 enabled = true

@@ -18,6 +18,7 @@ import {
 import { allPlayed, anyView } from '../../../../server/teams';
 import { countStat, statKind } from '../../../../server/duelStats';
 import { settleDuel } from '../../../../server/duelPoints';
+import { challengeReminder } from '../../../../server/push';
 
 /**
  * POST /api/duels/:code/finish { results } — a player's results, accepted once and only within a plausible time
@@ -25,7 +26,7 @@ import { settleDuel } from '../../../../server/duelPoints';
  * the duel closes and both results become visible to both. A team match closes when every seat has played. The first game of every result played (not given up)
  * is also kept as an anonymous ghost, for the open challenges (see pickGhost in server/duels.ts).
  */
-export const onRequestPost: Handler = async ({ request, env, params }) => {
+export const onRequestPost: Handler = async ({ request, env, params, waitUntil }) => {
   const me = await authenticateDueler(request, env);
   if (!me) return fail(401, 'unauthorized');
   const code = normalizeDuelCode(params.code);
@@ -68,5 +69,7 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   const fresh = await loadDuel(env, code);
   // Challenge points and rivalries, once the duel (or both teams) has results to settle.
   if (fresh) await settleDuel(env, fresh.duel, fresh.players, now);
+  // A Sudoku challenge answered: the challenger may have asked for a reminder (at most one a day).
+  if (closing && duel.kind !== 'team' && games[0]?.ex === 'sudoku' && other && mine.role === 'b') waitUntil(challengeReminder(env, other.player_id, now));
   return fresh ? json(anyView(fresh.duel, fresh.players, me.id, now)) : fail(404, 'not_found');
 };

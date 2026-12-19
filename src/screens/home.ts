@@ -15,6 +15,7 @@ import { showGuide } from './guide';
 import { showBoard } from './board';
 import { showBoardJoin } from './boardJoin';
 import { showDuels, duelsHomeSub, waitingCard } from './duels';
+import { showSudoku, sudokuHomeSub } from './sudoku';
 import { homeShown } from '../update';
 import { inApp } from '../nav';
 import { boardErrorText, BoardError, clearInvite, fetchBoard, fetchCommunity, joinGroup, previewGroup, socialAvailable } from '../board';
@@ -349,6 +350,7 @@ export function showHome() {
           check ? 'done' : '',
         ),
         menuCard('🥋', t('home.training'), t('home.trainingSub'), showTraining),
+        menuCard('🔢', t('sudoku.title'), sudokuHomeSub(), () => showSudoku(showHome), store.data.sudoku?.game ? 'featured' : ''),
         menuCard('⚔️', t('duel.title'), duelsHomeSub(), () => showDuels(showHome)),
         menuCard('📈', t('home.progress'), t('home.progressSub'), () => showProgress('overview')),
         boardCard(),

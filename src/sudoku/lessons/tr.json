@@ -1,0 +1,198 @@
+{
+ "rules": [
+  "Kurallar",
+  "Her satırda her rakam tam bir kez bulunmalı.",
+  "Her sütunda da, ve kalın çerçeveli her kutuda da.",
+  "Bazı rakamlar verilmiştir: diğerleri tahminle değil, mantıkla bulunur.",
+  "İyi bir sudokunun tek çözümü vardır ve yalnızca mantık her zaman ona ulaşır."
+ ],
+ "fullHouse": [
+  "Son boş hücre",
+  "Tek boş hücresi kalan bir satır, sütun ya da kutu ara.",
+  "Hangi rakamın eksik olduğuna bak.",
+  "O rakam boş hücreye gider: {d}.",
+  "Önce hep neredeyse dolu birimlere bak: en hızlı kazanımlar onlardır."
+ ],
+ "hiddenSingle": [
+  "Gizli tekli (hidden single)",
+  "Bir rakam ve onun henüz bulunmadığı bir kutu (ya da satır, sütun) seç.",
+  "{d} rakamının giremeyeceği hücreleri ele: o rakam zaten satırlarında, sütunlarında ya da kutularında var.",
+  "Tek bir hücre kalır: {d} oraya gider.",
+  "Rakamları tek tek, kutu kutu gez: buna tarama denir."
+ ],
+ "scanning": [
+  "9×9 tabloyu taramak",
+  "Zaten sık görünen bir rakam seç, örneğin {d}.",
+  "Onun olmadığı bir kutuda, {d} rakamının zaten bulunduğu satır ve sütunları izle: hücreleri elerler.",
+  "Kutuda tek hücre kaldığında {d} oraya gider.",
+  "En çok görünen rakamlardan başla: daha çok hücre elerler."
+ ],
+ "nakedSingle": [
+  "Açık tekli (naked single)",
+  "Çevresinde çok rakam olan boş bir hücre seç.",
+  "Satırında, sütununda ve kutusunda zaten olan her rakamı ele.",
+  "Ona tek bir rakam kalır: {d}.",
+  "Rakamla tarama tıkandığında işe yarar: hücreden düşün."
+ ],
+ "candidates": [
+  "Adaylar (notlar)",
+  "Bir hücrenin adayları, oraya hâlâ girebilecek rakamlardır.",
+  "Onları kalemle ✏️ hücreye küçük yaz ya da oyunun göstermesine izin ver.",
+  "Yerleştirilen her rakam, satırının, sütununun ve kutusunun adaylarından silinir.",
+  "Zor tekniklerin hepsi adaylarla çalışır: turuncu kuşaktan itibaren onları sen yazarsın."
+ ],
+ "pointing": [
+  "İşaret eden (pointing)",
+  "Bir kutuda {d} rakamının hâlâ nereye girebileceğine bak.",
+  "Bu hücrelerin hepsi aynı satırda ya da sütunda.",
+  "Yani o kutunun {d} rakamı bu çizgide: onu çizginin geri kalanından sil.",
+  "Kutu çizgi boyunca «işaret eder»: {d} nereye girerse girsin, çizginin geri kalanında olamaz."
+ ],
+ "claiming": [
+  "Sahiplenme (claiming)",
+  "Bir satırda ya da sütunda {d} rakamının hâlâ nereye girebileceğine bak.",
+  "Bu hücrelerin hepsi tek bir kutunun içinde.",
+  "Çizgi, o kutudaki {d} rakamını sahiplenir: onu kutunun diğer hücrelerinden sil.",
+  "Pointing'in tersidir: çizgiden kutuya."
+ ],
+ "nakedPair": [
+  "Açık ikili (naked pair)",
+  "Aynı birimde aynı iki adayı olan iki hücre bul: {d}.",
+  "Bu iki rakam, bir sırayla bu iki hücreye girmeli.",
+  "Onları o birimin diğer tüm hücrelerinden sil.",
+  "İki hücre, iki rakam, ortak birim: birimin geri kalanı onları kaybeder."
+ ],
+ "hiddenPair": [
+  "Gizli ikili (hidden pair)",
+  "Bir birimde yalnızca aynı iki hücreye girebilen iki rakam ara: {d}.",
+  "Bu iki hücre bu iki rakamı içermeli.",
+  "Bu iki hücreden diğer bütün adayları sil.",
+  "İkili başka adaylarla «gizlenmiştir»: onları temizleyince açık bir ikili belirir."
+ ],
+ "nakedTriple": [
+  "Açık üçlü (naked triple)",
+  "Bir birimde adayları birlikte yalnızca üç rakam olan üç hücre bul: {d}.",
+  "Bir hücre bunların yalnızca ikisini gösterebilir: yine sayılır.",
+  "Bu üç rakam orada kilitlidir: onları birimin geri kalanından sil.",
+  "İkili gibi, üçle: toplamda n rakam taşıyan n hücre."
+ ],
+ "hiddenTriple": [
+  "Gizli üçlü (hidden triple)",
+  "Bir birimde yalnızca aynı üç hücreye girebilen üç rakam bul: {d}.",
+  "Bu hücreler bu rakamları içermeli.",
+  "Bu üç hücreden diğer tüm adayları sil.",
+  "Görmesi zor: birimde az yeri olan rakamlara bak."
+ ],
+ "nakedQuad": [
+  "Açık dörtlü (naked quad)",
+  "Toplam dört adayı olan, bir birimdeki dört hücre: {d}.",
+  "Dört rakam bu hücrelerde kilitlidir.",
+  "Onları birimin geri kalanından sil.",
+  "Nadir: ikili ve üçlüyle aynı fikir."
+ ],
+ "hiddenQuad": [
+  "Gizli dörtlü (hidden quad)",
+  "Bir birimde yalnızca aynı dört hücreye sığan dört rakam: {d}.",
+  "Bu hücreler bu rakamları içermeli.",
+  "Onlardan diğer adayları sil.",
+  "Çok nadir: bulunduğunda genellikle bir açık küme daha kolay görünür."
+ ],
+ "xWing": [
+  "X-Wing",
+  "{d} rakamının yalnızca iki hücreye, üstelik aynı iki sütuna girebildiği iki satır bul.",
+  "Dört hücre bir dikdörtgen oluşturur: {d} karşılıklı iki köşeye gider.",
+  "Hangi durumda olursa olsun iki sütun da {d} rakamını orada alır: onu bu sütunların geri kalanından sil.",
+  "Satırlarla sütunların yeri değişince de aynı şekilde çalışır."
+ ],
+ "skyscraper": [
+  "Gökdelen (skyscraper)",
+  "{d} rakamının her birinde yalnızca iki yeri olan iki satır (ya da sütun) bul.",
+  "Her birinin bir ucu aynı çizgide: bunlar iki kulenin tabanı.",
+  "İki tepeden biri {d} rakamını taşır: iki tepeyi de gören hücre onu taşıyamaz.",
+  "Bir köşesi kaymış bir X-Wing'dir."
+ ],
+ "twoStringKite": [
+  "Uçurtma (2-String Kite)",
+  "{d} rakamının her birinde yalnızca iki yeri olan bir satır ve bir sütun bul.",
+  "Satırın bir ucu ile sütunun bir ucu aynı kutuda.",
+  "İki serbest uçtan biri {d} rakamını taşır: ikisini de gören hücre onu taşıyamaz.",
+  "İki ip kutuda birbirine bağlıdır."
+ ],
+ "xyWing": [
+  "XY-Wing (Y-Wing)",
+  "Bir eksen hücrenin iki adayı vardır, XY; gördüğü iki hücrede XZ ve YZ vardır.",
+  "Eksende ne olursa olsun, iki kanattan biri Z olur: {d}.",
+  "İki kanadı da gören her hücreden Z'yi sil.",
+  "Tam iki adaylı hücrelere bak: her kanadın ve zincirin tuğlaları onlardır."
+ ],
+ "xyzWing": [
+  "XYZ-Wing",
+  "Bir eksenin üç adayı vardır, XYZ; gördüğü iki hücrede XZ ve YZ vardır.",
+  "Z eksende ya da kanatlardan birindedir: {d}.",
+  "Üçünü de gören hücrelerden Z'yi sil.",
+  "XY-Wing gibi, ama eksende de Z var; bu yüzden hedef onu da görmeli."
+ ],
+ "wWing": [
+  "W-Wing",
+  "Birbirinden uzak iki hücrenin aynı iki adayı var.",
+  "Rakamlardan birinin yalnızca iki yeri olduğu bir satır, sütun ya da kutu onları bağlar.",
+  "Yani iki hücreden biri öteki rakamı taşır: onu ikisini de gören hücrelerden sil.",
+  "İki eş ikili ve bir güçlü bağ: üç parça, bir çıkarım."
+ ],
+ "swordfish": [
+  "Kılıçbalığı (swordfish)",
+  "{d} rakamının yalnızca aynı üç sütuna girebildiği üç satır bul.",
+  "Bu satırların üç {d} rakamı bu üç sütunu doldurmalı.",
+  "{d} rakamını bu sütunların geri kalanından sil.",
+  "Üç çizgili bir X-Wing: bazı satırlar üç hücreden yalnızca ikisini gösterebilir."
+ ],
+ "simpleColoring": [
+  "Basit boyama",
+  "{d} rakamını yalnızca iki yeri olduğu birimler boyunca izle: bir zincir oluştururlar.",
+  "Zinciri dönüşümlü iki renkle boya: bir renk tamamen doğru, öteki tamamen yanlıştır.",
+  "İki rengi de gören hücre {d} olamaz; kendini gören renk de yanlıştır.",
+  "Gökdelen ve uçurtmanın uzayıp zincir olmuş hâlidir."
+ ],
+ "uniqueRectangle": [
+  "Tek dikdörtgen",
+  "İki satır, iki sütun ve iki kutuda dört hücre; üçünde aynı iki aday var.",
+  "Dördüncüsü de bu ikisiyle kalsaydı, sudokunun iki çözümü olurdu.",
+  "İyi bir sudokunun tek çözümü vardır: bu iki rakamı dördüncü hücreden sil.",
+  "Yalnızca sudokunun tek çözümü olduğu için çalışır."
+ ],
+ "jellyfish": [
+  "Denizanası (jellyfish)",
+  "{d} rakamının yalnızca aynı dört sütuna sığdığı dört satır.",
+  "Onların dört {d} rakamı bu sütunları doldurur.",
+  "{d} rakamını sütunların geri kalanından sil.",
+  "En büyük balık: nadirdir ve neredeyse her zaman daha basit bir şeyle değiştirilebilir."
+ ],
+ "finnedXWing": [
+  "Yüzgeçli X-Wing (finned)",
+  "{d} üzerinde bir X-Wing, ama bir satırda bir kutunun içinde fazladan bir hücre, yüzgeç var.",
+  "Ya X-Wing geçerlidir ya da {d} yüzgeçtedir.",
+  "{d} rakamını hem X-Wing'in sütunlarında hem yüzgecin kutusunda olan hücrelerden sil.",
+  "Rakamı yalnızca yüzgecin gördüğü hücreler kaybedebilir."
+ ],
+ "xChain": [
+  "X zinciri (X-Chain)",
+  "{d} rakamını dönüşümlü olarak güçlü (yalnızca iki yer) ve zayıf (birbirini görür) bağlarla bağlı hücreler boyunca izle.",
+  "Zincir güçlü bir bağla başlar ve biter: iki ucundan biri {d} rakamını taşır.",
+  "{d} rakamını iki ucu da gören hücrelerden sil.",
+  "Gökdelenle uçurtmanın büyük kardeşi."
+ ],
+ "xyChain": [
+  "XY zinciri (XY-Chain)",
+  "İki adaylı hücreleri, her biri sonrakiyle bir rakamı paylaşacak şekilde bağla.",
+  "İlk hücre {d} değilse zincir sonuncuyu {d} olmaya zorlar.",
+  "Yani uçlardan biri {d}: onu iki ucu da gören hücrelerden sil.",
+  "XY-Wing, üç hücreli en kısa XY zinciridir."
+ ],
+ "forcingChain": [
+  "Zorlayan zincir (çelişki)",
+  "İki adaylı bir hücre seç ve içinde {d} olduğunu varsay.",
+  "Bundan çıkan teklileri izle: bir çelişkiye götürürler (seçeneksiz kalan bir hücre ya da birim).",
+  "Yani orada {d} yanlıştır ve hücre öteki adayı alır.",
+  "Bu tahmin değildir: çelişki adım adım kanıtlanır. Dan'ların son aracıdır."
+ ]
+}

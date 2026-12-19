@@ -2,7 +2,7 @@ import { h } from '../dom';
 import { store } from '../storage';
 import { t, num } from '../i18n';
 import { render, page } from '../ui';
-import { EXERCISES } from '../exercises';
+import { EXERCISES, byId } from '../exercises';
 import {
   AGE_BANDS,
   boardErrorText,
@@ -36,7 +36,7 @@ let groups: Group[] = [];
 const currentBand = (): AgeBand | '' => (metric === 'best' ? (bestBand ?? ((store.data.board?.ageBand ?? '') as AgeBand | '')) : band);
 
 /** Default exercise for "best level": the one played most recently. */
-const lastExercise = () => store.data.runs[store.data.runs.length - 1]?.ex ?? EXERCISES[0].id;
+const lastExercise = () => [...store.data.runs].reverse().find((r) => byId(r.ex))?.ex ?? EXERCISES[0].id;
 
 function valueText(m: Metric, v: number): string {
   if (m === 'days' || m === 'duels') return t('board.value.points', { n: v });

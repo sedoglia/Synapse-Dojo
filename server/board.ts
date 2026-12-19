@@ -8,6 +8,9 @@ export interface Env {
   TURNSTILE_SECRET?: string;
   /** The site's static files (Pages): the duel link reads its preview texts there. */
   ASSETS?: Fetcher;
+  /** Web Push keys of the optional reminders (server/push.ts): without them nothing is ever sent. */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
 }
 
 export type Handler = PagesFunction<Env>;

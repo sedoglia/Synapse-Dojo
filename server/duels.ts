@@ -4,6 +4,7 @@ import { recompute } from './verify';
 import { VERIFIED_GAMES } from '../src/trials';
 import { countStat, statKind } from './duelStats';
 import { settleDuel } from './duelPoints';
+import { challengeGrid, checkPlay, isChallengeLevel, penalised } from './sudoku';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -61,6 +62,8 @@ export const METRIC: Record<string, Metric> = {
   fluency: 'trials',
   vault: 'trials',
   pairs: 'trials',
+  // The Sudoku Dojo's challenges (server/sudoku.ts): solved, then the time with penalties. Played only from the Dojo.
+  sudoku: 'solve',
 };
 export type Metric = 'trials' | 'solve' | 'lock';
 
@@ -138,6 +141,7 @@ export function parseGames(kind: unknown, value: unknown): Game[] | null {
     if (typeof g !== 'object' || g === null) return null;
     const { ex, level } = g as Record<string, unknown>;
     if (typeof ex !== 'string' || !Object.hasOwn(METRIC, ex) || !Number.isInteger(level) || (level as number) < 1 || (level as number) > 20) return null;
+    if (ex === 'sudoku' && !isChallengeLevel(level as number)) return null;
     if (games.some((x) => x.ex === ex)) return null;
     games.push({ ex, level: level as number });
   }
@@ -153,6 +157,10 @@ export interface Score {
   marks: number[];
   /** Recomputed by the server from the answers (VERIFIED_GAMES), not taken from the phone. */
   v?: 1;
+  /** Sudoku: mistakes, hints, and the cells in the order they were filled with their time (for the reveal). */
+  e?: number;
+  h?: number;
+  seq?: number[][];
 }
 
 const int = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
@@ -174,6 +182,17 @@ export function parseResults(games: Game[], value: unknown, seed: string): Score
     if (typeof r !== 'object' || r === null) return null;
     const { m, ok, n, of, ms, marks, ans, rts } = r as Record<string, unknown>;
     const metric = METRIC[games[i].ex];
+    if (games[i].ex === 'sudoku') {
+      // Given up: nothing filled in, it loses to any grid solved.
+      if ((r as Record<string, unknown>).grid === undefined) {
+        out.push({ m: 'solve', ok: 0, n: 0, ms: 0, marks: [] });
+        continue;
+      }
+      const play = checkPlay(challengeGrid(games[i].level, seed, i), r as Record<string, unknown>);
+      if (!play) return null;
+      out.push({ m: 'solve', ok: 1, n: 1, ms: penalised(play), marks: [1], v: 1, e: play.errors, h: play.hints, seq: play.seq });
+      continue;
+    }
     if (m !== metric || !int(ms, 0, 3_600_000) || !Array.isArray(marks) || marks.length > 100) return null;
     if (VERIFIED_GAMES.includes(games[i].ex)) {
       // A game given up has no answers: nothing to check, and it loses to any game played.

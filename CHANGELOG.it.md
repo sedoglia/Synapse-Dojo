@@ -6,6 +6,17 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.46.0] - 2026-12-19
+
+### Aggiunto
+
+- **Dojo del Sudoku** (`src/screens/sudoku*.ts`, `src/sudoku/`, `functions/api/sudoku/`, `server/sudoku.ts`, `migrations/0017_sudoku.sql`): una sezione a parte per il sudoku, dalla cintura bianca al Dan. Cinture con 28 lezioni sulle tecniche in 25 lingue, pratica, esami e test di collocamento; aiuti che si riducono salendo di cintura. Sudoku del giorno per cintura con la classifica del giorno e il duello del giorno. Sfide sulla stessa griglia (un amico, una sfida aperta alla propria cintura, in due sullo stesso telefono) con penalità (+20 s per errore, +60 s per aiuto), replay affiancato e rivincita. Leghe settimanali per cintura (gruppi di 20, i primi 5 salgono, nessuno scende, al massimo 40 punti al giorno), l'Arena nella classifica settimanale e l'albo delle cinture. Varianti Killer e diagonale su tre livelli. Pagine `/sudoku` e una per tecnica in tutte le lingue (30bb281).
+- **Promemoria facoltativi** (`server/push.ts`, `functions/api/push.ts`, `src/push.ts`, `public/sw.js`): spenti finché non si accendono, al massimo uno al giorno, all'ora e nei giorni scelti: il sudoku di oggi è pronto, oppure qualcuno ha giocato la tua sfida. Web Push con messaggi cifrati (RFC 8291) e VAPID; li manda il worker di pulizia ogni 15 minuti. Si tengono solo l'indirizzo push del browser e queste scelte, cancellati quando si spengono. Nell'app Android tramite la delega delle notifiche di Chrome; non disponibili nella WebView senza Chrome. Privacy, basi scientifiche e README aggiornati (30bb281).
+
+### Modificato
+
+- App Android 0.46.0, codice di versione 7: notifiche attive per i promemoria. Gli store si aggiornano solo quando si pubblica il nuovo guscio (30bb281).
+
 ## [0.45.0] - 2026-12-19
 
 ### Modificato

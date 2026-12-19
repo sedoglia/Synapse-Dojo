@@ -1,0 +1,163 @@
+/**
+ * The Sudoku Dojo online: challenges (the duels' tables and API, game 'sudoku'), the weekly belt leagues, the daily
+ * board of each belt and the roll of belts (functions/api/sudoku, server/sudoku.ts). Everything is optional and
+ * goes with the duel identity: a leaderboard member, or a duel guest made after the human check.
+ */
+import { store } from '../storage';
+import { BoardError } from '../board';
+import {
+  createDuel,
+  failure,
+  finishDuel,
+  myDuels,
+  onlineDuelsAvailable,
+  previewDuel,
+  startDuel,
+  sudokuCall,
+  sudokuOpen,
+  type DuelInfo,
+  type DuelScore,
+  type OpenChallenge,
+} from '../duel';
+import type { SudokuGameSave } from './save';
+import type { SudokuResult } from '../screens/sudokuGame';
+
+export const onlineAvailable = onlineDuelsAvailable;
+/** This device already has an identity for the online parts (no human check needed). */
+export const hasIdentity = () => !!(store.data.board ?? store.data.duelGuest);
+
+/** One player's result in a Sudoku challenge, as the server keeps it (server/duels.ts parseResults). */
+export interface SudokuScore {
+  m: 'solve';
+  ok: number;
+  n: number;
+  ms: number;
+  marks: number[];
+  e?: number;
+  h?: number;
+  seq?: number[][];
+}
+
+export interface DailyBoardRow {
+  rank: number;
+  name: number;
+  ms: number;
+  hints: number;
+  errors: number;
+  me: boolean;
+}
+export interface DailyBoard {
+  count: number;
+  top: DailyBoardRow[];
+  near: DailyBoardRow[];
+  rank: number | null;
+  faster: number | null;
+  rival?: { name: number; ms: number; hints: number; errors: number; seq: number[][] };
+}
+
+/** The penalties of a challenge and of the daily board: a mistake +20 s, a hint +60 s (server/sudoku.ts). */
+export const ERROR_MS = 20_000;
+export const HINT_MS = 60_000;
+export const penalisedMs = (r: Pick<SudokuResult, 'ms' | 'errors' | 'hints'>) => Math.round(r.ms) + r.errors * ERROR_MS + r.hints * HINT_MS;
+
+const body = (r: SudokuResult) => ({ grid: r.grid, raw: Math.round(r.ms), errors: r.errors, hints: r.hints, seq: r.seq });
+
+/**
+ * Sends a solved grid for the league (free grids of the bank and the daily sudoku); for the daily sudoku, answers its
+ * board with the duel of the day. Quietly does nothing without an identity or offline: the game never waits on it.
+ */
+export async function reportSolved(game: SudokuGameSave, r: SudokuResult): Promise<{ pts: number; daily?: DailyBoard } | null> {
+  if (!onlineAvailable() || !hasIdentity()) return null;
+  const own = store.data.sudoku?.belt ?? 0;
+  let payload: Record<string, unknown> | null = null;
+  if (game.kind === 'daily' && game.date) payload = { kind: 'daily', belt: own, dbelt: game.belt, date: game.date, ...body(r) };
+  else if ((game.kind === 'free' || game.kind === 'practice') && /^b[1-7]:\d+:[0-9a-z]+$/.test(game.ref)) payload = { kind: 'free', belt: own, ref: game.ref, ...body(r) };
+  else if (game.kind === 'variant' && game.ref) payload = { kind: 'variant', belt: own, ref: game.ref, ...body(r) };
+  if (!payload) return null;
+  try {
+    let res = await sudokuCall('POST', '/solved', payload);
+    // A leaderboard identity the server no longer knows is dropped by the call: the duel guest, if any, tries once.
+    if (res.status === 401 && hasIdentity()) res = await sudokuCall('POST', '/solved', payload);
+    if (!res.ok) return null;
+    return (await res.json()) as { pts: number; daily?: DailyBoard };
+  } catch {
+    return null;
+  }
+}
+
+export interface LeagueView {
+  week: string;
+  ends: number;
+  size: number;
+  promoted: number;
+  division: number;
+  belt: number | null;
+  group: { name: number; pts: number; me: boolean }[] | null;
+}
+
+export async function fetchLeague(): Promise<LeagueView> {
+  const res = await sudokuCall('GET', '/league');
+  if (!res.ok) throw await failure(res);
+  return (await res.json()) as LeagueView;
+}
+
+export async function fetchDaily(belt: number, date: string): Promise<DailyBoard> {
+  const res = await sudokuCall('GET', `/daily?belt=${belt}&date=${date}`);
+  if (!res.ok) throw await failure(res);
+  return (await res.json()) as DailyBoard;
+}
+
+export async function fetchBeltCounts(): Promise<number[]> {
+  const res = await sudokuCall('GET', '/belts');
+  if (!res.ok) throw await failure(res);
+  return ((await res.json()) as { counts: number[] }).counts;
+}
+
+/** Tells the roll of belts which belts this player holds (once per new belt). */
+export async function sendBelts(): Promise<void> {
+  const s = store.data.sudoku;
+  if (!s || !onlineAvailable() || !hasIdentity()) return;
+  const held = Object.keys(s.earned).length;
+  if (held === 0 || held <= s.beltsSent) return;
+  try {
+    const res = await sudokuCall('POST', '/belts', { belts: s.earned });
+    if (res.ok) {
+      s.beltsSent = held;
+      store.save();
+    }
+  } catch {
+    /* next time */
+  }
+}
+
+// ---------- challenges ----------
+
+export const isSudokuDuel = (d: Pick<DuelInfo, 'games'>) => d.games[0]?.ex === 'sudoku';
+
+export async function createChallenge(kind: 'duel' | 'open', level: number, rematch = false): Promise<{ code: string; seed: string }> {
+  return createDuel(kind, [{ ex: 'sudoku', level }], undefined, rematch);
+}
+
+export async function takeChallenge(code: string): Promise<string> {
+  return (await startDuel(code)).seed;
+}
+
+/** Sends a challenge's result; null gives it up (nothing solved: it loses to any grid solved). */
+export async function finishChallenge(code: string, r: SudokuResult | null): Promise<DuelInfo> {
+  const result = r ? { m: 'solve', ok: 1, n: 1, ms: penalisedMs(r), marks: [1], ...body(r) } : { m: 'solve', ok: 0, n: 0, ms: 0, marks: [] };
+  return finishDuel(code, [result as unknown as DuelScore]);
+}
+
+export const previewChallenge = previewDuel;
+
+export async function myChallenges(): Promise<DuelInfo[]> {
+  return (await myDuels()).filter(isSudokuDuel);
+}
+
+export async function openChallenges(): Promise<OpenChallenge[]> {
+  return sudokuOpen();
+}
+
+export const scoreOf = (d: DuelInfo, side: 'a' | 'b') => (d.results[side]?.[0] as unknown as SudokuScore | undefined) ?? null;
+
+export { BoardError };

@@ -61,6 +61,8 @@ const METRIC: Record<string, Metric> = {
   pairs: 'trials',
 };
 export const DUEL_GAMES = Object.keys(METRIC);
+/** The Sudoku Dojo's challenges ride on the same duels (src/sudoku/online.ts), outside the list of games above. */
+METRIC.sudoku = 'solve';
 
 /**
  * The fast games of group A where the second player sees, trial by trial, where the first one was (a live ghost):
@@ -312,7 +314,32 @@ async function call(method: string, path: string, body?: unknown, anonymous = fa
   }
 }
 
-async function failure(res: Response): Promise<BoardError> {
+/** The Sudoku Dojo's own API (functions/api/sudoku), with the same identity as the duels. */
+export async function sudokuCall(method: string, path: string, body?: unknown): Promise<Response> {
+  const me = identity();
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (me) headers.Authorization = `Bearer ${me.id}.${me.secret}`;
+  try {
+    const res = await fetch(`api/sudoku${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    forgetGuest(res);
+    return res;
+  } catch {
+    throw new BoardError('offline');
+  }
+}
+
+/** The open Sudoku challenges waiting for someone (the same board as the other games, which leaves them out). */
+export async function sudokuOpen(): Promise<OpenChallenge[]> {
+  if (!openAvailable()) return [];
+  const res = await call('GET', `/open?lang=${encodeURIComponent(duelLang())}`);
+  if (!res.ok) throw await failure(res);
+  const list = ((await res.json()) as { open: OpenChallenge[] }).open;
+  const mine = new Set(store.data.duels.map((d) => d.code));
+  return list.filter((c) => c.games[0]?.ex === 'sudoku' && !mine.has(c.code) && c.expires > Date.now());
+}
+
+export async function failure(res: Response): Promise<BoardError> {
   if (res.status === 401) return new BoardError('unknown_identity');
   const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
   if (res.status === 403 && code === 'human_check') return new BoardError('human_check');
@@ -351,13 +378,15 @@ export async function ensureIdentity(box: HTMLElement): Promise<void> {
  * call), a new guest is made, with the human check in `box`, and the action is tried once more.
  */
 export async function asDueler<T>(box: HTMLElement, action: () => Promise<T>): Promise<T> {
-  await ensureIdentity(box);
-  try {
-    return await action();
-  } catch (e) {
-    if (!(e instanceof BoardError && e.code === 'unknown_identity')) throw e;
+  // A device away for months may hold two forgotten identities (a leaderboard member and a duel guest): each refusal
+  // forgets one, so up to three tries reach a fresh guest.
+  for (let tries = 1; ; tries++) {
     await ensureIdentity(box);
-    return action();
+    try {
+      return await action();
+    } catch (e) {
+      if (!(e instanceof BoardError && e.code === 'unknown_identity') || tries >= 3) throw e;
+    }
   }
 }
 
@@ -725,7 +754,7 @@ export async function myDuels(): Promise<DuelInfo[]> {
 
 /** Results waiting to be revealed on this device (the challenger's side, once the other has played). */
 export const unseenCount = (list: DuelInfo[]) =>
-  list.filter((d) => d.status === 'done' && store.data.duels.some((x) => x.code === d.code && !x.seen)).length;
+  list.filter((d) => d.status === 'done' && d.games[0]?.ex !== 'sudoku' && store.data.duels.some((x) => x.code === d.code && !x.seen)).length;
 
 /** "Delete all data": the server forgets this guest and its duels. */
 export async function deleteDuelGuest(): Promise<void> {

@@ -1,4 +1,5 @@
 import { AGE_BANDS, authenticate, deletePlayer, fail, json, randomNameCode, readBody, type Handler } from '../../server/board';
+import { deleteSudokuOf } from '../../server/sudoku';
 import { ghostOwner } from '../../server/duels';
 
 export const onRequestGet: Handler = async ({ request, env }) => {
@@ -30,6 +31,6 @@ export const onRequestDelete: Handler = async ({ request, env }) => {
   const player = await authenticate(request, env);
   if (!player) return fail(401, 'unauthorized');
   // Ghosts carry no player id, only a keyed hash of it: recomputed here so they go too.
-  await env.DB.batch([...deletePlayer(env.DB, player.id), env.DB.prepare('DELETE FROM duel_ghosts WHERE owner = ?').bind(await ghostOwner(env, player.id))]);
+  await env.DB.batch([...deletePlayer(env.DB, player.id), ...deleteSudokuOf(env.DB, player.id), env.DB.prepare('DELETE FROM duel_ghosts WHERE owner = ?').bind(await ghostOwner(env, player.id))]);
   return json({ deleted: true });
 };

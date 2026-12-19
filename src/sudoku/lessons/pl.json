@@ -1,0 +1,198 @@
+{
+ "rules": [
+  "Zasady",
+  "Każdy wiersz musi zawierać każdą cyfrę dokładnie raz.",
+  "Każda kolumna także, i każdy kwadrat z grubą ramką.",
+  "Niektóre cyfry są dane: pozostałe znajdziesz logiką, nigdy zgadywaniem.",
+  "Dobre sudoku ma jedno rozwiązanie, a sama logika zawsze do niego prowadzi."
+ ],
+ "fullHouse": [
+  "Ostatnie wolne pole",
+  "Szukaj wiersza, kolumny lub kwadratu z jednym pustym polem.",
+  "Sprawdź, której cyfry tam brakuje.",
+  "Ta cyfra idzie w puste pole: {d}.",
+  "Zawsze szukaj najpierw prawie pełnych grup: to najszybsze trafienia."
+ ],
+ "hiddenSingle": [
+  "Ukryta jedynka (hidden single)",
+  "Wybierz cyfrę i kwadrat (albo wiersz, albo kolumnę), w którym jej jeszcze brakuje.",
+  "Wykreśl pola, gdzie {d} nie może stać: jest już w ich wierszu, kolumnie lub kwadracie.",
+  "Zostaje jedno pole: tam idzie {d}.",
+  "Przechodź cyfry po kolei, kwadrat po kwadracie: to się nazywa skanowanie."
+ ],
+ "scanning": [
+  "Skanowanie planszy 9×9",
+  "Wybierz cyfrę, która pojawia się już często, np. {d}.",
+  "W kwadracie bez niej śledź wiersze i kolumny, gdzie {d} już jest: wykluczają pola.",
+  "Gdy w kwadracie zostaje jedno pole, tam idzie {d}.",
+  "Zacznij od cyfr, których jest najwięcej: wykluczają najwięcej pól."
+ ],
+ "nakedSingle": [
+  "Naga jedynka (naked single)",
+  "Wybierz puste pole otoczone wieloma cyframi.",
+  "Wykreśl każdą cyfrę, która jest już w jego wierszu, kolumnie i kwadracie.",
+  "Zostaje mu jedna cyfra: {d}.",
+  "Przydaje się, gdy skanowanie po cyfrach utknie: myśl od strony pola."
+ ],
+ "candidates": [
+  "Kandydaci (notatki)",
+  "Kandydaci pola to cyfry, które wciąż mogą w nim stać.",
+  "Zapisz je małe w polu ołówkiem ✏️ albo pozwól grze je pokazać.",
+  "Każda wpisana cyfra znika z kandydatów swojego wiersza, kolumny i kwadratu.",
+  "Wszystkie trudne techniki działają na kandydatach: od pomarańczowego pasa wpisujesz je sam."
+ ],
+ "pointing": [
+  "Wskazywanie (pointing)",
+  "W kwadracie sprawdź, gdzie {d} może jeszcze stać.",
+  "Wszystkie te pola leżą w jednym wierszu lub kolumnie.",
+  "Więc {d} tego kwadratu jest na tej linii: usuń go z reszty linii.",
+  "Kwadrat „wskazuje” wzdłuż linii: gdziekolwiek trafi {d}, reszta linii nie może go mieć."
+ ],
+ "claiming": [
+  "Zawłaszczenie (claiming)",
+  "W wierszu lub kolumnie sprawdź, gdzie {d} może jeszcze stać.",
+  "Wszystkie te pola są w jednym kwadracie.",
+  "Linia zawłaszcza {d} w tym kwadracie: usuń go z pozostałych pól kwadratu.",
+  "To wskazywanie na odwrót: od linii do kwadratu."
+ ],
+ "nakedPair": [
+  "Naga para (naked pair)",
+  "Znajdź dwa pola tej samej grupy z tymi samymi dwoma kandydatami: {d}.",
+  "Te dwie cyfry muszą trafić do tych dwóch pól, w jakiejś kolejności.",
+  "Usuń je ze wszystkich innych pól tej grupy.",
+  "Dwa pola, dwie cyfry, wspólna grupa: reszta grupy je traci."
+ ],
+ "hiddenPair": [
+  "Ukryta para (hidden pair)",
+  "W grupie szukaj dwóch cyfr, które pasują tylko do tych samych dwóch pól: {d}.",
+  "Te dwa pola muszą zawierać te dwie cyfry.",
+  "Usuń z nich wszystkich innych kandydatów.",
+  "Para jest „ukryta” pod innymi kandydatami: po ich usunięciu widać nagą parę."
+ ],
+ "nakedTriple": [
+  "Naga trójka (naked triple)",
+  "Znajdź trzy pola grupy, których kandydaci razem to tylko trzy cyfry: {d}.",
+  "Pole może pokazywać tylko dwie z nich: i tak się liczy.",
+  "Te trzy cyfry są tam zablokowane: usuń je z reszty grupy.",
+  "Jak para, tylko z trzema: n pól z n cyframi łącznie."
+ ],
+ "hiddenTriple": [
+  "Ukryta trójka (hidden triple)",
+  "W grupie znajdź trzy cyfry, które pasują tylko do tych samych trzech pól: {d}.",
+  "Te pola muszą zawierać te cyfry.",
+  "Usuń z tych trzech pól wszystkich innych kandydatów.",
+  "Trudno ją dostrzec: szukaj cyfr z małą liczbą miejsc w grupie."
+ ],
+ "nakedQuad": [
+  "Naga czwórka (naked quad)",
+  "Cztery pola grupy z czterema kandydatami łącznie: {d}.",
+  "Cztery cyfry są zablokowane w tych polach.",
+  "Usuń je z reszty grupy.",
+  "Rzadka: to ten sam pomysł co para i trójka."
+ ],
+ "hiddenQuad": [
+  "Ukryta czwórka (hidden quad)",
+  "Cztery cyfry grupy, które mieszczą się tylko w tych samych czterech polach: {d}.",
+  "Te pola muszą zawierać te cyfry.",
+  "Usuń z nich pozostałych kandydatów.",
+  "Bardzo rzadka: gdy się pojawi, zwykle łatwiej zobaczyć nagi zbiór."
+ ],
+ "xWing": [
+  "X-Wing",
+  "Znajdź dwa wiersze, w których {d} może stać tylko w dwóch polach, i to w tych samych dwóch kolumnach.",
+  "Cztery pola tworzą prostokąt: {d} stoi w dwóch przeciwległych rogach.",
+  "Tak czy inaczej obie kolumny mają tam swoje {d}: usuń je z reszty tych kolumn.",
+  "Działa tak samo po zamianie wierszy z kolumnami."
+ ],
+ "skyscraper": [
+  "Wieżowiec (skyscraper)",
+  "Znajdź dwa wiersze (lub kolumny), w których {d} ma po dwa miejsca.",
+  "Po jednym końcu leży na tej samej linii: to podstawa dwóch wież.",
+  "Jeden z dwóch szczytów ma {d}: pole widzące oba szczyty nie może go mieć.",
+  "To X-Wing z przesuniętym rogiem."
+ ],
+ "twoStringKite": [
+  "Latawiec (2-String Kite)",
+  "Znajdź wiersz i kolumnę, w których {d} ma po dwa miejsca.",
+  "Jeden koniec wiersza i jeden koniec kolumny dzielą kwadrat.",
+  "Jeden z dwóch wolnych końców ma {d}: pole widzące oba nie może go mieć.",
+  "Dwa sznurki są związane w kwadracie."
+ ],
+ "xyWing": [
+  "XY-Wing (Y-Wing)",
+  "Pole osiowe ma dwóch kandydatów, XY; dwa pola, które widzi, mają XZ i YZ.",
+  "Cokolwiek stoi w osi, jedno z dwóch skrzydeł staje się Z: {d}.",
+  "Usuń Z z każdego pola widzącego oba skrzydła.",
+  "Szukaj pól z dokładnie dwoma kandydatami: to cegiełki wszystkich skrzydeł i łańcuchów."
+ ],
+ "xyzWing": [
+  "XYZ-Wing",
+  "Oś ma trzech kandydatów XYZ; dwa pola, które widzi, mają XZ i YZ.",
+  "Z jest w osi albo w jednym ze skrzydeł: {d}.",
+  "Usuń Z z pól widzących wszystkie trzy.",
+  "Jak XY-Wing, ale oś ma też Z, więc cel musi ją też widzieć."
+ ],
+ "wWing": [
+  "W-Wing",
+  "Dwa odległe pola mają tych samych dwóch kandydatów.",
+  "Łączy je wiersz, kolumna lub kwadrat, gdzie jedna z cyfr ma tylko dwa miejsca.",
+  "Więc jedno z dwóch pól ma drugą cyfrę: usuń ją z pól widzących oba.",
+  "Dwie jednakowe pary i silne połączenie: trzy elementy, jeden wniosek."
+ ],
+ "swordfish": [
+  "Miecznik (swordfish)",
+  "Znajdź trzy wiersze, w których {d} może stać tylko w tych samych trzech kolumnach.",
+  "Trzy {d} tych wierszy muszą wypełnić te trzy kolumny.",
+  "Usuń {d} z reszty tych kolumn.",
+  "X-Wing z trzema liniami: niektóre wiersze mogą pokazywać tylko dwa z trzech pól."
+ ],
+ "simpleColoring": [
+  "Proste kolorowanie",
+  "Śledź {d} przez grupy, gdzie ma tylko dwa miejsca: tworzą łańcuch.",
+  "Pokoloruj łańcuch na przemian dwoma kolorami: jeden kolor jest cały prawdziwy, drugi cały fałszywy.",
+  "Pole widzące oba kolory nie może być {d}; a kolor, który widzi sam siebie, jest fałszywy.",
+  "To wieżowiec i latawiec wydłużone w dłuższy łańcuch."
+ ],
+ "uniqueRectangle": [
+  "Unikalny prostokąt",
+  "Cztery pola w dwóch wierszach, dwóch kolumnach i dwóch kwadratach, z tymi samymi dwoma kandydatami w trzech z nich.",
+  "Gdyby czwarte też miało tylko te dwa, sudoku miałoby dwa rozwiązania.",
+  "Dobre sudoku ma jedno: usuń te dwie cyfry z czwartego pola.",
+  "Działa tylko dlatego, że sudoku ma jedno rozwiązanie."
+ ],
+ "jellyfish": [
+  "Meduza (jellyfish)",
+  "Cztery wiersze, w których {d} mieści się tylko w tych samych czterech kolumnach.",
+  "Ich cztery {d} wypełniają te kolumny.",
+  "Usuń {d} z reszty kolumn.",
+  "Największa ryba: rzadka i prawie zawsze zastępowalna czymś prostszym."
+ ],
+ "finnedXWing": [
+  "X-Wing z płetwą (finned)",
+  "X-Wing na {d}, ale jeden wiersz ma dodatkowe pole, płetwę, w kwadracie.",
+  "Albo X-Wing działa, albo {d} jest w płetwie.",
+  "Usuń {d} z pól leżących w kolumnach X-Winga i w kwadracie płetwy.",
+  "Cyfrę mogą stracić tylko pola, które płetwa widzi."
+ ],
+ "xChain": [
+  "Łańcuch X (X-Chain)",
+  "Śledź {d} przez pola połączone na przemian silnie (tylko dwa miejsca) i słabo (widzą się).",
+  "Łańcuch zaczyna się i kończy silnym połączeniem: jeden z jego końców ma {d}.",
+  "Usuń {d} z pól widzących oba końce.",
+  "Starszy brat wieżowca i latawca."
+ ],
+ "xyChain": [
+  "Łańcuch XY (XY-Chain)",
+  "Połącz pola z dwoma kandydatami, każde z jedną wspólną cyfrą z następnym.",
+  "Jeśli pierwsze pole nie jest {d}, łańcuch zmusza ostatnie, by nim było.",
+  "Więc jeden koniec to {d}: usuń je z pól widzących oba końce.",
+  "XY-Wing to najkrótszy łańcuch XY, z trzema polami."
+ ],
+ "forcingChain": [
+  "Łańcuch wymuszający (sprzeczność)",
+  "Wybierz pole z dwoma kandydatami i załóż, że stoi w nim {d}.",
+  "Śledź wynikające z tego jedynki: prowadzą do sprzeczności (pole lub grupa bez możliwości).",
+  "Więc {d} jest tam błędne, a pole bierze drugiego kandydata.",
+  "To nie zgadywanie: sprzeczność jest dowiedziona krok po kroku. To ostatnie narzędzie danów."
+ ]
+}
