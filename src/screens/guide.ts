@@ -208,6 +208,7 @@ function gamesPanel(onPlay?: (ex: Exercise) => void): HTMLElement[] {
 
 function appPanel(): HTMLElement[] {
   const parts: [I18nKey, I18nKey, I18nKey][] = [
+    ['guide.sudokuH', 'guide.sudokuT', 'guide.sudokuP'],
     ['guide.planH', 'guide.planT', 'guide.planP'],
     ['guide.dailyH', 'guide.dailyT', 'guide.dailyP'],
     ['guide.checkH', 'guide.checkT', 'guide.checkP'],

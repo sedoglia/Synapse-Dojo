@@ -121,6 +121,27 @@ store.replace(other);
 assert.deepStrictEqual(store.data.duels.map((d) => d.code), ['OTHER234']);
 console.log('✓ Challenges, duel identity and recently-seen lists move with the save.');
 
+// The Synapse Sudoku Dojo moves with the save, but the reminders stay with the device whose push address they use.
+const sudokuSave = {
+  start: 'good', belt: 3, lessons: { rules: 2, scanning: 2 }, solved: [5, 4, 3, 2, 0, 0, 0, 0], dailyDays: ['2026-12-18', '2026-12-19'],
+  reminder: { id: 'old-device', secret: 'x'.repeat(40), at: 1140, days: 127, daily: true, duels: true },
+};
+const withSudoku = { ...moving, data: { ...moving.data, sudoku: sudokuSave, recent: { synapse_sudoku_recent_grids: ['g1', 'g2'] } } };
+store.data.sudoku = null;
+store.replace(parseSave(withSudoku));
+assert.strictEqual(store.data.sudoku.belt, 3, 'the belt moves');
+assert.deepStrictEqual(store.data.sudoku.solved, [5, 4, 3, 2, 0, 0, 0, 0], 'the solved grids move');
+assert.strictEqual(store.data.sudoku.lessons.scanning, 2, 'the lessons move');
+assert.strictEqual(store.data.sudoku.reminder, null, "another device's reminders are not claimed here");
+const here = { id: 'this-device', secret: 'y'.repeat(40), at: 480, days: 31, daily: true, duels: false };
+store.data.sudoku.reminder = here;
+store.replace(parseSave(withSudoku));
+assert.deepStrictEqual(store.data.sudoku.reminder, here, "this device's reminders survive an import");
+store.replace(parseSave({ ...moving, data: { ...moving.data, sudoku: null } }));
+assert.deepStrictEqual(store.data.sudoku.reminder, here, 'even when the backup never opened the Dojo');
+assert.strictEqual(store.data.sudoku.start, null);
+console.log('✓ The Synapse Sudoku Dojo moves with the save; reminders stay with the device.');
+
 // 3. API handlers & nightly cleanup
 class MockD1 {
   constructor() {

@@ -1,5 +1,5 @@
 /**
- * The belts of the Sudoku Dojo and where each grid comes from: the 9×9 banks made by scripts/sudoku-generate.mjs
+ * The belts of the Synapse Sudoku Dojo and where each grid comes from: the 9×9 banks made by scripts/sudoku-generate.mjs
  * (loaded only when needed), and small grids made on the phone for the white belt. Every grid dealt is a bank grid
  * seen through a random symmetry (src/sudoku/grid.ts transform), so the same puzzle rarely looks the same twice.
  */

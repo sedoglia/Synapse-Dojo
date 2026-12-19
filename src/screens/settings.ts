@@ -15,6 +15,7 @@ import { showBoard } from './board';
 import { ageSelect, joinCard } from './boardJoin';
 import { showGroups } from './groups';
 import { showTransferExportDialog, showTransferImportDialog } from '../transfer';
+import { openSudokuReminders, sudokuOptions, sudokuReminderLine } from './sudoku';
 
 /** Escapes a text value for an iCalendar property (RFC 5545 §3.3.11). */
 const icsText = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, '\\n');
@@ -74,7 +75,7 @@ async function importSave(file: File) {
   await setLang(store.data.settings.lang);
   if (store.data.board) syncBoard();
   alert(t('settings.importDone'));
-  if (store.data.name) showSettings();
+  if (store.data.name) reopen();
   else showStart();
 }
 
@@ -98,7 +99,7 @@ function boardSection(): HTMLElement | null {
     return h('section', { class: 'card form' }, h('h3', {}, `🏆 ${t('settings.board')}`), h('p', { class: 'muted small' }, t('settings.boardMinor')));
   }
   const acc = store.data.board;
-  if (!acc) return joinCard(showSettings);
+  if (!acc) return joinCard(reopen);
   const error = h('p', { class: 'small board-error', role: 'alert' });
   /** Runs a server action with the buttons disabled; shows the error if it fails. */
   const act = async (buttons: HTMLButtonElement[], work: () => Promise<void>) => {
@@ -108,7 +109,7 @@ function boardSection(): HTMLElement | null {
       await work();
       // Redrawing goes back to the top: stay at this section instead.
       const y = window.scrollY;
-      showSettings();
+      reopen();
       window.scrollTo(0, y);
     } catch (e) {
       error.textContent = boardErrorText(e);
@@ -124,7 +125,7 @@ function boardSection(): HTMLElement | null {
     saved.textContent = '';
     try {
       await updateBoardProfile({ ageBand });
-      if (!store.data.board) return showSettings(); // the server no longer knows this player
+      if (!store.data.board) return reopen(); // the server no longer knows this player
       saved.textContent = `✓ ${t('settings.saved')}`;
     } catch (e) {
       age.value = acc.ageBand ?? '';
@@ -133,8 +134,8 @@ function boardSection(): HTMLElement | null {
     age.disabled = false;
   });
 
-  const open = h('button', { class: 'btn primary', onClick: () => showBoard(showSettings) }, `🏆 ${t('settings.boardOpen')}`);
-  const groups = h('button', { class: 'btn', onClick: () => showGroups(showSettings) }, `👥 ${t('settings.boardGroups')}`);
+  const open = h('button', { class: 'btn primary', onClick: () => showBoard(reopen) }, `🏆 ${t('settings.boardOpen')}`);
+  const groups = h('button', { class: 'btn', onClick: () => showGroups(reopen) }, `👥 ${t('settings.boardGroups')}`);
   const rename = h('button', { class: 'btn' }, `🎲 ${t('settings.boardRename')}`);
   rename.addEventListener('click', () => void act([rename], () => updateBoardProfile({ rename: true })));
   const leave = h('button', { class: 'btn ghost' }, t('settings.boardLeave'));
@@ -191,39 +192,48 @@ function supportSection(): HTMLElement {
   );
 }
 
-export function showSettings() {
+/** Where Settings goes back to (the home screen, or the Dojo when opened from there). */
+let settingsBack: () => void = showHome;
+/** Settings drawn again (after a change, or back from a screen opened here), keeping where its arrow leads. */
+const reopen = () => showSettings(undefined, settingsBack);
+
+/**
+ * Every option of the site in one place, grouped: profile, general, the brain training, the Sudoku Dojo, reminders,
+ * online, data. `focus` scrolls to a section (the Dojo's link opens its own); `back` is where the arrow leads.
+ */
+export function showSettings(focus?: unknown, back: () => void = showHome) {
+  settingsBack = back;
   const nameInput = h('input', { class: 'input', value: store.data.name, maxlength: 24 });
   nameInput.addEventListener('change', () => {
     store.data.name = nameInput.value.trim() || store.data.name;
     store.save();
   });
 
+  const online = boardAvailable() || socialAvailable();
+  const sudokuCard = h('section', { class: 'card form', id: 'settings-sudoku' }, h('h3', {}, `🔢 ${t('sudoku.title')}`), ...sudokuOptions());
+
   render(
     page(
       t('settings.title'),
-      showHome,
+      settingsBack,
+      h('section', { class: 'card form' }, h('h3', {}, `👤 ${t('settings.secProfile')}`), h('label', {}, t('settings.name'), nameInput), h('label', {}, t('settings.lang'), langSelect(reopen))),
       h(
         'section',
         { class: 'card form' },
-        h('label', {}, t('settings.name'), nameInput),
-        h('label', {}, t('settings.lang'), langSelect(showSettings)),
+        h('h3', {}, `🎛️ ${t('settings.secGeneral')}`),
         toggle('sound', t('settings.sound')),
-        toggle('relaxed', t('settings.relaxed')),
         toggle('bigText', t('settings.bigText')),
         toggle('shareOffer', t('settings.shareOffer')),
-        // Only where the server exists: a copy opened from a file never sends anything.
-        boardAvailable() ? toggle('community', t('settings.community')) : null,
-        boardAvailable() ? h('p', { class: 'muted small' }, t('settings.communityHint')) : null,
-        // The private rivalries of the online duels (not for a minor in the Android app, who has no online duels).
-        socialAvailable() ? toggle('rivals', t('settings.rivals')) : null,
-        socialAvailable() ? h('p', { class: 'muted small' }, t('settings.rivalsHint')) : null,
       ),
+      h('section', { class: 'card form' }, h('h3', {}, `🧠 ${t('home.secMind')}`), toggle('relaxed', t('settings.relaxed'))),
+      sudokuCard,
       (() => {
         const time = h('input', { class: 'input time', type: 'time', value: '18:00' });
         return h(
           'section',
           { class: 'card form' },
-          h('h3', {}, `⏰ ${t('settings.reminder')}`),
+          h('h3', {}, `🔔 ${t('settings.secReminders')}`),
+          h('b', {}, `⏰ ${t('settings.reminder')}`),
           h('p', { class: 'muted small' }, t('settings.reminderHint')),
           h(
             'div',
@@ -231,8 +241,24 @@ export function showSettings() {
             h('label', { class: 'inline' }, t('settings.reminderTime'), time),
             h('button', { class: 'btn', onClick: () => downloadReminder(time.value || '18:00') }, `📅 ${t('settings.reminderBtn')}`),
           ),
+          h('b', { class: 'settings-sub' }, `🔢 ${t('settings.rmSudoku')}`),
+          h('p', { class: 'muted small' }, sudokuReminderLine()),
+          h('div', { class: 'row left' }, h('button', { class: 'btn', onClick: () => openSudokuReminders(reopen) }, `🔔 ${t('settings.manage')}`)),
         );
       })(),
+      online
+        ? h(
+            'section',
+            { class: 'card form' },
+            h('h3', {}, `🌐 ${t('settings.secOnline')}`),
+            // Only where the server exists: a copy opened from a file never sends anything.
+            boardAvailable() ? toggle('community', t('settings.community')) : null,
+            boardAvailable() ? h('p', { class: 'muted small' }, t('settings.communityHint')) : null,
+            // The private rivalries of the online duels (not for a minor in the Android app, who has no online duels).
+            socialAvailable() ? toggle('rivals', t('settings.rivals')) : null,
+            socialAvailable() ? h('p', { class: 'muted small' }, t('settings.rivalsHint')) : null,
+          )
+        : null,
       boardSection(),
       (() => {
         const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
@@ -250,7 +276,7 @@ export function showSettings() {
             'div',
             { class: 'row left', style: { marginBottom: '8px' } },
             h('button', { class: 'btn primary', onClick: showTransferExportDialog }, `☁️ ${t('settings.transferExport')}`),
-            h('button', { class: 'btn', onClick: () => showTransferImportDialog('', showSettings) }, `📥 ${t('settings.transferImport')}`),
+            h('button', { class: 'btn', onClick: () => showTransferImportDialog('', reopen) }, `📥 ${t('settings.transferImport')}`),
           ),
           h(
             'div',
@@ -287,11 +313,11 @@ export function showSettings() {
       h(
         'p',
         { class: 'center small' },
-        h('button', { class: 'link-btn', onClick: () => showGuide(showSettings) }, `📖 ${t('guide.title')}`),
+        h('button', { class: 'link-btn', onClick: () => showGuide(reopen) }, `📖 ${t('guide.title')}`),
         h('span', {}, ' · '),
-        h('button', { class: 'link-btn', onClick: () => showPrivacy(showSettings) }, t('privacy.title')),
+        h('button', { class: 'link-btn', onClick: () => showPrivacy(reopen) }, t('privacy.title')),
         h('span', {}, ' · '),
-        h('button', { class: 'link-btn', onClick: () => showLicense(showSettings) }, t('license.title')),
+        h('button', { class: 'link-btn', onClick: () => showLicense(reopen) }, t('license.title')),
         h('span', {}, ' · '),
         h('a', { class: 'link-btn', href: GITHUB_REPO, target: '_blank', rel: 'noopener noreferrer' }, 'GitHub'),
       ),
@@ -306,4 +332,5 @@ export function showSettings() {
       ),
     ),
   );
+  if (focus === 'sudoku') sudokuCard.scrollIntoView({ block: 'start' });
 }

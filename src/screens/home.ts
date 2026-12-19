@@ -15,7 +15,7 @@ import { showGuide } from './guide';
 import { showBoard } from './board';
 import { showBoardJoin } from './boardJoin';
 import { showDuels, duelsHomeSub, waitingCard } from './duels';
-import { showSudoku, sudokuHomeSub } from './sudoku';
+import { sudokuHomeCard } from './sudoku';
 import { homeShown } from '../update';
 import { inApp } from '../nav';
 import { boardErrorText, BoardError, clearInvite, fetchBoard, fetchCommunity, joinGroup, previewGroup, socialAvailable } from '../board';
@@ -328,6 +328,9 @@ export function showHome() {
         waitingCard(showHome),
         // One request at a time: the leaderboard suggestion waits while the rating one is on screen.
         rateCard() ?? promptCard(),
+        // The Synapse Sudoku Dojo on top as a path of its own, then the brain training and the rest grouped by kind.
+        sudokuHomeCard(showHome),
+        h('h2', { class: 'home-sec' }, t('home.secMind')),
         menuCard(
           plan.complete ? '✅' : '🏋️',
           plan.complete ? `${planTitle} ✓ · ${t('plan.again')}` : planTitle,
@@ -350,10 +353,11 @@ export function showHome() {
           check ? 'done' : '',
         ),
         menuCard('🥋', t('home.training'), t('home.trainingSub'), showTraining),
-        menuCard('🔢', t('sudoku.title'), sudokuHomeSub(), () => showSudoku(showHome), store.data.sudoku?.game ? 'featured' : ''),
+        h('h2', { class: 'home-sec' }, t('home.secTogether')),
         menuCard('⚔️', t('duel.title'), duelsHomeSub(), () => showDuels(showHome)),
-        menuCard('📈', t('home.progress'), t('home.progressSub'), () => showProgress('overview')),
         boardCard(),
+        h('h2', { class: 'home-sec' }, t('home.secYou')),
+        menuCard('📈', t('home.progress'), t('home.progressSub'), () => showProgress('overview')),
         goal
           ? h(
               'button',

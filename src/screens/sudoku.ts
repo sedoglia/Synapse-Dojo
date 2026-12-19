@@ -1,5 +1,5 @@
 /**
- * The Sudoku Dojo: a section of its own, from the white belt (4×4 grids with every aid) to the dan (forcing chains).
+ * The Synapse Sudoku Dojo: a section of its own, from the white belt (4×4 grids with every aid) to the dan (forcing chains).
  * Each belt teaches a family of techniques with a short lesson on a real grid, a guided try and practice grids, takes
  * one aid away and is earned with an exam (docs/progetto-sudoku.md).
  */
@@ -40,6 +40,7 @@ import { burstConfetti } from './play';
 import { asDueler } from '../duel';
 import { nickname } from '../board';
 import { pushDenied, pushSupported, saveReminder, stopReminder } from '../push';
+import { showSettings } from './settings';
 import { hasIdentity, onlineAvailable, reportSolved, sendBelts, fetchDaily, type DailyBoard } from '../sudoku/online';
 
 const sd = (): SudokuSave => (store.data.sudoku ??= newSudoku());
@@ -64,18 +65,57 @@ export function showSudoku(onBack: () => void, start?: string) {
   // The lessons of the language first (a small file, already there after the first visit): names and steps are read everywhere.
   void loadLessons(store.data.settings.lang).then(() => {
     if (start === 'daily') return showDailySudoku();
+    if (start === 'resume') return resume();
+    if (start === 'next') return nextAction().run();
     if (start && BELT_LIST.some((b) => b.lessons.includes(start as LessonId))) return void showLesson(start as LessonId, hub);
     hub();
   });
 }
 
-/** The home screen's line about the Dojo: the grid waiting, the daily sudoku, or the belt. */
-export function sudokuHomeSub(): string {
+/**
+ * The Dojo on the home screen: a card of its own, apart from the brain training, with the belt, how far it is and
+ * the one thing to do now (the grid waiting, today's sudoku, or the next step of the path).
+ */
+export function sudokuHomeCard(onBack: () => void): HTMLElement {
   const s = store.data.sudoku;
-  if (!s || s.start === null) return t('sudoku.homeSub');
-  if (s.game && s.game.kind !== 'lesson') return t('sudoku.resumeSub', { n: cellsLeft(s.game.values) });
-  if (s.daily?.date !== todayKey()) return `${beltLabel(s.belt)} · ${t('sudoku.dailyWaiting')}`;
-  return beltLabel(s.belt);
+  const open = (start?: string) => (e: Event) => {
+    e.stopPropagation();
+    showSudoku(onBack, start);
+  };
+  const head = () => h('div', { class: 'sdk-home-head' }, h('span', { class: 'sdk-home-icon', 'aria-hidden': 'true' }, '🔢'), h('b', {}, t('sudoku.title')));
+  if (!s || s.start === null) {
+    return h(
+      'section',
+      { class: 'sdk-home', onClick: open() },
+      head(),
+      h('p', { class: 'sdk-home-line' }, t('sudoku.homeSub')),
+      h('div', { class: 'sdk-home-actions' }, h('button', { class: 'btn sdk-home-main', onClick: open() }, `▶ ${t('home.sdkStart')}`)),
+    );
+  }
+  const b = s.belt;
+  const belt = BELT_LIST[b];
+  const g = s.game && s.game.kind !== 'lesson' ? s.game : null;
+  const daily = s.daily?.date === todayKey() ? s.daily : null;
+  const doneLessons = belt.lessons.filter((l) => (s.lessons[l] ?? 0) >= 2).length;
+  const progress =
+    b < 7
+      ? `${t('sudoku.progressLessons', { done: doneLessons, n: belt.lessons.length })} · ${t('sudoku.progressGrids', { done: Math.min(EXAM_AFTER, s.solved[b]), n: EXAM_AFTER })}`
+      : t('sudoku.danLine', { n: s.solved[7] });
+  const today = daily ? `✅ ${t('sudoku.dailyDone', { time: clock(daily.secs) })}` : `📅 ${t('sudoku.dailyWaiting')}`;
+  const main = g
+    ? h('button', { class: 'btn sdk-home-main', onClick: open('resume') }, `▶ ${t('sudoku.resume')} · ${t('sudoku.resumeSub', { n: cellsLeft(g.values) })}`)
+    : !daily
+      ? h('button', { class: 'btn sdk-home-main', onClick: open('daily') }, `📅 ${t('sudoku.daily', { n: sudokuNumber() })}`)
+      : h('button', { class: 'btn sdk-home-main', onClick: open('next') }, `▶ ${t('home.sdkNext')}`);
+  return h(
+    'section',
+    { class: 'sdk-home', style: { '--belt': belt.color } as unknown as Record<string, string>, onClick: open() },
+    head(),
+    h('span', { class: 'sdk-home-belt' }, beltLabel(b)),
+    h('div', { class: 'sdk-progress' }, h('div', { style: { width: `${Math.round(beltProgress() * 100)}%` } })),
+    h('p', { class: 'sdk-home-line' }, `${progress} · ${today}`),
+    h('div', { class: 'sdk-home-actions' }, main, h('button', { class: 'btn sdk-home-open', onClick: open() }, t('home.sdkOpen'))),
+  );
 }
 
 // ---------- hub ----------
@@ -129,34 +169,10 @@ function hub() {
       menu('⚔️', t('sudoku.ch.title'), t('sudoku.chSub'), () => void import('./sudokuChallenge').then((m) => m.showChallenges(hub)), s.duel ? 'featured' : ''),
       menu('🏆', t('sudoku.lg.title'), t('sudoku.lgSub'), () => void import('./sudokuBoards').then((m) => m.showBoards(hub))),
       menu('🧩', t('sudoku.vr.title'), t('sudoku.vrSub'), () => showVariants()),
-      menu('🔔', t('sudoku.rm.title'), s.reminder ? t('sudoku.rm.on', { time: hhmm(s.reminder.at) }) : t('sudoku.rm.off'), () => showReminders()),
+      menu('🔔', t('sudoku.rm.title'), s.reminder ? t('sudoku.rm.on', { time: hhmm(s.reminder.at) }) : t('sudoku.rm.off'), () => openSudokuReminders(hub)),
       menu('📖', t('sudoku.techniques'), t('sudoku.techniquesSub'), showTechniques),
-      h(
-        'label',
-        { class: 'sdk-toggle small' },
-        h('input', {
-          type: 'checkbox',
-          checked: s.aidsAlways,
-          onChange: (e: Event) => {
-            s.aidsAlways = (e.target as HTMLInputElement).checked;
-            store.save();
-          },
-        }),
-        h('span', {}, h('b', {}, t('sudoku.aidsAlways')), h('br'), h('small', { class: 'muted' }, t('sudoku.aidsAlwaysSub'))),
-      ),
-      h(
-        'label',
-        { class: 'sdk-toggle small' },
-        h('input', {
-          type: 'checkbox',
-          checked: s.big,
-          onChange: (e: Event) => {
-            s.big = (e.target as HTMLInputElement).checked;
-            store.save();
-          },
-        }),
-        h('span', {}, h('b', {}, t('sudoku.bigDigits')), h('br'), h('small', { class: 'muted' }, t('sudoku.bigDigitsSub'))),
-      ),
+      // The Dojo's options live in Settings with all the others, one tap away.
+      h('p', { class: 'center' }, h('button', { class: 'btn ghost', onClick: () => showSettings('sudoku', hub) }, `⚙️ ${t('sudoku.settingsLink')}`)),
       h('p', { class: 'center small muted' }, t('sudoku.honest')),
     ),
   );
@@ -387,6 +403,40 @@ function resultScreen(o: {
 
 // ---------- reminders ----------
 
+/** The Dojo's own options, as Settings shows them: grids with every aid, and big digits. */
+export function sudokuOptions(): HTMLElement[] {
+  const opt = (key: 'aidsAlways' | 'big', title: string, sub: string) =>
+    h(
+      'label',
+      { class: 'sdk-toggle small' },
+      h('input', {
+        type: 'checkbox',
+        checked: store.data.sudoku?.[key] ?? newSudoku()[key],
+        onChange: (e: Event) => {
+          sd()[key] = (e.target as HTMLInputElement).checked;
+          store.save();
+        },
+      }),
+      h('span', {}, h('b', {}, title), h('br'), h('small', { class: 'muted' }, sub)),
+    );
+  return [opt('aidsAlways', t('sudoku.aidsAlways'), t('sudoku.aidsAlwaysSub')), opt('big', t('sudoku.bigDigits'), t('sudoku.bigDigitsSub'))];
+}
+
+/** The reminders' state in one line ("On · 19:00" or off), for Settings. */
+export const sudokuReminderLine = () => {
+  const r = store.data.sudoku?.reminder;
+  return r ? t('sudoku.rm.on', { time: hhmm(r.at) }) : t('sudoku.rm.off');
+};
+
+/** Where the reminders screen goes back to: the Dojo, or Settings when opened from there. */
+let rmBack: () => void = () => hub();
+
+/** The reminders screen, opened from Settings. */
+export function openSudokuReminders(onBack: () => void) {
+  rmBack = onBack;
+  showReminders();
+}
+
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 /** The optional reminder: off by default, one a day at most, at a time and on days the person picks. */
@@ -426,7 +476,7 @@ function showReminders() {
   render(
     page(
       t('sudoku.rm.title'),
-      hub,
+      rmBack,
       h('section', { class: 'card intro' }, h('div', { class: 'intro-icon' }, r ? '🔔' : '🔕'), h('p', {}, t('sudoku.rm.lead'))),
       supported
         ? h(

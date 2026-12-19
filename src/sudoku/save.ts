@@ -1,5 +1,5 @@
 /**
- * What the Sudoku Dojo keeps in the save: the belt, the lessons done, the game in progress (always saved, so a grid
+ * What the Synapse Sudoku Dojo keeps in the save: the belt, the lessons done, the game in progress (always saved, so a grid
  * left half done is waiting on the home screen: the pull of an interrupted task, Ovsiankina 1928) and the daily
  * sudoku. Kept apart from the exercises: a sudoku is not one of the 40 games and has no level of its own.
  */

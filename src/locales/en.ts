@@ -579,7 +579,7 @@ export const ui = {
   'guide.faq4Q': 'Can I share my milestones?',
   'guide.faq4A': 'Yes, if you want to: under Progress you can share your training days this week and your consistency and exploration badges. Scores and the Neuro Score stay private, because everyone trains at their own level and the Neuro Score is not a validated measure. You can turn off the offers in Settings.',
   'guide.faq5Q': 'How do I transfer my progress to another device or browser?',
-  'guide.faq5A': 'In Settings you can choose \'Save online (temporary code)\' to generate an 8-character code valid for 24 hours. On your new device, choose \'Import with online code\' (available in Settings or directly on the welcome screen) to restore all your games, levels, nickname, groups, and leaderboard ranking. The temporary data is immediately deleted from the server upon import for your privacy. Alternatively, you can always download and import a physical JSON backup file.',
+  'guide.faq5A': 'In Settings you can choose \'Save online (temporary code)\' to generate an 8-character code valid for 24 hours. On your new device, choose \'Import with online code\' (available in Settings or directly on the welcome screen) to restore all your games, levels, nickname, groups, and leaderboard ranking. The temporary data is immediately deleted from the server upon import for your privacy. Alternatively, you can always download and import a physical JSON backup file. The Synapse Sudoku Dojo comes along too (belt, lessons, the grid in progress and its challenges); only the reminders have to be turned on again on the new device.',
   'guide.heroH': 'Train your mind, at play',
   'guide.heroP': 'Short challenges that adapt to you, built on what research really knows about learning.',
   'guide.statGames': 'games',
@@ -713,7 +713,7 @@ export const ui = {
   'privacy.ageH': 'Age passed on by Google Play (Android app)',
   'privacy.age': 'Where the law requires it (for example in California and Brazil), or if you chose to share it, Google Play passes your age range to the Android app when it opens. The app keeps only whether you are under 18 or not, and only on your device: it is never sent to our server or anyone else and is not part of saves or transfers. It is used solely to not offer the leaderboard and groups to minors; if you had joined, your membership is closed and its data deleted. It is not used for advertising, statistics or profiling. The legal basis is compliance with legal obligations on the protection of minors.',
   'privacy.dataH': 'Your data stays on your device',
-  'privacy.data': 'Your name, progress and settings are saved only in this device’s browser (localStorage). They are not sent to any server, except in three optional cases described below: the weekly leaderboard summary, if you join it, your duels, if you challenge someone online or accept a challenge, and the temporary copy of your progress, if you choose the online transfer. They are gone if you clear your browser data or use “Delete all data”: you can keep a copy with “Export progress” in Settings. Separately, unless you turn it off, the game counts anonymously that someone trained in the last 24 hours (see below). The online Sudoku Dojo and the reminders, described below, are optional in the same way: they only work if you play online or turn the reminders on.',
+  'privacy.data': 'Your name, progress and settings are saved only in this device’s browser (localStorage). They are not sent to any server, except in three optional cases described below: the weekly leaderboard summary, if you join it, your duels, if you challenge someone online or accept a challenge, and the temporary copy of your progress, if you choose the online transfer. They are gone if you clear your browser data or use “Delete all data”: you can keep a copy with “Export progress” in Settings. Separately, unless you turn it off, the game counts anonymously that someone trained in the last 24 hours (see below). The online Synapse Sudoku Dojo and the reminders, described below, are optional in the same way: they only work if you play online or turn the reminders on.',
   'privacy.cookiesH': 'No accounts, no cookies',
   'privacy.cookies': 'There is nothing to sign up for, and the game uses no cookies, ads or profiling tools. Fonts and game files are served by the same site; the only outside services are Cloudflare’s, described below (hosting, visit statistics and, only if you join the leaderboard or duel online, Turnstile). The links to our social profiles and to Ko-fi open other sites, with their own rules, only if you tap them.',
   'privacy.hostingH': 'Hosting',
@@ -1688,13 +1688,29 @@ export const ui = {
   'privacy.teams': 'In a team challenge or a group challenge the server keeps, for each seat, the same data as for a duel: the random id and generated nickname of whoever takes it, the team (🔵 or 🟠), when they started and finished, and the result. Results are seen only by the people who played that challenge, at the end; group members who did not play only see who played and on which team. A group challenge is visible only to the group’s members and is deleted once the group no longer exists. In the games whose trials the server can rebuild from the seed ({games}) the app also sends each answer given and its time, or the codes tried: the server recomputes the result and keeps only that, never the answers. Retention and “Delete all data” work as for duels: deleting your data also deletes the team challenges you took part in, including the other players’ seats. The legal basis is your consent, given by starting or accepting a challenge.',
   'privacy.rivalsH': 'Challenge points and rivalries',
   'privacy.rivals': 'If you joined the leaderboard, when a duel, series, open challenge or team match ends, the server adds the challenge points to your row of the week’s leaderboard (points per day) and marks in the duel the day it counted them, so that only 2 duels a day with the same person earn points; they are deleted with the leaderboard, after 2 weeks. When two players (members or with a duel identifier) finish a duel against each other, the server keeps their rivalry: the two random identifiers and, for their last 10 duels, who won, whether it was close and when it ended, never the results. Only those two players see it, and it can be hidden in Settings. It is deleted 60 days after their last duel, and at once with “Delete all data” or when either identifier is deleted. The legal basis is your consent, given by starting or accepting a duel. If you ask for a rematch from a rivalry, the duel also keeps the identifier and nickname of the person it is for, to show it to them when they open the app, and it is deleted with the duel. If you mute a rivalry, the server notes it in the rivalry so as to deliver you no more rematches from that person, and deletes it with the rivalry.',
-  'privacy.sudokuH': 'The Sudoku Dojo online',
+  'privacy.sudokuH': 'The Synapse Sudoku Dojo online',
   'privacy.sudoku': 'The sudoku is played entirely on your device. Only if this device already has an online identity (you joined the leaderboard or played an online duel), when you finish a grid the app sends the server which grid it was, the solved grid, your time, mistakes, hints and the order in which you filled the cells: the server checks the grid and adds the points to the weekly league of your belt. With your random identifier and generated nickname it keeps: your result on the daily sudoku, which players of the same belt see with your nickname, for 3 days; your league row (belt, division, points per day), seen by your group of 20, for 3 weeks; the division you reached, until 90 days after your last week; the belts you earned and when, used only to show how many people hold each belt; the grids already counted, for 8 days. Sudoku challenges follow the rules of duels, including the order of the moves for the replay. Deleting all your data erases all of it at once, and it also goes when your identity is deleted for inactivity. The legal basis is your consent, given by joining the leaderboard or playing online.',
   'privacy.remindersH': 'Optional reminders',
-  'privacy.reminders': 'Only if you turn them on in the Sudoku Dojo (🔔), your browser or the Android app asks your permission for notifications and creates a push address with the push service of the browser’s maker (for example Google, Mozilla, Microsoft or Apple). The server keeps that address and its keys, the time and days you chose, your time zone, language and the kinds of reminder, and, if you want to know when your challenge has been played, your duel identifier; a secret code, kept only as a hash, lets the app change or delete them. You get at most one reminder a day: it holds no names or results and travels encrypted through the push service, which cannot read it. Turning reminders off in the app deletes the address at once; the server also deletes it when the push service says it is no longer valid, after 5 failed sends, or after a year without changes. The legal basis is your consent, which you can withdraw at any time in the app or in your phone’s settings.',
-  // Sudoku Dojo
-  'sudoku.title': "Sudoku Dojo",
+  'privacy.reminders': 'Only if you turn them on in the Synapse Sudoku Dojo (🔔), your browser or the Android app asks your permission for notifications and creates a push address with the push service of the browser’s maker (for example Google, Mozilla, Microsoft or Apple). The server keeps that address and its keys, the time and days you chose, your time zone, language and the kinds of reminder, and, if you want to know when your challenge has been played, your duel identifier; a secret code, kept only as a hash, lets the app change or delete them. You get at most one reminder a day: it holds no names or results and travels encrypted through the push service, which cannot read it. Turning reminders off in the app deletes the address at once; the server also deletes it when the push service says it is no longer valid, after 5 failed sends, or after a year without changes. The legal basis is your consent, which you can withdraw at any time in the app or in your phone’s settings.',
+  // Synapse Sudoku Dojo
+  'sudoku.title': "Synapse Sudoku Dojo",
   'sudoku.homeSub': "From white belt to black belt: learn and play",
+  'settings.secProfile': "Profile",
+  'settings.secGeneral': "General",
+  'settings.secReminders': "Reminders",
+  'settings.rmSudoku': "Sudoku notifications",
+  'settings.secOnline': "Online",
+  'settings.manage': "Manage",
+  'sudoku.settingsLink': "Dojo settings",
+  'guide.sudokuH': "🔢 Synapse Sudoku Dojo",
+  'guide.sudokuT': "From white belt to dan, with lessons and exams",
+  'guide.sudokuP': "It's the amber card at the top of the Home screen, kept apart from the brain training: sudoku mainly trains you at sudoku. Start at the white belt (4×4 and 6×6 grids with every aid) or take a placement test. Each belt teaches a few techniques with short lessons on a real grid, takes one aid away and is earned with an exam. Every day there is a daily sudoku for your belt, the same for everyone. Online, if you like: challenges on the same grid with a friend or with players of your belt, and weekly leagues where nobody is relegated. There are also Killer and diagonal variants and, only if you turn them on, reminders at most once a day.",
+  'home.secMind': "Train your mind",
+  'home.secTogether': "With others",
+  'home.secYou': "Your progress",
+  'home.sdkStart': "Start",
+  'home.sdkNext': "Continue the path",
+  'home.sdkOpen': "Open the Dojo",
   'sudoku.belt.0': "White belt",
   'sudoku.belt.1': "Yellow belt",
   'sudoku.belt.2': "Orange belt",
@@ -1805,11 +1821,11 @@ export const ui = {
   'sudoku.pageLead': "Play sudoku free in your browser, with no ads and no sign-up. Start from zero on a 4×4 grid and learn every technique, belt by belt, up to X-Wing, Swordfish and chains. A new daily sudoku every day.",
   'sudoku.pageHow': "Fill the grid so that every row, column and box contains each digit once.\nFind each digit by logic: a good sudoku never needs guessing.\nStuck? The hint shows where to look, then the technique, then the cells.",
   'sudoku.pageBelts': "The belts",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.redo': "Redo",
   'sudoku.hintCost': "Hint +60 s",
   'sudoku.colors': "Colours",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.ch.title': "Sudoku challenges",
   'sudoku.ch.rules': "The same grid for both, each at their own time. Solved first wins, then the faster time.",
   'sudoku.ch.penaltyNote': "Mistakes are shown at once and cost +20 s, each hint +60 s.",
@@ -1863,7 +1879,7 @@ export const ui = {
   'sudoku.ch.couchGo': "Start",
   'sudoku.ch.player': "Player {n}",
   'sudoku.ch.dailyDuel': "Duel of the day",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.chSub': "Same grid as a friend, an open challenge, or two on the couch",
   'sudoku.lg.title': "Leagues and boards",
   'sudoku.lgSub': "Your belt's weekly league, the Arena, today's board, the roll of belts",
@@ -1875,7 +1891,7 @@ export const ui = {
   'sudoku.dailyFaster': "Faster than {p}% of your belt ({n} people solved it today).",
   'sudoku.dailyFirst': "You are among the first of your belt today: come back later to see the others.",
   'sudoku.dailyDuelWith': "Duel of the day with {name}",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'board.tab.arena': "Arena",
   'board.explain.arena': "Points for the Sudoku challenges played this week: 3 a challenge, 2 more for a new opponent, at most 15 a day. Winning does not count: playing does.",
   'sudoku.lg.league': "League",
@@ -1902,17 +1918,17 @@ export const ui = {
   'sudoku.lg.rollRow': "{n|one:# person|other:# people}",
   'sudoku.lg.rollMine': "yours since {date}",
   'sudoku.lg.todayExplain': "Today's sudoku of your belt: the time with penalties, among people of your belt only.",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.vr.x': "Diagonal sudoku",
   'sudoku.vr.killer': "Killer sudoku",
   'sudoku.vr.level': "Level {n}",
   'sudoku.vr.lead': "The same logic with one more rule: a fresh challenge once the classic grids feel familiar.",
   'sudoku.vr.xRules': "The usual rules, and the two long diagonals (shaded) also hold every digit from 1 to 9 once.",
   'sudoku.vr.killerRules': "The usual rules, few or no givens: the dashed cages show a sum. The digits of a cage add up to it and never repeat inside the cage.",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.bigDigits': "Big digits",
   'sudoku.bigDigitsSub': "Larger numbers on the grid and the keypad.",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.rm.title': "Reminder",
   'sudoku.rm.on': "On · {time}",
   'sudoku.rm.off': "Off: one a day at most, only if you want",

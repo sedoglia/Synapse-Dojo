@@ -19,7 +19,7 @@ const METRICS = {
   improvement: { col: 'improvement', at: 'improvement_at' },
   best: { col: 'best', at: 'best_at' },
   duels: { col: 'points', at: 'points_at' },
-  // The Sudoku Dojo's Arena: challenge points of the Sudoku challenges alone (server/duelPoints.ts).
+  // The Synapse Sudoku Dojo's Arena: challenge points of the Sudoku challenges alone (server/duelPoints.ts).
   arena: { col: 'points', at: 'points_at' },
 } as const;
 const TOP = 3;

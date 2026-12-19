@@ -1,4 +1,4 @@
-// The Sudoku Dojo's server (functions/api/sudoku, server/sudoku.ts, the 'sudoku' game of the duels, server/push.ts),
+// The Synapse Sudoku Dojo's server (functions/api/sudoku, server/sudoku.ts, the 'sudoku' game of the duels, server/push.ts),
 // with the real handlers on an in-memory SQLite database that has all the migrations applied, and a simulated clock:
 //
 //   npm run test:sudoku-api
@@ -37,7 +37,7 @@ const { onRequestPost: createDuel } = await import('../functions/api/duels/index
 const { onRequestPost: startDuel } = await import('../functions/api/duels/[code]/start.ts');
 const { onRequestPost: finishDuel } = await import('../functions/api/duels/[code]/finish.ts');
 const push = await import('../functions/api/push.ts');
-const { encryptPayload, b64u, dailyReminders, localDay, privateJwk } = await import('../server/push.ts');
+const { encryptPayload, b64u, dailyReminders, localDay, privateJwk, PER_RUN } = await import('../server/push.ts');
 const { bankPuzzle, challengePuzzle, dailyPuzzle, variantPuzzle, variantSolution } = await import('../src/sudoku/deal.ts');
 const { solution } = await import('../src/sudoku/grid.ts');
 const { LEAGUE_DAY_CAP, BELT_POINTS, sudokuCleanup } = await import('../server/sudoku.ts');
@@ -316,4 +316,42 @@ assert.strictEqual(db.q('SELECT COUNT(*) AS n FROM sudoku_belts WHERE player_id 
 assert.strictEqual(db.q('SELECT COUNT(*) AS n FROM sudoku_divisions WHERE player_id = ?', a.id)[0].n, 0, 'no orphan division');
 assert.ok(db.q('SELECT COUNT(*) AS n FROM sudoku_belts WHERE player_id = ?', x.id)[0].n > 0, 'the others keep theirs');
 console.log('✓ variants, roll of belts, push encryption, reminders once a day');
+
+// ---------- 6. limits for the free plan ----------
+// Past the day's cap a grid writes nothing (no counted row).
+{
+  const g = guest();
+  clock = RealDate.UTC(2027, 0, 11, 10); // Monday
+  for (let i = 0; i < 6; i++) await call(solved, 'sudoku/solved', g.auth, { belt: 0, kind: 'free', ref: `b7:${60 + i}:c`, ...play(bankPuzzle(bank(7), 60 + i, 'c')) });
+  const counted = db.q('SELECT COUNT(*) AS n FROM sudoku_counted WHERE player_id = ?', g.id)[0].n;
+  assert.strictEqual(counted, Math.ceil(LEAGUE_DAY_CAP / BELT_POINTS[7]), 'grids past the cap are not stored');
+}
+// The daily board answers only for the days it keeps.
+assert.strictEqual((await call(daily, 'sudoku/daily?belt=3&date=2020-01-01')).status, 400, 'no reading of old dates');
+assert.strictEqual((await call(daily, 'sudoku/daily?belt=3&date=2027-01-12')).status, 200, "tomorrow's grid (time zones)");
+// Reminders: at most PER_RUN a run, the rest in the next runs, the oldest first.
+{
+  db.q('DELETE FROM push_subs');
+  for (let i = 0; i < PER_RUN + 5; i++)
+    db.q("INSERT INTO push_subs (id, secret_hash, endpoint, p256dh, auth, minute, days, tz, lang, daily, duels, created, updated) VALUES (?, 'x', ?, ?, ?, ?, 127, 0, 'it', 1, 0, 0, 0)", `r${i}`, `https://fcm.googleapis.com/fcm/send/r${i}`, b64u.encode(uaPub), b64u.encode(authSecret), 600 + (i % 10));
+  // Off today (only Sundays; 11 January 2027 is a Monday): never read.
+  db.q("INSERT INTO push_subs (id, secret_hash, endpoint, p256dh, auth, minute, days, tz, lang, daily, duels, created, updated) VALUES ('sun', 'x', 'https://fcm.googleapis.com/fcm/send/sun', ?, ?, 600, 64, 0, 'it', 1, 0, 0, 0)", b64u.encode(uaPub), b64u.encode(authSecret));
+  const to = [];
+  globalThis.fetch = async (url) => (to.push(url), new Response(null, { status: 201 }));
+  clock = RealDate.UTC(2027, 0, 11, 10, 14);
+  assert.strictEqual(await dailyReminders(env), PER_RUN, 'one run sends at most PER_RUN');
+  clock += 15 * 60_000;
+  assert.strictEqual(await dailyReminders(env), 5, 'the rest go in the next run');
+  assert.strictEqual(await dailyReminders(env), 0, 'once a day');
+  assert.ok(!new Set(to).has('https://fcm.googleapis.com/fcm/send/sun'), 'not on a day the person left out');
+  assert.strictEqual(db.q('SELECT COUNT(*) AS n FROM push_subs WHERE fails > 0')[0].n, 0);
+  globalThis.fetch = realFetch;
+  // An address still reminded every day stays, however old its choices are.
+  db.q("UPDATE push_subs SET updated = 0, last_sent = '2027-01-11' WHERE id = 'r0'");
+  db.q("UPDATE push_subs SET updated = 0, last_sent = '2025-01-01' WHERE id = 'r1'");
+  await db.batch(sudokuCleanup(db, clock));
+  assert.strictEqual(db.q("SELECT COUNT(*) AS n FROM push_subs WHERE id = 'r0'")[0].n, 1, 'still in use: kept');
+  assert.strictEqual(db.q("SELECT COUNT(*) AS n FROM push_subs WHERE id = 'r1'")[0].n, 0, 'unused for a year: gone');
+}
+console.log('✓ free-plan limits: nothing written past the cap, dates checked, reminders by batches');
 console.log('=== ALL SUDOKU API TESTS PASSED ===');

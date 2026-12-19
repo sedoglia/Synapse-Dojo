@@ -1,5 +1,5 @@
 /**
- * The texts of the Sudoku Dojo's lessons: a name, three short steps (segmenting, Mayer 2009) and a tip, per technique.
+ * The texts of the Synapse Sudoku Dojo's lessons: a name, three short steps (segmenting, Mayer 2009) and a tip, per technique.
  * Each step goes with a stage of the animation on a real grid: where to look, the pattern, what it gives.
  * `{d}` is replaced by the digit(s) of the example on screen. English is built in; a language whose file is not
  * loaded yet falls back to it. Technique names keep the international name next to the translation, as players
@@ -166,7 +166,7 @@ const en: Texts = {
 
 /**
  * The other languages' lessons live in src/sudoku/lessons/<lang>.json (name, three steps, tip per lesson), loaded
- * only when the Sudoku Dojo opens (lessonsLoad.ts), so they never weigh on the app's first load.
+ * only when the Synapse Sudoku Dojo opens (lessonsLoad.ts), so they never weigh on the app's first load.
  */
 export type LessonFile = Record<string, [string, string, string, string, string]>;
 const TEXTS: Record<string, Partial<Texts>> = { en };

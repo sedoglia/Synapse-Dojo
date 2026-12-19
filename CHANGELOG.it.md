@@ -6,11 +6,28 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.46.1] - 2026-12-20
+
+### Modificato
+
+- **Il Dojo del Sudoku in cima alla schermata iniziale** (`src/screens/home.ts`, `src/screens/sudoku.ts`): una scheda propria con cintura, avanzamento e sudoku del giorno, così si capisce che è un percorso a parte rispetto all'allenamento; sotto, le sezioni «Allena la mente», «Insieme» e «Tu» (cf6e5ea).
+- **Tutte le impostazioni in un solo posto** (`src/screens/settings.ts`): Profilo, Generale, Allena la mente, Synapse Dojo del Sudoku, Promemoria e Online. Le opzioni del Dojo (tutti gli aiuti, numeri grandi) e i suoi promemoria si spostano qui; il Dojo ha un link (cf6e5ea).
+- **Il Dojo si chiama sempre «Synapse Dojo del Sudoku»**, con «Synapse» in tutte le 25 lingue; aggiornati voce della guida, README, basi scientifiche, press kit e un link nella pagina senza JavaScript (cf6e5ea).
+
+### Corretto
+
+- **Backup e trasferimenti** (`src/storage.ts`, `src/transfer.ts`): il Dojo viaggiava già con il salvataggio; ora i promemoria restano sul dispositivo che li ha attivati (dopo un'importazione sembravano attivi ma arrivavano ancora al vecchio dispositivo). L'anteprima dell'importazione mostra la cintura (cf6e5ea).
+- I promemoria ancora ricevuti non vengono più cancellati dopo un anno (cf6e5ea).
+
+### Prestazioni
+
+- **Pensato per il piano gratuito di Cloudflare** (`server/sudoku.ts`, `server/push.ts`, `functions/api/sudoku/`, `migrations/0018_sudoku_league_groups.sql`): gruppi delle leghe fissati all'ingresso, così una lega legge solo le sue 20 righe; classifica del giorno in cache per 60 secondi e leggibile solo per i giorni conservati; nessuna scrittura oltre il tetto di punti del giorno; promemoria a gruppi di 40 per esecuzione (il piano consente 50 richieste esterne), quelli in ritardo recuperati fino a 3 ore, una firma VAPID per servizio push e una scrittura per promemoria. Applicare la migrazione 0018 prima del deploy (cf6e5ea).
+
 ## [0.46.0] - 2026-12-19
 
 ### Aggiunto
 
-- **Dojo del Sudoku** (`src/screens/sudoku*.ts`, `src/sudoku/`, `functions/api/sudoku/`, `server/sudoku.ts`, `migrations/0017_sudoku.sql`): una sezione a parte per il sudoku, dalla cintura bianca al Dan. Cinture con 28 lezioni sulle tecniche in 25 lingue, pratica, esami e test di collocamento; aiuti che si riducono salendo di cintura. Sudoku del giorno per cintura con la classifica del giorno e il duello del giorno. Sfide sulla stessa griglia (un amico, una sfida aperta alla propria cintura, in due sullo stesso telefono) con penalità (+20 s per errore, +60 s per aiuto), replay affiancato e rivincita. Leghe settimanali per cintura (gruppi di 20, i primi 5 salgono, nessuno scende, al massimo 40 punti al giorno), l'Arena nella classifica settimanale e l'albo delle cinture. Varianti Killer e diagonale su tre livelli. Pagine `/sudoku` e una per tecnica in tutte le lingue (30bb281).
+- **Synapse Dojo del Sudoku** (`src/screens/sudoku*.ts`, `src/sudoku/`, `functions/api/sudoku/`, `server/sudoku.ts`, `migrations/0017_sudoku.sql`): una sezione a parte per il sudoku, dalla cintura bianca al Dan. Cinture con 28 lezioni sulle tecniche in 25 lingue, pratica, esami e test di collocamento; aiuti che si riducono salendo di cintura. Sudoku del giorno per cintura con la classifica del giorno e il duello del giorno. Sfide sulla stessa griglia (un amico, una sfida aperta alla propria cintura, in due sullo stesso telefono) con penalità (+20 s per errore, +60 s per aiuto), replay affiancato e rivincita. Leghe settimanali per cintura (gruppi di 20, i primi 5 salgono, nessuno scende, al massimo 40 punti al giorno), l'Arena nella classifica settimanale e l'albo delle cinture. Varianti Killer e diagonale su tre livelli. Pagine `/sudoku` e una per tecnica in tutte le lingue (30bb281).
 - **Promemoria facoltativi** (`server/push.ts`, `functions/api/push.ts`, `src/push.ts`, `public/sw.js`): spenti finché non si accendono, al massimo uno al giorno, all'ora e nei giorni scelti: il sudoku di oggi è pronto, oppure qualcuno ha giocato la tua sfida. Web Push con messaggi cifrati (RFC 8291) e VAPID; li manda il worker di pulizia ogni 15 minuti. Si tengono solo l'indirizzo push del browser e queste scelte, cancellati quando si spengono. Nell'app Android tramite la delega delle notifiche di Chrome; non disponibili nella WebView senza Chrome. Privacy, basi scientifiche e README aggiornati (30bb281).
 
 ### Modificato

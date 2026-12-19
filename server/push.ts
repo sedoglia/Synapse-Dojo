@@ -78,15 +78,28 @@ export function privateJwk(secret: string): JsonWebKey {
   return JSON.parse(s) as JsonWebKey;
 }
 
+/** Signed VAPID headers by push service, reused for an hour: one signature per service, not one per reminder. */
+const signed = new Map<string, { auth: string; until: number }>();
+
 async function vapid(env: PushEnv, endpoint: string): Promise<string | null> {
   if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return null;
-  const jwk = privateJwk(env.VAPID_PRIVATE_KEY);
+  const origin = new URL(endpoint).origin;
+  const id = `${origin} ${env.VAPID_PUBLIC_KEY}`;
+  const kept = signed.get(id);
+  if (kept && kept.until > Date.now()) return kept.auth;
+  const auth = await signVapid(env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY, origin);
+  signed.set(id, { auth, until: Date.now() + 3_600_000 });
+  return auth;
+}
+
+async function signVapid(publicKey: string, privateKey: string, origin: string): Promise<string> {
+  const jwk = privateJwk(privateKey);
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const header = b64u.encode(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
-  const claims = b64u.encode(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: SUBJECT })));
+  const claims = b64u.encode(enc.encode(JSON.stringify({ aud: origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: SUBJECT })));
   const unsigned = `${header}.${claims}`;
   const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(unsigned)));
-  return `vapid t=${unsigned}.${b64u.encode(sig)}, k=${env.VAPID_PUBLIC_KEY}`;
+  return `vapid t=${unsigned}.${b64u.encode(sig)}, k=${publicKey}`;
 }
 
 export interface PushSub {
@@ -97,6 +110,7 @@ export interface PushSub {
   lang: string;
   tz: number;
   last_sent: string | null;
+  fails?: number;
 }
 
 /** Push services this app sends to: the browsers' own, never an address the browser did not give. */
@@ -150,26 +164,45 @@ export async function sendReminder(env: PushEnv, sub: PushSub, kind: PushKind, v
     await env.DB.prepare('UPDATE push_subs SET fails = fails + 1 WHERE id = ?').bind(sub.id).run();
     return false;
   }
-  await env.DB.prepare('UPDATE push_subs SET fails = 0 WHERE id = ?').bind(sub.id).run();
+  // Written only after a failure: a reminder that goes as usual costs one row (the claim), not two.
+  if (sub.fails) await env.DB.prepare('UPDATE push_subs SET fails = 0 WHERE id = ?').bind(sub.id).run();
   return true;
 }
 
 /**
+ * Reminders sent by one run of the cron. The free Workers plan allows 50 requests to other sites per run: a run that
+ * went past them would see the rest fail and count those failures against good addresses. What is left goes in the
+ * next runs (CATCH_UP).
+ */
+export const PER_RUN = 40;
+/** How late a reminder may still go, in minutes, when a busy moment needs more than one run. */
+const CATCH_UP = 180;
+
+/**
  * The daily reminders due now: run every 15 minutes by the cron Worker (cleanup/index.ts). Picks the addresses whose
- * chosen minute fell in the last 15 minutes, on one of their chosen days, not yet reminded today.
+ * chosen minute fell in the last CATCH_UP minutes, on one of their chosen days, not yet reminded on their own day:
+ * the oldest due first, at most PER_RUN.
  */
 export async function dailyReminders(env: PushEnv, now = Date.now()): Promise<number> {
   if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return 0;
   const minute = Math.floor((now % 86_400_000) / 60_000);
-  const from = minute - 15;
-  // The window may wrap around midnight UTC.
+  const from = minute - CATCH_UP;
+  // The window may wrap around midnight UTC (minutes ?1 to ?2 then become ?1+1440..1439 and 0..?2). The person's
+  // day and weekday are worked out in SQL from their offset, so addresses already reminded or off today are not read
+  // again in every run of the window.
+  const local = '(?3 / 1000 + tz * 60)';
   const { results } = await env.DB.prepare(
-    `SELECT id, endpoint, p256dh, auth, lang, tz, days, last_sent FROM push_subs
-      WHERE daily = 1 AND fails < 5 AND ((minute > ?1 AND minute <= ?2) OR (?1 < 0 AND minute > ?1 + 1440))
-      LIMIT 500`,
+    `SELECT id, endpoint, p256dh, auth, lang, tz, days, last_sent, fails FROM push_subs
+      WHERE daily = 1 AND fails < 5
+        AND ((minute > ?1 AND minute <= ?2) OR (?1 < 0 AND minute > ?1 + 1440))
+        AND (last_sent IS NULL OR last_sent != date(${local}, 'unixepoch'))
+        AND (days >> ((CAST(strftime('%w', ${local}, 'unixepoch') AS INTEGER) + 6) % 7)) & 1 = 1
+      ORDER BY ((?2 - minute + 1440) % 1440) DESC
+      LIMIT ?4`,
   )
-    .bind(from, minute)
+    .bind(from, minute, now, PER_RUN)
     .all<PushSub & { days: number }>();
+  if (results.length === PER_RUN) console.log('Sudoku reminders: a full run, the rest go in the next ones');
   let sent = 0;
   for (const sub of results) {
     const { weekday } = localDay(sub.tz, now);
@@ -183,7 +216,7 @@ export async function dailyReminders(env: PushEnv, now = Date.now()): Promise<nu
 /** Someone played this player's challenge: one reminder, if they asked for these and had none today. */
 export async function challengeReminder(env: PushEnv, playerId: string, now = Date.now()): Promise<void> {
   if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return;
-  const { results } = await env.DB.prepare('SELECT id, endpoint, p256dh, auth, lang, tz, last_sent FROM push_subs WHERE player_id = ? AND duels = 1 AND fails < 5 LIMIT 3')
+  const { results } = await env.DB.prepare('SELECT id, endpoint, p256dh, auth, lang, tz, last_sent, fails FROM push_subs WHERE player_id = ? AND duels = 1 AND fails < 5 LIMIT 3')
     .bind(playerId)
     .all<PushSub>();
   for (const sub of results) {

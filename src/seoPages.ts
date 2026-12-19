@@ -66,7 +66,7 @@ export function dailyPath(lang: string): string {
   return lang === 'en' ? '/daily' : `/${lang.toLowerCase()}/daily`;
 }
 
-/** The public page of the Sudoku Dojo: "/sudoku" in English, "/it/sudoku" in Italian. */
+/** The public page of the Synapse Sudoku Dojo: "/sudoku" in English, "/it/sudoku" in Italian. */
 export function sudokuPath(lang: string): string {
   return lang === 'en' ? '/sudoku' : `/${lang.toLowerCase()}/sudoku`;
 }

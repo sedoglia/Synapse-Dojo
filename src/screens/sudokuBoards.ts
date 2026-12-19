@@ -1,5 +1,5 @@
 /**
- * The Sudoku Dojo's boards (docs/progetto-sudoku.md §7), all optional: the weekly league of one's belt (groups of
+ * The Synapse Sudoku Dojo's boards (docs/progetto-sudoku.md §7), all optional: the weekly league of one's belt (groups of
  * 20, the first 5 go up, nobody goes down), the Arena (challenge points, never wins), today's board inside one's
  * belt, and the roll of belts (counts, not a ranking). A small group of peers is a race one can win (Garcia & Tor
  * 2009); a ranking that tells most people they are losing is what the project avoids (docs/basi-scientifiche.md §2).

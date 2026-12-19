@@ -1,4 +1,4 @@
-// Makes the 9×9 puzzle banks of the Sudoku Dojo, one file per belt, and the examples of each technique used by the
+// Makes the 9×9 puzzle banks of the Synapse Sudoku Dojo, one file per belt, and the examples of each technique used by the
 // lessons. Puzzles that need one precise technique are rare, so this runs offline:
 //
 //   node --import ./scripts/ts-hooks.mjs scripts/sudoku-generate.mjs [seed]

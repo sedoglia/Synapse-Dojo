@@ -15,7 +15,7 @@ import { tally, type Comparable } from '../src/duelCompare';
 
 /** The row of `entries` that holds a member's challenge points for a week. */
 export const DUELS_ROW = '_duels';
-/** The row of the Sudoku Dojo's Arena: the same points, from the Sudoku challenges alone. */
+/** The row of the Synapse Sudoku Dojo's Arena: the same points, from the Sudoku challenges alone. */
 export const ARENA_ROW = '_arena';
 export const POINTS = { duel: 3, series: 5, team: 3, ghost: 1, newFoe: 2 } as const;
 /** Challenge points a day: about five challenges. */
