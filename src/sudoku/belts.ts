@@ -1,5 +1,5 @@
 /**
- * The belts of the Sudoku Dojo and their lessons, in order. Without imports, so that the build of the public pages
+ * The belts of the Synapse Sudoku Dojo and their lessons, in order. Without imports, so that the build of the public pages
  * (scripts/build-seo-pages.mjs) can read it as it is.
  */
 import type { TechId } from './solver';

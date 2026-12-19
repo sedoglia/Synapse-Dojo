@@ -579,7 +579,7 @@ const ui: Locale['ui'] = {
   'guide.faq4Q': 'Posso condividere i miei traguardi?',
   'guide.faq4A': 'Sì, se vuoi: in Progressi puoi condividere i giorni di allenamento della settimana e i badge di costanza ed esplorazione. I punteggi e il Neuro Score restano privati, perché ognuno si allena al proprio livello e il Neuro Score non è una misura validata. Puoi disattivare le proposte nelle Impostazioni.',
   'guide.faq5Q': 'Come posso trasferire i miei progressi su un altro dispositivo o browser?',
-  'guide.faq5A': 'Nelle Impostazioni puoi scegliere «Salva online (codice temporaneo)» per generare un codice a 8 caratteri valido per 24 ore. Sul nuovo dispositivo basta selezionare «Importa con codice online» (disponibile nelle Impostazioni o direttamente nella schermata iniziale) per ripristinare tutti i tuoi giochi, livelli, nickname, gruppi e posizione in classifica. I dati temporanei vengono cancellati immediatamente dal server appena completata l\'importazione per tutelare la tua privacy. In alternativa, puoi sempre esportare e importare un file JSON di backup.',
+  'guide.faq5A': 'Nelle Impostazioni puoi scegliere «Salva online (codice temporaneo)» per generare un codice a 8 caratteri valido per 24 ore. Sul nuovo dispositivo basta selezionare «Importa con codice online» (disponibile nelle Impostazioni o direttamente nella schermata iniziale) per ripristinare tutti i tuoi giochi, livelli, nickname, gruppi e posizione in classifica. I dati temporanei vengono cancellati immediatamente dal server appena completata l\'importazione per tutelare la tua privacy. In alternativa, puoi sempre esportare e importare un file JSON di backup. Arriva anche il Synapse Dojo del Sudoku (cintura, lezioni, la griglia in corso e le sue sfide); solo i promemoria vanno riattivati sul nuovo dispositivo.',
   'guide.heroH': 'Allena la mente, giocando',
   'guide.heroP': 'Sfide brevi che si adattano a te, costruite su ciò che la ricerca sa davvero sull’apprendimento.',
   'guide.statGames': 'giochi',
@@ -713,7 +713,7 @@ const ui: Locale['ui'] = {
   'privacy.ageH': 'Età comunicata da Google Play (app per Android)',
   'privacy.age': 'Dove la legge lo richiede (per esempio in California e in Brasile) o se hai scelto di condividerla, all’apertura dell’app per Android Google Play comunica la tua fascia d’età. L’app ne ricava solo se hai meno di 18 anni o no e conserva questa sola informazione sul dispositivo: non viene mai inviata al nostro server né ad altri e non fa parte dei salvataggi né dei trasferimenti. Serve unicamente a non offrire la classifica e i gruppi ai minori; se eri iscritto, l’iscrizione viene chiusa e i relativi dati cancellati. Non è usata per pubblicità, statistiche o profilazione. La base giuridica è l’adempimento degli obblighi di legge sulla tutela dei minori.',
   'privacy.dataH': 'I tuoi dati restano sul dispositivo',
-  'privacy.data': 'Nome, progressi e impostazioni sono salvati solo nel browser di questo dispositivo (localStorage). Non vengono inviati a nessun server, tranne in tre casi facoltativi descritti sotto: il riepilogo settimanale della classifica, se aderisci, i duelli, se sfidi qualcuno online o accetti una sfida, e la copia temporanea dei progressi, se scegli il trasferimento online. Se cancelli i dati del browser o usi «Cancella tutti i dati» spariscono: puoi tenerne una copia con «Esporta progressi» nelle Impostazioni. A parte, se non lo disattivi, il gioco conta in forma anonima che qualcuno si è allenato nelle ultime 24 ore (vedi sotto). Il Dojo del Sudoku online e i promemoria, descritti sotto, sono facoltativi allo stesso modo: funzionano solo se giochi online o attivi i promemoria.',
+  'privacy.data': 'Nome, progressi e impostazioni sono salvati solo nel browser di questo dispositivo (localStorage). Non vengono inviati a nessun server, tranne in tre casi facoltativi descritti sotto: il riepilogo settimanale della classifica, se aderisci, i duelli, se sfidi qualcuno online o accetti una sfida, e la copia temporanea dei progressi, se scegli il trasferimento online. Se cancelli i dati del browser o usi «Cancella tutti i dati» spariscono: puoi tenerne una copia con «Esporta progressi» nelle Impostazioni. A parte, se non lo disattivi, il gioco conta in forma anonima che qualcuno si è allenato nelle ultime 24 ore (vedi sotto). Il Synapse Dojo del Sudoku online e i promemoria, descritti sotto, sono facoltativi allo stesso modo: funzionano solo se giochi online o attivi i promemoria.',
   'privacy.cookiesH': 'Nessun account, nessun cookie',
   'privacy.cookies': 'Non serve registrarsi e il gioco non usa cookie, pubblicità né strumenti di profilazione. Font e file del gioco sono serviti dallo stesso sito; gli unici servizi esterni sono quelli di Cloudflare descritti sotto (hosting, statistiche di visita e, solo se aderisci alla classifica o fai un duello online, Turnstile). I link ai profili social e a Ko-fi aprono altri siti, con le loro regole, solo se li tocchi.',
   'privacy.hostingH': 'Hosting',
@@ -1686,13 +1686,29 @@ const ui: Locale['ui'] = {
   'privacy.teams': 'In una sfida a squadre o in una sfida di gruppo il server conserva, per ogni posto, gli stessi dati di un duello: l’identificativo casuale e il nome generato di chi lo occupa, la squadra (🔵 o 🟠), quando ha iniziato e finito e il risultato. I risultati li vedono solo le persone che hanno giocato quella sfida, alla fine; i membri del gruppo che non hanno giocato vedono solo chi ha giocato e in quale squadra. Una sfida di gruppo è visibile solo ai membri del gruppo e si cancella quando il gruppo non esiste più. Nei giochi in cui il server può ricostruire le prove dal seme ({games}) l’app gli manda anche ogni risposta data e il suo tempo, o i codici provati: il server ricalcola il risultato e conserva solo quello, mai le risposte. Tempi di conservazione e «Cancella tutti i dati» sono quelli dei duelli: cancellare i tuoi dati cancella anche le sfide a squadre a cui hai partecipato, con i posti degli altri. La base giuridica è il tuo consenso, dato lanciando o accettando una sfida.',
   'privacy.rivalsH': 'Punti delle sfide e rivalità',
   'privacy.rivals': 'Se sei iscritto alla classifica, quando un duello, una serie, una sfida aperta o una sfida a squadre finisce, il server aggiunge i punti sfide alla tua riga della classifica della settimana (punti per giorno) e segna nel duello il giorno in cui li ha contati, per limitare a 2 al giorno i duelli che danno punti con la stessa persona; si cancellano con la classifica, dopo 2 settimane. Quando due giocatori (iscritti o con un identificativo di duello) finiscono un duello tra loro, il server tiene la loro rivalità: i due identificativi casuali e, per gli ultimi 10 duelli tra loro, chi ha vinto, se è stato di misura e quando è finito, mai i risultati. La vedono solo quei due giocatori e si può nascondere nelle Impostazioni. Si cancella 60 giorni dopo l’ultimo duello tra i due, e subito con «Cancella tutti i dati» o quando uno dei due identificativi viene cancellato. La base giuridica è il tuo consenso, dato iniziando o accettando un duello. Se chiedi una rivincita dalla rivalità, il duello tiene anche l’identificativo e il nickname della persona a cui è destinato, per mostrargliela quando apre l’app, e si cancella con il duello. Se silenzi una rivalità, il server lo annota nella rivalità per non consegnarti più rivincite da quella persona, e lo cancella con la rivalità.',
-  'privacy.sudokuH': 'Il Dojo del Sudoku online',
+  'privacy.sudokuH': 'Il Synapse Dojo del Sudoku online',
   'privacy.sudoku': 'Il sudoku si gioca tutto sul tuo dispositivo. Solo se questo dispositivo ha già un’identità online (sei iscritto alla classifica o hai giocato un duello online), quando finisci una griglia l’app invia al server quale griglia era, la griglia risolta, il tempo, gli errori, gli aiuti e l’ordine in cui hai riempito le caselle: il server controlla la griglia e aggiunge i punti alla lega settimanale della tua cintura. Con il tuo identificativo casuale e il nickname generato conserva: il risultato nel sudoku del giorno, che i giocatori della stessa cintura vedono con il tuo nickname, per 3 giorni; la tua riga della lega (cintura, divisione, punti per giorno), visibile al tuo gruppo di 20, per 3 settimane; la divisione raggiunta, fino a 90 giorni dopo la tua ultima settimana; le cinture conquistate e quando, usate solo per mostrare quante persone hanno ciascuna cintura; le griglie già contate, per 8 giorni. Le sfide di sudoku seguono le regole dei duelli, compreso l’ordine delle mosse per il replay. Cancellare tutti i tuoi dati elimina subito tutto, e tutto sparisce anche quando la tua identità viene cancellata per inattività. La base giuridica è il tuo consenso, dato iscrivendoti alla classifica o giocando online.',
   'privacy.remindersH': 'Promemoria facoltativi',
-  'privacy.reminders': 'Solo se li attivi nel Dojo del Sudoku (🔔), il browser o l’app per Android ti chiede il permesso per le notifiche e crea un indirizzo push presso il servizio del produttore del browser (per esempio Google, Mozilla, Microsoft o Apple). Il server conserva quell’indirizzo con le sue chiavi, l’ora e i giorni scelti, il fuso orario, la lingua, i tipi di promemoria e, se vuoi sapere quando la tua sfida è stata giocata, il tuo identificativo di duello; un codice segreto, conservato solo come hash, permette all’app di modificarli o cancellarli. Ricevi al massimo un promemoria al giorno: non contiene nomi né risultati e passa cifrato dal servizio push, che non può leggerlo. Disattivandoli nell’app l’indirizzo viene cancellato subito; il server lo cancella anche quando il servizio push lo dichiara non più valido, dopo 5 invii falliti o dopo un anno senza modifiche. La base giuridica è il tuo consenso, che puoi revocare in qualsiasi momento dall’app o dalle impostazioni del telefono.',
-  // Sudoku Dojo
-  'sudoku.title': "Dojo del Sudoku",
+  'privacy.reminders': 'Solo se li attivi nel Synapse Dojo del Sudoku (🔔), il browser o l’app per Android ti chiede il permesso per le notifiche e crea un indirizzo push presso il servizio del produttore del browser (per esempio Google, Mozilla, Microsoft o Apple). Il server conserva quell’indirizzo con le sue chiavi, l’ora e i giorni scelti, il fuso orario, la lingua, i tipi di promemoria e, se vuoi sapere quando la tua sfida è stata giocata, il tuo identificativo di duello; un codice segreto, conservato solo come hash, permette all’app di modificarli o cancellarli. Ricevi al massimo un promemoria al giorno: non contiene nomi né risultati e passa cifrato dal servizio push, che non può leggerlo. Disattivandoli nell’app l’indirizzo viene cancellato subito; il server lo cancella anche quando il servizio push lo dichiara non più valido, dopo 5 invii falliti o dopo un anno senza modifiche. La base giuridica è il tuo consenso, che puoi revocare in qualsiasi momento dall’app o dalle impostazioni del telefono.',
+  // Synapse Sudoku Dojo
+  'sudoku.title': "Synapse Dojo del Sudoku",
   'sudoku.homeSub': "Dalla cintura bianca alla nera: impara e gioca",
+  'settings.secProfile': "Profilo",
+  'settings.secGeneral': "Generale",
+  'settings.secReminders': "Promemoria",
+  'settings.rmSudoku': "Notifiche del sudoku",
+  'settings.secOnline': "Online",
+  'settings.manage': "Gestisci",
+  'sudoku.settingsLink': "Impostazioni del Dojo",
+  'guide.sudokuH': "🔢 Synapse Dojo del Sudoku",
+  'guide.sudokuT': "Dalla cintura bianca al dan, con lezioni ed esami",
+  'guide.sudokuP': "È la scheda ambra in cima alla Home, separata dagli allenamenti per la mente: il sudoku allena soprattutto il sudoku. Si parte dalla cintura bianca (griglie 4×4 e 6×6 con tutti gli aiuti) o da una prova di collocamento. Ogni cintura insegna alcune tecniche con lezioni brevi su una griglia vera, toglie un aiuto e si conquista con un esame. Ogni giorno c’è il sudoku del giorno della tua cintura, uguale per tutti. Online, se vuoi: sfide sulla stessa griglia con un amico o con chi ha la tua cintura, e leghe settimanali in cui nessuno retrocede. Ci sono anche le varianti Killer e diagonale e, solo se li attivi, promemoria al massimo una volta al giorno.",
+  'home.secMind': "Allena la mente",
+  'home.secTogether': "Con gli altri",
+  'home.secYou': "I tuoi progressi",
+  'home.sdkStart': "Inizia",
+  'home.sdkNext': "Continua il percorso",
+  'home.sdkOpen': "Apri il Dojo",
   'sudoku.belt.0': "Cintura bianca",
   'sudoku.belt.1': "Cintura gialla",
   'sudoku.belt.2': "Cintura arancione",
@@ -1803,11 +1819,11 @@ const ui: Locale['ui'] = {
   'sudoku.pageLead': "Gioca a sudoku gratis nel browser, senza pubblicità e senza registrazione. Parti da zero su una griglia 4×4 e impara tutte le tecniche, cintura dopo cintura, fino a X-Wing, pesce spada e catene. Ogni giorno un nuovo sudoku del giorno.",
   'sudoku.pageHow': "Riempi la griglia in modo che ogni riga, colonna e riquadro contenga ogni cifra una volta sola.\nTrova ogni cifra con la logica: un buon sudoku non richiede mai di tirare a indovinare.\nBloccato? L'aiuto mostra dove guardare, poi la tecnica, poi le caselle.",
   'sudoku.pageBelts': "Le cinture",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.redo': "Ripeti",
   'sudoku.hintCost': "Aiuto +60 s",
   'sudoku.colors': "Colori",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.ch.title': "Sfide Sudoku",
   'sudoku.ch.rules': "La stessa griglia per entrambi, ognuno quando vuole. Vince chi la risolve, poi il tempo migliore.",
   'sudoku.ch.penaltyNote': "Gli errori si vedono subito e costano +20 s, ogni aiuto +60 s.",
@@ -1861,7 +1877,7 @@ const ui: Locale['ui'] = {
   'sudoku.ch.couchGo': "Inizia",
   'sudoku.ch.player': "Giocatore {n}",
   'sudoku.ch.dailyDuel': "Duello del giorno",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.chSub': "La stessa griglia di un amico, una sfida aperta o in due sul divano",
   'sudoku.lg.title': "Leghe e classifiche",
   'sudoku.lgSub': "La lega settimanale della tua cintura, l'Arena, la classifica di oggi, l'albo delle cinture",
@@ -1873,7 +1889,7 @@ const ui: Locale['ui'] = {
   'sudoku.dailyFaster': "Più veloce del {p}% della tua cintura ({n} persone l'hanno risolto oggi).",
   'sudoku.dailyFirst': "Sei tra i primi della tua cintura oggi: torna più tardi per vedere gli altri.",
   'sudoku.dailyDuelWith': "Duello del giorno con {name}",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'board.tab.arena': "Arena",
   'board.explain.arena': "Punti per le sfide Sudoku giocate questa settimana: 3 a sfida, 2 in più per un avversario nuovo, al massimo 15 al giorno. Vincere non conta: conta giocare.",
   'sudoku.lg.league': "Lega",
@@ -1900,17 +1916,17 @@ const ui: Locale['ui'] = {
   'sudoku.lg.rollRow': "{n|one:# persona|many:# persone|other:# persone}",
   'sudoku.lg.rollMine': "tua dal {date}",
   'sudoku.lg.todayExplain': "Il sudoku di oggi della tua cintura: il tempo con le penalità, solo tra persone della tua cintura.",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.vr.x': "Sudoku diagonale",
   'sudoku.vr.killer': "Killer sudoku",
   'sudoku.vr.level': "Livello {n}",
   'sudoku.vr.lead': "La stessa logica con una regola in più: una sfida nuova quando le griglie classiche diventano familiari.",
   'sudoku.vr.xRules': "Le solite regole, e anche le due diagonali lunghe (in grigio) contengono ogni cifra da 1 a 9 una sola volta.",
   'sudoku.vr.killerRules': "Le solite regole, con pochi numeri dati o nessuno: le gabbie tratteggiate mostrano una somma. Le cifre di una gabbia danno quella somma e non si ripetono nella gabbia.",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.bigDigits': "Numeri grandi",
   'sudoku.bigDigitsSub': "Cifre più grandi sulla griglia e sul tastierino.",
-  // Sudoku Dojo
+  // Synapse Sudoku Dojo
   'sudoku.rm.title': "Promemoria",
   'sudoku.rm.on': "Attivo · {time}",
   'sudoku.rm.off': "Spento: al massimo uno al giorno, solo se vuoi",

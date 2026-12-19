@@ -1,7 +1,7 @@
 import { STORAGE_KEY } from './config';
 import type { Lang } from './i18n';
 import { todayKey } from './dom';
-import { cleanSudoku, type SudokuSave } from './sudoku/save';
+import { cleanSudoku, newSudoku, type SudokuSave } from './sudoku/save';
 
 export interface RunRecord {
   ex: string;
@@ -106,7 +106,7 @@ export interface SaveData {
   duelXp: { date: string; ids: string[] } | null;
   /** Nicknames (name codes) of the real people this device has finished a duel with, for the social achievements. */
   duelRivals: number[];
-  /** The Sudoku Dojo (src/sudoku/save.ts): belt, lessons, the grid in progress; null until it is first opened. */
+  /** The Synapse Sudoku Dojo (src/sudoku/save.ts): belt, lessons, the grid in progress; null until it is first opened. */
   sudoku: SudokuSave | null;
   /**
    * Only in an exported save, never kept here: the exercises' lists of recently seen items (src/exercises/anagrams.ts,
@@ -475,8 +475,13 @@ export const store = {
     const active = board ?? duelGuest;
     const keepDuels = active !== null && active.id === (old.board ?? old.duelGuest)?.id;
     const codes = new Set(imported.duels.map((d) => d.code));
+    // The reminders belong to this browser's push address, not to the player: a backup from another device must not
+    // claim them here (they would keep reaching the old device) nor drop the ones set on this one.
+    const here = old.sudoku?.reminder ?? null;
+    const sudoku = imported.sudoku || here ? { ...(imported.sudoku ?? newSudoku()), reminder: here } : null;
     this.data = {
       ...imported,
+      sudoku,
       board,
       boardInvite: imported.boardInvite ?? old.boardInvite,
       duelGuest,

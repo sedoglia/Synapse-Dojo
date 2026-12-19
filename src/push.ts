@@ -1,5 +1,5 @@
 /**
- * The optional reminders of the Sudoku Dojo (server/push.ts): off unless the person turns them on, at most one a
+ * The optional reminders of the Synapse Sudoku Dojo (server/push.ts): off unless the person turns them on, at most one a
  * day, at the time and on the days they choose (an implementation intention, Gollwitzer 1999), switched off with a
  * tap. Only the browser's push address and these choices go to the server.
  */

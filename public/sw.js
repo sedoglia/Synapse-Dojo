@@ -35,7 +35,7 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
-// Optional reminders of the Sudoku Dojo (server/push.ts): at most one a day, only if the person turned them on.
+// Optional reminders of the Synapse Sudoku Dojo (server/push.ts): at most one a day, only if the person turned them on.
 self.addEventListener('push', (e) => {
   let data = {};
   try {

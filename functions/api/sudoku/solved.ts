@@ -52,10 +52,12 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   if (body.kind !== 'daily') return json({ pts });
 
   const day = body.date as string;
-  await env.DB.prepare(
+  const added = await env.DB.prepare(
     `INSERT OR IGNORE INTO sudoku_daily (day, belt, player_id, name_code, ms, hints, errors, seq, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(day, gridBelt, me.id, me.nameCode, penalised(play), play.hints, play.errors, JSON.stringify(play.seq), now)
     .run();
-  return json({ pts, daily: await dailyBoard(env, day, gridBelt, me.id, true) });
+  // A new time reads the board again (and refreshes the copy at the edge); the same grid sent twice does not.
+  const daily = await dailyBoard(env, new URL(request.url).origin, day, gridBelt, me.id, { rival: true, fresh: added.meta.changes > 0 });
+  return json({ pts, daily });
 };

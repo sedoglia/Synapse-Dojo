@@ -4,6 +4,7 @@ import { syncBoard, nickname } from './board';
 import { setLang } from './ui';
 import { t, dateText } from './i18n';
 import { SITE_URL } from './config';
+import { BELT_LIST } from './sudoku/belts';
 
 export class TransferError extends Error {
   constructor(readonly code: 'offline' | 'bad_code' | 'not_found' | 'expired' | 'invalid_data' | 'busy' | 'server') {
@@ -283,7 +284,8 @@ export function showTransferImportDialog(initialCode = '', onComplete?: () => vo
       verifyBtn.disabled = false;
 
       // Calculate details for preview
-      const last = [...data.runs.map((r) => r.date), ...data.checks.map((c) => c.date)].sort().pop() ?? data.created;
+      const last = [...data.runs.map((r) => r.date), ...data.checks.map((c) => c.date), ...(data.sudoku?.dailyDays ?? [])].sort().pop() ?? data.created;
+      const belt = data.sudoku && data.sudoku.start !== null ? data.sudoku.belt : null;
       const nick = data.board ? nickname(data.board.nameCode) : null;
       const playerName = data.name || '—';
 
@@ -297,6 +299,14 @@ export function showTransferImportDialog(initialCode = '', onComplete?: () => vo
         h('div', { class: 'transfer-detail-row' }, h('span', { class: 'muted' }, `${t('transfer.foundRuns')}:`), h('b', {}, String(data.runs.length))),
         h('div', { class: 'transfer-detail-row' }, h('span', { class: 'muted' }, `${t('transfer.foundLast')}:`), h('b', {}, dateText(last))),
         h('div', { class: 'transfer-detail-row' }, h('span', { class: 'muted' }, `${t('transfer.foundLevels')}:`), h('b', {}, String(Object.keys(data.levels).length))),
+        belt !== null
+          ? h(
+              'div',
+              { class: 'transfer-detail-row' },
+              h('span', { class: 'muted' }, `${t('sudoku.title')}:`),
+              h('b', {}, `${BELT_LIST[belt].emoji} ${t(`sudoku.belt.${belt}` as 'sudoku.belt.0')}`),
+            )
+          : null,
       );
 
       const warning = h('p', { class: 'transfer-warning small' }, `⚠️ ${t('transfer.importWarning')}`);

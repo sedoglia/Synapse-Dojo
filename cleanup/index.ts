@@ -4,7 +4,7 @@ import { dailyReminders, type PushEnv } from '../server/push';
 
 /**
  * Two crons (wrangler.toml): every night the leaderboard's retention rules; every 15 minutes the optional daily
- * reminders of the Sudoku Dojo that fall due (server/push.ts). A failure shows up in the Worker's cron events and logs.
+ * reminders of the Synapse Sudoku Dojo that fall due (server/push.ts). A failure shows up in the Worker's cron events and logs.
  */
 export default {
   async scheduled(controller, env) {

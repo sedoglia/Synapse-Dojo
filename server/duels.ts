@@ -62,7 +62,7 @@ export const METRIC: Record<string, Metric> = {
   fluency: 'trials',
   vault: 'trials',
   pairs: 'trials',
-  // The Sudoku Dojo's challenges (server/sudoku.ts): solved, then the time with penalties. Played only from the Dojo.
+  // The Synapse Sudoku Dojo's challenges (server/sudoku.ts): solved, then the time with penalties. Played only from the Dojo.
   sudoku: 'solve',
 };
 export type Metric = 'trials' | 'solve' | 'lock';

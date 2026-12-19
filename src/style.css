@@ -8230,7 +8230,7 @@ html {
   margin-top: 8px;
 }
 
-/* ---------- Sudoku Dojo ---------- */
+/* ---------- Synapse Sudoku Dojo ---------- */
 .sdk-main {
   display: flex;
   flex-direction: column;
@@ -8432,7 +8432,7 @@ html {
   .sdk-tool { padding: 4px 6px; }
 }
 
-/* ---------- Sudoku Dojo: variants, colours, big digits ---------- */
+/* ---------- Synapse Sudoku Dojo: variants, colours, big digits ---------- */
 .sdk-cell.diag:not(.sel):not(.same):not(.peer):not(.unit):not(.pattern) { background: color-mix(in srgb, var(--text) 7%, var(--surface)); }
 .sdk-cell .cage {
   position: absolute;
@@ -8479,7 +8479,7 @@ html {
 .sdk-variant h2 { margin-top: 0; }
 .sdk-variant-levels { flex-wrap: wrap; gap: 0.5rem; }
 
-/* ---------- Sudoku Dojo: challenges and boards ---------- */
+/* ---------- Synapse Sudoku Dojo: challenges and boards ---------- */
 .sdk-reveal { text-align: center; }
 .sdk-rv-grids { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.75rem 0; }
 .sdk-rv-side { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
@@ -8509,3 +8509,95 @@ html {
 .sdk-reminder .field .input { max-width: 9rem; }
 .sdk-days { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .sdk-day { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.3rem 0.55rem; border-radius: 999px; background: var(--surface-2); font-size: 0.85rem; }
+
+/* ---------- home: sections and the Synapse Sudoku Dojo card ---------- */
+.home-sec {
+  margin: 14px 4px -2px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.sdk-home {
+  --wood: #b45309;
+  --wood-bg: #fdf3e2;
+  --wood-text: #6b3a07;
+  position: relative;
+  overflow: hidden;
+  padding: 16px 18px 18px;
+  border-radius: var(--radius);
+  border: 2px solid var(--wood);
+  background: var(--wood-bg);
+  color: var(--wood-text);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+@media (prefers-color-scheme: dark) {
+  .sdk-home {
+    --wood: #d97706;
+    --wood-bg: #2a1f10;
+    --wood-text: #fcd9a8;
+  }
+}
+.sdk-home-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+}
+.sdk-home-icon {
+  font-size: 1.7rem;
+}
+.sdk-home-head b {
+  flex: 1;
+}
+.sdk-home-belt {
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(180, 83, 9, 0.14);
+  white-space: nowrap;
+  display: inline-block;
+  margin-top: 10px;
+}
+.sdk-home .sdk-progress {
+  margin: 12px 0 8px;
+  background: rgba(180, 83, 9, 0.18);
+}
+.sdk-home .sdk-progress div {
+  background: var(--wood);
+}
+.sdk-home-line {
+  margin: 2px 0;
+  font-size: 0.92rem;
+}
+.sdk-home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sdk-home-main {
+  flex: 1 1 auto;
+  background: var(--wood);
+  border-color: transparent;
+  color: #fff;
+}
+.sdk-home-open {
+  flex: 1 1 auto;
+  background: transparent;
+  border-color: var(--wood);
+  color: var(--wood-text);
+}
+
+/* Settings: a second group inside the same card (the reminders: calendar, then sudoku notifications). */
+.settings-sub {
+  display: block;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+/* The Dojo's options in a Settings card: box beside the text, as in the Dojo. */
+.form label.sdk-toggle { flex-direction: row; align-items: flex-start; font-weight: 400; }
+.form label.sdk-toggle input { flex: 0 0 auto; margin-top: 2px; }
+.form label.inline input[type='checkbox'] { flex: 0 0 auto; }

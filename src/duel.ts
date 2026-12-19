@@ -61,7 +61,7 @@ const METRIC: Record<string, Metric> = {
   pairs: 'trials',
 };
 export const DUEL_GAMES = Object.keys(METRIC);
-/** The Sudoku Dojo's challenges ride on the same duels (src/sudoku/online.ts), outside the list of games above. */
+/** The Synapse Sudoku Dojo's challenges ride on the same duels (src/sudoku/online.ts), outside the list of games above. */
 METRIC.sudoku = 'solve';
 
 /**
@@ -314,7 +314,7 @@ async function call(method: string, path: string, body?: unknown, anonymous = fa
   }
 }
 
-/** The Sudoku Dojo's own API (functions/api/sudoku), with the same identity as the duels. */
+/** The Synapse Sudoku Dojo's own API (functions/api/sudoku), with the same identity as the duels. */
 export async function sudokuCall(method: string, path: string, body?: unknown): Promise<Response> {
   const me = identity();
   const headers: Record<string, string> = {};

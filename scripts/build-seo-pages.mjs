@@ -427,7 +427,7 @@ function dailyPage(lang) {
   });
 }
 
-// ---------- the Sudoku Dojo: its page in every language, and a page per technique where the lessons are written ----------
+// ---------- the Synapse Sudoku Dojo: its page in every language, and a page per technique where the lessons are written ----------
 
 // The lessons of every language (the app loads them on demand; here they are all read from their files).
 for (const file of readdirSync(new URL('../src/sudoku/lessons/', import.meta.url))) {
@@ -611,7 +611,7 @@ const PRESS = {
     lead: 'Everything you need to write about Synapse Dojo: facts, images and contacts.',
     zip: 'Download the press kit (ZIP)',
     shortH: 'In short',
-    short: `Synapse Dojo is a free set of ${EXERCISES.length} short brain games inspired by classic cognitive-science tasks, such as the Stroop test, the N-back and the Tower of London. It runs in the browser and on Android, in ${LANGS.length} languages, with no account, no ads and nothing to buy. Every exercise says which study it is based on, and what the research does not show.`,
+    short: `Synapse Dojo is a free set of ${EXERCISES.length} short brain games inspired by classic cognitive-science tasks, such as the Stroop test, the N-back and the Tower of London. It runs in the browser and on Android, in ${LANGS.length} languages, with no account, no ads and nothing to buy. Every exercise says which study it is based on, and what the research does not show. A Synapse Sudoku Dojo, kept apart from the brain games, teaches sudoku from the white belt to the dan with lessons in every language.`,
     factsH: 'Facts',
     facts: [
       ['Name', 'Synapse Dojo'],
@@ -619,7 +619,7 @@ const PRESS = {
       ['Platforms', 'Web (installable app that also works offline); Android on Google Play and Huawei AppGallery'],
       ['On Google Play since', '28 November 2026'],
       ['Price', 'Free: no ads, no in-app purchases, no subscription'],
-      ['Content', `${EXERCISES.length} exercises in 9 areas, a daily workout, a daily challenge, duels between friends (online or on one phone) and an optional weekly leaderboard`],
+      ['Content', `${EXERCISES.length} exercises in 9 areas, a daily workout, a daily challenge, duels between friends (online or on one phone), an optional weekly leaderboard and the Synapse Sudoku Dojo (belts, 28 lessons, daily sudoku, challenges and weekly leagues)`],
       ['Languages', `${LANGS.length}, including Arabic, Persian and Urdu (right to left) and five Indian languages`],
       ['Privacy', 'No account and no cookies; progress stays on the device'],
       ['Source code', 'Source-available under the PolyForm Noncommercial 1.0.0 licence'],
@@ -632,6 +632,7 @@ const PRESS = {
       'Difficulty that adapts in real time, keeping players between 70% and 85% correct answers.',
       'Two-handed coordination games, such as tapping in time with an audio-visual metronome.',
       'A daily challenge, the same lock for everyone, shared as a line of squares.',
+      'A Synapse Sudoku Dojo that teaches the techniques belt by belt and takes the aids away, with difficulty measured by the techniques a grid needs.',
       'Built by one developer in plain TypeScript, without a UI framework.',
     ],
     imagesH: 'Images',
@@ -646,6 +647,7 @@ const PRESS = {
       ['Website', `${SITE}/`],
       ['All the games', `${SITE}/games/`],
       ['Daily challenge', `${SITE}/daily`],
+      ['Synapse Sudoku Dojo', `${SITE}/sudoku`],
       ['Scientific foundations', `${GITHUB}/blob/main/docs/scientific-foundations.md`],
       ['Source code', GITHUB],
     ],
@@ -657,7 +659,7 @@ const PRESS = {
     lead: 'Tutto quello che serve per scrivere di Synapse Dojo: dati, immagini e contatti.',
     zip: 'Scarica il kit stampa (ZIP)',
     shortH: 'In breve',
-    short: `Synapse Dojo è una raccolta gratuita di ${EXERCISES.length} brevi giochi per la mente ispirati a prove classiche delle scienze cognitive, come il test di Stroop, l'N-back e la Torre di Londra. Funziona nel browser e su Android, in ${LANGS.length} lingue, senza account, senza pubblicità e senza niente da comprare. Ogni esercizio dice su quale studio si basa e che cosa la ricerca non dimostra.`,
+    short: `Synapse Dojo è una raccolta gratuita di ${EXERCISES.length} brevi giochi per la mente ispirati a prove classiche delle scienze cognitive, come il test di Stroop, l'N-back e la Torre di Londra. Funziona nel browser e su Android, in ${LANGS.length} lingue, senza account, senza pubblicità e senza niente da comprare. Ogni esercizio dice su quale studio si basa e che cosa la ricerca non dimostra. Un Synapse Dojo del Sudoku, separato dai giochi per la mente, insegna il sudoku dalla cintura bianca al dan con lezioni in tutte le lingue.`,
     factsH: 'Scheda',
     facts: [
       ['Nome', 'Synapse Dojo'],
@@ -665,7 +667,7 @@ const PRESS = {
       ['Piattaforme', 'Web (app installabile che funziona anche offline); Android su Google Play e Huawei AppGallery'],
       ['Su Google Play dal', '28 novembre 2026'],
       ['Prezzo', 'Gratis: niente pubblicità, acquisti in app o abbonamenti'],
-      ['Contenuti', `${EXERCISES.length} esercizi in 9 aree, un allenamento quotidiano, la sfida del giorno, i duelli tra amici (online o sullo stesso telefono) e una classifica settimanale facoltativa`],
+      ['Contenuti', `${EXERCISES.length} esercizi in 9 aree, un allenamento quotidiano, la sfida del giorno, i duelli tra amici (online o sullo stesso telefono), una classifica settimanale facoltativa e il Synapse Dojo del Sudoku (cinture, 28 lezioni, sudoku del giorno, sfide e leghe settimanali)`],
       ['Lingue', `${LANGS.length}, tra cui arabo, persiano e urdu (da destra a sinistra) e cinque lingue indiane`],
       ['Privacy', 'Niente account e niente cookie; i progressi restano sul dispositivo'],
       ['Codice sorgente', 'Consultabile, con licenza PolyForm Noncommercial 1.0.0'],
@@ -678,6 +680,7 @@ const PRESS = {
       'Difficoltà che si adatta in tempo reale e tiene chi gioca tra il 70% e l’85% di risposte giuste.',
       'Giochi di coordinazione a due mani, come i tocchi a tempo con un metronomo audio-visivo.',
       'Una sfida del giorno, lo stesso lucchetto per tutti, da condividere come una riga di quadratini.',
+      'Un Synapse Dojo del Sudoku che insegna le tecniche cintura dopo cintura e toglie gli aiuti, con la difficoltà misurata dalle tecniche che servono.',
       'Realizzato da un solo sviluppatore in TypeScript, senza framework per l’interfaccia.',
     ],
     imagesH: 'Immagini',
@@ -692,6 +695,7 @@ const PRESS = {
       ['Sito', `${SITE}/`],
       ['Tutti i giochi', `${SITE}/it/games/`],
       ['Sfida del giorno', `${SITE}/it/daily`],
+      ['Synapse Dojo del Sudoku', `${SITE}/it/sudoku`],
       ['Basi scientifiche', `${GITHUB}/blob/main/docs/basi-scientifiche.md`],
       ['Codice sorgente', GITHUB],
     ],

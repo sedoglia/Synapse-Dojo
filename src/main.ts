@@ -38,7 +38,7 @@ function takePlayFromUrl(): { ex: Exercise | null; daily: boolean; challenge: bo
   const daily = url.searchParams.has('daily');
   const challenge = url.searchParams.has('challenge');
   const lang = url.searchParams.get('lang');
-  // ?sudoku opens the Sudoku Dojo; ?sudoku=daily its daily sudoku, ?sudoku=<lesson> a lesson (from a technique page).
+  // ?sudoku opens the Synapse Sudoku Dojo; ?sudoku=daily its daily sudoku, ?sudoku=<lesson> a lesson (from a technique page).
   const sudoku = url.searchParams.get('sudoku');
   if (id === null && !daily && !challenge && sudoku === null && lang === null) return { ex: null, daily: false, challenge: false, sudoku: null, lang: null };
   for (const k of ['play', 'daily', 'challenge', 'sudoku', 'lang']) url.searchParams.delete(k);

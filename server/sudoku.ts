@@ -1,4 +1,4 @@
-// The Sudoku Dojo online (migrations/0017_sudoku.sql, docs/basi-scientifiche.md §2.12): grids checked against the
+// The Synapse Sudoku Dojo online (migrations/0017_sudoku.sql, docs/basi-scientifiche.md §2.12): grids checked against the
 // seed, the daily sudoku of each belt, the weekly belt leagues and the roll of belts.
 //
 // The server never trusts a grid from the phone: it rebuilds the puzzle from the bank, the date or the challenge
@@ -128,20 +128,21 @@ interface LeagueRow {
   joined: number;
 }
 
-/** The group of 20 a player sits in for a week: people of the same belt and division, in the order they joined. */
+/**
+ * The group of 20 a player sits in for a week: people of the same belt and division, in the order they joined. The
+ * group is fixed when they join (joinWeek), so only its own rows are read, however many play that belt.
+ */
 export async function groupOf(env: Env, week: string, playerId: string): Promise<{ belt: number; division: number; members: LeagueRow[] } | null> {
-  const me = await env.DB.prepare('SELECT belt, division FROM sudoku_league WHERE week = ? AND player_id = ?')
+  const me = await env.DB.prepare('SELECT belt, division, grp FROM sudoku_league WHERE week = ? AND player_id = ?')
     .bind(week, playerId)
-    .first<{ belt: number; division: number }>();
+    .first<{ belt: number; division: number; grp: number }>();
   if (!me) return null;
   const { results } = await env.DB.prepare(
-    'SELECT player_id, name_code, pts, joined FROM sudoku_league WHERE week = ? AND belt = ? AND division = ? ORDER BY joined, player_id',
+    'SELECT player_id, name_code, pts, joined FROM sudoku_league WHERE week = ? AND belt = ? AND division = ? AND grp = ? LIMIT ?',
   )
-    .bind(week, me.belt, me.division)
+    .bind(week, me.belt, me.division, me.grp, GROUP_SIZE * 2)
     .all<LeagueRow>();
-  const at = results.findIndex((r) => r.player_id === playerId);
-  const start = Math.floor(at / GROUP_SIZE) * GROUP_SIZE;
-  const members = results.slice(start, start + GROUP_SIZE).sort((a, b) => b.pts - a.pts || a.joined - b.joined);
+  const members = results.sort((a, b) => b.pts - a.pts || a.joined - b.joined);
   return { belt: me.belt, division: me.division, members };
 }
 
@@ -171,8 +172,12 @@ export async function joinWeek(env: Env, playerId: string, nameCode: number, bel
   if (there) return week;
   const division = await divisionFor(env, playerId, now);
   await env.DB.batch([
-    env.DB.prepare('INSERT OR IGNORE INTO sudoku_league (week, player_id, name_code, belt, division, joined, updated) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(week, playerId, nameCode, belt, division, now, now),
+    // The group is the next one with room: those already in this belt and division this week, by 20 (cast: a number
+    // bound from JavaScript may arrive as a real, and the group must be a whole one).
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO sudoku_league (week, player_id, name_code, belt, division, joined, updated, grp)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6, CAST((SELECT COUNT(*) FROM sudoku_league WHERE week = ?1 AND belt = ?4 AND division = ?5) / ?7 AS INTEGER))`,
+    ).bind(week, playerId, nameCode, belt, division, now, GROUP_SIZE),
     env.DB.prepare('INSERT INTO sudoku_divisions (player_id, division, week) VALUES (?, ?, ?) ON CONFLICT (player_id) DO UPDATE SET division = excluded.division, week = excluded.week')
       .bind(playerId, division, week),
   ]);
@@ -186,15 +191,16 @@ export async function joinWeek(env: Env, playerId: string, nameCode: number, bel
  */
 export async function addPoints(env: Env, playerId: string, nameCode: number, belt: number, ref: string, pts: number, now = Date.now()): Promise<number> {
   const db = env.DB;
-  const fresh = await db.prepare('INSERT OR IGNORE INTO sudoku_counted (player_id, ref, created) VALUES (?, ?, ?)').bind(playerId, ref, now).run();
-  if (!fresh.meta.changes) return 0;
   const week = await joinWeek(env, playerId, nameCode, belt, now);
   const slot = `$[${(new Date(now).getUTCDay() + 6) % 7}]`;
   const row = await db.prepare('SELECT json_extract(day_counts, ?) AS today FROM sudoku_league WHERE week = ? AND player_id = ?')
     .bind(slot, week, playerId)
     .first<{ today: number }>();
   const add = Math.max(0, Math.min(pts, LEAGUE_DAY_CAP - (row?.today ?? 0)));
+  // With the day's points already full nothing is written: grids sent past the cap cost no rows.
   if (!add) return 0;
+  const fresh = await db.prepare('INSERT OR IGNORE INTO sudoku_counted (player_id, ref, created) VALUES (?, ?, ?)').bind(playerId, ref, now).run();
+  if (!fresh.meta.changes) return 0;
   await db
     .prepare('UPDATE sudoku_league SET pts = pts + ?1, day_counts = json_set(day_counts, ?2, json_extract(day_counts, ?2) + ?1), updated = ?3 WHERE week = ?4 AND player_id = ?5')
     .bind(add, slot, now, week, playerId)
@@ -222,8 +228,9 @@ export function sudokuCleanup(db: D1Database, now: number) {
     db.prepare('DELETE FROM sudoku_counted WHERE created < ?').bind(now - 8 * DAY),
     // A division is kept for someone who comes back after a while; gone after 90 days away, like an idle player.
     db.prepare('DELETE FROM sudoku_divisions WHERE week < ?').bind(isoWeek(new Date(now - 90 * DAY))),
-    // Push addresses that kept failing (the browser dropped them) or unused for a year.
-    db.prepare('DELETE FROM push_subs WHERE fails >= 5 OR updated < ?').bind(now - 365 * DAY),
+    // Push addresses that kept failing (the browser dropped them), or neither changed nor reminded for a year: one
+    // still receiving its reminders stays, however old its choices are.
+    db.prepare('DELETE FROM push_subs WHERE fails >= 5 OR (updated < ? AND (last_sent IS NULL OR last_sent < ?))').bind(now - 365 * DAY, dayKey(now - 365 * DAY)),
     // Whoever the nightly cleanup removed as idle (players, duel guests) leaves nothing behind here.
     db.prepare(`DELETE FROM sudoku_belts WHERE ${GONE}`),
     db.prepare(`DELETE FROM sudoku_divisions WHERE ${GONE}`),

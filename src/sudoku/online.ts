@@ -1,5 +1,5 @@
 /**
- * The Sudoku Dojo online: challenges (the duels' tables and API, game 'sudoku'), the weekly belt leagues, the daily
+ * The Synapse Sudoku Dojo online: challenges (the duels' tables and API, game 'sudoku'), the weekly belt leagues, the daily
  * board of each belt and the roll of belts (functions/api/sudoku, server/sudoku.ts). Everything is optional and
  * goes with the duel identity: a leaderboard member, or a duel guest made after the human check.
  */
