@@ -11,7 +11,7 @@ import { APP_NAME, SITE_URL } from '../config';
 import { page, render } from '../ui';
 import { clock, dailyNumber } from '../daily';
 import { XP, addXp, checkBadges } from '../rewards';
-import { syncBoard } from '../board';
+import { countSolved, countSudoku, syncBoard, type SudokuMetric } from '../board';
 import { sudokuPath } from '../seoPages';
 import { bit, digitsOf, geometry, parse, popcount } from '../sudoku/grid';
 import { apply, makeState, nextStep, techBelt, type Step, type TechId } from '../sudoku/solver';
@@ -60,8 +60,11 @@ export const sudokuNumber = (date = todayKey()) => dailyNumber(date) - FIRST_DAI
 let exitTo: () => void = () => {};
 
 /** Opens the Dojo; `onBack` leaves it. `start` jumps to the daily sudoku or to a lesson (from a link). */
-export function showSudoku(onBack: () => void, start?: string) {
+export function showSudoku(onBack: () => void, start?: string, from?: 'push' | 'site') {
   exitTo = onBack;
+  // The anonymous count of the Dojo (server/duelStats.ts): opened today, and from where when it came from outside.
+  countSudoku('opened');
+  if (from) countSudoku(from === 'push' ? 'from_push' : 'from_site');
   // The lessons of the language first (a small file, already there after the first visit): names and steps are read everywhere.
   void loadLessons(store.data.settings.lang).then(() => {
     if (start === 'daily') return showDailySudoku();
@@ -204,6 +207,7 @@ function nextAction(): { label: string; run: () => void } {
 function showStartChoice() {
   const choose = (start: 'new' | 'rules' | 'good') => {
     const s = sd();
+    if (s.start === null) countSudoku('first');
     s.start = start;
     if (start === 'rules') {
       s.belt = 1;
@@ -284,7 +288,25 @@ function noteOf(game: SudokuGameSave): string | undefined {
   return undefined;
 }
 
+/** What a finished grid counts as in the Dojo's anonymous numbers (server/duelStats.ts). */
+const MODE: Record<GameKind, SudokuMetric> = {
+  daily: 'm_daily',
+  free: 'm_free',
+  practice: 'm_learn',
+  lesson: 'm_learn',
+  exam: 'm_exam',
+  placement: 'm_exam',
+  variant: 'm_variant',
+  challenge: 'm_challenge',
+};
+
+/** A belt reached (1 yellow … 7 black), counted once a day; the white belt is where everyone starts. */
+const countBelt = (belt: number) => {
+  if (belt >= 1 && belt <= 7) countSudoku(`belt${belt}` as SudokuMetric);
+};
+
 function launch(game: SudokuGameSave, back: () => void = hub) {
+  countSudoku('started');
   if (game.kind !== 'lesson') {
     sd().game = game;
     store.save();
@@ -315,6 +337,7 @@ async function playBelt(belt: number, kind: GameKind = 'free', tech?: TechId) {
 function finish(game: SudokuGameSave, r: SudokuResult) {
   const s = sd();
   if (game.kind !== 'lesson') s.game = null;
+  countSolved(MODE[game.kind]);
   if (game.kind === 'variant') return finishVariant(game, r);
   const aids = aidsOf(game);
   const clean = r.hints === 0;
@@ -895,6 +918,7 @@ function examGridDone(clean: boolean, r: SudokuResult, gained: number) {
     if (passes >= 2) {
       s.earned[String(exam.belt)] = todayKey();
       s.belt = Math.min(7, exam.belt + 1);
+      countBelt(s.belt);
       store.bump('sudokuBelts');
       store.save();
       void sendBelts();
@@ -980,6 +1004,7 @@ function placementEnd(r?: SudokuResult, gained = 0) {
   const belt = [1, 2, 4, 5][solved];
   s.placement = null;
   if (s.game?.kind === 'placement') s.game = null;
+  if (belt > s.belt) countBelt(belt);
   s.belt = Math.max(s.belt, belt);
   for (let b = 0; b < belt; b++) s.earned[String(b)] ??= todayKey();
   s.lessons.rules = 2;

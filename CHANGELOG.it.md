@@ -6,6 +6,20 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.47.0] - 2026-12-20
+
+### Aggiunto
+
+- **Numeri anonimi del Synapse Dojo del Sudoku** (`src/board.ts`, `src/screens/sudoku.ts`, `src/screens/sudokuChallenge.ts`, `functions/api/funnel.ts`, `server/duelStats.ts`): con lo stesso interruttore «Contami nel totale anonimo», l'app dice al server al massimo una volta al giorno per dispositivo e voce che il Dojo è stato aperto, che una griglia è stata iniziata o risolta, di che tipo (del giorno, libera, lezioni ed esercizi, esame, variante, sfida, sul divano), che una cintura è stata raggiunta e se si arriva da un promemoria o dal sito. Resta solo un numero al giorno per voce, senza identificativi né impronta della rete, fino a un tetto giornaliero (d844662).
+- **Sfide del Sudoku contate a parte** (`server/duelStats.ts`, `server/duels.ts`, `functions/api/duels/`): create, aperte, accettate, nuovi giocatori, finite, scadute e risposte da un fantasma, più gli sfidanti distinti per il fattore K del Dojo; restano comunque nei totali di tutte le sfide (d844662).
+- **Promemoria e istantanee notturne** (`functions/api/push.ts`, `server/push.ts`, `server/sudoku.ts`): promemoria attivati, disattivati e inviati; quanti hanno giocato le classifiche del giorno, quanti sono nelle leghe della settimana e quanti hanno ogni cintura, salvati come conteggi prima che la pulizia cancelli quelle righe (d844662).
+- **Sezione Sudoku nel report** (`scripts/duel-stats.mjs`): dispositivi al giorno dall'apertura alla griglia risolta, quota del Dojo tra chi si è allenato, modalità, cinture, sfide con il fattore K e promemoria (d844662).
+
+### Modificato
+
+- **Impostazioni e informativa sulla privacy** (`src/locales/*.ts`, `privacy.html`): il conteggio anonimo spiega le voci del Dojo in tutte le 25 lingue (d844662).
+- **Pulizia notturna** (`server/board.ts`): legge il suo batch per parti, così una nuova statistica non sposta mai i risultati che conta (d844662).
+
 ## [0.46.4] - 2026-12-20
 
 ### Modificato

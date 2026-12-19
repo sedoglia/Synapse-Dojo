@@ -15,7 +15,7 @@ import {
   takeSeat,
   type Game,
 } from '../../../../server/duels';
-import { countStat, statKind } from '../../../../server/duelStats';
+import { countDuel } from '../../../../server/duelStats';
 
 /**
  * POST /api/duels/:code/start — the first person other than the challenger takes the duel: their clock starts and
@@ -75,12 +75,12 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   const taken = await takeSeat(env, me, duel, players, body?.fresh === true);
   if (!taken) return fail(409, 'taken');
   // Accepted from the Home's card: only this yes, counted and forgotten (server/duelStats.ts).
-  if (body?.home === true) await countStat(env.DB, statKind(duel), 'home').run();
+  if (body?.home === true) await env.DB.batch(countDuel(env.DB, duel, 'home'));
   return json(taken);
 };
 
 /** The anonymous counts (server/duelStats.ts): a seat taken, and whether by someone the link brought to the app. */
-const accepted = (db: D1Database, duel: { kind: string; grp: string | null }, fresh: boolean, now: number) => [
-  countStat(db, statKind(duel), 'accepted', now),
-  ...(fresh ? [countStat(db, statKind(duel), 'newcomers', now)] : []),
+const accepted = (db: D1Database, duel: { kind: string; grp: string | null; games: string }, fresh: boolean, now: number) => [
+  ...countDuel(db, duel, 'accepted', now),
+  ...(fresh ? countDuel(db, duel, 'newcomers', now) : []),
 ];

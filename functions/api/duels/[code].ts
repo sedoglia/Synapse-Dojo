@@ -1,7 +1,7 @@
 import { type Handler } from '../../../server/board';
 import { authenticateDueler, fail, isDuelCode, json, loadDuel, normalizeDuelCode, status } from '../../../server/duels';
 import { anyView, canSee, teamStatus } from '../../../server/teams';
-import { countStat, statKind } from '../../../server/duelStats';
+import { countDuel } from '../../../server/duelStats';
 
 /**
  * GET /api/duels/:code — what the link shows before accepting: the challenger's nickname, the games, the deadline.
@@ -21,7 +21,7 @@ export const onRequestGet: Handler = async ({ request, env, params }) => {
   // «Link opened», counted once per duel: the first time someone who is not playing in it loads it while it can be taken.
   if (!mine && st === 'waiting' && !duel.opened) {
     const marked = await env.DB.prepare('UPDATE duels SET opened = 1 WHERE id = ? AND opened IS NULL').bind(duel.id).run();
-    if (marked.meta.changes) await countStat(env.DB, statKind(duel), 'opened').run();
+    if (marked.meta.changes) await env.DB.batch(countDuel(env.DB, duel, 'opened'));
   }
   return json(anyView(duel, players, me?.id ?? null));
 };

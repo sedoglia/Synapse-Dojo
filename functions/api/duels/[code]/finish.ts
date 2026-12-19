@@ -16,7 +16,7 @@ import {
   type Game,
 } from '../../../../server/duels';
 import { allPlayed, anyView } from '../../../../server/teams';
-import { countStat, statKind } from '../../../../server/duelStats';
+import { countDuel } from '../../../../server/duelStats';
 import { settleDuel } from '../../../../server/duelPoints';
 import { challengeReminder } from '../../../../server/push';
 
@@ -64,7 +64,7 @@ export const onRequestPost: Handler = async ({ request, env, params, waitUntil }
         ? db.prepare('UPDATE duels SET closed = ? WHERE id = ?').bind(now, duel.id)
         : null;
   const ghost = ghostOf(env, duel, games, results, await ghostOwner(env, me.id), me.nameCode, now);
-  await db.batch([update, ...(after ? [after] : []), ...(ghost ? [ghost] : []), ...(closing ? [countStat(db, statKind(duel), 'done', now)] : [])]);
+  await db.batch([update, ...(after ? [after] : []), ...(ghost ? [ghost] : []), ...(closing ? countDuel(db, duel, 'done', now) : [])]);
 
   const fresh = await loadDuel(env, code);
   // Challenge points and rivalries, once the duel (or both teams) has results to settle.
