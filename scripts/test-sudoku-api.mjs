@@ -343,7 +343,7 @@ assert.strictEqual((await call(daily, 'sudoku/daily?belt=3&date=2027-01-12')).st
   clock += 15 * 60_000;
   assert.strictEqual(await dailyReminders(env), 5, 'the rest go in the next run');
   assert.strictEqual(await dailyReminders(env), 0, 'once a day');
-  assert.ok(!to.includes('https://fcm.googleapis.com/fcm/send/sun'), 'not on a day the person left out');
+  assert.ok(!new Set(to).has('https://fcm.googleapis.com/fcm/send/sun'), 'not on a day the person left out');
   assert.strictEqual(db.q('SELECT COUNT(*) AS n FROM push_subs WHERE fails > 0')[0].n, 0);
   globalThis.fetch = realFetch;
   // An address still reminded every day stays, however old its choices are.
