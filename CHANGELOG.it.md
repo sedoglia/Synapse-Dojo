@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.46.4] - 2026-12-20
+
+### Modificato
+
+- **Anche «Con gli altri» e «I tuoi progressi» in un riquadro** (`src/screens/home.ts`, `src/style.css`): la stessa cornice dei due percorsi, senza colore proprio, così spiccano solo il Dojo del Sudoku (ambra) e l'allenamento della mente (viola) (cd635d0).
+- **Traguardi di livello senza nomi di cintura** (`src/locales/*.ts`, `src/rewards.ts`): «Cintura verde» e «Cintura nera» (livelli giocatore 5 e 10) diventano «Esperto» e «Maestro» in tutte le 25 lingue, con una nuova icona per il primo, così non si confondono con le cinture del Synapse Dojo del Sudoku. I traguardi già ottenuti restano (cd635d0).
+
 ## [0.46.3] - 2026-12-20
 
 ### Modificato
