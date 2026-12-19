@@ -275,7 +275,7 @@ assert.strictEqual(created.status, 201);
 const sent = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init) => (sent.push({ url, init }), new Response(null, { status: 201 }));
-clock = RealDate.UTC(2026, 11, 29, 9, 5); // 09:05 UTC: the minute 540 fell in the last 15 minutes
+clock = RealDate.UTC(2026, 11, 29, 9, 5); // 09:05 UTC: the minute 540 is due (within the catch-up window)
 assert.strictEqual(await dailyReminders(env), 1);
 assert.strictEqual(sent[0].url, sub.endpoint);
 assert.match(sent[0].init.headers.Authorization, /^vapid t=.+, k=/);
@@ -340,7 +340,7 @@ assert.strictEqual((await call(daily, 'sudoku/daily?belt=3&date=2027-01-12')).st
   globalThis.fetch = async (url) => (to.push(url), new Response(null, { status: 201 }));
   clock = RealDate.UTC(2027, 0, 11, 10, 14);
   assert.strictEqual(await dailyReminders(env), PER_RUN, 'one run sends at most PER_RUN');
-  clock += 15 * 60_000;
+  clock += 5 * 60_000; // the next run
   assert.strictEqual(await dailyReminders(env), 5, 'the rest go in the next run');
   assert.strictEqual(await dailyReminders(env), 0, 'once a day');
   assert.ok(!new Set(to).has('https://fcm.googleapis.com/fcm/send/sun'), 'not on a day the person left out');

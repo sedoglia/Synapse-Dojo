@@ -172,14 +172,14 @@ export async function sendReminder(env: PushEnv, sub: PushSub, kind: PushKind, v
 /**
  * Reminders sent by one run of the cron. The free Workers plan allows 50 requests to other sites per run: a run that
  * went past them would see the rest fail and count those failures against good addresses. What is left goes in the
- * next runs (CATCH_UP).
+ * next runs (CATCH_UP): with a run every 5 minutes, about 1,400 people who chose the same hour.
  */
 export const PER_RUN = 40;
 /** How late a reminder may still go, in minutes, when a busy moment needs more than one run. */
 const CATCH_UP = 180;
 
 /**
- * The daily reminders due now: run every 15 minutes by the cron Worker (cleanup/index.ts). Picks the addresses whose
+ * The daily reminders due now: run every 5 minutes by the cron Worker (cleanup/index.ts). Picks the addresses whose
  * chosen minute fell in the last CATCH_UP minutes, on one of their chosen days, not yet reminded on their own day:
  * the oldest due first, at most PER_RUN.
  */

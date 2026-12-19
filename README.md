@@ -86,7 +86,7 @@ synapse-dojo/
 ├── server/push.ts          Optional reminders: encrypted Web Push (RFC 8291) signed with VAPID (RFC 8292), sent by the cron Worker
 ├── server/pushTexts.ts     Reminder texts in the 25 languages
 ├── migrations/             D1 database schema for the leaderboard and duels (applied automatically on deploy)
-├── cleanup/                Cron Worker: every night it applies the leaderboard, duel and sudoku retention rules; every 15 minutes it sends the reminders that are due
+├── cleanup/                Cron Worker: every night it applies the leaderboard, duel and sudoku retention rules; every 5 minutes it sends the reminders that are due
 ├── scripts/                Build & deploy (deploy-web.mjs), dictionary checks (check-anagrams.mjs), i18n verify (verify-i18n.mjs) & PNG icons (make-icons.mjs)
 ├── src/
 │   ├── exercises/          40 exercise implementations, index.ts (catalog & battery), types.ts, puzzle datasets
