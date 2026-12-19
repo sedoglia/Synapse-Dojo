@@ -303,22 +303,7 @@ export function showHome() {
         h('div', { class: 'logo' }, h('img', { src: './icon.svg', alt: '' }), h('span', {}, APP_NAME)),
         h('h1', {}, name ? t('home.hello', { name }) : t('onboard.title')),
         h('p', { class: 'muted' }, t('home.how')),
-        h(
-          'div',
-          { class: 'hero-chips' },
-          h('div', { class: `streak ${streak ? 'on' : ''}` }, `🔥 ${streakText}`),
-          h('div', { class: `streak ${week >= 4 ? 'on' : ''}` }, `🎯 ${t('home.week', { n: Math.min(4, week) })}`),
-        ),
         communityLine(),
-        trainedToday
-          ? null
-          : h(
-              'div',
-              { class: 'today-hook' },
-              streak >= 1 ? h('span', {}, t('home.keepStreak', { n: streak + 1 })) : null,
-              h('span', {}, t('reward.welcome', { xp: XP.welcome })),
-            ),
-        xpBar(lvl.level, store.data.xp, lvl.from, lvl.to),
       ),
       h(
         'main',
@@ -328,9 +313,34 @@ export function showHome() {
         waitingCard(showHome),
         // One request at a time: the leaderboard suggestion waits while the rating one is on screen.
         rateCard() ?? promptCard(),
-        // The Synapse Sudoku Dojo on top as a path of its own, then the brain training and the rest grouped by kind.
+        // The Synapse Sudoku Dojo on top as a path of its own, then the brain training in a box of its own and the rest
+        // (together, you) as plain sections shared by both.
         sudokuHomeCard(showHome),
-        h('h2', { class: 'home-sec' }, t('home.secMind')),
+        // The brain training as a path of its own, like the Dojo above it: its streak, weekly goal and level (earned
+        // only here, the Dojo has belts) head the box, then what to play.
+        h(
+          'section',
+          { class: 'mind-home' },
+          h('div', { class: 'mind-home-head' }, h('span', { class: 'mind-home-icon', 'aria-hidden': 'true' }, '🧠'), h('h2', {}, t('home.secMind'))),
+          h(
+            'div',
+            { class: 'mind-home-stats' },
+            h(
+              'div',
+              { class: 'hero-chips' },
+              h('div', { class: `streak ${streak ? 'on' : ''}` }, `🔥 ${streakText}`),
+              h('div', { class: `streak ${week >= 4 ? 'on' : ''}` }, `🎯 ${t('home.week', { n: Math.min(4, week) })}`),
+            ),
+            trainedToday
+              ? null
+              : h(
+                  'div',
+                  { class: 'today-hook' },
+                  streak >= 1 ? h('span', {}, t('home.keepStreak', { n: streak + 1 })) : null,
+                  h('span', {}, t('reward.welcome', { xp: XP.welcome })),
+                ),
+            xpBar(lvl.level, store.data.xp, lvl.from, lvl.to),
+          ),
         menuCard(
           plan.complete ? '✅' : '🏋️',
           plan.complete ? `${planTitle} ✓ · ${t('plan.again')}` : planTitle,
@@ -353,6 +363,7 @@ export function showHome() {
           check ? 'done' : '',
         ),
         menuCard('🥋', t('home.training'), t('home.trainingSub'), showTraining),
+        ),
         h('h2', { class: 'home-sec' }, t('home.secTogether')),
         menuCard('⚔️', t('duel.title'), duelsHomeSub(), () => showDuels(showHome)),
         boardCard(),
