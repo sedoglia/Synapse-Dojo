@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.46.4] - 2026-12-20
+
+### Changed
+
+- **"Together" and "Your progress" in boxes too** (`src/screens/home.ts`, `src/style.css`): the same frame as the two paths, without a colour of their own, so only the Sudoku Dojo (amber) and the brain training (violet) stand out (cd635d0).
+- **Level badges no longer named after belts** (`src/locales/*.ts`, `src/rewards.ts`): "Green belt" and "Black belt" (player levels 5 and 10) are now "Expert" and "Master" in all 25 languages, with a new icon for the first, so they are not mistaken for the belts of the Synapse Sudoku Dojo. Badges already earned are kept (cd635d0).
+
 ## [0.46.3] - 2026-12-20
 
 ### Changed

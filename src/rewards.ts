@@ -157,7 +157,7 @@ export const BADGES: Badge[] = [
   { id: 'xp5000', icon: '🔆', name: 'badge.xp5000.name', desc: 'badge.xp5000.desc', progress: () => frac(store.data.xp, 5000) },
   { id: 'xp10000', icon: '💫', name: 'badge.xp10000.name', desc: 'badge.xp10000.desc', progress: () => frac(store.data.xp, 10000) },
   { id: 'xp25000', icon: '🪐', name: 'badge.xp25000.name', desc: 'badge.xp25000.desc', progress: () => frac(store.data.xp, 25000) },
-  { id: 'level5', icon: '🥋', name: 'badge.level5.name', desc: 'badge.level5.desc', progress: () => frac(playerLevel().level, 5) },
+  { id: 'level5', icon: '🎖️', name: 'badge.level5.name', desc: 'badge.level5.desc', progress: () => frac(playerLevel().level, 5) },
   { id: 'level10', icon: '🥇', name: 'badge.level10.name', desc: 'badge.level10.desc', progress: () => frac(playerLevel().level, 10) },
 
   // --- Specific Cognitive Mastery Benchmarks ---

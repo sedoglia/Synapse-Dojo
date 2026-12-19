@@ -8603,30 +8603,34 @@ html {
 .form label.inline input[type='checkbox'] { flex: 0 0 auto; }
 
 /* ---------- Home: the brain training as a path of its own, in the brand's violet (as the Dojo is in amber) ---------- */
-.mind-home {
-  --mind: var(--accent);
-  --mind-bg: color-mix(in srgb, var(--accent) 10%, var(--bg));
+.home-box {
+  --box-line: var(--border);
+  --box-bg: color-mix(in srgb, var(--text) 3%, var(--bg));
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 16px 14px 14px;
   border-radius: var(--radius);
-  border: 2px solid color-mix(in srgb, var(--mind) 55%, transparent);
-  background: var(--mind-bg);
+  border: 2px solid var(--box-line);
+  background: var(--box-bg);
+}
+.mind-home {
+  --box-line: color-mix(in srgb, var(--accent) 55%, transparent);
+  --box-bg: color-mix(in srgb, var(--accent) 10%, var(--bg));
   box-shadow: var(--shadow);
 }
-.mind-home-head {
+.home-box-head {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 4px;
 }
-.mind-home-head h2 {
+.home-box-head h2 {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 800;
 }
-.mind-home-icon {
+.home-box-icon {
   font-size: 1.7rem;
 }
 .mind-home-stats {
@@ -8645,8 +8649,12 @@ html {
   margin-top: 4px;
 }
 /* Inside the box the cards are lighter: the box gives the frame, the featured workout stays the one strong colour. */
-.mind-home .menu-card:not(.featured) {
+.home-box .menu-card:not(.featured),
+.home-box .next-goal {
   border-color: transparent;
   box-shadow: none;
   padding: 14px 16px;
+}
+.home-box .next-goal {
+  background: var(--surface);
 }

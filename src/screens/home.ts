@@ -238,6 +238,10 @@ export function communityLine(): HTMLElement {
   return line;
 }
 
+/** The heading inside a Home box: an icon and the section's name. */
+const boxHead = (icon: string, title: string) =>
+  h('div', { class: 'home-box-head' }, h('span', { class: 'home-box-icon', 'aria-hidden': 'true' }, icon), h('h2', {}, title));
+
 function menuCard(icon: string, title: string, sub: string | HTMLElement, onClick: () => void, cls = '') {
   return h(
     'button',
@@ -320,8 +324,8 @@ export function showHome() {
         // only here, the Dojo has belts) head the box, then what to play.
         h(
           'section',
-          { class: 'mind-home' },
-          h('div', { class: 'mind-home-head' }, h('span', { class: 'mind-home-icon', 'aria-hidden': 'true' }, '🧠'), h('h2', {}, t('home.secMind'))),
+          { class: 'home-box mind-home' },
+          boxHead('🧠', t('home.secMind')),
           h(
             'div',
             { class: 'mind-home-stats' },
@@ -364,11 +368,14 @@ export function showHome() {
         ),
         menuCard('🥋', t('home.training'), t('home.trainingSub'), showTraining),
         ),
-        h('h2', { class: 'home-sec' }, t('home.secTogether')),
-        menuCard('⚔️', t('duel.title'), duelsHomeSub(), () => showDuels(showHome)),
-        boardCard(),
-        h('h2', { class: 'home-sec' }, t('home.secYou')),
-        menuCard('📈', t('home.progress'), t('home.progressSub'), () => showProgress('overview')),
+        // The parts shared by both paths, framed the same way but without a colour of their own: only the two paths
+        // (amber, violet) stand out.
+        h('section', { class: 'home-box' }, boxHead('👥', t('home.secTogether')), menuCard('⚔️', t('duel.title'), duelsHomeSub(), () => showDuels(showHome)), boardCard()),
+        h(
+          'section',
+          { class: 'home-box' },
+          boxHead('⭐', t('home.secYou')),
+          menuCard('📈', t('home.progress'), t('home.progressSub'), () => showProgress('overview')),
         goal
           ? h(
               'button',
@@ -384,6 +391,7 @@ export function showHome() {
               h('div', { class: 'goal-bar' }, h('div', { style: { width: `${Math.round(goal.progress() * 100)}%` } })),
             )
           : null,
+        ),
         tipLine(),
       ),
     ),
