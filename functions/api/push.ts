@@ -1,6 +1,7 @@
 import { readBody, randomSecret, sha256, type Handler } from '../../server/board';
 import { authenticateDueler, cleanLang, fail, json } from '../../server/duels';
 import { isPushEndpoint } from '../../server/push';
+import { countStat } from '../../server/duelStats';
 
 const int = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 const b64 = (v: unknown, min: number, max: number): v is string => typeof v === 'string' && v.length >= min && v.length <= max && /^[\w-]+$/.test(v);
@@ -40,15 +41,18 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const id = crypto.randomUUID();
   const secret = randomSecret();
   // One row per push address: subscribing again from the same browser replaces it.
-  await env.DB.prepare(
-    `INSERT INTO push_subs (endpoint, p256dh, auth, minute, days, tz, lang, daily, duels, player_id, updated, id, secret_hash, created)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT (endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, minute = excluded.minute, days = excluded.days, tz = excluded.tz,
-       lang = excluded.lang, daily = excluded.daily, duels = excluded.duels, player_id = excluded.player_id, updated = excluded.updated,
-       id = excluded.id, secret_hash = excluded.secret_hash, fails = 0`,
-  )
-    .bind(...row, id, await sha256(secret), now)
-    .run();
+  // Reminders turned on, counted for the Dojo's numbers (server/duelStats.ts): a day's count, nothing about the address.
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO push_subs (endpoint, p256dh, auth, minute, days, tz, lang, daily, duels, player_id, updated, id, secret_hash, created)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, minute = excluded.minute, days = excluded.days, tz = excluded.tz,
+         lang = excluded.lang, daily = excluded.daily, duels = excluded.duels, player_id = excluded.player_id, updated = excluded.updated,
+         id = excluded.id, secret_hash = excluded.secret_hash, fails = 0`,
+    )
+      .bind(...row, id, await sha256(secret), now),
+    countStat(env.DB, 'sudoku', 'push_on', now),
+  ]);
   return json({ id, secret }, 201);
 };
 
@@ -58,6 +62,6 @@ export const onRequestDelete: Handler = async ({ request, env }) => {
   if (!body || typeof body.id !== 'string' || typeof body.secret !== 'string') return fail(400, 'bad_body');
   const found = await env.DB.prepare('SELECT secret_hash FROM push_subs WHERE id = ?').bind(body.id).first<{ secret_hash: string }>();
   if (!found || found.secret_hash !== (await sha256(body.secret))) return fail(404, 'not_found');
-  await env.DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(body.id).run();
+  await env.DB.batch([env.DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(body.id), countStat(env.DB, 'sudoku', 'push_off')]);
   return json({ deleted: true });
 };

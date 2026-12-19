@@ -14,7 +14,7 @@ import { APP_NAME } from '../config';
 import { page, render } from '../ui';
 import { clock } from '../daily';
 import { XP, addXp, checkBadges } from '../rewards';
-import { nickname, boardErrorText } from '../board';
+import { countSolved, countSudoku, nickname, boardErrorText } from '../board';
 import { asDueler, duelLink, hideDuel, markSeen, shareText, type DuelInfo } from '../duel';
 import { geometry, parse } from '../sudoku/grid';
 import { newSudoku, type SudokuGameSave, type SudokuSave } from '../sudoku/save';
@@ -223,6 +223,7 @@ function playDuel(code: string, level: number, game: SudokuGameSave, back: () =>
   const s = sd();
   s.duel = { code, level, game };
   store.save();
+  countSudoku('started');
   playSudoku(game, {
     title: t('sudoku.ch.title'),
     note: `${levelLabel(level)} · ${t('sudoku.ch.penaltyNote')}`,
@@ -239,6 +240,7 @@ function playDuel(code: string, level: number, game: SudokuGameSave, back: () =>
 async function sendResult(code: string, level: number, game: SudokuGameSave, r: SudokuResult, back: () => void, posted: 'duel' | 'open' | 'answer' | null) {
   const s = sd();
   const gained = rewardGrid(game, r);
+  countSolved('m_challenge');
   render(page(t('sudoku.ch.title'), back, h('section', { class: 'card' }, h('p', { class: 'muted' }, t('sudoku.ch.sending')))));
   let info: DuelInfo;
   try {
@@ -551,6 +553,7 @@ async function couch(level: number, back: () => void) {
           class: 'btn primary big',
           onClick: () => {
             const game = blankGame(deal, level);
+            if (k === 0) countSudoku('started');
             playSudoku(game, {
               title: t('sudoku.ch.couchTurn', { n: k + 1 }),
               note: levelLabel(level),
@@ -562,6 +565,7 @@ async function couch(level: number, back: () => void) {
                 if (k === 0) return turn(1);
                 const score = (x: SudokuResult): SudokuScore => ({ m: 'solve', ok: 1, n: 1, ms: penalisedMs(x), marks: [1], e: x.errors, h: x.hints, seq: x.seq });
                 const gained = rewardGrid(game, r);
+                countSolved('m_couch');
                 reveal({
                   title: t('sudoku.ch.couch'),
                   puzzle: deal.puzzle,

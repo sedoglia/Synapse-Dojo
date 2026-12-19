@@ -79,7 +79,7 @@ synapse-dojo/
 ├── server/board.ts         codice condiviso dalle API: autenticazione, validazione, settimane ISO, punti, gruppi
 ├── server/duels.ts         codice delle API dei duelli: codici, ospiti, controllo dei risultati, scadenze, cosa vede ogni giocatore
 ├── server/teams.ts         sfide a squadre e di gruppo: posti, stato, cosa vede ogni giocatore e membro del gruppo
-├── server/duelStats.ts     conteggi giornalieri anonimi delle sfide (imbuto e fattore K, letti da scripts/duel-stats.mjs)
+├── server/duelStats.ts     conteggi giornalieri anonimi delle sfide, delle pagine dei giochi e del Synapse Dojo del Sudoku (imbuto, modalità, cinture, fattore K; letti da scripts/duel-stats.mjs)
 ├── server/duelPoints.ts   punti della classifica Sfide e rivalità private, assegnati alla chiusura di un duello
 ├── server/rematch.ts      rivincita diretta dalla rivalità: gioco neutro scelto dal server, limiti, consegna e silenziamento
 ├── server/verify.ts        ricalcola il risultato di un gioco di un duello dalle risposte e dalle prove ricostruite dal seme

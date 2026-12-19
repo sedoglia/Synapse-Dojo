@@ -37,6 +37,8 @@ const { onRequestPost: createDuel } = await import('../functions/api/duels/index
 const { onRequestPost: startDuel } = await import('../functions/api/duels/[code]/start.ts');
 const { onRequestPost: finishDuel } = await import('../functions/api/duels/[code]/finish.ts');
 const push = await import('../functions/api/push.ts');
+const { onRequestPost: funnel } = await import('../functions/api/funnel.ts');
+const { SUDOKU_DAY_CAP } = await import('../server/duelStats.ts');
 const { encryptPayload, b64u, dailyReminders, localDay, privateJwk, PER_RUN } = await import('../server/push.ts');
 const { bankPuzzle, challengePuzzle, dailyPuzzle, variantPuzzle, variantSolution } = await import('../src/sudoku/deal.ts');
 const { solution } = await import('../src/sudoku/grid.ts');
@@ -354,4 +356,49 @@ assert.strictEqual((await call(daily, 'sudoku/daily?belt=3&date=2027-01-12')).st
   assert.strictEqual(db.q("SELECT COUNT(*) AS n FROM push_subs WHERE id = 'r1'")[0].n, 0, 'unused for a year: gone');
 }
 console.log('✓ free-plan limits: nothing written past the cap, dates checked, reminders by batches');
+
+// ---------- 7. the Dojo's anonymous numbers ----------
+{
+  const stat = (metric, kind = 'sudoku') => db.q('SELECT COALESCE(SUM(n), 0) AS n FROM duel_stats WHERE kind = ? AND metric = ?', kind, metric)[0].n;
+  // Sent by the app: only the known metrics, a number per day and nothing else, up to the cap.
+  assert.strictEqual((await call(funnel, 'funnel', null, { flow: 'sudoku', step: 'solved' })).status, 204);
+  assert.strictEqual((await call(funnel, 'funnel', null, { flow: 'sudoku', step: 'grid:123' })).status, 400, 'unknown metrics refused');
+  assert.strictEqual((await call(funnel, 'funnel', null, { step: 'arrived' })).status, 204, 'the page funnel still works');
+  assert.strictEqual(stat('solved'), 1);
+  assert.strictEqual(stat('arrived', 'page'), 1);
+  db.q("UPDATE duel_stats SET n = ? WHERE kind = 'sudoku' AND metric = 'solved'", SUDOKU_DAY_CAP);
+  await call(funnel, 'funnel', null, { flow: 'sudoku', step: 'solved' });
+  assert.strictEqual(stat('solved'), SUDOKU_DAY_CAP, 'nothing past the day’s cap');
+  // The Sudoku challenges are counted twice: under their kind (totals unchanged) and under 'sudoku' with ch_.
+  assert.ok(stat('ch_created') >= 1, 'sudoku challenges created');
+  assert.ok(stat('ch_accepted') >= 1 && stat('ch_done') >= 1, 'accepted and finished');
+  assert.strictEqual(stat('ch_created'), db.q("SELECT COUNT(*) AS n FROM duels WHERE games LIKE '%\"ex\":\"sudoku\"%'")[0].n, 'one per sudoku challenge');
+  assert.ok(stat('created', 'duel') + stat('created', 'open') >= stat('ch_created'), 'still in the usual totals');
+  // Reminders: turned on, sent (one write a run), turned off.
+  db.q('DELETE FROM push_subs');
+  const on = await call(push.onRequestPost, 'push', null, { ...sub, endpoint: 'https://fcm.googleapis.com/fcm/send/count', minute: 600, days: 127, tz: 0 });
+  assert.strictEqual(on.status, 201);
+  assert.ok(stat('push_on') >= 1);
+  const sentBefore = stat('push_sent');
+  globalThis.fetch = async () => new Response(null, { status: 201 });
+  clock = RealDate.UTC(2027, 0, 12, 10, 5);
+  assert.strictEqual(await dailyReminders(env), 1);
+  globalThis.fetch = realFetch;
+  assert.strictEqual(stat('push_sent'), sentBefore + 1);
+  const offBefore = stat('push_off');
+  await call(push.onRequestDelete, 'push', null, { id: on.body.id, secret: on.body.secret }, {}, 'DELETE');
+  assert.strictEqual(stat('push_off'), offBefore + 1);
+  // The nightly snapshots: yesterday's daily boards, the week's leagues, the roll of belts.
+  const g = guest();
+  db.q("INSERT INTO sudoku_daily (day, belt, player_id, name_code, ms, hints, errors, seq, created) VALUES ('2027-01-11', 2, ?, 1, 1, 0, 0, '[]', 0)", g.id);
+  db.q("INSERT INTO sudoku_belts (player_id, belt, earned) VALUES (?, 3, '2027-01-11')", g.id);
+  await db.batch(sudokuCleanup(db, RealDate.UTC(2027, 0, 12, 3)));
+  const snap = (metric) => db.q("SELECT n FROM duel_stats WHERE day = '2027-01-11' AND kind = 'sudoku' AND metric = ?", metric)[0]?.n;
+  assert.strictEqual(snap('board_players'), 1, 'daily boards of the day before');
+  assert.ok(snap('league_players') >= 1, 'players in that week of leagues');
+  assert.ok(snap('roll3') >= 1, 'the roll of belts');
+  // Nothing in these numbers points to a person: only day, kind, metric and a count.
+  assert.deepStrictEqual(db.q('PRAGMA table_info(duel_stats)').map((c) => c.name), ['day', 'kind', 'metric', 'n']);
+}
+console.log('✓ the Dojo’s anonymous numbers: app metrics capped, sudoku challenges apart, reminders, nightly snapshots');
 console.log('=== ALL SUDOKU API TESTS PASSED ===');

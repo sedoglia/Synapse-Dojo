@@ -2,7 +2,7 @@
 import { fail, json, markSeen, randomSecret, sha256, type Env } from './board';
 import { recompute } from './verify';
 import { VERIFIED_GAMES } from '../src/trials';
-import { countStat, statKind } from './duelStats';
+import { countDuel } from './duelStats';
 import { settleDuel } from './duelPoints';
 import { challengeGrid, checkPlay, isChallengeLevel, penalised } from './sudoku';
 
@@ -497,7 +497,7 @@ export async function insertDuel(
   if (!code) return null;
   const id = crypto.randomUUID();
   const group = o.group ?? null;
-  const kind = statKind({ kind: o.kind, grp: group, target: o.target?.id });
+  const counted = { kind: o.kind, grp: group, target: o.target?.id, games: o.games };
   await db.batch([
     db.prepare(
       'INSERT INTO duels (id, code, kind, games, seed, created, expires, net, lang, ghost, seats, grp, target, target_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -505,9 +505,9 @@ export async function insertDuel(
     db.prepare('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, ?, ?)')
       .bind(id, o.seats ? 'a1' : 'a', me.id, me.nameCode, now),
     seenBy(env, seed, o.games, o.lang, owner, me.nameCode, now),
-    countStat(db, kind, 'created', now),
+    ...countDuel(db, counted, 'created', now),
     // A rematch (the app says so) shows whether a duel makes people want another.
-    ...(o.rematch ? [countStat(db, kind, 'rematches', now)] : []),
+    ...(o.rematch ? countDuel(db, counted, 'rematches', now) : []),
   ]);
   return { code, seed };
 }
@@ -533,8 +533,8 @@ export async function takeSeat(
   if (!res.meta.changes) return null;
   await env.DB.batch([
     seenBy(env, duel.seed, games, duel.lang, await ghostOwner(env, me.id), me.nameCode, now),
-    countStat(env.DB, statKind(duel), 'accepted', now),
-    ...(fresh ? [countStat(env.DB, statKind(duel), 'newcomers', now)] : []),
+    ...countDuel(env.DB, duel, 'accepted', now),
+    ...(fresh ? countDuel(env.DB, duel, 'newcomers', now) : []),
   ]);
   const first = JSON.parse(players.find((p) => p.role === 'a')?.results ?? '[]') as { marks?: unknown }[];
   const rival = games.map((g, i) => {

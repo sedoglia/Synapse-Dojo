@@ -28,8 +28,9 @@ function sql(command) {
 }
 
 const all = sql(`SELECT day, kind, metric, n FROM duel_stats WHERE day BETWEEN '${from}' AND '${to}' ORDER BY day`);
-// Kind 'page' is not a challenge: visits from a game's page on the site (functions/api/funnel.ts), printed at the end.
-const rows = all.filter((r) => r.kind !== 'page');
+// Kinds 'page' and 'sudoku' are not challenges of their own: visits from a game's page on the site and the Synapse
+// Sudoku Dojo (whose challenges are also counted under their usual kind), printed at the end.
+const rows = all.filter((r) => r.kind !== 'page' && r.kind !== 'sudoku');
 const sum = (metric, kinds) => rows.filter((r) => r.metric === metric && (!kinds || kinds.includes(r.kind))).reduce((s, r) => s + r.n, 0);
 const KINDS = ['duel', 'series', 'team', 'open', 'group', 'direct'];
 const METRICS = ['created', 'rematches', 'opened', 'accepted', 'home', 'newcomers', 'done', 'ghost', 'expired'];
@@ -82,4 +83,51 @@ if (page.length) {
       Object.entries(byDay).map(([d, v]) => [d, { ...v, 'started %': pct(v.started, v.arrived), 'done %': pct(v.done, v.arrived) }]),
     ),
   );
+}
+
+// The Synapse Sudoku Dojo (server/duelStats.ts, kind 'sudoku'). The app's counts are devices: each sends a metric at
+// most once a day, so a day's «solved» is how many devices solved at least one grid.
+const sdk = all.filter((r) => r.kind === 'sudoku');
+if (sdk.length) {
+  const of = (metric) => sdk.filter((r) => r.metric === metric).reduce((s, r) => s + r.n, 0);
+  const at = (d, metric) => sdk.find((r) => r.day === d && r.metric === metric)?.n ?? 0;
+  const lastOf = (metric) => sdk.filter((r) => r.metric === metric).at(-1);
+  // People who trained each day (the anonymous signals, any activity), to see the Dojo's share of them.
+  const trained = Object.fromEntries(
+    sql(`SELECT day, SUM(n) AS n FROM community_days WHERE day BETWEEN '${from}' AND '${to}' GROUP BY day`).map((r) => [r.day, r.n]),
+  );
+  const daysIn = [...new Set(sdk.map((r) => r.day))].sort();
+  console.log('\nSynapse Sudoku Dojo, devices a day (opened → started → solved; share of those who trained that day):');
+  console.table(
+    Object.fromEntries(
+      daysIn.map((d) => [
+        d,
+        {
+          opened: at(d, 'opened'),
+          started: at(d, 'started'),
+          solved: at(d, 'solved'),
+          'solved %': pct(at(d, 'solved'), at(d, 'opened')),
+          new: at(d, 'first'),
+          'of trained': pct(at(d, 'solved'), trained[d] ?? 0),
+          push: at(d, 'from_push'),
+          site: at(d, 'from_site'),
+        },
+      ]),
+    ),
+  );
+  const MODES = ['daily', 'free', 'learn', 'exam', 'variant', 'challenge', 'couch'];
+  console.log(`What they finished (device-days): ${MODES.map((m) => `${m} ${of(`m_${m}`)}`).join(' · ')}`);
+  console.log(`Belts reached:        ${[1, 2, 3, 4, 5, 6, 7].map((b) => `${b}:${of(`belt${b}`)}`).join(' ')}`);
+  const roll = [0, 1, 2, 3, 4, 5, 6, 7].map((b) => lastOf(`roll${b}`)?.n ?? 0);
+  console.log(`Roll of belts (online players, latest): ${roll.join(' / ')}`);
+  console.log(`Daily boards:         ${of('board_players')} entries over the window · leagues: ${lastOf('league_players')?.n ?? 0} players in the latest week`);
+  const ch = (m) => of(`ch_${m}`);
+  const chLatest = lastOf('ch_challengers7');
+  console.log(
+    `Sudoku challenges:    ${ch('created')} created, ${ch('opened')} links opened, ${ch('accepted')} accepted, ${ch('done')} played to the end, ${ch('expired')} expired, ${ch('ghost')} answered by a ghost`,
+  );
+  console.log(
+    `  newcomers ${ch('newcomers')}, challengers ${chLatest?.n ?? 0} in the 7 days to ${chLatest?.day ?? '–'}, K ${chLatest?.n ? (ch('newcomers') / chLatest.n).toFixed(2) : '–'}`,
+  );
+  console.log(`Reminders:            ${of('push_on')} turned on, ${of('push_off')} turned off, ${of('push_sent')} sent`);
 }

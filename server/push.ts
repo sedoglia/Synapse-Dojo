@@ -6,6 +6,7 @@
 // of the Pages project and of the cron Worker: VAPID_PUBLIC_KEY (base64url, 65 bytes) and VAPID_PRIVATE_KEY (the
 // private key as a JWK, JSON). Without them nothing is ever sent.
 import { pushText, type PushKind } from './pushTexts';
+import { addStat } from './duelStats';
 
 export interface PushEnv {
   DB: D1Database;
@@ -144,7 +145,7 @@ export async function sendReminder(env: PushEnv, sub: PushSub, kind: PushKind, v
   const claim = await env.DB.prepare('UPDATE push_subs SET last_sent = ? WHERE id = ? AND (last_sent IS NULL OR last_sent != ?)').bind(day, sub.id, day).run();
   if (!claim.meta.changes) return false;
   const text = pushText(sub.lang, kind, vars);
-  const body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify({ ...text, kind, url: kind === 'daily' ? '/?sudoku=daily' : '/?sudoku' }));
+  const body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify({ ...text, kind, url: kind === 'daily' ? '/?sudoku=daily&from=push' : '/?sudoku&from=push' }));
   let res: Response;
   try {
     res = await fetch(sub.endpoint, {
@@ -210,6 +211,8 @@ export async function dailyReminders(env: PushEnv, now = Date.now()): Promise<nu
     // One failure (a broken address, the network) never stops the others; the cause goes to the Worker's logs.
     if (await sendReminder(env, sub, 'daily', {}, now).catch((e) => (console.error('Sudoku daily reminder failed:', e), false))) sent++;
   }
+  // One write for the whole run, for the Dojo's numbers (server/duelStats.ts).
+  if (sent) await addStat(env.DB, 'sudoku', 'push_sent', sent, now).run();
   return sent;
 }
 
@@ -221,6 +224,7 @@ export async function challengeReminder(env: PushEnv, playerId: string, now = Da
     .all<PushSub>();
   for (const sub of results) {
     // In waitUntil an error would vanish: it goes to the logs, so a wrong VAPID secret shows up there.
-    await sendReminder(env, sub, 'duel', {}, now).catch((e) => console.error('Sudoku challenge reminder failed:', e));
+    if (await sendReminder(env, sub, 'duel', {}, now).catch((e) => (console.error('Sudoku challenge reminder failed:', e), false)))
+      await addStat(env.DB, 'sudoku', 'push_sent', 1, now).run();
   }
 }

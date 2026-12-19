@@ -32,7 +32,7 @@ function takeTransferFromUrl(): string | null {
  * exercise straight away; `?daily` (from /daily) opens the daily challenge; `?challenge` (from /challenge) opens the
  * Challenges tab. The page's language is used only on a first visit; afterwards the saved one wins.
  */
-function takePlayFromUrl(): { ex: Exercise | null; daily: boolean; challenge: boolean; sudoku: string | null; lang: string | null } {
+function takePlayFromUrl(): { ex: Exercise | null; daily: boolean; challenge: boolean; sudoku: string | null; lang: string | null; push?: boolean } {
   const url = new URL(location.href);
   const id = url.searchParams.get('play');
   const daily = url.searchParams.has('daily');
@@ -41,11 +41,13 @@ function takePlayFromUrl(): { ex: Exercise | null; daily: boolean; challenge: bo
   // ?sudoku opens the Synapse Sudoku Dojo; ?sudoku=daily its daily sudoku, ?sudoku=<lesson> a lesson (from a technique page).
   const sudoku = url.searchParams.get('sudoku');
   if (id === null && !daily && !challenge && sudoku === null && lang === null) return { ex: null, daily: false, challenge: false, sudoku: null, lang: null };
-  for (const k of ['play', 'daily', 'challenge', 'sudoku', 'lang']) url.searchParams.delete(k);
+  // &from=push: opened from a reminder (server/push.ts), for the Dojo's anonymous count.
+  const push = url.searchParams.get('from') === 'push';
+  for (const k of ['play', 'daily', 'challenge', 'sudoku', 'lang', 'from']) url.searchParams.delete(k);
   history.replaceState(history.state, '', url.toString());
   const ex = (id && byId(id)) || null;
   pointCanonicalAt(ex, daily, challenge, sudoku !== null, lang);
-  return { ex, daily, challenge, sudoku, lang };
+  return { ex, daily, challenge, sudoku, lang, push };
 }
 
 /**
@@ -87,7 +89,7 @@ loadLang(store.fresh && isLang(incomingPlay.lang) ? incomingPlay.lang : startLan
   }
   else if (incomingPlay.daily && !incomingTransfer) showDaily(showAfterGame);
   else if (incomingPlay.challenge && !incomingTransfer) showDuels(showAfterGame);
-  else if (incomingPlay.sudoku !== null && !incomingTransfer) showSudoku(showAfterGame, incomingPlay.sudoku || undefined);
+  else if (incomingPlay.sudoku !== null && !incomingTransfer) showSudoku(showAfterGame, incomingPlay.sudoku || undefined, incomingPlay.push ? 'push' : 'site');
   else showStart();
   startBackNavigation();
   resumeBoardSync();

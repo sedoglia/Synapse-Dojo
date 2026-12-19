@@ -57,7 +57,7 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = new URL(e.notification.data?.url ?? '/?sudoku', self.registration.scope).href;
+  const url = new URL(e.notification.data?.url ?? '/?sudoku&from=push', self.registration.scope).href;
   e.waitUntil(
     (async () => {
       const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

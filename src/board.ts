@@ -454,6 +454,64 @@ export function countFunnel(step: FunnelStep) {
   });
 }
 
+/** What the app may report about the Synapse Sudoku Dojo (functions/api/funnel.ts, server/duelStats.ts SUDOKU_METRICS). */
+export type SudokuMetric =
+  | 'opened'
+  | 'started'
+  | 'solved'
+  | 'first'
+  | 'm_daily'
+  | 'm_free'
+  | 'm_learn'
+  | 'm_exam'
+  | 'm_variant'
+  | 'm_challenge'
+  | 'm_couch'
+  | `belt${1 | 2 | 3 | 4 | 5 | 6 | 7}`
+  | 'from_push'
+  | 'from_site';
+
+/** The Dojo metrics this device already sent today: kept apart from the save, because they belong to the device. */
+const SUDOKU_SENT_KEY = 'synapse_sudoku_counted';
+
+/**
+ * Tells the server that this device used a part of the Synapse Sudoku Dojo today, for an anonymous count per day and
+ * metric: each metric at most once a day per device, so the counts are devices, not grids. Nothing else is sent (no
+ * id, no result). Off with the anonymous count in Settings; never retried, never blocks the game.
+ */
+export function countSudoku(metric: SudokuMetric) {
+  if (!store.data.settings.community || !boardAvailable()) return;
+  const today = todayKey();
+  let sent: { day: string; m: string[] } = { day: today, m: [] };
+  try {
+    const kept = JSON.parse(localStorage.getItem(SUDOKU_SENT_KEY) ?? 'null') as typeof sent | null;
+    if (kept?.day === today && Array.isArray(kept.m)) sent = kept;
+  } catch {
+    /* a broken entry starts the day again */
+  }
+  if (sent.m.includes(metric)) return;
+  sent.m.push(metric);
+  try {
+    localStorage.setItem(SUDOKU_SENT_KEY, JSON.stringify(sent));
+  } catch {
+    /* storage full: counted anyway, at worst twice */
+  }
+  fetch(`${API}funnel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ flow: 'sudoku', step: metric }),
+    keepalive: true,
+  }).catch(() => {
+    /* offline: this one is simply not counted */
+  });
+}
+
+/** A grid solved: counted once a day as the Dojo's day and once as its kind. */
+export function countSolved(mode: SudokuMetric) {
+  countSudoku('solved');
+  countSudoku(mode);
+}
+
 // ---- Groups of friends ----
 
 export interface Group {

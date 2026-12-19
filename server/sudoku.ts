@@ -219,10 +219,31 @@ export function weekEnds(now = Date.now()): number {
 
 const GONE = 'player_id NOT IN (SELECT id FROM players) AND player_id NOT IN (SELECT id FROM duel_guests)';
 
-/** Retention of the Sudoku tables, run every night after the rest (server/board.ts cleanUp). */
+/**
+ * The Dojo's numbers that live only in tables kept a few days, set every night into the anonymous daily counts
+ * (server/duelStats.ts, kind 'sudoku') before the cleanup deletes them: how many played the daily boards of the day
+ * before, how many are in that day's week of leagues, how many hold each belt. Counts only, under the day before.
+ */
+export function sudokuSnapshots(db: D1Database, now: number) {
+  const yesterday = dayKey(now - DAY);
+  const set = `INSERT INTO duel_stats (day, kind, metric, n) VALUES (?1, 'sudoku', ?2, (%s)) ON CONFLICT (day, kind, metric) DO UPDATE SET n = excluded.n`;
+  return [
+    db.prepare(set.replace('%s', 'SELECT COUNT(*) FROM sudoku_daily WHERE day = ?1')).bind(yesterday, 'board_players'),
+    db.prepare(set.replace('%s', 'SELECT COUNT(*) FROM sudoku_league WHERE week = ?3')).bind(yesterday, 'league_players', isoWeek(new Date(now - DAY))),
+    db
+      .prepare(
+        `INSERT INTO duel_stats (day, kind, metric, n) SELECT ?1, 'sudoku', 'roll' || belt, COUNT(*) FROM sudoku_belts GROUP BY belt
+          ON CONFLICT (day, kind, metric) DO UPDATE SET n = excluded.n`,
+      )
+      .bind(yesterday),
+  ];
+}
+
+/** Retention of the Sudoku tables, run every night after the rest (server/board.ts cleanUp); the numbers first. */
 export function sudokuCleanup(db: D1Database, now: number) {
   const oldWeek = isoWeek(new Date(now - 3 * 7 * DAY));
   return [
+    ...sudokuSnapshots(db, now),
     db.prepare('DELETE FROM sudoku_daily WHERE day < ?').bind(dayKey(now - 3 * DAY)),
     db.prepare('DELETE FROM sudoku_league WHERE week < ?').bind(oldWeek),
     db.prepare('DELETE FROM sudoku_counted WHERE created < ?').bind(now - 8 * DAY),
