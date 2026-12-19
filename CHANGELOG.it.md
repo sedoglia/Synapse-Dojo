@@ -6,6 +6,23 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.46.1] - 2026-12-20
+
+### Modificato
+
+- **Il Dojo del Sudoku in cima alla schermata iniziale** (`src/screens/home.ts`, `src/screens/sudoku.ts`): una scheda propria con cintura, avanzamento e sudoku del giorno, così si capisce che è un percorso a parte rispetto all'allenamento; sotto, le sezioni «Allena la mente», «Insieme» e «Tu» (cf6e5ea).
+- **Tutte le impostazioni in un solo posto** (`src/screens/settings.ts`): Profilo, Generale, Allena la mente, Synapse Dojo del Sudoku, Promemoria e Online. Le opzioni del Dojo (tutti gli aiuti, numeri grandi) e i suoi promemoria si spostano qui; il Dojo ha un link (cf6e5ea).
+- **Il Dojo si chiama sempre «Synapse Dojo del Sudoku»**, con «Synapse» in tutte le 25 lingue; aggiornati voce della guida, README, basi scientifiche, press kit e un link nella pagina senza JavaScript (cf6e5ea).
+
+### Corretto
+
+- **Backup e trasferimenti** (`src/storage.ts`, `src/transfer.ts`): il Dojo viaggiava già con il salvataggio; ora i promemoria restano sul dispositivo che li ha attivati (dopo un'importazione sembravano attivi ma arrivavano ancora al vecchio dispositivo). L'anteprima dell'importazione mostra la cintura (cf6e5ea).
+- I promemoria ancora ricevuti non vengono più cancellati dopo un anno (cf6e5ea).
+
+### Prestazioni
+
+- **Pensato per il piano gratuito di Cloudflare** (`server/sudoku.ts`, `server/push.ts`, `functions/api/sudoku/`, `migrations/0018_sudoku_league_groups.sql`): gruppi delle leghe fissati all'ingresso, così una lega legge solo le sue 20 righe; classifica del giorno in cache per 60 secondi e leggibile solo per i giorni conservati; nessuna scrittura oltre il tetto di punti del giorno; promemoria a gruppi di 40 per esecuzione (il piano consente 50 richieste esterne), quelli in ritardo recuperati fino a 3 ore, una firma VAPID per servizio push e una scrittura per promemoria. Applicare la migrazione 0018 prima del deploy (cf6e5ea).
+
 ## [0.46.0] - 2026-12-19
 
 ### Aggiunto

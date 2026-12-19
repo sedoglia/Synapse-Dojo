@@ -6,6 +6,23 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.46.1] - 2026-12-20
+
+### Changed
+
+- **The Sudoku Dojo at the top of the home screen** (`src/screens/home.ts`, `src/screens/sudoku.ts`): a card of its own with the belt, the progress and today's sudoku, so it reads as a path apart from the brain training; below it the sections "Train your mind", "Together" and "You" (cf6e5ea).
+- **All settings in one place** (`src/screens/settings.ts`): Profile, General, Train your mind, Synapse Sudoku Dojo, Reminders and Online. The Dojo's options (all aids on, big digits) and its reminders move here; the Dojo links to them (cf6e5ea).
+- **The Dojo is always "Synapse Sudoku Dojo"**, with "Synapse" in all 25 languages; guide entry, README, scientific foundations, press kit and a link in the no-JavaScript page updated (cf6e5ea).
+
+### Fixed
+
+- **Backups and transfers** (`src/storage.ts`, `src/transfer.ts`): the Dojo already moved with the save; the reminders now stay with the device that turned them on (they used to look on after an import while still reaching the old device). The import preview shows the belt (cf6e5ea).
+- Reminders still being received are no longer deleted after a year (cf6e5ea).
+
+### Performance
+
+- **Built for the free Cloudflare plan** (`server/sudoku.ts`, `server/push.ts`, `functions/api/sudoku/`, `migrations/0018_sudoku_league_groups.sql`): league groups fixed on joining, so a league reads its 20 rows only; the daily board cached at the edge for 60 seconds and readable only for the days it is kept; nothing written past the day's points cap; reminders in batches of 40 a run (the plan allows 50 outside requests), late ones caught up for 3 hours, one VAPID signature per push service and one write per reminder. Apply migration 0018 before deploying (cf6e5ea).
+
 ## [0.46.0] - 2026-12-19
 
 ### Added
