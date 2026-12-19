@@ -383,7 +383,8 @@ function record(over: DuelInfo[]) {
 function renderMine(list: HTMLElement, duels: DuelInfo[], back: () => void, incoming: IncomingRematch[] = []) {
   const redraw = () => renderMine(list, duels, back, incoming);
   const now = Date.now();
-  const shown = duels.filter((d) => !leftOut(d, now));
+  // The Sudoku challenges live in the Dojo's own section.
+  const shown = duels.filter((d) => !leftOut(d, now) && d.games[0]?.ex !== 'sudoku');
   if (!shown.length && !incoming.length) return list.replaceChildren(h('p', { class: 'muted small' }, t('duel.none')));
   const part = (s: 'todo' | 'waiting' | 'over') => shown.filter((d) => sectionOf(d) === s);
   const todo = part('todo');
@@ -1081,6 +1082,8 @@ export async function showDuelLink(code: string, next: () => void) {
     const gone = e instanceof BoardError && e.code === 'not_found';
     return message(gone ? t('duel.gone') : duelErrorText(e), next);
   }
+  // A Sudoku challenge opens in the Dojo, with its own grid and reveal.
+  if (info.games[0]?.ex === 'sudoku') return void import('./sudokuChallenge').then((m) => m.showSudokuDuelLink(info, next));
   // A minor in the Android app does not duel online, but can still play the game alone.
   if (!onlineDuelsAvailable()) {
     const ex = exOf(info.games[0]);

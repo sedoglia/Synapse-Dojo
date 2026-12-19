@@ -11,7 +11,7 @@
   "navigationDividerColor": "#F4F5FB",
   "navigationDividerColorDark": "#11121A",
   "backgroundColor": "#F4F5FB",
-  "enableNotifications": false,
+  "enableNotifications": true,
   "startUrl": "/",
   "iconUrl": "https://synapsedojo.com/icon-512.png",
   "maskableIconUrl": "https://synapsedojo.com/icon-maskable-512.png",
@@ -20,8 +20,8 @@
     "path": "./android.keystore",
     "alias": "android"
   },
-  "appVersionName": "0.25.0",
-  "appVersionCode": 6,
+  "appVersionName": "0.46.0",
+  "appVersionCode": 7,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://synapsedojo.com/manifest.json",
@@ -40,5 +40,5 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "0.25.0"
+  "appVersion": "0.46.0"
 }

@@ -15,6 +15,8 @@ import { tally, type Comparable } from '../src/duelCompare';
 
 /** The row of `entries` that holds a member's challenge points for a week. */
 export const DUELS_ROW = '_duels';
+/** The row of the Sudoku Dojo's Arena: the same points, from the Sudoku challenges alone. */
+export const ARENA_ROW = '_arena';
 export const POINTS = { duel: 3, series: 5, team: 3, ghost: 1, newFoe: 2 } as const;
 /** Challenge points a day: about five challenges. */
 export const DUEL_DAY_CAP = 15;
@@ -94,17 +96,23 @@ async function credit(env: Env, duel: DuelRow, p: PlayerRow, foe: PlayerRow | nu
   const slot = `$[${(new Date(now).getUTCDay() + 6) % 7}]`;
   // All in SQL, so two duels ending at once for the same player both count: SET reads the row as it was.
   const today = `json_extract(day_counts, ?4)`;
-  await db.batch([
+  const add = (row: string) => [
     db.prepare(`INSERT OR IGNORE INTO entries (player_id, week, ex, day_counts, points, updated, points_at) VALUES (?, ?, ?, '[0,0,0,0,0,0,0]', 0, ?, ?)`)
-      .bind(p.player_id, week, DUELS_ROW, now, now),
+      .bind(p.player_id, week, row, now, now),
     db.prepare(
       `UPDATE entries SET
          points = points + MAX(0, MIN(?5, ?6 - ${today})),
          points_at = CASE WHEN ${today} < ?6 THEN ?3 ELSE points_at END,
          day_counts = json_set(day_counts, ?4, MIN(?6, ${today} + ?5)),
          updated = ?3
-       WHERE player_id = ?1 AND week = ?2 AND ex = '${DUELS_ROW}'`,
-    ).bind(p.player_id, week, now, slot, pts, DUEL_DAY_CAP),
+       WHERE player_id = ?1 AND week = ?2 AND ex = ?7`,
+    ).bind(p.player_id, week, now, slot, pts, DUEL_DAY_CAP, row),
+  ];
+  // A Sudoku challenge counts for the Challenges and, on its own row, for the Dojo's Arena.
+  const sudoku = (JSON.parse(duel.games) as { ex: string }[]).some((g) => g.ex === 'sudoku');
+  await db.batch([
+    ...add(DUELS_ROW),
+    ...(sudoku ? add(ARENA_ROW) : []),
     db.prepare('UPDATE duel_players SET pts = ? WHERE duel_id = ? AND role = ?').bind(pts, duel.id, p.role),
     // A member who only duels stays on the board like one who trains.
     db.prepare('UPDATE players SET last_seen = ? WHERE id = ?').bind(now, p.player_id),

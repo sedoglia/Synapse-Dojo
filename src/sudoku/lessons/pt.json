@@ -1,0 +1,198 @@
+{
+ "rules": [
+  "As regras",
+  "Cada linha deve ter cada número uma única vez.",
+  "Cada coluna também, e cada bloco de borda grossa.",
+  "Alguns números são dados: os outros se encontram com lógica, nunca no chute.",
+  "Um bom sudoku tem uma única solução, e a lógica sempre chega a ela."
+ ],
+ "fullHouse": [
+  "Última casa livre",
+  "Procure uma linha, coluna ou bloco com uma só casa vazia.",
+  "Veja qual número está faltando.",
+  "Esse número vai na casa vazia: {d}.",
+  "Procure sempre primeiro as áreas quase cheias: são as vitórias mais rápidas."
+ ],
+ "hiddenSingle": [
+  "Único escondido (hidden single)",
+  "Escolha um número e um bloco (ou linha, ou coluna) onde ele ainda falta.",
+  "Elimine as casas onde o {d} não pode ir: ele já está na linha, coluna ou bloco delas.",
+  "Sobra uma só casa: o {d} vai ali.",
+  "Percorra os números um a um, bloco a bloco: isso se chama varredura."
+ ],
+ "scanning": [
+  "Varredura de uma grade 9×9",
+  "Escolha um número que já aparece bastante, como o {d}.",
+  "Num bloco sem ele, siga as linhas e colunas onde o {d} já está: elas eliminam casas.",
+  "Quando sobra uma só casa no bloco, é ali que vai o {d}.",
+  "Comece pelos números que mais aparecem: eles eliminam mais casas."
+ ],
+ "nakedSingle": [
+  "Único nu (naked single)",
+  "Escolha uma casa vazia com muitos números em volta.",
+  "Elimine cada número que já está na linha, coluna e bloco dela.",
+  "Sobra só um número para ela: {d}.",
+  "Útil quando a varredura por número trava: pense por casa."
+ ],
+ "candidates": [
+  "Candidatos (notas)",
+  "Os candidatos de uma casa são os números que ainda podem ir nela.",
+  "Escreva-os pequenos na casa, com o lápis ✏️, ou deixe o jogo mostrar.",
+  "Cada número colocado sai dos candidatos da sua linha, coluna e bloco.",
+  "Todas as técnicas difíceis trabalham com candidatos: a partir da faixa laranja, você mesmo os escreve."
+ ],
+ "pointing": [
+  "Apontamento (pointing)",
+  "Num bloco, veja onde o {d} ainda pode ir.",
+  "Todas essas casas estão numa mesma linha ou coluna.",
+  "Então o {d} desse bloco está nessa linha: apague-o do resto da linha.",
+  "O bloco «aponta» ao longo da linha: onde quer que o {d} fique, o resto da linha não pode tê-lo."
+ ],
+ "claiming": [
+  "Reivindicação (claiming)",
+  "Numa linha ou coluna, veja onde o {d} ainda pode ir.",
+  "Todas essas casas estão dentro de um único bloco.",
+  "A linha reivindica o {d} nesse bloco: apague-o das outras casas do bloco.",
+  "É o apontamento ao contrário: da linha para o bloco."
+ ],
+ "nakedPair": [
+  "Par nu (naked pair)",
+  "Encontre duas casas da mesma área com os mesmos dois candidatos: {d}.",
+  "Esses dois números têm de ir nessas duas casas, em alguma ordem.",
+  "Apague-os de todas as outras casas dessa área.",
+  "Duas casas, dois números, área comum: o resto da área perde os dois."
+ ],
+ "hiddenPair": [
+  "Par escondido (hidden pair)",
+  "Numa área, procure dois números que só podem ir nas mesmas duas casas: {d}.",
+  "Essas duas casas têm de conter esses dois números.",
+  "Apague qualquer outro candidato dessas duas casas.",
+  "O par está «escondido» por outros candidatos: ao limpá-los, aparece um par nu."
+ ],
+ "nakedTriple": [
+  "Trio nu (naked triple)",
+  "Encontre três casas de uma área cujos candidatos, juntos, sejam só três números: {d}.",
+  "Uma casa pode mostrar só dois deles: conta do mesmo jeito.",
+  "Esses três números ficam presos ali: apague-os do resto da área.",
+  "Como o par, com três: n casas com n números no total."
+ ],
+ "hiddenTriple": [
+  "Trio escondido (hidden triple)",
+  "Numa área, encontre três números que só podem ir nas mesmas três casas: {d}.",
+  "Essas casas têm de conter esses números.",
+  "Apague todos os outros candidatos dessas três casas.",
+  "Difícil de ver: procure números com poucos lugares na área."
+ ],
+ "nakedQuad": [
+  "Quarteto nu (naked quad)",
+  "Quatro casas de uma área com quatro candidatos no total: {d}.",
+  "Os quatro números ficam presos nessas casas.",
+  "Apague-os do resto da área.",
+  "Raro: é a mesma ideia do par e do trio."
+ ],
+ "hiddenQuad": [
+  "Quarteto escondido (hidden quad)",
+  "Quatro números de uma área que só cabem nas mesmas quatro casas: {d}.",
+  "Essas casas têm de conter esses números.",
+  "Apague delas os outros candidatos.",
+  "Muito raro: quando aparece, costuma ser mais fácil ver um subconjunto nu."
+ ],
+ "xWing": [
+  "X-Wing",
+  "Encontre duas linhas onde o {d} só pode ir em duas casas, e nas mesmas duas colunas.",
+  "As quatro casas formam um retângulo: o {d} vai em dois cantos opostos.",
+  "De qualquer jeito, as duas colunas têm ali o seu {d}: apague-o do resto dessas colunas.",
+  "Funciona igual trocando linhas e colunas."
+ ],
+ "skyscraper": [
+  "Arranha-céu (skyscraper)",
+  "Encontre duas linhas (ou colunas) onde o {d} tem só dois lugares em cada.",
+  "Uma ponta de cada está na mesma linha: são a base de duas torres.",
+  "Um dos dois topos tem o {d}: qualquer casa que veja os dois topos não pode tê-lo.",
+  "É um X-Wing com um canto deslocado."
+ ],
+ "twoStringKite": [
+  "Pipa (2-String Kite)",
+  "Encontre uma linha e uma coluna onde o {d} tem só dois lugares em cada.",
+  "Uma ponta da linha e uma da coluna dividem um bloco.",
+  "Uma das duas pontas livres tem o {d}: uma casa que veja as duas não pode tê-lo.",
+  "As duas linhas da pipa estão amarradas no bloco."
+ ],
+ "xyWing": [
+  "XY-Wing (Y-Wing)",
+  "Uma casa pivô tem dois candidatos, XY; duas casas que ela vê têm XZ e YZ.",
+  "Seja o que for o pivô, uma das duas asas vira Z: {d}.",
+  "Apague Z de qualquer casa que veja as duas asas.",
+  "Procure casas com exatamente dois candidatos: são os tijolos de toda asa e corrente."
+ ],
+ "xyzWing": [
+  "XYZ-Wing",
+  "Um pivô tem três candidatos XYZ; duas casas que ele vê têm XZ e YZ.",
+  "Z está no pivô ou numa das asas: {d}.",
+  "Apague Z das casas que veem as três.",
+  "Como o XY-Wing, mas o pivô também tem Z, então o alvo também precisa vê-lo."
+ ],
+ "wWing": [
+  "W-Wing",
+  "Duas casas distantes têm os mesmos dois candidatos.",
+  "Uma linha, coluna ou bloco onde um dos números tem só dois lugares as liga.",
+  "Então uma das duas casas tem o outro número: apague-o das casas que veem as duas.",
+  "Dois pares iguais e um elo forte: três peças, uma dedução."
+ ],
+ "swordfish": [
+  "Peixe-espada (swordfish)",
+  "Encontre três linhas onde o {d} só pode ir nas mesmas três colunas.",
+  "Os três {d} dessas linhas têm de preencher essas três colunas.",
+  "Apague o {d} do resto dessas colunas.",
+  "Um X-Wing com três linhas: algumas linhas podem mostrar só duas das três casas."
+ ],
+ "simpleColoring": [
+  "Coloração simples",
+  "Siga o {d} por áreas onde ele tem só dois lugares: formam uma corrente.",
+  "Pinte a corrente com duas cores alternadas: uma cor é toda verdadeira, a outra toda falsa.",
+  "Uma casa que vê as duas cores não pode ser {d}; e uma cor que se vê a si mesma é falsa.",
+  "É o arranha-céu e a pipa, crescidos numa corrente mais longa."
+ ],
+ "uniqueRectangle": [
+  "Retângulo único",
+  "Quatro casas em duas linhas, duas colunas e dois blocos, com os mesmos dois candidatos em três delas.",
+  "Se a quarta também ficasse com esses dois, o sudoku teria duas soluções.",
+  "Um bom sudoku tem uma: apague esses dois números da quarta casa.",
+  "Só funciona porque o sudoku tem solução única."
+ ],
+ "jellyfish": [
+  "Água-viva (jellyfish)",
+  "Quatro linhas onde o {d} só cabe nas mesmas quatro colunas.",
+  "Os quatro {d} delas preenchem essas colunas.",
+  "Apague o {d} do resto das colunas.",
+  "O maior peixe: raro, e quase sempre substituível por algo mais simples."
+ ],
+ "finnedXWing": [
+  "X-Wing com barbatana (finned)",
+  "Um X-Wing no {d}, mas uma linha tem uma casa a mais, a barbatana, dentro de um bloco.",
+  "Ou o X-Wing vale, ou o {d} está na barbatana.",
+  "Apague o {d} das casas que estão nas colunas do X-Wing e no bloco da barbatana.",
+  "Só as casas que a barbatana vê podem perder o número."
+ ],
+ "xChain": [
+  "Corrente X (X-Chain)",
+  "Siga o {d} por casas ligadas alternando elos fortes (só dois lugares) e fracos (elas se veem).",
+  "A corrente começa e termina com um elo forte: uma das duas pontas tem o {d}.",
+  "Apague o {d} das casas que veem as duas pontas.",
+  "O irmão mais velho do arranha-céu e da pipa."
+ ],
+ "xyChain": [
+  "Corrente XY (XY-Chain)",
+  "Ligue casas com dois candidatos, cada uma com um número em comum com a seguinte.",
+  "Se a primeira casa não for {d}, a corrente obriga a última a ser.",
+  "Então uma ponta é {d}: apague-o das casas que veem as duas pontas.",
+  "O XY-Wing é a corrente XY mais curta, com três casas."
+ ],
+ "forcingChain": [
+  "Corrente forçada (contradição)",
+  "Escolha uma casa com dois candidatos e suponha que ela tem o {d}.",
+  "Siga os únicos que decorrem disso: levam a uma contradição (uma casa ou área sem opções).",
+  "Então ali o {d} está errado, e a casa fica com o outro candidato.",
+  "Não é chute: a contradição é provada passo a passo. É a última ferramenta dos dan."
+ ]
+}

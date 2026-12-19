@@ -8229,3 +8229,283 @@ html {
 .duel-over > .btn {
   margin-top: 8px;
 }
+
+/* ---------- Sudoku Dojo ---------- */
+.sdk-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.sdk-top-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.sdk-errors {
+  color: var(--bad);
+  font-size: 0.9rem;
+}
+.sdk-grid {
+  display: grid;
+  width: min(100%, 62vh);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 2.5px solid var(--text);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  user-select: none;
+}
+.sdk-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  font-size: clamp(1rem, 4.6vw, 1.7rem);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.sdk-4 .sdk-cell { font-size: clamp(1.4rem, 9vw, 2.6rem); }
+.sdk-6 .sdk-cell { font-size: clamp(1.2rem, 6.5vw, 2.1rem); }
+.sdk-cell.bx-r { border-right: 2.5px solid var(--text); }
+.sdk-cell.bx-b { border-bottom: 2.5px solid var(--text); }
+.sdk-cell.given { color: var(--text); font-weight: 900; }
+.sdk-cell.peer { background: var(--surface-2); }
+.sdk-cell.same { background: var(--accent-soft); }
+.sdk-cell.unit { background: color-mix(in srgb, var(--c-yellow) 22%, var(--surface)); }
+.sdk-cell.pattern { background: color-mix(in srgb, var(--accent-2) 30%, var(--surface)); }
+.sdk-cell.sel { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.sdk-cell.wrong { color: var(--bad); }
+.sdk-cell.wrong.given { color: var(--text); }
+.sdk-cell.placing { background: color-mix(in srgb, var(--good) 28%, var(--surface)); }
+.sdk-ghost { color: var(--good); }
+.sdk-cell.flash { animation: sdk-flash 0.7s ease-out; }
+@keyframes sdk-flash {
+  0% { background: color-mix(in srgb, var(--good) 45%, var(--surface)); }
+  100% { background: var(--surface); }
+}
+.sdk-grid.solved .sdk-cell { animation: sdk-flash 0.9s ease-out; }
+.sdk-notes {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 1px;
+}
+.sdk-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: clamp(0.5rem, 1.9vw, 0.72rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.sdk-4 .sdk-note, .sdk-6 .sdk-note { font-size: clamp(0.65rem, 2.6vw, 0.95rem); }
+.sdk-note.hot { color: var(--accent); font-weight: 900; }
+.sdk-note.same { color: var(--accent); }
+.sdk-note.elim { color: var(--bad); text-decoration: line-through; font-weight: 900; }
+.sdk-tools {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sdk-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 58px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+.sdk-tool small { font-size: 0.7rem; color: var(--muted); }
+.sdk-tool.on { background: var(--accent-soft); border-color: var(--accent); }
+.sdk-tool:disabled { opacity: 0.4; cursor: default; }
+.sdk-pad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
+}
+.sdk-pad-4 { grid-template-columns: repeat(4, 1fr); }
+.sdk-pad-6 { grid-template-columns: repeat(6, 1fr); }
+.sdk-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.sdk-key b { font-size: 1.5rem; font-weight: 900; line-height: 1.1; }
+.sdk-key small { font-size: 0.65rem; color: var(--muted); }
+.sdk-key.done { opacity: 0.35; }
+.sdk-key:active, .sdk-tool:active { transform: scale(0.95); }
+.sdk-hint {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c-yellow) 16%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--c-yellow) 45%, var(--border));
+}
+.sdk-hint p { margin: 0 0 6px; }
+.sdk-status { margin: 0; text-align: center; font-weight: 700; }
+.sdk-note-line { margin: 0; text-align: center; }
+.sdk-belt-card { position: relative; overflow: hidden; padding-top: 22px; }
+.sdk-belt-band {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 8px;
+  background: var(--belt, var(--accent));
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+}
+.sdk-belt-card h2 { margin: 4px 0; }
+.sdk-progress {
+  height: 10px;
+  margin: 8px 0 12px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.sdk-progress div { height: 100%; background: var(--belt, var(--accent)); border-radius: 99px; transition: width 0.4s; }
+.sdk-path-belt { position: relative; overflow: hidden; padding-top: 20px; }
+.sdk-path-belt.locked { opacity: 0.6; }
+.sdk-path-belt.current { outline: 2px solid var(--belt, var(--accent)); }
+.sdk-lesson {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  margin: 4px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sdk-lesson span:nth-child(2) { flex: 1; font-weight: 700; }
+.sdk-lesson.done { background: var(--surface-2); }
+.sdk-lesson:disabled { cursor: default; }
+.sdk-lesson-steps li { opacity: 0.4; transition: opacity 0.3s; }
+.sdk-lesson-steps li.on { opacity: 1; }
+.sdk-guided-msg { text-align: center; font-weight: 700; }
+.sdk-after { display: flex; flex-direction: column; gap: 8px; }
+.sdk-after[hidden], .sdk-hint[hidden], .sdk-status[hidden] { display: none; }
+.sdk-toggle {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.sdk-toggle input { margin-top: 4px; width: 18px; height: 18px; }
+@media (max-height: 700px) {
+  .sdk-grid { width: min(100%, 52vh); }
+  .sdk-key b { font-size: 1.25rem; }
+  .sdk-tool { padding: 4px 6px; }
+}
+
+/* ---------- Sudoku Dojo: variants, colours, big digits ---------- */
+.sdk-cell.diag:not(.sel):not(.same):not(.peer):not(.unit):not(.pattern) { background: color-mix(in srgb, var(--text) 7%, var(--surface)); }
+.sdk-cell .cage {
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  border: 0 dashed color-mix(in srgb, var(--text) 55%, transparent);
+}
+.sdk-cell .cage.ct { border-top-width: 1.5px; }
+.sdk-cell .cage.cb { border-bottom-width: 1.5px; }
+.sdk-cell .cage.cl { border-left-width: 1.5px; }
+.sdk-cell .cage.cr { border-right-width: 1.5px; }
+.sdk-cell[data-sum]::before {
+  content: attr(data-sum);
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: clamp(0.5rem, 1.9vw, 0.7rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  background: var(--surface);
+  padding: 0 1px;
+  z-index: 1;
+}
+.sdk-v-killer .sdk-notes { padding-top: 0.55em; }
+.sdk-cell.painted[data-color='1'] { background: color-mix(in srgb, #f5c518 38%, var(--surface)); }
+.sdk-cell.painted[data-color='2'] { background: color-mix(in srgb, #3fb26b 38%, var(--surface)); }
+.sdk-cell.painted[data-color='3'] { background: color-mix(in srgb, #3a7bd5 38%, var(--surface)); }
+.sdk-cell.painted[data-color='4'] { background: color-mix(in srgb, #e85d75 38%, var(--surface)); }
+.sdk-cell.painted[data-color='5'] { background: color-mix(in srgb, #9b6bd6 38%, var(--surface)); }
+.sdk-cell.painted[data-color='6'] { background: color-mix(in srgb, #f08c2a 38%, var(--surface)); }
+.sdk-cell.painted.sel { outline: 3px solid var(--accent); outline-offset: -3px; }
+.sdk-pad-colors .sdk-key:nth-child(1) { background: color-mix(in srgb, #f5c518 45%, var(--surface)); }
+.sdk-pad-colors .sdk-key:nth-child(2) { background: color-mix(in srgb, #3fb26b 45%, var(--surface)); }
+.sdk-pad-colors .sdk-key:nth-child(3) { background: color-mix(in srgb, #3a7bd5 45%, var(--surface)); }
+.sdk-pad-colors .sdk-key:nth-child(4) { background: color-mix(in srgb, #e85d75 45%, var(--surface)); }
+.sdk-pad-colors .sdk-key:nth-child(5) { background: color-mix(in srgb, #9b6bd6 45%, var(--surface)); }
+.sdk-pad-colors .sdk-key:nth-child(6) { background: color-mix(in srgb, #f08c2a 45%, var(--surface)); }
+.sdk-pad-colors .sdk-key:nth-child(n + 7) { opacity: 0.3; }
+.sdk-pad-colors .sdk-key small { visibility: hidden; }
+.sdk-big .sdk-cell { font-size: clamp(1.25rem, 5.6vw, 2.1rem); }
+.sdk-big .sdk-note { font-size: 0.62em; }
+.sdk-big .sdk-key b { font-size: 1.5rem; }
+.sdk-variant h2 { margin-top: 0; }
+.sdk-variant-levels { flex-wrap: wrap; gap: 0.5rem; }
+
+/* ---------- Sudoku Dojo: challenges and boards ---------- */
+.sdk-reveal { text-align: center; }
+.sdk-rv-grids { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.75rem 0; }
+.sdk-rv-side { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.sdk-rv-side .sdk-grid { width: 100%; border-radius: 6px; border-width: 2px; }
+.sdk-rv-side .sdk-cell { font-size: clamp(0.5rem, 2.2vw, 0.9rem); cursor: default; }
+.sdk-rv-side .sdk-cell.bx-r { border-right-width: 1.5px; }
+.sdk-rv-side .sdk-cell.bx-b { border-bottom-width: 1.5px; }
+.sdk-cell.rv-fill { background: color-mix(in srgb, var(--accent) 45%, var(--surface)); transition: background-color 0.25s; }
+.sdk-rv-clock { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+.sdk-rv-result { margin-top: 0.5rem; }
+.sdk-rv-result[hidden] { display: none; }
+.sdk-league { list-style: none; padding: 0.5rem 0.75rem; margin: 0.75rem 0; }
+.sdk-league li { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding: 0.4rem 0.25rem; border-bottom: 1px solid var(--border); }
+.sdk-league li:last-child { border-bottom: 0; }
+.sdk-league li.me { font-weight: 800; color: var(--accent); }
+.sdk-league li.gap { justify-content: center; color: var(--muted); }
+.sdk-promote-line { justify-content: center !important; font-size: 0.8rem; color: var(--good); border-bottom: 2px dashed var(--good) !important; }
+.sdk-roll li { flex-wrap: wrap; }
+.sdk-board-list { list-style: none; padding: 0; margin: 0.5rem auto; max-width: 22rem; text-align: left; }
+.sdk-board-list li { padding: 0.2rem 0; }
+.sdk-board-list li.me { font-weight: 800; color: var(--accent); }
+.sdk-daily-board { margin: 0.75rem 0; }
+.sdk-daily-board h3 { margin: 0.25rem 0; }
+.sdk-boards-body { margin-top: 0.5rem; }
+.sdk-reminder { display: flex; flex-direction: column; gap: 0.6rem; }
+.sdk-reminder .field { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.sdk-reminder .field .input { max-width: 9rem; }
+.sdk-days { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.sdk-day { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.3rem 0.55rem; border-radius: 999px; background: var(--surface-2); font-size: 0.85rem; }

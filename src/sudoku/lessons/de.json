@@ -1,0 +1,198 @@
+{
+ "rules": [
+  "Die Regeln",
+  "Jede Zeile muss jede Ziffer genau einmal enthalten.",
+  "Ebenso jede Spalte und jeder Block mit dickem Rand.",
+  "Einige Ziffern sind vorgegeben: Die anderen findest du mit Logik, nie durch Raten.",
+  "Ein gutes Sudoku hat genau eine Lösung, und Logik allein führt immer dorthin."
+ ],
+ "fullHouse": [
+  "Letztes freies Feld",
+  "Suche eine Zeile, Spalte oder einen Block mit nur einem leeren Feld.",
+  "Prüfe, welche Ziffer dort fehlt.",
+  "Diese Ziffer kommt in das leere Feld: {d}.",
+  "Suche immer zuerst fast volle Einheiten: Das sind die schnellsten Treffer."
+ ],
+ "hiddenSingle": [
+  "Versteckter Einer (hidden single)",
+  "Wähle eine Ziffer und einen Block (oder eine Zeile, oder Spalte), dem sie noch fehlt.",
+  "Streiche die Felder, in die die {d} nicht kann: Sie steht schon in deren Zeile, Spalte oder Block.",
+  "Nur ein Feld bleibt übrig: Dort kommt die {d} hin.",
+  "Geh die Ziffern einzeln durch, Block für Block: Das nennt man Scannen."
+ ],
+ "scanning": [
+  "Ein 9×9-Gitter scannen",
+  "Wähle eine Ziffer, die schon oft vorkommt, etwa die {d}.",
+  "Folge in einem Block ohne sie den Zeilen und Spalten, in denen die {d} schon steht: Sie schließen Felder aus.",
+  "Bleibt im Block nur ein Feld übrig, gehört die {d} dorthin.",
+  "Fang mit den häufigsten Ziffern an: Sie schließen mehr Felder aus."
+ ],
+ "nakedSingle": [
+  "Nackter Einer (naked single)",
+  "Wähle ein leeres Feld mit vielen Ziffern ringsum.",
+  "Streiche jede Ziffer, die schon in seiner Zeile, Spalte und seinem Block steht.",
+  "Nur eine Ziffer bleibt übrig: {d}.",
+  "Hilfreich, wenn das Scannen nach Ziffern stockt: Denk vom Feld aus."
+ ],
+ "candidates": [
+  "Kandidaten (Notizen)",
+  "Die Kandidaten eines Feldes sind die Ziffern, die dort noch stehen können.",
+  "Schreib sie klein ins Feld, mit dem Stift ✏️, oder lass sie vom Spiel anzeigen.",
+  "Jede gesetzte Ziffer verschwindet aus den Kandidaten ihrer Zeile, Spalte und ihres Blocks.",
+  "Alle schweren Techniken arbeiten mit Kandidaten: Ab dem orangen Gürtel schreibst du sie selbst."
+ ],
+ "pointing": [
+  "Zeigendes Paar (pointing)",
+  "Sieh nach, wo die {d} in einem Block noch stehen kann.",
+  "Alle diese Felder liegen in einer Zeile oder Spalte.",
+  "Die {d} dieses Blocks liegt also auf dieser Linie: Streiche sie im Rest der Linie.",
+  "Der Block „zeigt“ entlang der Linie: Wo die {d} auch landet, der Rest der Linie kann sie nicht haben."
+ ],
+ "claiming": [
+  "Beanspruchen (claiming)",
+  "Sieh nach, wo die {d} in einer Zeile oder Spalte noch stehen kann.",
+  "Alle diese Felder liegen in einem einzigen Block.",
+  "Die Linie beansprucht die {d} in diesem Block: Streiche sie in den anderen Feldern des Blocks.",
+  "Es ist Pointing andersherum: von der Linie zum Block."
+ ],
+ "nakedPair": [
+  "Nacktes Paar (naked pair)",
+  "Finde zwei Felder derselben Einheit mit denselben zwei Kandidaten: {d}.",
+  "Diese zwei Ziffern müssen in diese zwei Felder, in irgendeiner Reihenfolge.",
+  "Streiche sie in allen anderen Feldern der Einheit.",
+  "Zwei Felder, zwei Ziffern, gemeinsame Einheit: Der Rest der Einheit verliert sie."
+ ],
+ "hiddenPair": [
+  "Verstecktes Paar (hidden pair)",
+  "Suche in einer Einheit zwei Ziffern, die nur in dieselben zwei Felder passen: {d}.",
+  "Diese zwei Felder müssen diese zwei Ziffern enthalten.",
+  "Streiche alle anderen Kandidaten in diesen zwei Feldern.",
+  "Das Paar ist von anderen Kandidaten „versteckt“: Räumst du sie weg, erscheint ein nacktes Paar."
+ ],
+ "nakedTriple": [
+  "Nacktes Tripel (naked triple)",
+  "Finde drei Felder einer Einheit, deren Kandidaten zusammen nur drei Ziffern sind: {d}.",
+  "Ein Feld darf nur zwei davon zeigen: Es zählt trotzdem.",
+  "Diese drei Ziffern sind dort festgelegt: Streiche sie im Rest der Einheit.",
+  "Wie das Paar, mit drei: n Felder mit insgesamt n Ziffern."
+ ],
+ "hiddenTriple": [
+  "Verstecktes Tripel (hidden triple)",
+  "Finde in einer Einheit drei Ziffern, die nur in dieselben drei Felder passen: {d}.",
+  "Diese Felder müssen diese Ziffern enthalten.",
+  "Streiche alle anderen Kandidaten in diesen drei Feldern.",
+  "Schwer zu sehen: Achte auf Ziffern mit wenigen Plätzen in der Einheit."
+ ],
+ "nakedQuad": [
+  "Nacktes Quartett (naked quad)",
+  "Vier Felder einer Einheit mit insgesamt vier Kandidaten: {d}.",
+  "Die vier Ziffern sind in diesen Feldern festgelegt.",
+  "Streiche sie im Rest der Einheit.",
+  "Selten: dieselbe Idee wie Paar und Tripel."
+ ],
+ "hiddenQuad": [
+  "Verstecktes Quartett (hidden quad)",
+  "Vier Ziffern einer Einheit, die nur in dieselben vier Felder passen: {d}.",
+  "Diese Felder müssen diese Ziffern enthalten.",
+  "Streiche dort die anderen Kandidaten.",
+  "Sehr selten: Wenn es eines gibt, ist meist eine nackte Gruppe leichter zu sehen."
+ ],
+ "xWing": [
+  "X-Wing",
+  "Finde zwei Zeilen, in denen die {d} nur in zwei Felder passt, und zwar in denselben zwei Spalten.",
+  "Die vier Felder bilden ein Rechteck: Die {d} steht in zwei gegenüberliegenden Ecken.",
+  "So oder so bekommen beide Spalten dort ihre {d}: Streiche sie im Rest dieser Spalten.",
+  "Es funktioniert genauso mit vertauschten Zeilen und Spalten."
+ ],
+ "skyscraper": [
+  "Wolkenkratzer (skyscraper)",
+  "Finde zwei Zeilen (oder Spalten), in denen die {d} jeweils nur zwei Plätze hat.",
+  "Je ein Ende liegt auf derselben Linie: Das ist der Sockel zweier Türme.",
+  "Eine der beiden Spitzen hat die {d}: Jedes Feld, das beide Spitzen sieht, kann sie nicht haben.",
+  "Es ist ein X-Wing mit einer verschobenen Ecke."
+ ],
+ "twoStringKite": [
+  "Drachen (2-String Kite)",
+  "Finde eine Zeile und eine Spalte, in denen die {d} jeweils nur zwei Plätze hat.",
+  "Ein Ende der Zeile und eines der Spalte teilen sich einen Block.",
+  "Eines der beiden freien Enden hat die {d}: Ein Feld, das beide sieht, kann sie nicht haben.",
+  "Die beiden Schnüre sind im Block verknotet."
+ ],
+ "xyWing": [
+  "XY-Wing (Y-Wing)",
+  "Ein Angelfeld hat zwei Kandidaten, XY; zwei Felder, die es sieht, haben XZ und YZ.",
+  "Was auch immer im Angelfeld steht, einer der beiden Flügel wird Z: {d}.",
+  "Streiche Z in jedem Feld, das beide Flügel sieht.",
+  "Suche Felder mit genau zwei Kandidaten: Sie sind die Bausteine aller Flügel und Ketten."
+ ],
+ "xyzWing": [
+  "XYZ-Wing",
+  "Ein Angelfeld hat drei Kandidaten XYZ; zwei Felder, die es sieht, haben XZ und YZ.",
+  "Z steht im Angelfeld oder in einem der Flügel: {d}.",
+  "Streiche Z in Feldern, die alle drei sehen.",
+  "Wie der XY-Wing, aber das Angelfeld hat auch Z, also muss das Ziel es ebenfalls sehen."
+ ],
+ "wWing": [
+  "W-Wing",
+  "Zwei weit entfernte Felder haben dieselben zwei Kandidaten.",
+  "Eine Zeile, Spalte oder ein Block, in dem eine der Ziffern nur zwei Plätze hat, verbindet sie.",
+  "Also hat eines der beiden Felder die andere Ziffer: Streiche sie in Feldern, die beide sehen.",
+  "Zwei gleiche Paare und eine starke Verbindung: drei Teile, eine Folgerung."
+ ],
+ "swordfish": [
+  "Schwertfisch (swordfish)",
+  "Finde drei Zeilen, in denen die {d} nur in dieselben drei Spalten passt.",
+  "Die drei {d} dieser Zeilen müssen diese drei Spalten füllen.",
+  "Streiche die {d} im Rest dieser Spalten.",
+  "Ein X-Wing mit drei Linien: Manche Zeilen zeigen vielleicht nur zwei der drei Felder."
+ ],
+ "simpleColoring": [
+  "Einfaches Färben",
+  "Folge der {d} durch Einheiten, in denen sie nur zwei Plätze hat: Sie bilden eine Kette.",
+  "Färbe die Kette abwechselnd in zwei Farben: Eine Farbe ist ganz wahr, die andere ganz falsch.",
+  "Ein Feld, das beide Farben sieht, kann nicht {d} sein; und eine Farbe, die sich selbst sieht, ist falsch.",
+  "Es sind Wolkenkratzer und Drachen, zu einer längeren Kette gewachsen."
+ ],
+ "uniqueRectangle": [
+  "Eindeutiges Rechteck",
+  "Vier Felder in zwei Zeilen, zwei Spalten und zwei Blöcken, drei davon mit denselben zwei Kandidaten.",
+  "Hätte auch das vierte nur diese zwei, hätte das Sudoku zwei Lösungen.",
+  "Ein gutes Sudoku hat eine: Streiche diese zwei Ziffern im vierten Feld.",
+  "Es funktioniert nur, weil das Sudoku eine einzige Lösung hat."
+ ],
+ "jellyfish": [
+  "Qualle (jellyfish)",
+  "Vier Zeilen, in denen die {d} nur in dieselben vier Spalten passt.",
+  "Ihre vier {d} füllen diese Spalten.",
+  "Streiche die {d} im Rest der Spalten.",
+  "Der größte Fisch: selten und fast immer durch etwas Einfacheres ersetzbar."
+ ],
+ "finnedXWing": [
+  "X-Wing mit Flosse (finned)",
+  "Ein X-Wing auf der {d}, aber eine Zeile hat ein zusätzliches Feld, die Flosse, in einem Block.",
+  "Entweder gilt der X-Wing, oder die {d} steht in der Flosse.",
+  "Streiche die {d} in Feldern, die in den Spalten des X-Wing und im Block der Flosse liegen.",
+  "Nur Felder, die die Flosse sieht, können die Ziffer verlieren."
+ ],
+ "xChain": [
+  "X-Kette (X-Chain)",
+  "Folge der {d} durch Felder, die abwechselnd stark (nur zwei Plätze) und schwach (sie sehen sich) verbunden sind.",
+  "Die Kette beginnt und endet mit einer starken Verbindung: Eines ihrer Enden hat die {d}.",
+  "Streiche die {d} in Feldern, die beide Enden sehen.",
+  "Der große Bruder von Wolkenkratzer und Drachen."
+ ],
+ "xyChain": [
+  "XY-Kette (XY-Chain)",
+  "Verbinde Felder mit zwei Kandidaten, jedes mit einer gemeinsamen Ziffer zum nächsten.",
+  "Ist das erste Feld nicht {d}, zwingt die Kette das letzte dazu.",
+  "Also ist ein Ende {d}: Streiche sie in Feldern, die beide Enden sehen.",
+  "Der XY-Wing ist die kürzeste XY-Kette, mit drei Feldern."
+ ],
+ "forcingChain": [
+  "Erzwingende Kette (Widerspruch)",
+  "Wähle ein Feld mit zwei Kandidaten und nimm an, dort steht die {d}.",
+  "Folge den Einern, die daraus folgen: Sie führen zu einem Widerspruch (ein Feld oder eine Einheit ohne Möglichkeit).",
+  "Die {d} ist dort also falsch, und das Feld bekommt den anderen Kandidaten.",
+  "Das ist kein Raten: Der Widerspruch wird Schritt für Schritt bewiesen. Es ist das letzte Werkzeug der Dan."
+ ]
+}

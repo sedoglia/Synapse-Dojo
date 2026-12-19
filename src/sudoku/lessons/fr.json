@@ -1,0 +1,198 @@
+{
+ "rules": [
+  "Les règles",
+  "Chaque ligne doit contenir chaque chiffre une seule fois.",
+  "Chaque colonne aussi, et chaque bloc à bord épais.",
+  "Certains chiffres sont donnés : les autres se trouvent par la logique, jamais au hasard.",
+  "Un bon sudoku a une seule solution, et la logique seule y arrive toujours."
+ ],
+ "fullHouse": [
+  "Dernière case libre",
+  "Cherchez une ligne, une colonne ou un bloc avec une seule case vide.",
+  "Regardez quel chiffre y manque.",
+  "Ce chiffre va dans la case vide : {d}.",
+  "Cherchez toujours d'abord les zones presque pleines : ce sont les gains les plus rapides."
+ ],
+ "hiddenSingle": [
+  "Singleton caché (hidden single)",
+  "Choisissez un chiffre et un bloc (ou une ligne, ou une colonne) où il manque encore.",
+  "Éliminez les cases où le {d} ne peut pas aller : il est déjà dans leur ligne, colonne ou bloc.",
+  "Il ne reste qu'une case : le {d} va là.",
+  "Passez les chiffres un par un, bloc par bloc : on appelle ça le balayage."
+ ],
+ "scanning": [
+  "Balayer une grille 9×9",
+  "Choisissez un chiffre déjà fréquent, comme le {d}.",
+  "Dans un bloc qui ne l'a pas, suivez les lignes et colonnes où le {d} est déjà : elles éliminent des cases.",
+  "Quand une seule case survit dans le bloc, c'est là que va le {d}.",
+  "Commencez par les chiffres les plus présents : ils éliminent plus de cases."
+ ],
+ "nakedSingle": [
+  "Singleton nu (naked single)",
+  "Choisissez une case vide entourée de nombreux chiffres.",
+  "Éliminez chaque chiffre déjà présent dans sa ligne, sa colonne et son bloc.",
+  "Il ne lui reste qu'un chiffre : {d}.",
+  "Utile quand le balayage par chiffre bloque : raisonnez par case."
+ ],
+ "candidates": [
+  "Candidats (notes)",
+  "Les candidats d'une case sont les chiffres qui peuvent encore y aller.",
+  "Écrivez-les en petit dans la case, avec le crayon ✏️, ou laissez le jeu les afficher.",
+  "Chaque chiffre placé disparaît des candidats de sa ligne, sa colonne et son bloc.",
+  "Toutes les techniques difficiles travaillent sur les candidats : dès la ceinture orange, vous les écrivez vous-même."
+ ],
+ "pointing": [
+  "Paire pointante (pointing)",
+  "Dans un bloc, regardez où le {d} peut encore aller.",
+  "Toutes ces cases sont sur une même ligne ou colonne.",
+  "Le {d} de ce bloc est donc sur cette ligne : retirez-le du reste de la ligne.",
+  "Le bloc « pointe » le long de la ligne : où que finisse le {d}, le reste de la ligne ne peut pas l'avoir."
+ ],
+ "claiming": [
+  "Réclamation (claiming)",
+  "Dans une ligne ou une colonne, regardez où le {d} peut encore aller.",
+  "Toutes ces cases sont dans un seul bloc.",
+  "La ligne réclame le {d} dans ce bloc : retirez-le des autres cases du bloc.",
+  "C'est le pointing à l'envers : de la ligne vers le bloc."
+ ],
+ "nakedPair": [
+  "Paire nue (naked pair)",
+  "Trouvez deux cases d'une même zone avec les deux mêmes candidats : {d}.",
+  "Ces deux chiffres doivent aller dans ces deux cases, dans un ordre ou l'autre.",
+  "Retirez-les de toutes les autres cases de la zone.",
+  "Deux cases, deux chiffres, une zone commune : le reste de la zone les perd."
+ ],
+ "hiddenPair": [
+  "Paire cachée (hidden pair)",
+  "Dans une zone, cherchez deux chiffres qui ne peuvent aller que dans les deux mêmes cases : {d}.",
+  "Ces deux cases doivent contenir ces deux chiffres.",
+  "Retirez tout autre candidat de ces deux cases.",
+  "La paire est « cachée » par d'autres candidats : en les retirant, une paire nue apparaît."
+ ],
+ "nakedTriple": [
+  "Triplet nu (naked triple)",
+  "Trouvez trois cases d'une zone dont les candidats, ensemble, ne sont que trois chiffres : {d}.",
+  "Une case peut n'en montrer que deux : elle compte quand même.",
+  "Ces trois chiffres sont bloqués là : retirez-les du reste de la zone.",
+  "Comme la paire, avec trois : n cases contenant n chiffres en tout."
+ ],
+ "hiddenTriple": [
+  "Triplet caché (hidden triple)",
+  "Dans une zone, trouvez trois chiffres qui ne peuvent aller que dans les trois mêmes cases : {d}.",
+  "Ces cases doivent contenir ces chiffres.",
+  "Retirez tous les autres candidats de ces trois cases.",
+  "Difficile à voir : cherchez les chiffres qui ont peu de places dans la zone."
+ ],
+ "nakedQuad": [
+  "Quadruplet nu (naked quad)",
+  "Quatre cases d'une zone avec quatre candidats en tout : {d}.",
+  "Les quatre chiffres sont bloqués dans ces cases.",
+  "Retirez-les du reste de la zone.",
+  "Rare : c'est la même idée que la paire et le triplet."
+ ],
+ "hiddenQuad": [
+  "Quadruplet caché (hidden quad)",
+  "Quatre chiffres d'une zone qui ne tiennent que dans les quatre mêmes cases : {d}.",
+  "Ces cases doivent contenir ces chiffres.",
+  "Retirez-en les autres candidats.",
+  "Très rare : quand il y en a un, un sous-ensemble nu est souvent plus facile à voir."
+ ],
+ "xWing": [
+  "X-Wing",
+  "Trouvez deux lignes où le {d} ne peut aller que dans deux cases, et dans les deux mêmes colonnes.",
+  "Les quatre cases forment un rectangle : le {d} va dans deux coins opposés.",
+  "Dans tous les cas, les deux colonnes ont là leur {d} : retirez-le du reste de ces colonnes.",
+  "Ça marche pareil en échangeant lignes et colonnes."
+ ],
+ "skyscraper": [
+  "Gratte-ciel (skyscraper)",
+  "Trouvez deux lignes (ou colonnes) où le {d} n'a que deux places chacune.",
+  "Une extrémité de chacune est sur la même ligne : c'est la base de deux tours.",
+  "L'un des deux sommets contient le {d} : toute case qui voit les deux sommets ne peut pas l'avoir.",
+  "C'est un X-Wing dont un coin est décalé."
+ ],
+ "twoStringKite": [
+  "Cerf-volant (2-String Kite)",
+  "Trouvez une ligne et une colonne où le {d} n'a que deux places chacune.",
+  "Une extrémité de la ligne et une de la colonne partagent un bloc.",
+  "L'une des deux extrémités libres contient le {d} : une case qui voit les deux ne peut pas l'avoir.",
+  "Les deux ficelles sont nouées dans le bloc."
+ ],
+ "xyWing": [
+  "XY-Wing (Y-Wing)",
+  "Une case pivot a deux candidats, XY ; deux cases qu'elle voit ont XZ et YZ.",
+  "Quoi que contienne le pivot, l'une des deux ailes devient Z : {d}.",
+  "Retirez Z de toute case qui voit les deux ailes.",
+  "Cherchez les cases à exactement deux candidats : ce sont les briques de toutes les ailes et chaînes."
+ ],
+ "xyzWing": [
+  "XYZ-Wing",
+  "Un pivot a trois candidats XYZ ; deux cases qu'il voit ont XZ et YZ.",
+  "Z est dans le pivot ou dans l'une des ailes : {d}.",
+  "Retirez Z des cases qui voient les trois.",
+  "Comme le XY-Wing, mais le pivot contient aussi Z : la cible doit donc le voir aussi."
+ ],
+ "wWing": [
+  "W-Wing",
+  "Deux cases éloignées ont les deux mêmes candidats.",
+  "Une ligne, colonne ou bloc où l'un des chiffres n'a que deux places les relie.",
+  "L'une des deux cases contient donc l'autre chiffre : retirez-le des cases qui voient les deux.",
+  "Deux paires identiques et un lien fort : trois pièces, une déduction."
+ ],
+ "swordfish": [
+  "Espadon (swordfish)",
+  "Trouvez trois lignes où le {d} ne peut aller que dans les trois mêmes colonnes.",
+  "Les trois {d} de ces lignes doivent remplir ces trois colonnes.",
+  "Retirez le {d} du reste de ces colonnes.",
+  "Un X-Wing à trois lignes : certaines lignes peuvent ne montrer que deux des trois cases."
+ ],
+ "simpleColoring": [
+  "Coloriage simple",
+  "Suivez le {d} à travers les zones où il n'a que deux places : elles forment une chaîne.",
+  "Coloriez la chaîne en deux couleurs alternées : une couleur est toute vraie, l'autre toute fausse.",
+  "Une case qui voit les deux couleurs ne peut pas être {d} ; et une couleur qui se voit elle-même est fausse.",
+  "C'est le gratte-ciel et le cerf-volant, allongés en une chaîne."
+ ],
+ "uniqueRectangle": [
+  "Rectangle unique",
+  "Quatre cases sur deux lignes, deux colonnes et deux blocs, avec les deux mêmes candidats dans trois d'entre elles.",
+  "Si la quatrième avait aussi ces deux-là, la grille aurait deux solutions.",
+  "Un bon sudoku n'en a qu'une : retirez ces deux chiffres de la quatrième case.",
+  "Ça ne marche que parce que la grille a une solution unique."
+ ],
+ "jellyfish": [
+  "Méduse (jellyfish)",
+  "Quatre lignes où le {d} ne tient que dans les quatre mêmes colonnes.",
+  "Leurs quatre {d} remplissent ces colonnes.",
+  "Retirez le {d} du reste des colonnes.",
+  "Le plus gros poisson : rare, et presque toujours remplaçable par plus simple."
+ ],
+ "finnedXWing": [
+  "X-Wing à aileron (finned)",
+  "Un X-Wing sur le {d}, mais une ligne a une case en plus, l'aileron, dans un bloc.",
+  "Soit le X-Wing tient, soit le {d} est dans l'aileron.",
+  "Retirez le {d} des cases qui sont dans les colonnes du X-Wing et dans le bloc de l'aileron.",
+  "Seules les cases que l'aileron voit peuvent perdre le chiffre."
+ ],
+ "xChain": [
+  "Chaîne X (X-Chain)",
+  "Suivez le {d} à travers des cases reliées tour à tour par des liens forts (deux places seulement) et faibles (elles se voient).",
+  "La chaîne commence et finit par un lien fort : l'une de ses deux extrémités contient le {d}.",
+  "Retirez le {d} des cases qui voient les deux extrémités.",
+  "Le grand frère du gratte-ciel et du cerf-volant."
+ ],
+ "xyChain": [
+  "Chaîne XY (XY-Chain)",
+  "Reliez des cases à deux candidats, chacune partageant un chiffre avec la suivante.",
+  "Si la première case n'est pas {d}, la chaîne force la dernière à l'être.",
+  "Une extrémité est donc {d} : retirez-le des cases qui voient les deux extrémités.",
+  "Le XY-Wing est la plus courte chaîne XY, avec trois cases."
+ ],
+ "forcingChain": [
+  "Chaîne forcée (contradiction)",
+  "Choisissez une case à deux candidats et supposez qu'elle contient le {d}.",
+  "Suivez les singletons qui en découlent : ils mènent à une contradiction (une case ou une zone sans possibilité).",
+  "Le {d} y est donc faux, et la case prend l'autre candidat.",
+  "Ce n'est pas deviner : la contradiction est prouvée pas à pas. C'est le dernier outil des dan."
+ ]
+}

@@ -1,6 +1,7 @@
 import { STORAGE_KEY } from './config';
 import type { Lang } from './i18n';
 import { todayKey } from './dom';
+import { cleanSudoku, type SudokuSave } from './sudoku/save';
 
 export interface RunRecord {
   ex: string;
@@ -105,6 +106,8 @@ export interface SaveData {
   duelXp: { date: string; ids: string[] } | null;
   /** Nicknames (name codes) of the real people this device has finished a duel with, for the social achievements. */
   duelRivals: number[];
+  /** The Sudoku Dojo (src/sudoku/save.ts): belt, lessons, the grid in progress; null until it is first opened. */
+  sudoku: SudokuSave | null;
   /**
    * Only in an exported save, never kept here: the exercises' lists of recently seen items (src/exercises/anagrams.ts,
    * nonogram.ts, …), stored apart from the save, so that a new device does not deal the same puzzles again.
@@ -177,6 +180,7 @@ function defaults(): SaveData {
     duels: [],
     duelXp: null,
     duelRivals: [],
+    sudoku: null,
   };
 }
 
@@ -298,6 +302,7 @@ function withDefaults(old: Partial<SaveData>): SaveData {
     duels: cleanDuels(saved.duels),
     duelXp: cleanDuelXp(saved.duelXp),
     duelRivals: Array.isArray(saved.duelRivals) ? saved.duelRivals.filter((n: unknown) => Number.isInteger(n)).slice(0, 50) : [],
+    sudoku: cleanSudoku(saved.sudoku),
     recent: cleanRecent(saved.recent),
   };
 }

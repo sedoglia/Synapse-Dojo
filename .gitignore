@@ -26,3 +26,7 @@ docs/android.md
 docs/scheda-store.md
 docs/piano-marketing.md
 docs/progetto-sfide.md
+docs/progetto-sudoku.md
+
+# Local Wrangler secrets (never committed)
+.dev.vars

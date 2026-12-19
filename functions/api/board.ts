@@ -1,4 +1,4 @@
-import { DUELS_ROW } from '../../server/duelPoints';
+import { ARENA_ROW, DUELS_ROW } from '../../server/duelPoints';
 import { AGE_BANDS, ALL, authenticate, fail, isExId, isMember, json, parseCounts, readableWeek, DAY_CAP, type Handler, type Player } from '../../server/board';
 
 /**
@@ -19,6 +19,8 @@ const METRICS = {
   improvement: { col: 'improvement', at: 'improvement_at' },
   best: { col: 'best', at: 'best_at' },
   duels: { col: 'points', at: 'points_at' },
+  // The Sudoku Dojo's Arena: challenge points of the Sudoku challenges alone (server/duelPoints.ts).
+  arena: { col: 'points', at: 'points_at' },
 } as const;
 const TOP = 3;
 const NEAR = 5;
@@ -43,9 +45,9 @@ export const onRequestGet: Handler = async ({ request, env, waitUntil }) => {
   if (!Object.hasOwn(METRICS, metric)) return fail(400, 'bad_metric');
   const { col, at } = METRICS[metric as keyof typeof METRICS];
   const asked = q.get('ex') ?? ALL;
-  if (!isExId(asked) || ((metric === 'days' || metric === 'duels') && asked !== ALL) || (metric === 'best' && asked === ALL)) return fail(400, 'bad_ex');
+  if (!isExId(asked) || ((metric === 'days' || metric === 'duels' || metric === 'arena') && asked !== ALL) || (metric === 'best' && asked === ALL)) return fail(400, 'bad_ex');
   // The challenge points have their own row per player and week.
-  const ex = metric === 'duels' ? DUELS_ROW : asked;
+  const ex = metric === 'duels' ? DUELS_ROW : metric === 'arena' ? ARENA_ROW : asked;
   const band = q.get('band');
   if (band !== null && !AGE_BANDS.includes(band)) return fail(400, 'bad_age_band');
   const week = readableWeek(q.get('week'));

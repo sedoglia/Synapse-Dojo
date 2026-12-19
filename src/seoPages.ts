@@ -66,6 +66,38 @@ export function dailyPath(lang: string): string {
   return lang === 'en' ? '/daily' : `/${lang.toLowerCase()}/daily`;
 }
 
+/** The public page of the Sudoku Dojo: "/sudoku" in English, "/it/sudoku" in Italian. */
+export function sudokuPath(lang: string): string {
+  return lang === 'en' ? '/sudoku' : `/${lang.toLowerCase()}/sudoku`;
+}
+
+/** The URL slugs of the technique pages (in the languages with written lessons), by lesson. */
+export const SUDOKU_TECH_SLUGS: Record<string, string> = {
+  fullHouse: 'last-free-cell',
+  hiddenSingle: 'hidden-single',
+  nakedSingle: 'naked-single',
+  candidates: 'candidates',
+  pointing: 'pointing',
+  claiming: 'claiming',
+  nakedPair: 'naked-pair',
+  hiddenPair: 'hidden-pair',
+  nakedTriple: 'naked-triple',
+  hiddenTriple: 'hidden-triple',
+  xWing: 'x-wing',
+  skyscraper: 'skyscraper',
+  twoStringKite: '2-string-kite',
+  xyWing: 'xy-wing',
+  xyzWing: 'xyz-wing',
+  wWing: 'w-wing',
+  swordfish: 'swordfish',
+  simpleColoring: 'simple-coloring',
+  uniqueRectangle: 'unique-rectangle',
+  finnedXWing: 'finned-x-wing',
+  xChain: 'x-chain',
+  xyChain: 'xy-chain',
+  forcingChain: 'forcing-chain',
+};
+
 /** The public page of the challenges between friends: "/challenge" in English, "/it/challenge" in Italian. */
 export function challengePath(lang: string): string {
   return lang === 'en' ? '/challenge' : `/${lang.toLowerCase()}/challenge`;

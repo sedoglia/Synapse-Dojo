@@ -1,4 +1,5 @@
 import { deleteDuelsOf, fail, humanCheck, json, networkHash, randomNameCode, randomSecret, readBody, sha256, type Handler } from '../../../server/board';
+import { deleteSudokuOf } from '../../../server/sudoku';
 import { GUESTS_PER_HOUR, authenticateDueler, ghostOwner, tooMany } from '../../../server/duels';
 
 /**
@@ -32,6 +33,7 @@ export const onRequestDelete: Handler = async ({ request, env }) => {
   if (!me?.guest) return fail(401, 'unauthorized');
   await env.DB.batch([
     ...deleteDuelsOf(env.DB, me.id),
+    ...deleteSudokuOf(env.DB, me.id),
     env.DB.prepare('DELETE FROM duel_ghosts WHERE owner = ?').bind(await ghostOwner(env, me.id)),
     env.DB.prepare('DELETE FROM duel_guests WHERE id = ?').bind(me.id),
   ]);

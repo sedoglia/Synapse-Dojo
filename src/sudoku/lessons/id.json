@@ -1,0 +1,198 @@
+{
+ "rules": [
+  "Aturan",
+  "Setiap baris harus memuat setiap angka tepat sekali.",
+  "Setiap kolom juga, dan setiap kotak berbingkai tebal.",
+  "Sebagian angka sudah diberikan: sisanya ditemukan dengan logika, tidak pernah dengan menebak.",
+  "Sudoku yang baik punya tepat satu solusi, dan logika saja selalu sampai ke sana."
+ ],
+ "fullHouse": [
+  "Sel kosong terakhir",
+  "Cari baris, kolom, atau kotak yang tinggal satu sel kosong.",
+  "Lihat angka mana yang belum ada.",
+  "Angka itu masuk ke sel kosong: {d}.",
+  "Selalu cari dulu unit yang hampir penuh: itulah kemenangan tercepat."
+ ],
+ "hiddenSingle": [
+  "Tunggal tersembunyi (hidden single)",
+  "Pilih satu angka dan satu kotak (atau baris, atau kolom) yang belum memilikinya.",
+  "Coret sel yang tidak bisa diisi {d}: angka itu sudah ada di baris, kolom, atau kotaknya.",
+  "Tinggal satu sel: {d} masuk ke sana.",
+  "Telusuri angka satu per satu, kotak demi kotak: ini disebut memindai."
+ ],
+ "scanning": [
+  "Memindai kisi 9×9",
+  "Pilih angka yang sudah sering muncul, misalnya {d}.",
+  "Di kotak yang belum memilikinya, ikuti baris dan kolom tempat {d} sudah ada: mereka menyingkirkan sel.",
+  "Saat tinggal satu sel di kotak itu, di situlah {d} berada.",
+  "Mulailah dari angka yang paling sering muncul: mereka menyingkirkan lebih banyak sel."
+ ],
+ "nakedSingle": [
+  "Tunggal terbuka (naked single)",
+  "Pilih sel kosong yang dikelilingi banyak angka.",
+  "Coret setiap angka yang sudah ada di baris, kolom, dan kotaknya.",
+  "Tinggal satu angka untuknya: {d}.",
+  "Berguna saat memindai per angka buntu: berpikirlah dari sel."
+ ],
+ "candidates": [
+  "Kandidat (catatan)",
+  "Kandidat sebuah sel adalah angka yang masih bisa masuk ke sana.",
+  "Tulis kecil di sel dengan pensil ✏️, atau biarkan permainan menampilkannya.",
+  "Setiap angka yang diisi hilang dari kandidat baris, kolom, dan kotaknya.",
+  "Semua teknik sulit bekerja dengan kandidat: sejak sabuk oranye kamu menulisnya sendiri."
+ ],
+ "pointing": [
+  "Penunjuk (pointing)",
+  "Di sebuah kotak, lihat di mana {d} masih bisa masuk.",
+  "Semua sel itu berada di satu baris atau kolom.",
+  "Jadi {d} kotak itu ada di garis tersebut: hapus dari sisa garis.",
+  "Kotak itu «menunjuk» sepanjang garis: di mana pun {d} berakhir, sisa garis tidak bisa memilikinya."
+ ],
+ "claiming": [
+  "Klaim (claiming)",
+  "Di sebuah baris atau kolom, lihat di mana {d} masih bisa masuk.",
+  "Semua sel itu berada di dalam satu kotak.",
+  "Garis itu mengklaim {d} di kotak tersebut: hapus dari sel lain di kotak itu.",
+  "Ini kebalikan dari pointing: dari garis ke kotak."
+ ],
+ "nakedPair": [
+  "Pasangan terbuka (naked pair)",
+  "Temukan dua sel di unit yang sama dengan dua kandidat yang sama: {d}.",
+  "Dua angka itu harus masuk ke dua sel itu, dalam urutan tertentu.",
+  "Hapus keduanya dari semua sel lain di unit itu.",
+  "Dua sel, dua angka, unit yang sama: sisa unit kehilangan keduanya."
+ ],
+ "hiddenPair": [
+  "Pasangan tersembunyi (hidden pair)",
+  "Di sebuah unit, cari dua angka yang hanya bisa masuk ke dua sel yang sama: {d}.",
+  "Dua sel itu harus memuat dua angka itu.",
+  "Hapus semua kandidat lain dari dua sel itu.",
+  "Pasangan itu «tersembunyi» oleh kandidat lain: setelah dibersihkan, muncul pasangan terbuka."
+ ],
+ "nakedTriple": [
+  "Tripel terbuka (naked triple)",
+  "Temukan tiga sel di sebuah unit yang kandidatnya, bersama-sama, hanya tiga angka: {d}.",
+  "Satu sel boleh hanya menunjukkan dua di antaranya: tetap dihitung.",
+  "Tiga angka itu terkunci di sana: hapus dari sisa unit.",
+  "Seperti pasangan, dengan tiga: n sel memuat total n angka."
+ ],
+ "hiddenTriple": [
+  "Tripel tersembunyi (hidden triple)",
+  "Di sebuah unit, temukan tiga angka yang hanya bisa masuk ke tiga sel yang sama: {d}.",
+  "Sel-sel itu harus memuat angka-angka itu.",
+  "Hapus semua kandidat lain dari tiga sel itu.",
+  "Sulit dilihat: cari angka yang tempatnya sedikit di unit itu."
+ ],
+ "nakedQuad": [
+  "Kuartet terbuka (naked quad)",
+  "Empat sel di sebuah unit dengan total empat kandidat: {d}.",
+  "Empat angka itu terkunci di sel-sel tersebut.",
+  "Hapus dari sisa unit.",
+  "Jarang: idenya sama dengan pasangan dan tripel."
+ ],
+ "hiddenQuad": [
+  "Kuartet tersembunyi (hidden quad)",
+  "Empat angka di sebuah unit yang hanya muat di empat sel yang sama: {d}.",
+  "Sel-sel itu harus memuat angka-angka itu.",
+  "Hapus kandidat lain dari sel-sel itu.",
+  "Sangat jarang: kalau ada, biasanya himpunan terbuka lebih mudah dilihat."
+ ],
+ "xWing": [
+  "X-Wing",
+  "Temukan dua baris di mana {d} hanya bisa masuk ke dua sel, dan di dua kolom yang sama.",
+  "Empat sel itu membentuk persegi panjang: {d} masuk ke dua sudut yang berseberangan.",
+  "Bagaimanapun, kedua kolom mendapat {d}-nya di sana: hapus dari sisa kolom-kolom itu.",
+  "Cara ini sama saja jika baris dan kolom ditukar."
+ ],
+ "skyscraper": [
+  "Pencakar langit (skyscraper)",
+  "Temukan dua baris (atau kolom) di mana {d} hanya punya dua tempat masing-masing.",
+  "Satu ujung tiap baris ada di garis yang sama: itulah dasar dua menara.",
+  "Salah satu dari dua puncak memuat {d}: sel yang melihat kedua puncak tidak bisa memilikinya.",
+  "Ini X-Wing dengan satu sudut yang bergeser."
+ ],
+ "twoStringKite": [
+  "Layang-layang (2-String Kite)",
+  "Temukan satu baris dan satu kolom di mana {d} hanya punya dua tempat masing-masing.",
+  "Satu ujung baris dan satu ujung kolom berbagi kotak.",
+  "Salah satu dari dua ujung bebas memuat {d}: sel yang melihat keduanya tidak bisa memilikinya.",
+  "Dua talinya terikat di kotak."
+ ],
+ "xyWing": [
+  "XY-Wing (Y-Wing)",
+  "Sel poros punya dua kandidat, XY; dua sel yang dilihatnya punya XZ dan YZ.",
+  "Apa pun isi poros, salah satu dari dua sayap menjadi Z: {d}.",
+  "Hapus Z dari sel mana pun yang melihat kedua sayap.",
+  "Cari sel dengan tepat dua kandidat: merekalah batu bata setiap sayap dan rantai."
+ ],
+ "xyzWing": [
+  "XYZ-Wing",
+  "Poros punya tiga kandidat XYZ; dua sel yang dilihatnya punya XZ dan YZ.",
+  "Z ada di poros atau di salah satu sayap: {d}.",
+  "Hapus Z dari sel yang melihat ketiganya.",
+  "Seperti XY-Wing, tetapi poros juga memuat Z, jadi target juga harus melihatnya."
+ ],
+ "wWing": [
+  "W-Wing",
+  "Dua sel yang berjauhan punya dua kandidat yang sama.",
+  "Sebuah baris, kolom, atau kotak tempat salah satu angka hanya punya dua tempat menghubungkan keduanya.",
+  "Jadi salah satu dari dua sel memuat angka yang lain: hapus dari sel yang melihat keduanya.",
+  "Dua pasangan sama dan satu tautan kuat: tiga potong, satu deduksi."
+ ],
+ "swordfish": [
+  "Ikan todak (swordfish)",
+  "Temukan tiga baris di mana {d} hanya bisa masuk ke tiga kolom yang sama.",
+  "Tiga {d} di baris-baris itu harus mengisi tiga kolom tersebut.",
+  "Hapus {d} dari sisa kolom-kolom itu.",
+  "X-Wing dengan tiga garis: beberapa baris mungkin hanya menunjukkan dua dari tiga sel."
+ ],
+ "simpleColoring": [
+  "Pewarnaan sederhana",
+  "Ikuti {d} melalui unit tempat ia hanya punya dua tempat: mereka membentuk rantai.",
+  "Warnai rantai dengan dua warna bergantian: satu warna semuanya benar, yang lain semuanya salah.",
+  "Sel yang melihat kedua warna tidak bisa berisi {d}; dan warna yang melihat dirinya sendiri adalah salah.",
+  "Ini pencakar langit dan layang-layang yang tumbuh menjadi rantai lebih panjang."
+ ],
+ "uniqueRectangle": [
+  "Persegi panjang unik",
+  "Empat sel di dua baris, dua kolom, dan dua kotak, dengan dua kandidat yang sama di tiga di antaranya.",
+  "Jika sel keempat juga hanya punya dua itu, sudoku akan punya dua solusi.",
+  "Sudoku yang baik hanya punya satu: hapus dua angka itu dari sel keempat.",
+  "Hanya berlaku karena sudoku punya satu solusi."
+ ],
+ "jellyfish": [
+  "Ubur-ubur (jellyfish)",
+  "Empat baris di mana {d} hanya muat di empat kolom yang sama.",
+  "Empat {d} mereka mengisi kolom-kolom itu.",
+  "Hapus {d} dari sisa kolom.",
+  "Ikan terbesar: jarang, dan hampir selalu bisa diganti dengan yang lebih sederhana."
+ ],
+ "finnedXWing": [
+  "X-Wing bersirip (finned)",
+  "Sebuah X-Wing pada {d}, tetapi satu baris punya sel tambahan, siripnya, di dalam sebuah kotak.",
+  "Entah X-Wing berlaku, entah {d} ada di sirip.",
+  "Hapus {d} dari sel yang berada di kolom X-Wing dan di kotak sirip.",
+  "Hanya sel yang dilihat sirip yang bisa kehilangan angka itu."
+ ],
+ "xChain": [
+  "Rantai X (X-Chain)",
+  "Ikuti {d} melalui sel yang terhubung bergantian oleh tautan kuat (hanya dua tempat) dan lemah (saling melihat).",
+  "Rantai dimulai dan diakhiri dengan tautan kuat: salah satu ujungnya memuat {d}.",
+  "Hapus {d} dari sel yang melihat kedua ujung.",
+  "Kakak dari pencakar langit dan layang-layang."
+ ],
+ "xyChain": [
+  "Rantai XY (XY-Chain)",
+  "Hubungkan sel berkandidat dua, masing-masing berbagi satu angka dengan sel berikutnya.",
+  "Jika sel pertama bukan {d}, rantai memaksa sel terakhir menjadi {d}.",
+  "Jadi salah satu ujung adalah {d}: hapus dari sel yang melihat kedua ujung.",
+  "XY-Wing adalah rantai XY terpendek, dengan tiga sel."
+ ],
+ "forcingChain": [
+  "Rantai pemaksa (kontradiksi)",
+  "Pilih sel dengan dua kandidat dan anggap isinya {d}.",
+  "Ikuti tunggal yang muncul darinya: mereka berujung pada kontradiksi (sel atau unit tanpa pilihan).",
+  "Jadi {d} salah di sana, dan sel itu mengambil kandidat yang lain.",
+  "Ini bukan menebak: kontradiksinya dibuktikan langkah demi langkah. Inilah alat terakhir para dan."
+ ]
+}

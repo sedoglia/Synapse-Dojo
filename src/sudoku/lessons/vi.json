@@ -1,0 +1,198 @@
+{
+ "rules": [
+  "Luật chơi",
+  "Mỗi hàng phải chứa mỗi chữ số đúng một lần.",
+  "Mỗi cột cũng vậy, và mỗi khối viền đậm cũng vậy.",
+  "Một số chữ số đã cho sẵn: các số còn lại tìm bằng logic, không bao giờ đoán.",
+  "Một sudoku tốt chỉ có đúng một lời giải, và chỉ logic thôi cũng luôn đi tới đó."
+ ],
+ "fullHouse": [
+  "Ô trống cuối cùng",
+  "Tìm một hàng, cột hoặc khối chỉ còn một ô trống.",
+  "Xem chữ số nào còn thiếu.",
+  "Chữ số đó điền vào ô trống: {d}.",
+  "Luôn tìm các vùng gần đầy trước: đó là những bước nhanh nhất."
+ ],
+ "hiddenSingle": [
+  "Đơn ẩn (hidden single)",
+  "Chọn một chữ số và một khối (hoặc hàng, cột) vẫn còn thiếu nó.",
+  "Gạch các ô mà số {d} không thể vào: nó đã có trong hàng, cột hoặc khối của chúng.",
+  "Chỉ còn một ô: số {d} vào đó.",
+  "Duyệt từng chữ số, từng khối một: cách này gọi là quét."
+ ],
+ "scanning": [
+  "Quét lưới 9×9",
+  "Chọn một chữ số đã xuất hiện nhiều, chẳng hạn {d}.",
+  "Trong một khối chưa có nó, dò theo các hàng và cột đã có số {d}: chúng loại bớt ô.",
+  "Khi trong khối chỉ còn một ô, số {d} vào đó.",
+  "Bắt đầu từ những chữ số xuất hiện nhiều nhất: chúng loại được nhiều ô hơn."
+ ],
+ "nakedSingle": [
+  "Đơn lộ (naked single)",
+  "Chọn một ô trống có nhiều chữ số xung quanh.",
+  "Loại mọi chữ số đã có trong hàng, cột và khối của nó.",
+  "Chỉ còn một chữ số cho ô đó: {d}.",
+  "Hữu ích khi quét theo chữ số bị kẹt: hãy nghĩ theo ô."
+ ],
+ "candidates": [
+  "Ứng viên (ghi chú)",
+  "Ứng viên của một ô là những chữ số còn có thể điền vào đó.",
+  "Viết chúng nhỏ trong ô bằng bút chì ✏️, hoặc để trò chơi hiển thị.",
+  "Mỗi chữ số được điền sẽ tự xóa khỏi ứng viên của hàng, cột và khối của nó.",
+  "Mọi kỹ thuật khó đều làm việc với ứng viên: từ đai cam, bạn tự ghi chúng."
+ ],
+ "pointing": [
+  "Chỉ hướng (pointing)",
+  "Trong một khối, xem số {d} còn có thể vào đâu.",
+  "Tất cả các ô đó nằm trên cùng một hàng hoặc cột.",
+  "Vậy số {d} của khối nằm trên đường đó: xóa nó khỏi phần còn lại của đường.",
+  "Khối «chỉ» dọc theo đường: dù số {d} vào đâu, phần còn lại của đường không thể có nó."
+ ],
+ "claiming": [
+  "Chiếm giữ (claiming)",
+  "Trong một hàng hoặc cột, xem số {d} còn có thể vào đâu.",
+  "Tất cả các ô đó nằm trong một khối duy nhất.",
+  "Đường đó chiếm số {d} trong khối: xóa nó khỏi các ô khác của khối.",
+  "Đây là pointing theo chiều ngược lại: từ đường sang khối."
+ ],
+ "nakedPair": [
+  "Cặp lộ (naked pair)",
+  "Tìm hai ô cùng vùng có cùng hai ứng viên: {d}.",
+  "Hai chữ số đó phải vào hai ô này, theo một thứ tự nào đó.",
+  "Xóa chúng khỏi mọi ô khác của vùng.",
+  "Hai ô, hai chữ số, chung vùng: phần còn lại của vùng mất chúng."
+ ],
+ "hiddenPair": [
+  "Cặp ẩn (hidden pair)",
+  "Trong một vùng, tìm hai chữ số chỉ có thể vào cùng hai ô: {d}.",
+  "Hai ô đó phải chứa hai chữ số này.",
+  "Xóa mọi ứng viên khác khỏi hai ô đó.",
+  "Cặp này bị «che» bởi các ứng viên khác: dọn chúng đi sẽ lộ ra một cặp lộ."
+ ],
+ "nakedTriple": [
+  "Bộ ba lộ (naked triple)",
+  "Tìm ba ô trong một vùng mà ứng viên gộp lại chỉ có ba chữ số: {d}.",
+  "Một ô có thể chỉ hiện hai trong số đó: vẫn được tính.",
+  "Ba chữ số đó bị khóa ở đó: xóa chúng khỏi phần còn lại của vùng.",
+  "Giống cặp, nhưng với ba: n ô chứa tổng cộng n chữ số."
+ ],
+ "hiddenTriple": [
+  "Bộ ba ẩn (hidden triple)",
+  "Trong một vùng, tìm ba chữ số chỉ có thể vào cùng ba ô: {d}.",
+  "Các ô đó phải chứa các chữ số này.",
+  "Xóa mọi ứng viên khác khỏi ba ô đó.",
+  "Khó thấy: hãy tìm các chữ số có ít chỗ trong vùng."
+ ],
+ "nakedQuad": [
+  "Bộ bốn lộ (naked quad)",
+  "Bốn ô trong một vùng với tổng cộng bốn ứng viên: {d}.",
+  "Bốn chữ số bị khóa trong các ô đó.",
+  "Xóa chúng khỏi phần còn lại của vùng.",
+  "Hiếm: cùng ý tưởng với cặp và bộ ba."
+ ],
+ "hiddenQuad": [
+  "Bộ bốn ẩn (hidden quad)",
+  "Bốn chữ số trong một vùng chỉ vừa cùng bốn ô: {d}.",
+  "Các ô đó phải chứa các chữ số này.",
+  "Xóa các ứng viên khác khỏi chúng.",
+  "Rất hiếm: khi có, thường một tập lộ dễ thấy hơn."
+ ],
+ "xWing": [
+  "X-Wing",
+  "Tìm hai hàng mà số {d} chỉ có thể vào hai ô, và ở cùng hai cột.",
+  "Bốn ô tạo thành một hình chữ nhật: số {d} nằm ở hai góc đối diện.",
+  "Dù thế nào, cả hai cột đều có số {d} ở đó: xóa nó khỏi phần còn lại của hai cột.",
+  "Đổi vai hàng và cột cũng làm được y như vậy."
+ ],
+ "skyscraper": [
+  "Nhà chọc trời (skyscraper)",
+  "Tìm hai hàng (hoặc cột) mà số {d} chỉ có hai chỗ ở mỗi hàng.",
+  "Một đầu của mỗi hàng nằm trên cùng một đường: đó là chân hai tòa tháp.",
+  "Một trong hai đỉnh chứa số {d}: ô nào thấy cả hai đỉnh thì không thể có nó.",
+  "Đó là một X-Wing bị lệch một góc."
+ ],
+ "twoStringKite": [
+  "Cánh diều (2-String Kite)",
+  "Tìm một hàng và một cột mà số {d} chỉ có hai chỗ ở mỗi nơi.",
+  "Một đầu của hàng và một đầu của cột chung một khối.",
+  "Một trong hai đầu tự do chứa số {d}: ô nào thấy cả hai thì không thể có nó.",
+  "Hai sợi dây được buộc lại trong khối."
+ ],
+ "xyWing": [
+  "XY-Wing (Y-Wing)",
+  "Một ô trục có hai ứng viên XY; hai ô nó thấy có XZ và YZ.",
+  "Dù ô trục chứa gì, một trong hai cánh sẽ là Z: {d}.",
+  "Xóa Z khỏi mọi ô thấy cả hai cánh.",
+  "Hãy tìm các ô có đúng hai ứng viên: chúng là viên gạch của mọi cánh và chuỗi."
+ ],
+ "xyzWing": [
+  "XYZ-Wing",
+  "Một ô trục có ba ứng viên XYZ; hai ô nó thấy có XZ và YZ.",
+  "Z nằm ở ô trục hoặc ở một trong hai cánh: {d}.",
+  "Xóa Z khỏi các ô thấy cả ba.",
+  "Giống XY-Wing, nhưng ô trục cũng chứa Z, nên ô mục tiêu cũng phải thấy nó."
+ ],
+ "wWing": [
+  "W-Wing",
+  "Hai ô cách xa nhau có cùng hai ứng viên.",
+  "Một hàng, cột hoặc khối nơi một trong hai chữ số chỉ có hai chỗ nối chúng lại.",
+  "Vậy một trong hai ô chứa chữ số kia: xóa nó khỏi các ô thấy cả hai.",
+  "Hai cặp giống nhau và một liên kết mạnh: ba mảnh, một suy luận."
+ ],
+ "swordfish": [
+  "Cá kiếm (swordfish)",
+  "Tìm ba hàng mà số {d} chỉ có thể vào cùng ba cột.",
+  "Ba số {d} của các hàng đó phải lấp đầy ba cột này.",
+  "Xóa số {d} khỏi phần còn lại của các cột đó.",
+  "Một X-Wing với ba đường: vài hàng có thể chỉ hiện hai trong ba ô."
+ ],
+ "simpleColoring": [
+  "Tô màu đơn giản",
+  "Dò số {d} qua các vùng mà nó chỉ có hai chỗ: chúng tạo thành một chuỗi.",
+  "Tô chuỗi bằng hai màu xen kẽ: một màu toàn đúng, màu kia toàn sai.",
+  "Ô thấy cả hai màu không thể là {d}; và màu nào thấy chính nó là màu sai.",
+  "Đó là nhà chọc trời và cánh diều, lớn lên thành một chuỗi dài hơn."
+ ],
+ "uniqueRectangle": [
+  "Hình chữ nhật duy nhất",
+  "Bốn ô trên hai hàng, hai cột và hai khối, ba ô trong đó có cùng hai ứng viên.",
+  "Nếu ô thứ tư cũng chỉ còn hai số đó, sudoku sẽ có hai lời giải.",
+  "Sudoku tốt chỉ có một: xóa hai chữ số đó khỏi ô thứ tư.",
+  "Chỉ đúng vì sudoku có lời giải duy nhất."
+ ],
+ "jellyfish": [
+  "Sứa (jellyfish)",
+  "Bốn hàng mà số {d} chỉ vừa cùng bốn cột.",
+  "Bốn số {d} của chúng lấp đầy các cột đó.",
+  "Xóa số {d} khỏi phần còn lại của các cột.",
+  "Con cá lớn nhất: hiếm, và gần như luôn thay được bằng thứ đơn giản hơn."
+ ],
+ "finnedXWing": [
+  "X-Wing có vây (finned)",
+  "Một X-Wing với số {d}, nhưng một hàng có thêm một ô, gọi là vây, trong một khối.",
+  "Hoặc X-Wing đúng, hoặc số {d} nằm ở vây.",
+  "Xóa số {d} khỏi các ô vừa nằm trong các cột của X-Wing vừa nằm trong khối của vây.",
+  "Chỉ những ô mà vây thấy mới có thể mất chữ số đó."
+ ],
+ "xChain": [
+  "Chuỗi X (X-Chain)",
+  "Dò số {d} qua các ô nối xen kẽ bằng liên kết mạnh (chỉ hai chỗ) và yếu (thấy nhau).",
+  "Chuỗi bắt đầu và kết thúc bằng liên kết mạnh: một trong hai đầu chứa số {d}.",
+  "Xóa số {d} khỏi các ô thấy cả hai đầu.",
+  "Người anh lớn của nhà chọc trời và cánh diều."
+ ],
+ "xyChain": [
+  "Chuỗi XY (XY-Chain)",
+  "Nối các ô có hai ứng viên, mỗi ô chung một chữ số với ô kế tiếp.",
+  "Nếu ô đầu không phải {d}, chuỗi buộc ô cuối phải là nó.",
+  "Vậy một đầu là {d}: xóa nó khỏi các ô thấy cả hai đầu.",
+  "XY-Wing là chuỗi XY ngắn nhất, với ba ô."
+ ],
+ "forcingChain": [
+  "Chuỗi ép buộc (mâu thuẫn)",
+  "Chọn một ô có hai ứng viên và giả sử nó chứa số {d}.",
+  "Dò theo các đơn suy ra từ đó: chúng dẫn tới mâu thuẫn (một ô hoặc vùng không còn lựa chọn).",
+  "Vậy số {d} ở đó là sai, và ô nhận ứng viên còn lại.",
+  "Đây không phải đoán: mâu thuẫn được chứng minh từng bước. Đó là công cụ cuối cùng của các dan."
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "rules": [
+  "Las reglas",
+  "Cada fila debe contener cada cifra una sola vez.",
+  "También cada columna y cada caja de borde grueso.",
+  "Algunas cifras vienen dadas: las demás se encuentran con lógica, nunca adivinando.",
+  "Un buen sudoku tiene una sola solución, y la lógica siempre llega a ella."
+ ],
+ "fullHouse": [
+  "Última casilla libre",
+  "Busca una fila, columna o caja con una sola casilla vacía.",
+  "Mira qué cifra le falta.",
+  "Esa cifra va en la casilla vacía: {d}.",
+  "Busca siempre primero las zonas casi llenas: son las victorias más rápidas."
+ ],
+ "hiddenSingle": [
+  "Único oculto (hidden single)",
+  "Elige una cifra y una caja (o fila, o columna) donde todavía falte.",
+  "Descarta las casillas donde el {d} no puede ir: ya está en su fila, columna o caja.",
+  "Solo queda una casilla: el {d} va ahí.",
+  "Recorre las cifras una a una, caja por caja: se llama barrido."
+ ],
+ "scanning": [
+  "Barrido de una cuadrícula 9×9",
+  "Elige una cifra que ya aparezca a menudo, como el {d}.",
+  "En una caja sin ella, sigue las filas y columnas donde ya está el {d}: descartan casillas.",
+  "Cuando en la caja sobrevive una sola casilla, ahí va el {d}.",
+  "Empieza por las cifras que más aparecen: descartan más casillas."
+ ],
+ "nakedSingle": [
+  "Único desnudo (naked single)",
+  "Elige una casilla vacía con muchas cifras alrededor.",
+  "Descarta cada cifra que ya esté en su fila, columna y caja.",
+  "Solo le queda una cifra: {d}.",
+  "Útil cuando el barrido por cifra se atasca: piensa por casilla."
+ ],
+ "candidates": [
+  "Candidatos (notas)",
+  "Los candidatos de una casilla son las cifras que aún pueden ir en ella.",
+  "Escríbelos en pequeño en la casilla, con el lápiz ✏️, o deja que el juego los muestre.",
+  "Cada cifra colocada se borra de los candidatos de su fila, columna y caja.",
+  "Todas las técnicas difíciles trabajan con candidatos: desde el cinturón naranja los escribes tú."
+ ],
+ "pointing": [
+  "Apuntado (pointing)",
+  "En una caja, mira dónde puede ir todavía el {d}.",
+  "Todas esas casillas están en una misma fila o columna.",
+  "Así que el {d} de esa caja está en esa línea: bórralo del resto de la línea.",
+  "La caja «apunta» a lo largo de la línea: donde acabe el {d}, el resto de la línea no puede tenerlo."
+ ],
+ "claiming": [
+  "Reclamo (claiming)",
+  "En una fila o columna, mira dónde puede ir todavía el {d}.",
+  "Todas esas casillas están dentro de una sola caja.",
+  "La línea reclama el {d} en esa caja: bórralo de las demás casillas de la caja.",
+  "Es el apuntado al revés: de la línea a la caja."
+ ],
+ "nakedPair": [
+  "Pareja desnuda (naked pair)",
+  "Encuentra dos casillas de la misma zona con los mismos dos candidatos: {d}.",
+  "Esas dos cifras deben ir en esas dos casillas, en algún orden.",
+  "Bórralas de todas las demás casillas de esa zona.",
+  "Dos casillas, dos cifras, zona común: el resto de la zona las pierde."
+ ],
+ "hiddenPair": [
+  "Pareja oculta (hidden pair)",
+  "En una zona, busca dos cifras que solo pueden ir en las mismas dos casillas: {d}.",
+  "Esas dos casillas deben contener esas dos cifras.",
+  "Borra cualquier otro candidato de esas dos casillas.",
+  "La pareja está «oculta» por otros candidatos: al quitarlos aparece una pareja desnuda."
+ ],
+ "nakedTriple": [
+  "Trío desnudo (naked triple)",
+  "Encuentra tres casillas de una zona cuyos candidatos, juntos, sean solo tres cifras: {d}.",
+  "Una casilla puede mostrar solo dos de ellas: cuenta igual.",
+  "Esas tres cifras quedan fijadas ahí: bórralas del resto de la zona.",
+  "Como la pareja, con tres: n casillas con n cifras en total."
+ ],
+ "hiddenTriple": [
+  "Trío oculto (hidden triple)",
+  "En una zona, encuentra tres cifras que solo pueden ir en las mismas tres casillas: {d}.",
+  "Esas casillas deben contener esas cifras.",
+  "Borra todos los demás candidatos de esas tres casillas.",
+  "Difícil de ver: busca cifras con pocos sitios en la zona."
+ ],
+ "nakedQuad": [
+  "Cuarteto desnudo (naked quad)",
+  "Cuatro casillas de una zona con cuatro candidatos en total: {d}.",
+  "Las cuatro cifras quedan fijadas en esas casillas.",
+  "Bórralas del resto de la zona.",
+  "Raro: es la misma idea que la pareja y el trío."
+ ],
+ "hiddenQuad": [
+  "Cuarteto oculto (hidden quad)",
+  "Cuatro cifras de una zona que solo caben en las mismas cuatro casillas: {d}.",
+  "Esas casillas deben contener esas cifras.",
+  "Borra de ellas los demás candidatos.",
+  "Muy raro: cuando aparece, suele ser más fácil ver un subconjunto desnudo."
+ ],
+ "xWing": [
+  "X-Wing",
+  "Encuentra dos filas donde el {d} solo puede ir en dos casillas, y en las mismas dos columnas.",
+  "Las cuatro casillas forman un rectángulo: el {d} va en dos esquinas opuestas.",
+  "Sea como sea, ambas columnas tienen ahí su {d}: bórralo del resto de esas columnas.",
+  "Funciona igual intercambiando filas y columnas."
+ ],
+ "skyscraper": [
+  "Rascacielos (skyscraper)",
+  "Encuentra dos filas (o columnas) donde el {d} tenga solo dos sitios cada una.",
+  "Un extremo de cada una está en la misma línea: son la base de dos torres.",
+  "Una de las dos cimas tiene el {d}: cualquier casilla que vea ambas cimas no puede tenerlo.",
+  "Es un X-Wing con una esquina desplazada."
+ ],
+ "twoStringKite": [
+  "Cometa (2-String Kite)",
+  "Encuentra una fila y una columna donde el {d} tenga solo dos sitios cada una.",
+  "Un extremo de la fila y uno de la columna comparten caja.",
+  "Uno de los dos extremos libres tiene el {d}: una casilla que vea ambos no puede tenerlo.",
+  "Los dos hilos están atados en la caja."
+ ],
+ "xyWing": [
+  "XY-Wing (Y-Wing)",
+  "Una casilla pivote tiene dos candidatos, XY; dos casillas que ve tienen XZ e YZ.",
+  "Tenga lo que tenga el pivote, una de las dos alas se vuelve Z: {d}.",
+  "Borra Z de cualquier casilla que vea ambas alas.",
+  "Busca casillas con exactamente dos candidatos: son los ladrillos de toda ala y cadena."
+ ],
+ "xyzWing": [
+  "XYZ-Wing",
+  "Un pivote tiene tres candidatos XYZ; dos casillas que ve tienen XZ e YZ.",
+  "Z está en el pivote o en una de las alas: {d}.",
+  "Borra Z de las casillas que ven las tres.",
+  "Como el XY-Wing, pero el pivote también tiene Z, así que el objetivo debe verlo también."
+ ],
+ "wWing": [
+  "W-Wing",
+  "Dos casillas alejadas tienen los mismos dos candidatos.",
+  "Una fila, columna o caja donde una de las cifras tiene solo dos sitios las une.",
+  "Así que una de las dos casillas tiene la otra cifra: bórrala de las casillas que ven ambas.",
+  "Dos parejas iguales y un enlace fuerte: tres piezas, una deducción."
+ ],
+ "swordfish": [
+  "Pez espada (swordfish)",
+  "Encuentra tres filas donde el {d} solo puede ir en las mismas tres columnas.",
+  "Los tres {d} de esas filas deben llenar esas tres columnas.",
+  "Borra el {d} del resto de esas columnas.",
+  "Un X-Wing con tres líneas: algunas filas pueden mostrar solo dos de las tres casillas."
+ ],
+ "simpleColoring": [
+  "Coloreado simple",
+  "Sigue el {d} por zonas donde tiene solo dos sitios: forman una cadena.",
+  "Colorea la cadena con dos colores alternos: un color es todo verdadero y el otro todo falso.",
+  "Una casilla que ve ambos colores no puede ser {d}; y un color que se ve a sí mismo es falso.",
+  "Es el rascacielos y la cometa, crecidos hasta una cadena más larga."
+ ],
+ "uniqueRectangle": [
+  "Rectángulo único",
+  "Cuatro casillas en dos filas, dos columnas y dos cajas, con los mismos dos candidatos en tres de ellas.",
+  "Si la cuarta también quedara con esos dos, el sudoku tendría dos soluciones.",
+  "Un buen sudoku tiene una: borra esas dos cifras de la cuarta casilla.",
+  "Solo funciona porque el sudoku tiene una única solución."
+ ],
+ "jellyfish": [
+  "Medusa (jellyfish)",
+  "Cuatro filas donde el {d} solo cabe en las mismas cuatro columnas.",
+  "Sus cuatro {d} llenan esas columnas.",
+  "Borra el {d} del resto de las columnas.",
+  "El pez más grande: raro, y casi siempre sustituible por algo más simple."
+ ],
+ "finnedXWing": [
+  "X-Wing con aleta (finned)",
+  "Un X-Wing sobre el {d}, pero una fila tiene una casilla extra, la aleta, dentro de una caja.",
+  "O se cumple el X-Wing, o el {d} está en la aleta.",
+  "Borra el {d} de las casillas que están en las columnas del X-Wing y en la caja de la aleta.",
+  "Solo pueden perder la cifra las casillas que la aleta ve."
+ ],
+ "xChain": [
+  "Cadena X (X-Chain)",
+  "Sigue el {d} por casillas unidas alternando enlaces fuertes (solo dos sitios) y débiles (se ven entre sí).",
+  "La cadena empieza y termina con un enlace fuerte: uno de sus dos extremos tiene el {d}.",
+  "Borra el {d} de las casillas que ven ambos extremos.",
+  "El hermano mayor del rascacielos y la cometa."
+ ],
+ "xyChain": [
+  "Cadena XY (XY-Chain)",
+  "Une casillas con dos candidatos, cada una con una cifra en común con la siguiente.",
+  "Si la primera casilla no es {d}, la cadena obliga a la última a serlo.",
+  "Así que un extremo es {d}: bórralo de las casillas que ven ambos extremos.",
+  "El XY-Wing es la cadena XY más corta, con tres casillas."
+ ],
+ "forcingChain": [
+  "Cadena forzada (contradicción)",
+  "Elige una casilla con dos candidatos y supón que contiene el {d}.",
+  "Sigue los únicos que se derivan: llevan a una contradicción (una casilla o una zona sin opciones).",
+  "Así que el {d} ahí es incorrecto, y la casilla toma el otro candidato.",
+  "No es adivinar: la contradicción se demuestra paso a paso. Es la última herramienta de los dan."
+ ]
+}

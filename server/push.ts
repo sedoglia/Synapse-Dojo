@@ -1,0 +1,193 @@
+// Optional reminders through Web Push (migrations/0017_sudoku.sql push_subs, docs/basi-scientifiche.md §2.12): at
+// most one a day, at the hour and on the days the person chose, for today's sudoku or for a challenge someone played.
+//
+// Standard Web Push with no outside service: the message is encrypted for the browser (RFC 8291, aes128gcm) and
+// signed with the site's VAPID key (RFC 8292), then sent to the push address the browser gave. The keys are secrets
+// of the Pages project and of the cron Worker: VAPID_PUBLIC_KEY (base64url, 65 bytes) and VAPID_PRIVATE_KEY (the
+// private key as a JWK, JSON). Without them nothing is ever sent.
+import { pushText, type PushKind } from './pushTexts';
+
+export interface PushEnv {
+  DB: D1Database;
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
+}
+
+const SUBJECT = 'https://synapsedojo.com';
+
+export const b64u = {
+  encode(bytes: Uint8Array): string {
+    let s = '';
+    for (const b of bytes) s += String.fromCharCode(b);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  },
+  decode(text: string): Uint8Array {
+    const s = atob(text.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((text.length + 3) % 4));
+    return Uint8Array.from(s, (c) => c.charCodeAt(0));
+  },
+};
+
+const enc = new TextEncoder();
+const concat = (...parts: Uint8Array[]) => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) (out.set(p, at), (at += p.length));
+  return out;
+};
+
+async function hmac(key: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
+  const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, data));
+}
+
+/** HKDF in two steps (RFC 5869), with output lengths of at most 32 bytes. */
+async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, length: number): Promise<Uint8Array> {
+  const prk = await hmac(salt, ikm);
+  return (await hmac(prk, concat(info, new Uint8Array([1])))).slice(0, length);
+}
+
+/** Encrypts a payload for one browser (RFC 8291): one record, aes128gcm. */
+export async function encryptPayload(p256dh: string, auth: string, payload: string): Promise<Uint8Array> {
+  const uaPublic = b64u.decode(p256dh);
+  const authSecret = b64u.decode(auth);
+  const local = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])) as CryptoKeyPair;
+  const localPublic = new Uint8Array((await crypto.subtle.exportKey('raw', local.publicKey)) as ArrayBuffer);
+  const uaKey = await crypto.subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey } as unknown as Parameters<SubtleCrypto['deriveBits']>[0], local.privateKey, 256));
+  const ikm = await hkdf(authSecret, shared, concat(enc.encode('WebPush: info\0'), uaPublic, localPublic), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  // The last (and only) record ends with the delimiter 0x02.
+  const plain = concat(enc.encode(payload), new Uint8Array([2]));
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, plain));
+  const rs = new Uint8Array([0, 0, 0x10, 0]); // record size 4096
+  return concat(salt, rs, new Uint8Array([localPublic.length]), localPublic, cipher);
+}
+
+/** The VAPID authorisation for one push service (RFC 8292): a signed token, valid 12 hours. */
+/**
+ * The private key as JWK JSON. A secret pasted with its quotes escaped (\"…\"), or wrapped in quotes, as some
+ * dashboards and .dev.vars files keep it, is read the same way.
+ */
+export function privateJwk(secret: string): JsonWebKey {
+  let s = secret.trim();
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) s = s.slice(1, -1);
+  if (s.includes('\\"')) s = s.replace(/\\"/g, '"');
+  return JSON.parse(s) as JsonWebKey;
+}
+
+async function vapid(env: PushEnv, endpoint: string): Promise<string | null> {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return null;
+  const jwk = privateJwk(env.VAPID_PRIVATE_KEY);
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const header = b64u.encode(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const claims = b64u.encode(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: SUBJECT })));
+  const unsigned = `${header}.${claims}`;
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(unsigned)));
+  return `vapid t=${unsigned}.${b64u.encode(sig)}, k=${env.VAPID_PUBLIC_KEY}`;
+}
+
+export interface PushSub {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  lang: string;
+  tz: number;
+  last_sent: string | null;
+}
+
+/** Push services this app sends to: the browsers' own, never an address the browser did not give. */
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com)$/;
+export const isPushEndpoint = (url: unknown): url is string => {
+  if (typeof url !== 'string' || url.length > 600) return false;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && PUSH_HOSTS.test(u.hostname);
+  } catch {
+    return false;
+  }
+};
+
+/** The person's own day ("YYYY-MM-DD") and weekday (0 Monday) at `now`, from their offset in minutes. */
+export function localDay(tz: number, now = Date.now()): { day: string; weekday: number } {
+  const d = new Date(now + tz * 60_000);
+  return { day: d.toISOString().slice(0, 10), weekday: (d.getUTCDay() + 6) % 7 };
+}
+
+/**
+ * Sends one reminder, if this person has not had one today: returns true when sent. A push address the service
+ * says is gone (404, 410) is deleted; other failures are counted and the address dropped after five.
+ */
+export async function sendReminder(env: PushEnv, sub: PushSub, kind: PushKind, vars: Record<string, string> = {}, now = Date.now()): Promise<boolean> {
+  const { day } = localDay(sub.tz, now);
+  if (sub.last_sent === day) return false;
+  const auth = await vapid(env, sub.endpoint);
+  if (!auth) return false;
+  // Claimed first: two reminders at once never both go.
+  const claim = await env.DB.prepare('UPDATE push_subs SET last_sent = ? WHERE id = ? AND (last_sent IS NULL OR last_sent != ?)').bind(day, sub.id, day).run();
+  if (!claim.meta.changes) return false;
+  const text = pushText(sub.lang, kind, vars);
+  const body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify({ ...text, kind, url: kind === 'daily' ? '/?sudoku=daily' : '/?sudoku' }));
+  let res: Response;
+  try {
+    res = await fetch(sub.endpoint, {
+      method: 'POST',
+      headers: { Authorization: auth, TTL: String(12 * 3600), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Urgency: 'normal' },
+      body,
+    });
+  } catch {
+    await env.DB.prepare('UPDATE push_subs SET fails = fails + 1 WHERE id = ?').bind(sub.id).run();
+    return false;
+  }
+  if (res.status === 404 || res.status === 410) {
+    await env.DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(sub.id).run();
+    return false;
+  }
+  if (!res.ok) {
+    await env.DB.prepare('UPDATE push_subs SET fails = fails + 1 WHERE id = ?').bind(sub.id).run();
+    return false;
+  }
+  await env.DB.prepare('UPDATE push_subs SET fails = 0 WHERE id = ?').bind(sub.id).run();
+  return true;
+}
+
+/**
+ * The daily reminders due now: run every 15 minutes by the cron Worker (cleanup/index.ts). Picks the addresses whose
+ * chosen minute fell in the last 15 minutes, on one of their chosen days, not yet reminded today.
+ */
+export async function dailyReminders(env: PushEnv, now = Date.now()): Promise<number> {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return 0;
+  const minute = Math.floor((now % 86_400_000) / 60_000);
+  const from = minute - 15;
+  // The window may wrap around midnight UTC.
+  const { results } = await env.DB.prepare(
+    `SELECT id, endpoint, p256dh, auth, lang, tz, days, last_sent FROM push_subs
+      WHERE daily = 1 AND fails < 5 AND ((minute > ?1 AND minute <= ?2) OR (?1 < 0 AND minute > ?1 + 1440))
+      LIMIT 500`,
+  )
+    .bind(from, minute)
+    .all<PushSub & { days: number }>();
+  let sent = 0;
+  for (const sub of results) {
+    const { weekday } = localDay(sub.tz, now);
+    if (!(sub.days & (1 << weekday))) continue;
+    // One failure (a broken address, the network) never stops the others; the cause goes to the Worker's logs.
+    if (await sendReminder(env, sub, 'daily', {}, now).catch((e) => (console.error('Sudoku daily reminder failed:', e), false))) sent++;
+  }
+  return sent;
+}
+
+/** Someone played this player's challenge: one reminder, if they asked for these and had none today. */
+export async function challengeReminder(env: PushEnv, playerId: string, now = Date.now()): Promise<void> {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return;
+  const { results } = await env.DB.prepare('SELECT id, endpoint, p256dh, auth, lang, tz, last_sent FROM push_subs WHERE player_id = ? AND duels = 1 AND fails < 5 LIMIT 3')
+    .bind(playerId)
+    .all<PushSub>();
+  for (const sub of results) {
+    // In waitUntil an error would vanish: it goes to the logs, so a wrong VAPID secret shows up there.
+    await sendReminder(env, sub, 'duel', {}, now).catch((e) => console.error('Sudoku challenge reminder failed:', e));
+  }
+}

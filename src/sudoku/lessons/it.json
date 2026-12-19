@@ -1,0 +1,198 @@
+{
+ "rules": [
+  "Le regole",
+  "Ogni riga deve contenere ogni cifra una volta sola.",
+  "Così anche ogni colonna e ogni riquadro con il bordo spesso.",
+  "Alcune cifre sono date: le altre si trovano con la logica, mai tirando a indovinare.",
+  "Un buon sudoku ha una sola soluzione, e la logica ci arriva sempre."
+ ],
+ "fullHouse": [
+  "Ultima casella libera",
+  "Cerca una riga, una colonna o un riquadro con una sola casella vuota.",
+  "Guarda quale cifra manca.",
+  "Quella cifra va nella casella vuota: {d}.",
+  "Guarda sempre prima le zone quasi piene: sono le vittorie più rapide."
+ ],
+ "hiddenSingle": [
+  "Singolo nascosto",
+  "Scegli una cifra e un riquadro (o una riga, o una colonna) che non la contiene ancora.",
+  "Escludi le caselle dove il {d} non può andare: c'è già nella loro riga, colonna o riquadro.",
+  "Resta una sola casella: il {d} va lì.",
+  "Passa le cifre una alla volta, riquadro per riquadro: si chiama scansione."
+ ],
+ "scanning": [
+  "La scansione su 9×9",
+  "Scegli una cifra che compare già spesso, come il {d}.",
+  "In un riquadro che non ce l'ha, segui le righe e le colonne dove il {d} c'è già: escludono caselle.",
+  "Quando nel riquadro sopravvive una sola casella, il {d} va lì.",
+  "Parti dalle cifre più presenti: escludono più caselle."
+ ],
+ "nakedSingle": [
+  "Singolo nudo",
+  "Scegli una casella vuota con molte cifre intorno.",
+  "Escludi ogni cifra già presente nella sua riga, colonna e riquadro.",
+  "Le resta una sola cifra possibile: {d}.",
+  "Utile quando la scansione per cifra si blocca: ragiona per casella."
+ ],
+ "candidates": [
+  "I candidati (note)",
+  "I candidati di una casella sono le cifre che ci possono ancora andare.",
+  "Scrivili piccoli nella casella con la matita ✏️, oppure lascia che li mostri il gioco.",
+  "Ogni cifra inserita si toglie dai candidati della sua riga, colonna e riquadro.",
+  "Le tecniche più difficili lavorano tutte sui candidati: dalla cintura arancione li scrivi tu."
+ ],
+ "pointing": [
+  "Candidati allineati (pointing)",
+  "In un riquadro guarda dove può ancora andare il {d}.",
+  "Tutte quelle caselle stanno su una sola riga o colonna.",
+  "Quindi il {d} di quel riquadro è su quella linea: toglilo dal resto della linea.",
+  "Il riquadro «punta» lungo la linea: ovunque finisca il {d}, il resto della linea non può averlo."
+ ],
+ "claiming": [
+  "Riduzione linea-riquadro (claiming)",
+  "In una riga o colonna guarda dove può ancora andare il {d}.",
+  "Tutte quelle caselle sono dentro un solo riquadro.",
+  "La linea si prende il {d} di quel riquadro: toglilo dalle altre caselle del riquadro.",
+  "È il pointing al contrario: dalla linea al riquadro."
+ ],
+ "nakedPair": [
+  "Coppia nuda (naked pair)",
+  "Trova due caselle nella stessa zona con gli stessi due candidati: {d}.",
+  "Quelle due cifre devono andare in quelle due caselle, in un ordine o nell'altro.",
+  "Toglile da tutte le altre caselle della zona.",
+  "Due caselle, due cifre, zona in comune: il resto della zona le perde."
+ ],
+ "hiddenPair": [
+  "Coppia nascosta (hidden pair)",
+  "In una zona cerca due cifre che possono andare solo nelle stesse due caselle: {d}.",
+  "Quelle due caselle devono contenere quelle due cifre.",
+  "Togli ogni altro candidato da quelle due caselle.",
+  "La coppia è «nascosta» da altri candidati: tolti quelli, diventa una coppia nuda."
+ ],
+ "nakedTriple": [
+  "Terzina nuda (naked triple)",
+  "Trova tre caselle di una zona i cui candidati, insieme, sono solo tre cifre: {d}.",
+  "Una casella può mostrarne solo due: conta lo stesso.",
+  "Quelle tre cifre sono bloccate lì: toglile dal resto della zona.",
+  "Come la coppia, con tre: n caselle che contengono n cifre in tutto."
+ ],
+ "hiddenTriple": [
+  "Terzina nascosta (hidden triple)",
+  "In una zona trova tre cifre che possono andare solo nelle stesse tre caselle: {d}.",
+  "Quelle caselle devono contenere quelle cifre.",
+  "Togli tutti gli altri candidati da quelle tre caselle.",
+  "Difficile da vedere: cerca le cifre che hanno pochi posti nella zona."
+ ],
+ "nakedQuad": [
+  "Quadrupla nuda (naked quad)",
+  "Quattro caselle di una zona con quattro candidati in tutto: {d}.",
+  "Le quattro cifre sono bloccate in quelle caselle.",
+  "Toglile dal resto della zona.",
+  "Rara: è la stessa idea della coppia e della terzina."
+ ],
+ "hiddenQuad": [
+  "Quadrupla nascosta (hidden quad)",
+  "Quattro cifre di una zona che stanno solo nelle stesse quattro caselle: {d}.",
+  "Quelle caselle devono contenere quelle cifre.",
+  "Togli da lì gli altri candidati.",
+  "Rarissima: quando c'è, di solito è più facile vedere un gruppo nudo."
+ ],
+ "xWing": [
+  "X-Wing",
+  "Trova due righe dove il {d} può andare solo in due caselle, e nelle stesse due colonne.",
+  "Le quattro caselle formano un rettangolo: il {d} va in due angoli opposti.",
+  "In entrambi i casi le due colonne hanno lì il loro {d}: toglilo dal resto di quelle colonne.",
+  "Funziona allo stesso modo scambiando righe e colonne."
+ ],
+ "skyscraper": [
+  "Grattacielo (skyscraper)",
+  "Trova due righe (o colonne) dove il {d} ha solo due posti ciascuna.",
+  "Un estremo di ognuna sta sulla stessa linea: è la base di due torri.",
+  "Una delle due cime ha il {d}: ogni casella che vede entrambe le cime non può averlo.",
+  "È un X-Wing con un angolo spostato."
+ ],
+ "twoStringKite": [
+  "Aquilone (2-String Kite)",
+  "Trova una riga e una colonna dove il {d} ha solo due posti ciascuna.",
+  "Un estremo della riga e uno della colonna stanno nello stesso riquadro.",
+  "Uno dei due estremi liberi ha il {d}: una casella che li vede entrambi non può averlo.",
+  "I due fili sono legati insieme nel riquadro."
+ ],
+ "xyWing": [
+  "XY-Wing (Y-Wing)",
+  "Una casella perno ha due candidati, XY; due caselle che vede hanno XZ e YZ.",
+  "Qualunque cifra prenda il perno, una delle due ali diventa Z: {d}.",
+  "Togli Z da ogni casella che vede entrambe le ali.",
+  "Cerca le caselle con esattamente due candidati: sono i mattoni di ogni ala e catena."
+ ],
+ "xyzWing": [
+  "XYZ-Wing",
+  "Un perno ha tre candidati XYZ; due caselle che vede hanno XZ e YZ.",
+  "Z è nel perno o in una delle ali: {d}.",
+  "Togli Z dalle caselle che vedono tutte e tre.",
+  "Come l'XY-Wing, ma il perno contiene anche Z: il bersaglio deve vedere anche lui."
+ ],
+ "wWing": [
+  "W-Wing",
+  "Due caselle lontane hanno gli stessi due candidati.",
+  "Una riga, colonna o riquadro dove una delle due cifre ha solo due posti le collega.",
+  "Quindi una delle due caselle ha l'altra cifra: toglila dalle caselle che le vedono entrambe.",
+  "Due coppie uguali e un legame forte: tre pezzi, una deduzione."
+ ],
+ "swordfish": [
+  "Pesce spada (swordfish)",
+  "Trova tre righe dove il {d} può andare solo nelle stesse tre colonne.",
+  "I tre {d} di quelle righe devono riempire quelle tre colonne.",
+  "Togli il {d} dal resto di quelle colonne.",
+  "Un X-Wing con tre linee: qualche riga può mostrare solo due delle tre caselle."
+ ],
+ "simpleColoring": [
+  "Colorazione semplice",
+  "Segui il {d} nelle zone dove ha solo due posti: formano una catena.",
+  "Colora la catena con due colori alternati: un colore è tutto vero, l'altro tutto falso.",
+  "Una casella che vede entrambi i colori non può essere {d}; un colore che vede sé stesso è falso.",
+  "È il grattacielo e l'aquilone, cresciuti in una catena più lunga."
+ ],
+ "uniqueRectangle": [
+  "Rettangolo unico",
+  "Quattro caselle su due righe, due colonne e due riquadri, con gli stessi due candidati in tre di esse.",
+  "Se anche la quarta diventasse quella coppia, il sudoku avrebbe due soluzioni.",
+  "Un buon sudoku ne ha una sola: togli quelle due cifre dalla quarta casella.",
+  "Funziona solo perché il sudoku ha una soluzione unica."
+ ],
+ "jellyfish": [
+  "Medusa (jellyfish)",
+  "Quattro righe dove il {d} sta solo nelle stesse quattro colonne.",
+  "I loro quattro {d} riempiono quelle colonne.",
+  "Togli il {d} dal resto delle colonne.",
+  "Il pesce più grande: raro, e quasi sempre sostituito da qualcosa di più semplice."
+ ],
+ "finnedXWing": [
+  "X-Wing con pinna",
+  "Un X-Wing sul {d}, ma una riga ha una casella in più, la pinna, dentro un riquadro.",
+  "O vale l'X-Wing, o il {d} è nella pinna.",
+  "Togli il {d} dalle caselle che stanno nelle colonne dell'X-Wing e nel riquadro della pinna.",
+  "Solo le caselle che la pinna vede possono perdere la cifra."
+ ],
+ "xChain": [
+  "Catena X (X-Chain)",
+  "Segui il {d} in caselle unite alternando legami forti (solo due posti) e deboli (si vedono).",
+  "La catena inizia e finisce con un legame forte: uno dei due estremi ha il {d}.",
+  "Togli il {d} dalle caselle che vedono entrambi gli estremi.",
+  "Il fratello maggiore del grattacielo e dell'aquilone."
+ ],
+ "xyChain": [
+  "Catena XY (XY-Chain)",
+  "Unisci caselle con due candidati, ognuna con una cifra in comune con la successiva.",
+  "Se la prima casella non è {d}, la catena costringe l'ultima a esserlo.",
+  "Quindi un estremo è {d}: toglilo dalle caselle che vedono entrambi gli estremi.",
+  "L'XY-Wing è la catena XY più corta, con tre caselle."
+ ],
+ "forcingChain": [
+  "Catena forzante (contraddizione)",
+  "Scegli una casella con due candidati e supponi che contenga il {d}.",
+  "Segui i singoli che ne derivano: portano a una contraddizione (una casella o una zona senza possibilità).",
+  "Quindi lì il {d} è sbagliato, e la casella prende l'altro candidato.",
+  "Non è tirare a indovinare: la contraddizione è dimostrata passo per passo. È l'ultimo strumento dei dan."
+ ]
+}
