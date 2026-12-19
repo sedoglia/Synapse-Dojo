@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.46.3] - 2026-12-20
+
+### Changed
+
+- **"Train your mind" in a box of its own on the home screen** (`src/screens/home.ts`, `src/style.css`): like the Synapse Sudoku Dojo in amber, the brain training sits in a box in the brand's violet. The streak, the weekly goal and the level move to the top of the box, since XP is earned only there (the Dojo has belts); the cards inside are lighter, with the workout still the one in full colour. "Together" and "You" stay as plain sections shared by both (09fd46d).
+
 ## [0.46.2] - 2026-12-20
 
 ### Performance
