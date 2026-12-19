@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.45.0] - 2026-12-19
+
+### Modificato
+
+- **La Home conta chi si è allenato nelle ultime 24 ore** (`src/community.ts`, `functions/api/stats.ts`): «Nelle ultime 24 ore si sono allenate N persone» al posto dei 7 giorni, per vedere ogni giorno quante persone usano il gioco. L'app manda il segnale anonimo al massimo ogni 24 ore invece che ogni 168 e il server somma le ultime 24 ore, che scorrono ora per ora; il minimo garantito sono i giocatori in classifica che si sono allenati oggi. Nelle simulazioni nessuno è contato due volte e il numero copre circa tre quarti di chi si è allenato davvero; il giorno del passaggio parte basso e torna a regime in circa 24 ore. Testi delle Impostazioni, dell'informativa e delle domande frequenti aggiornati in 25 lingue (4699e46).
+
 ## [0.44.2] - 2026-12-18
 
 ### Sicurezza

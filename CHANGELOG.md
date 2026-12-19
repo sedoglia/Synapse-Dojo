@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.45.0] - 2026-12-19
+
+### Changed
+
+- **The home screen counts who trained in the last 24 hours** (`src/community.ts`, `functions/api/stats.ts`): "In the last 24 hours N people trained" instead of 7 days, to see every day how many people use the game. The app sends its anonymous signal at most once every 24 hours instead of 168 and the server sums the last 24 hours, rolling hour by hour; the guaranteed minimum is the leaderboard players who trained today. In the simulations nobody is counted twice and the number covers about three quarters of those who really trained; on the day of the switch it starts low and is back to normal in about 24 hours. Settings, privacy policy and FAQ texts updated in 25 languages (4699e46).
+
 ## [0.44.2] - 2026-12-18
 
 ### Security
