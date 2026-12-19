@@ -1,9 +1,9 @@
 import { fail, localDay, networkHash, readBody, type Handler } from '../../server/board';
 
 /**
- * POST /api/ping { date: "YYYY-MM-DD" } — "someone trained", for the anonymous total of the last 7 days.
- * The app sends it at an activity, at most once every 168 hours, unless the player turned it off; the server counts
- * the signals per clock hour (community_hours) and /api/stats sums the last 168, so the total rolls hour by hour
+ * POST /api/ping { date: "YYYY-MM-DD" } — "someone trained", for the anonymous total of the last 24 hours.
+ * The app sends it at an activity, at most once every 24 hours, unless the player turned it off; the server counts
+ * the signals per clock hour (community_hours) and /api/stats sums the last 24, so the total rolls hour by hour
  * instead of dropping at midnight. Nothing identifies the sender: the network is stored only as
  * a hash keyed with the day (it can't be traced back, nor linked across days), and only to limit how much one
  * network can add.
@@ -11,8 +11,8 @@ import { fail, localDay, networkHash, readBody, type Handler } from '../../serve
  * Two limits per network tell a real place apart from someone sending the request in a loop by how the signals
  * arrive, not by who sends them. A care home, a hospital's guest Wi-Fi or a mobile carrier's shared address send
  * signals spread over the days; a loop sends a burst. The limits leave room for a group session, a ward or a room
- * where up to HOUR_LIMIT people start together: since each device signals again 7 days later, such a group keeps
- * arriving on the same weekday. One network can add at most 7 × DAY_LIMIT to the 7-day total.
+ * where up to HOUR_LIMIT people start together: since each device signals again a day later, such a group keeps
+ * arriving every day. One network can add at most about DAY_LIMIT to the 24-hour total (2 × DAY_LIMIT across midnight).
  *
  * Networks that hit the daily limit, to see whether it is too low (wrangler d1 execute synapse-board --remote):
  *   SELECT day, COUNT(*) AS capped FROM community_days WHERE n >= 60 GROUP BY day;
@@ -37,7 +37,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   )
     .bind(date, net, hour, DAY_LIMIT, HOUR_LIMIT)
     .run();
-  // Accepted (not over a network's limits): it counts in the clock hour it arrived, for the rolling 168-hour total.
+  // Accepted (not over a network's limits): it counts in the clock hour it arrived, for the rolling 24-hour total.
   if (counted.meta.changes) {
     await env.DB.prepare('INSERT INTO community_hours (hour, n) VALUES (?, 1) ON CONFLICT (hour) DO UPDATE SET n = n + 1')
       .bind(hour / HOUR)

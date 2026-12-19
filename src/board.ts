@@ -383,7 +383,7 @@ export async function fetchBoard(q: BoardQuery): Promise<BoardResult> {
 
 // ---- Community totals ----
 
-/** `people`: everyone who trained in the last 7 days (anonymous count); `players`, `activities`: the leaderboard's. */
+/** `people`: everyone who trained in the last 24 hours (anonymous count); `players`, `activities`: the leaderboard's (7 days). */
 export interface CommunityTotals {
   people: number;
   players: number;
@@ -397,7 +397,7 @@ export interface CommunityTotals {
 export const COMMUNITY_MIN_PEOPLE = 20;
 
 /**
- * How many people trained in the last 7 days, or `people: null` when the number is below the threshold.
+ * How many people trained in the last 24 hours, or `people: null` when the number is below the threshold.
  * Null when the server can't be reached. Asked without the player's key: the totals are the same for everyone.
  */
 export async function fetchCommunity(): Promise<{ people: number | null } | null> {
@@ -411,8 +411,8 @@ export async function fetchCommunity(): Promise<{ people: number | null } | null
 let pinging = false;
 
 /**
- * Adds this device to the anonymous total of people who trained in the last 7 days: a request with only today's
- * date, no id, sent at an activity at most once every 168 hours, so each device counts once in any 7-day total.
+ * Adds this device to the anonymous total of people who trained in the last 24 hours: a request with only today's
+ * date, no id, sent at an activity at most once every 24 hours, so each device counts once in any 24-hour total.
  * Off when the player turned it off in Settings; retried at the next activity or start-up if the device was
  * offline. Never blocks or fails the game.
  */
