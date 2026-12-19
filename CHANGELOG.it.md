@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.46.3] - 2026-12-20
+
+### Modificato
+
+- **«Allena la mente» in un riquadro proprio nella schermata iniziale** (`src/screens/home.ts`, `src/style.css`): come il Synapse Dojo del Sudoku in ambra, l'allenamento della mente sta in un riquadro nel viola del marchio. Serie, obiettivo della settimana e livello passano in cima al riquadro, perché gli XP si guadagnano solo lì (il Dojo ha le cinture); le schede interne sono più leggere e l'allenamento resta l'unico a colori pieni. «Con gli altri» e «Tu» restano sezioni comuni (09fd46d).
+
 ## [0.46.2] - 2026-12-20
 
 ### Prestazioni
