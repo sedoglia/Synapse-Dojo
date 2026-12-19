@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.46.2] - 2026-12-20
+
+### Performance
+
+- **Sudoku reminders every 5 minutes instead of 15** (`cleanup/wrangler.toml`, `cleanup/index.ts`): up to about 1,400 people who chose the same hour get theirs (40 a run, caught up for 3 hours), at most 5 minutes after the time chosen. 288 runs a day, well within the free plan (0946150).
+
 ## [0.46.1] - 2026-12-20
 
 ### Changed

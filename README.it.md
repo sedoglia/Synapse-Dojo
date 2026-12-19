@@ -87,7 +87,7 @@ synapse-dojo/
 ├── server/push.ts          promemoria facoltativi: Web Push cifrato (RFC 8291) e firmato con VAPID (RFC 8292), inviato dal Worker con cron
 ├── server/pushTexts.ts     testi dei promemoria nelle 25 lingue
 ├── migrations/             schema del database D1 di classifica e duelli (applicato in automatico dal deploy)
-├── cleanup/                Worker con cron: ogni notte applica le regole di conservazione di classifica, duelli e sudoku; ogni 15 minuti manda i promemoria dovuti
+├── cleanup/                Worker con cron: ogni notte applica le regole di conservazione di classifica, duelli e sudoku; ogni 5 minuti manda i promemoria dovuti
 ├── scripts/                build e deploy (deploy-web.mjs), verifica dizionari (check-anagrams.mjs), coerenza i18n (verify-i18n.mjs) e icone PNG (make-icons.mjs)
 ├── src/
 │   ├── exercises/          i 40 esercizi (uno per file), index.ts (catalogo e batteria), types.ts e dataset dei puzzle

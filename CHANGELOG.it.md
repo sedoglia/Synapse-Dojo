@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.46.2] - 2026-12-20
+
+### Prestazioni
+
+- **Promemoria del sudoku ogni 5 minuti invece di 15** (`cleanup/wrangler.toml`, `cleanup/index.ts`): fino a circa 1.400 persone che scelgono la stessa ora ricevono il loro (40 per esecuzione, recupero di 3 ore), al massimo 5 minuti dopo l'orario scelto. 288 esecuzioni al giorno, ben dentro il piano gratuito (0946150).
+
 ## [0.46.1] - 2026-12-20
 
 ### Modificato
