@@ -6,6 +6,20 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.47.0] - 2026-12-20
+
+### Added
+
+- **Anonymous numbers of the Synapse Sudoku Dojo** (`src/board.ts`, `src/screens/sudoku.ts`, `src/screens/sudokuChallenge.ts`, `functions/api/funnel.ts`, `server/duelStats.ts`): with the same "Count me in the anonymous total" switch, the app tells the server at most once a day per device and item that the Dojo was opened, a grid begun or solved, which kind of grid (daily, free, lessons and practice, exam, variant, challenge, on the couch), a belt reached, and whether it came from a reminder or from the site. Only one number per day and item is kept, with no identifier and no network fingerprint, up to a daily cap (d844662).
+- **Sudoku challenges counted apart** (`server/duelStats.ts`, `server/duels.ts`, `functions/api/duels/`): created, opened, accepted, newcomers, finished, expired and answered by a ghost, plus the distinct challengers for the Dojo's own K factor; they still count in the totals of every challenge (d844662).
+- **Reminders and nightly snapshots** (`functions/api/push.ts`, `server/push.ts`, `server/sudoku.ts`): reminders turned on, off and sent; how many played the daily boards, are in the week's leagues and hold each belt, saved as counts before the cleanup deletes those rows (d844662).
+- **Sudoku section in the report** (`scripts/duel-stats.mjs`): devices a day from opened to solved, the Dojo's share of people who trained, modes, belts, challenges with K and reminders (d844662).
+
+### Changed
+
+- **Settings and privacy policy** (`src/locales/*.ts`, `privacy.html`): the anonymous count explains the Dojo's items in all 25 languages (d844662).
+- **Nightly cleanup** (`server/board.ts`): reads its batch in parts, so a new statistic never shifts the results it counts (d844662).
+
 ## [0.46.4] - 2026-12-20
 
 ### Changed
