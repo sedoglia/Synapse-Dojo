@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.1] - 2026-12-20
+
+### Aggiunto
+
+- **Invito ad attivare il promemoria** (`src/screens/sudoku.ts`, `src/sudoku/save.ts`, `src/style.css`, `src/locales/*.ts`): subito dopo un sudoku del giorno risolto, un riquadro sotto il risultato propone il promemoria facoltativo («Non perdere la decorazione di domani!» durante le Feste) e apre la schermata dei promemoria già esistente. Non compare se il promemoria è attivo o le notifiche non sono disponibili o sono bloccate, e mai più dopo due «No, grazie». Testi in tutte le 25 lingue (92d3953).
+
 ## [0.48.0] - 2026-12-20
 
 ### Aggiunto

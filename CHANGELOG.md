@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.1] - 2026-12-20
+
+### Added
+
+- **Offer to turn on the reminder** (`src/screens/sudoku.ts`, `src/sudoku/save.ts`, `src/style.css`, `src/locales/*.ts`): right after a daily sudoku is solved, a box under the result offers the optional reminder ("Don't miss tomorrow's ornament!" during the holidays) and opens the existing reminders screen. It is not shown when the reminder is on or notifications are unavailable or blocked, and never again after two "No, thanks". Texts in all 25 languages (92d3953).
+
 ## [0.48.0] - 2026-12-20
 
 ### Added
