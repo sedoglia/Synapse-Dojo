@@ -87,6 +87,8 @@ export interface SudokuSave {
   chPuzzles: Record<string, string>;
   /** The optional reminders, if turned on: the server's id and secret for this browser, and the choices made. */
   reminder: Reminder | null;
+  /** How many times the offer to turn on the reminder, under the daily result, was turned down (it stops at 2). */
+  rmAsk: number;
 }
 
 export interface Reminder {
@@ -123,6 +125,7 @@ export function newSudoku(): SudokuSave {
     duel: null,
     chPuzzles: {},
     reminder: null,
+    rmAsk: 0,
   };
 }
 
@@ -190,6 +193,7 @@ export function cleanSudoku(v: unknown): SudokuSave | null {
     big: v.big === true,
     variants: counts(v.variants, 1e6),
     beltsSent: int(v.beltsSent, 0, 8, 0),
+    rmAsk: int(v.rmAsk, 0, 9, 0),
     duel:
       isObj(v.duel) && typeof v.duel.code === 'string' && /^[A-Z0-9]{8}$/.test(v.duel.code) && cleanGame(v.duel.game)
         ? { code: v.duel.code, level: int(v.duel.level, 1, 8, 1), game: cleanGame(v.duel.game)! }

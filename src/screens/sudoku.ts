@@ -41,7 +41,7 @@ import { asDueler } from '../duel';
 import { nickname } from '../board';
 import { pushDenied, pushSupported, saveReminder, stopReminder } from '../push';
 import { showSettings } from './settings';
-import { festeCard, festeHomeChip, festeHungLine } from './sudokuFeste';
+import { festeCard, festeHomeChip, festeHungLine, festeSeason } from './sudokuFeste';
 import { hasIdentity, onlineAvailable, reportSolved, sendBelts, fetchDaily, type DailyBoard } from '../sudoku/online';
 
 const sd = (): SudokuSave => (store.data.sudoku ??= newSudoku());
@@ -1081,6 +1081,7 @@ function showDailySudoku(fresh = false, gained = 0, played?: { game: SudokuGameS
     streak > 1 ? h('p', {}, `🔥 ${t('sudoku.dailyStreak', { n: streak })}`) : null,
     ((line) => (line ? h('p', { class: 'fe-hung' }, line) : null))(festeHungLine(s.dailyDays)),
     gained ? h('div', { class: 'xp-gain' }, h('span', { class: 'xp-chip' }, `+${gained} XP`)) : null,
+    played ? reminderAsk() : null,
     h('button', { class: 'btn primary big', onClick: share }, `📤 ${t('daily.share')}`),
     status,
     boardBox,
@@ -1145,6 +1146,37 @@ async function fillDailyBoard(box: HTMLElement, belt: number, date: string, play
     );
   }
   box.replaceChildren(...parts);
+}
+
+/**
+ * Right after a daily sudoku is solved, the offer to turn on the reminder, while it is off and the browser can show
+ * one; turned down twice, it is never shown again. During the holidays it speaks of tomorrow's ornament.
+ */
+function reminderAsk(): HTMLElement | null {
+  const s = sd();
+  if (s.reminder || s.rmAsk >= 2 || !pushSupported() || pushDenied()) return null;
+  // Tomorrow is one of the holidays' 14 days (23/12 to 5/1): tomorrow's ornament.
+  const tomorrow = festeSeason()?.days.includes(todayKey(new Date(Date.now() + 864e5)));
+  const title = tomorrow ? t('sudoku.rmAsk.titleFe') : t('sudoku.rmAsk.title');
+  const box: HTMLElement = h(
+    'div',
+    { class: 'sdk-rm-ask' },
+    h('p', {}, h('b', {}, `🔔 ${title}`), h('br'), h('span', { class: 'small muted' }, t('sudoku.rmAsk.sub'))),
+    h('button', { class: 'btn primary', onClick: () => openSudokuReminders(() => showDailySudoku()) }, t('sudoku.rm.turnOn')),
+    h(
+      'button',
+      {
+        class: 'btn ghost small',
+        onClick: () => {
+          s.rmAsk += 1;
+          store.save();
+          box.remove();
+        },
+      },
+      t('sudoku.rmAsk.no'),
+    ),
+  );
+  return box;
 }
 
 function dailyStreak(): number {
