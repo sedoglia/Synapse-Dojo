@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.0] - 2026-12-20
+
+### Aggiunto
+
+- **Sudoku delle Feste** (`src/screens/sudokuFeste.ts`, `src/screens/sudoku.ts`, `src/style.css`, `src/locales/*.ts`): dal 24 dicembre al 6 gennaio, in cima al Synapse Dojo del Sudoku, un piccolo albero riceve una decorazione per ogni sudoku del giorno risolto, 14 in tutto, e con l'albero completo si accende la stella. L'evento è annunciato dal 20 dicembre e l'albero resta fino al 13 gennaio. La scheda del Dojo in Home mostra «🎄 n/14» e il risultato del giorno dice quale decorazione è stata appesa. Legge solo i giorni già salvati dal sudoku del giorno: nessun dato nuovo, nessuna modifica al server. Testi in tutte le 25 lingue (60e695e).
+
 ## [0.47.0] - 2026-12-20
 
 ### Aggiunto
