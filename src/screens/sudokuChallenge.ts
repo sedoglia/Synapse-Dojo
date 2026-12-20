@@ -14,7 +14,7 @@ import { APP_NAME } from '../config';
 import { page, render } from '../ui';
 import { clock } from '../daily';
 import { XP, addXp, checkBadges } from '../rewards';
-import { countSolved, countSudoku, nickname, boardErrorText } from '../board';
+import { countSolved, countSudoku, nickname, boardErrorText, syncBoard } from '../board';
 import { asDueler, duelLink, hideDuel, markSeen, shareText, type DuelInfo } from '../duel';
 import { geometry, parse } from '../sudoku/grid';
 import { newSudoku, type SudokuGameSave, type SudokuSave } from '../sudoku/save';
@@ -73,6 +73,8 @@ function rewardGrid(game: SudokuGameSave, r: SudokuResult): number {
   store.bump('sudokuSolved');
   store.bump('sudokuDuels');
   checkBadges();
+  // Like every other saved result: the anonymous "someone trained" signal and the leaderboard summary.
+  syncBoard();
   return gained;
 }
 
