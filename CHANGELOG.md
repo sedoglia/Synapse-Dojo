@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.0] - 2026-12-20
+
+### Added
+
+- **Holiday Sudoku** (`src/screens/sudokuFeste.ts`, `src/screens/sudoku.ts`, `src/style.css`, `src/locales/*.ts`): from 24 December to 6 January a little tree at the top of the Synapse Sudoku Dojo gets one ornament for each daily sudoku solved, 14 in all, and the star lights up when it is complete. The event is announced from 20 December and the tree stays up until 13 January. The Home card of the Dojo shows "🎄 n/14" and the daily result says which ornament was just hung. It reads only the days already saved by the daily sudoku: no new data, no server change. Texts in all 25 languages (60e695e).
+
 ## [0.47.0] - 2026-12-20
 
 ### Added
