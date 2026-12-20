@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.2] - 2026-12-20
+
+### Fixed
+
+- **A Sudoku duel counts in the anonymous 24-hour total** (`src/screens/sudokuChallenge.ts`): a finished Sudoku duel saved its result without sending the anonymous "someone trained" signal or the leaderboard summary, as every other game does. Someone who only played a duel that day was counted only the next time the app opened (d6750a1).
+
 ## [0.48.1] - 2026-12-20
 
 ### Added

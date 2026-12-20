@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.2] - 2026-12-20
+
+### Corretto
+
+- **Il duello Sudoku conta nel totale anonimo delle 24 ore** (`src/screens/sudokuChallenge.ts`): finito un duello Sudoku, il risultato veniva salvato senza mandare il segnale anonimo «qualcuno si è allenato» né il riepilogo della classifica, come fanno invece tutti gli altri giochi. Chi in un giorno faceva solo un duello veniva contato solo alla successiva apertura dell'app (d6750a1).
+
 ## [0.48.1] - 2026-12-20
 
 ### Aggiunto
