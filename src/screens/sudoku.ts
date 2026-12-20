@@ -41,6 +41,7 @@ import { asDueler } from '../duel';
 import { nickname } from '../board';
 import { pushDenied, pushSupported, saveReminder, stopReminder } from '../push';
 import { showSettings } from './settings';
+import { festeCard, festeHomeChip, festeHungLine } from './sudokuFeste';
 import { hasIdentity, onlineAvailable, reportSolved, sendBelts, fetchDaily, type DailyBoard } from '../sudoku/online';
 
 const sd = (): SudokuSave => (store.data.sudoku ??= newSudoku());
@@ -104,7 +105,8 @@ export function sudokuHomeCard(onBack: () => void): HTMLElement {
     b < 7
       ? `${t('sudoku.progressLessons', { done: doneLessons, n: belt.lessons.length })} · ${t('sudoku.progressGrids', { done: Math.min(EXAM_AFTER, s.solved[b]), n: EXAM_AFTER })}`
       : t('sudoku.danLine', { n: s.solved[7] });
-  const today = daily ? `✅ ${t('sudoku.dailyDone', { time: clock(daily.secs) })}` : `📅 ${t('sudoku.dailyWaiting')}`;
+  const chip = festeHomeChip(s.dailyDays);
+  const today = `${daily ? `✅ ${t('sudoku.dailyDone', { time: clock(daily.secs) })}` : `📅 ${t('sudoku.dailyWaiting')}`}${chip ? ` · ${chip}` : ''}`;
   const main = g
     ? h('button', { class: 'btn sdk-home-main', onClick: open('resume') }, `▶ ${t('sudoku.resume')} · ${t('sudoku.resumeSub', { n: cellsLeft(g.values) })}`)
     : !daily
@@ -165,6 +167,8 @@ function hub() {
       g ? menu('▶️', t('sudoku.resume'), `${titleOf(g)} · ${t('sudoku.resumeSub', { n: cellsLeft(g.values) })}`, () => resume(), 'featured') : null,
       s.exam ? menu('📝', t('sudoku.examGoing', { n: s.exam.results.length + 1 }), beltLabel(s.exam.belt), () => void examNext(), 'featured') : null,
       s.placement ? menu('🎯', t('sudoku.placementGoing', { n: s.placement.length + 1 }), t('sudoku.startGoodSub'), () => void placementNext(), 'featured') : null,
+      // The holiday tree (24/12 → 6/1, announced a few days before): above the belt while it runs.
+      festeCard(s.dailyDays, showDailySudoku),
       beltCard,
       menu(daily ? '✅' : '📅', t('sudoku.daily', { n: sudokuNumber() }), daily ? t('sudoku.dailyDone', { time: clock(daily.secs) }) : t('sudoku.dailySub'), showDailySudoku, daily ? 'done' : ''),
       menu('🥋', t('sudoku.path'), t('sudoku.pathSub'), showPath),
@@ -1075,6 +1079,7 @@ function showDailySudoku(fresh = false, gained = 0, played?: { game: SudokuGameS
     h('h2', {}, t('sudoku.daily', { n })),
     h('p', { class: 'daily-line' }, `${BELT_LIST[done.belt].emoji} ⏱️ ${clock(done.secs)} · 💡 ${done.hints} · ❌ ${done.errors}`),
     streak > 1 ? h('p', {}, `🔥 ${t('sudoku.dailyStreak', { n: streak })}`) : null,
+    ((line) => (line ? h('p', { class: 'fe-hung' }, line) : null))(festeHungLine(s.dailyDays)),
     gained ? h('div', { class: 'xp-gain' }, h('span', { class: 'xp-chip' }, `+${gained} XP`)) : null,
     h('button', { class: 'btn primary big', onClick: share }, `📤 ${t('daily.share')}`),
     status,
