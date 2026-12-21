@@ -1,0 +1,96 @@
+// One check for each bug fixed in the app after the audit of December 2026, so that none comes back (the server's are
+// in scripts/test-regressions.mjs):
+//
+//   npm run test:app                 all of them
+//   npm run test:app -- challenge    only those whose name contains "challenge"
+//
+// The real screens run on a minimal page (scripts/test-dom.mjs), their modules served by Vite as in development, and
+// are played with clicks and keys. No network and no production service is ever reached: `fetch` is always replaced.
+import assert from 'node:assert';
+import { installPage, pressKey } from './test-dom.mjs';
+
+const cases = [];
+const test = (name, run) => cases.push([name, run]);
+
+let vite = null;
+/** The app's modules as Vite serves them, on an empty page with an empty save; `api(method, path)` answers the server. */
+async function app(api = () => null) {
+  // Vite first: it takes Node for a browser once there is a page.
+  const { createServer } = await import('vite');
+  await vite?.close();
+  vite = await createServer({ server: { middlewareMode: true, ws: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
+  installPage();
+  globalThis.fetch = async (url, init = {}) => {
+    const answer = api(init.method ?? 'GET', String(url).replace(/^.*?api\//, ''), init);
+    if (!answer) throw new TypeError('offline');
+    return new Response(JSON.stringify(answer), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const load = (path) => vite.ssrLoadModule(path);
+  const { store } = await load('/src/storage.ts');
+  store.data.settings.sound = false;
+  store.data.name = 'Test';
+  return { load, store };
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const text = () => document.body.textContent;
+const buttons = () => document.querySelectorAll('button');
+const button = (label) => buttons().find((b) => b.textContent.includes(label)) ?? assert.fail(`no button "${label}" in: ${text().slice(0, 300)}`);
+/** Waits for `ready` to hold (a screen shown after a pause or an answer), at most three seconds. */
+async function until(ready, what) {
+  for (let i = 0; i < 150; i++) {
+    if (ready()) return;
+    await wait(20);
+  }
+  assert.fail(`${what} never came; on screen: ${text().slice(0, 300)}`);
+}
+
+const PUZZLE = '060700200201000708900005060690000000040600907000009146409006010312800000000000370';
+const SOLVED = '564718239231964758987235461698471523145623987723589146479356812312847695856192374';
+/** A grid with only its last cell (a 4) left to fill. */
+const almostDone = (more = {}) => ({ kind: 'challenge', belt: 2, puzzle: PUZZLE, solution: SOLVED, ref: 'x', values: `${SOLVED.slice(0, 80)}0`, notes: new Array(81).fill(0), elim: [], manual: false, errors: 0, hints: 0, filled: false, secs: 100, ms: 100_000, seq: [], ...more });
+const fillLastCell = () => {
+  document.querySelectorAll('.sdk-cell')[80].click();
+  pressKey('4');
+};
+/** The Dojo's challenges screen, with an identity for the duels. */
+async function challenges(duel, api) {
+  const { load, store } = await app(api);
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  store.data.duelGuest = { id: '00000000-0000-4000-8000-000000000001', secret: 's'.repeat(43), nameCode: 7 };
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, duel };
+  const { showChallenges } = await load('/src/screens/sudokuChallenge.ts');
+  showChallenges(() => document.getElementById('app').replaceChildren('the Dojo'));
+  return store;
+}
+
+test('challenge: sending the result again pays the XP and counts the grid once', async () => {
+  const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() });
+  button('Finish your challenge').click();
+  fillLastCell();
+  await until(() => text().includes('Try again'), 'the failed sending');
+  const once = [store.data.xp, store.data.runs.length, store.data.counters.sudokuDuels];
+  assert.deepStrictEqual(once.slice(1), [1, 1]);
+  for (let i = 0; i < 2; i++) {
+    button('Try again').click();
+    await until(() => text().includes('Try again'), 'the failed sending');
+  }
+  assert.deepStrictEqual([store.data.xp, store.data.runs.length, store.data.counters.sudokuDuels], once);
+});
+
+// ---------- run ----------
+
+const only = process.argv[2] ?? '';
+let failed = 0;
+for (const [name, run] of cases.filter(([n]) => n.includes(only))) {
+  try {
+    await run();
+    console.log(`✓ ${name}`);
+  } catch (e) {
+    failed++;
+    console.log(`✗ ${name}\n${String(e?.message ?? e).split('\n').slice(0, 24).map((l) => `    ${l}`).join('\n')}`);
+  }
+}
+await vite?.close();
+console.log(failed ? `=== ${failed} APP REGRESSION TEST(S) FAILED ===` : '=== ALL APP REGRESSION TESTS PASSED ===');
+process.exit(failed ? 1 : 0);

@@ -241,8 +241,14 @@ function playDuel(code: string, level: number, game: SudokuGameSave, back: () =>
 
 async function sendResult(code: string, level: number, game: SudokuGameSave, r: SudokuResult, back: () => void, posted: 'duel' | 'open' | 'answer' | null) {
   const s = sd();
-  const gained = rewardGrid(game, r);
-  countSolved('m_challenge');
+  // Paid and counted once, however many times the result has to be sent.
+  let gained = s.duel?.gained;
+  if (gained === undefined) {
+    gained = rewardGrid(game, r);
+    countSolved('m_challenge');
+    if (s.duel) s.duel.gained = gained;
+    store.save();
+  }
   render(page(t('sudoku.ch.title'), back, h('section', { class: 'card' }, h('p', { class: 'muted' }, t('sudoku.ch.sending')))));
   let info: DuelInfo;
   try {
