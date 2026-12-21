@@ -221,6 +221,12 @@ async function startOwn(kind: 'duel' | 'open', level: number, back: () => void, 
 function resumeDuel(back: () => void) {
   const d = sd().duel;
   if (!d) return back();
+  const g = d.game;
+  if (g.values === g.solution) {
+    // Solved but never sent (no network, or the app closed right after the last digit): only the sending is left.
+    const r = { secs: g.secs, hints: g.hints, errors: g.errors, filled: g.filled, ms: g.ms ?? g.secs * 1000, grid: g.values, seq: g.seq ?? [] };
+    return void sendResult(d.code, d.level, g, r, back, null);
+  }
   playDuel(d.code, d.level, d.game, back, null);
 }
 

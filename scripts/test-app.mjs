@@ -106,6 +106,25 @@ test('challenge: accepting someone’s asks before losing the grid in progress',
   assert.deepStrictEqual([taken, store.data.sudoku.duel.code], [[], 'ABCDEFGH']);
 });
 
+test('challenge: a grid already complete is sent as soon as the challenge is opened again', async () => {
+  let online = false;
+  const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() }, (method, path) => {
+    if (!online) return null;
+    return path === 'duels/ABCDEFGH/finish' ? { code: 'ABCDEFGH', kind: 'duel', status: 'waiting', role: 'a', a: 7, b: null, games: [{ ex: 'sudoku', level: 2 }], expires: Date.now() + 3_600_000 } : { duels: [], open: [] };
+  });
+  button('Finish your challenge').click();
+  fillLastCell();
+  await until(() => text().includes('Try again'), 'the failed sending');
+  const paid = store.data.xp;
+  buttons()[0].click(); // back
+  online = true;
+  const { showChallenges } = await vite.ssrLoadModule('/src/screens/sudokuChallenge.ts');
+  showChallenges(() => {});
+  button('Finish your challenge').click();
+  await until(() => store.data.sudoku.duel === null, 'the result sent');
+  assert.strictEqual(store.data.xp, paid, 'and paid once');
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
