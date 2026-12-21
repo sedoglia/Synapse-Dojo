@@ -182,6 +182,17 @@ test('time: seconds with decimals are rounded before being split into minutes', 
   assert.deepStrictEqual([59.4, 59.6, 119.7, 61, 3599.5].map(clock), ['0:59', '1:00', '2:00', '1:01', '60:00']);
 });
 
+test('settings: deleting all the data also turns the reminders off on the server', async () => {
+  const calls = [];
+  const { load, store } = await app((method, path) => (calls.push(`${method} ${path}`), {}));
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  store.data.sudoku = { ...newSudoku(), reminder: { id: 'sub', secret: 'r'.repeat(43), minute: 1200, days: 127, daily: true, duels: false } };
+  (await load('/src/screens/settings.ts')).showSettings();
+  document.querySelector('.btn.danger').click();
+  await wait(100);
+  assert.ok(calls.includes('DELETE push'), `asked the server: ${calls.join(', ') || 'nothing'}`);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

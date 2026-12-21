@@ -11,6 +11,7 @@ import { showLicense } from './license';
 import { isMinor } from '../ageSignal';
 import { boardAvailable, boardErrorText, leaveBoard, nickname, socialAvailable, updateBoardProfile, syncBoard } from '../board';
 import { deleteDuelGuest } from '../duel';
+import { stopReminder } from '../push';
 import { showBoard } from './board';
 import { ageSelect, joinCard } from './boardJoin';
 import { showGroups } from './groups';
@@ -301,6 +302,8 @@ export function showSettings(focus?: unknown, back: () => void = showHome) {
                 leaveBoard().catch(() => {});
                 // Likewise its duels, if it dueled as a guest (the server deletes guests after 30 days anyway).
                 deleteDuelGuest().catch(() => {});
+                // And the reminders: they would go on arriving with nothing left here to turn them off.
+                stopReminder().catch(() => {});
                 store.reset();
                 applySettings();
                 showOnboarding();
