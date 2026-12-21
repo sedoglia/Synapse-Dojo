@@ -6,6 +6,25 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.3] - 2026-12-22
+
+### Fixed
+
+- **Sudoku challenges**: sending a result again no longer pays the XP and counts the grid again (c22430d); starting or accepting a challenge asks first if it would lose the one in progress (14ccc60); a challenge already completed is sent as soon as it is opened again (8732ca6).
+- **Sudoku of the day**: finished after midnight, it still shows its result (e3c0faa); opening one already solved no longer throws confetti (fa5cec5).
+- **Sudoku solved in more than two hours** are accepted by the server, up to the four hours the clock allows (02d3d27).
+- **Reminders**: a time after 21:00 is respected instead of arriving at midnight (8b72bba); deleting all the data also turns the reminders off on the server (8262eb2); a push address with an invalid key is dropped after five errors (2fd6edf).
+- **Crack the Code**: Enter tries the code once, even right after clicking the button (66f8f62).
+- **Progress**: the best streak counts days in a row instead of right answers in a row, and "Active days" is translated in all 25 languages (9d79107).
+- **Times with decimals** no longer lose a minute when rounded up (1cad2a0).
+- **Offline**, links with parameters (a notification, a shared link) open the saved page (8a348eb).
+- **Direct rematches** always find a game, even when the oldest duel was on one the server does not check (6fbd279).
+- **Anonymous counts**: open challenges answered by a ghost are counted, those the challenger never played are not (d4c9bf5).
+
+### Added
+
+- **Regression tests**: `npm run test:regressions` for the server and `npm run test:app` for the screens, with no new dependency.
+
 ## [0.48.2] - 2026-12-20
 
 ### Fixed

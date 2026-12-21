@@ -6,6 +6,25 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.3] - 2026-12-22
+
+### Corretto
+
+- **Sfide Sudoku**: reinviare un risultato non assegna più di nuovo gli XP e non riconta la griglia (c22430d); iniziare o accettare una sfida chiede conferma se farebbe perdere quella in corso (14ccc60); una sfida già completata si invia appena la si riapre (8732ca6).
+- **Sudoku del giorno**: finito dopo mezzanotte, mostra comunque il risultato (e3c0faa); riaprirne uno già risolto non lancia più i coriandoli (fa5cec5).
+- **I sudoku risolti in più di due ore** sono accettati dal server, fino alle quattro ore previste dal cronometro (02d3d27).
+- **Promemoria**: un orario dopo le 21 viene rispettato invece di arrivare a mezzanotte (8b72bba); cancellare tutti i dati spegne anche i promemoria sul server (8262eb2); un indirizzo push con chiave non valida si scarta dopo cinque errori (2fd6edf).
+- **Decifra il Codice**: Invio prova il codice una volta sola, anche subito dopo aver premuto il pulsante (66f8f62).
+- **Progressi**: il record della serie conta i giorni di fila invece delle risposte giuste di fila, e «Giorni attivi» è tradotto in tutte le 25 lingue (9d79107).
+- **I tempi con i decimali** non perdono più un minuto quando si arrotondano per eccesso (1cad2a0).
+- **Offline**, i link con parametri (una notifica, un link condiviso) aprono la pagina salvata (8a348eb).
+- **Le rivincite dirette** trovano sempre un gioco, anche se il duello più vecchio era su uno che il server non verifica (6fbd279).
+- **Conteggi anonimi**: contate le sfide aperte chiuse da un fantasma, non quelle mai giocate da chi le ha lanciate (d4c9bf5).
+
+### Aggiunto
+
+- **Test di regressione**: `npm run test:regressions` per il server e `npm run test:app` per le schermate, senza nuove dipendenze.
+
 ## [0.48.2] - 2026-12-20
 
 ### Corretto
