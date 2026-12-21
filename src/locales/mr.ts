@@ -415,6 +415,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'पातळ्या आणि विक्रम',
   'progress.none': '—',
   'progress.stats': 'सक्रिय दिवस: {days} · सत्रे: {runs}',
+  'progress.activeDays': 'सक्रिय दिवस',
   'progress.week': 'या आठवड्यात: {n}/4 सरावाचे दिवस',
   'progress.tab.overview': 'सारांश',
   'progress.tab.exercises': 'व्यायाम',

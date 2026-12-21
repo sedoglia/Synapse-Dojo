@@ -299,6 +299,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': '레벨과 기록',
   'progress.none': '—',
   'progress.stats': '활동한 날: {days} · 세션: {runs}',
+  'progress.activeDays': '활동한 날',
   'progress.week': '이번 주: 훈련한 날 {n}/4',
   'progress.tab.overview': '개요',
   'progress.tab.exercises': '훈련',

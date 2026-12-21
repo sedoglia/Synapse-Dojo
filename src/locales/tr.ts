@@ -299,6 +299,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'Seviyeler ve rekorlar',
   'progress.none': '—',
   'progress.stats': 'Aktif gün: {days} · Seans: {runs}',
+  'progress.activeDays': 'Aktif gün',
   'progress.week': 'Bu hafta: {n}/4 antrenman günü',
   'progress.tab.overview': 'Genel bakış',
   'progress.tab.exercises': 'Egzersizler',

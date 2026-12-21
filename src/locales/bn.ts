@@ -299,6 +299,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'লেভেল ও রেকর্ড',
   'progress.none': '—',
   'progress.stats': 'সক্রিয় দিন: {days} · সেশন: {runs}',
+  'progress.activeDays': 'সক্রিয় দিন',
   'progress.week': 'এই সপ্তাহে: {n}/4 অনুশীলনের দিন',
   'progress.tab.overview': 'সারাংশ',
   'progress.tab.exercises': 'অনুশীলন',

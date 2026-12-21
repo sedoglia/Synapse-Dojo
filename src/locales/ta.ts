@@ -299,6 +299,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'நிலைகளும் உச்சங்களும்',
   'progress.none': '—',
   'progress.stats': 'செயல்பட்ட நாட்கள்: {days} · அமர்வுகள்: {runs}',
+  'progress.activeDays': 'செயல்பட்ட நாட்கள்',
   'progress.week': 'இந்த வாரம்: {n}/4 பயிற்சி நாட்கள்',
   'progress.tab.overview': 'மேலோட்டம்',
   'progress.tab.exercises': 'பயிற்சிகள்',

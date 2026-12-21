@@ -220,6 +220,22 @@ test('offline: a link with parameters opens the page kept without them, and noth
   assert.strictEqual(await open('assets/a.js?v=2', 'cors'), 'failed', 'another version of a file');
 });
 
+test('progress: the best streak is one of days, not of right answers, and every label is translated', async () => {
+  const { load, store } = await app();
+  await load('/src/exercises/index.ts');
+  const { loadLang } = await load('/src/i18n.ts');
+  store.data.settings.lang = await loadLang('it');
+  // Three days in a row long ago, and today.
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  store.data.runs = ['2026-03-02', '2026-03-03', '2026-03-04', today].map((date) => ({ ex: 'reaction', date, score: 50, detail: '' }));
+  store.data.bestStreak = 25; // right answers in a row
+  (await load('/src/screens/progress.ts')).showProgress('habits');
+  const cards = document.querySelectorAll('.progress-stat-card').map((c) => c.textContent);
+  assert.ok(cards.some((c) => c.includes('Record serie: 3 giorni')), cards.join(' | '));
+  assert.ok(cards.some((c) => c.includes('Giorni attivi')), cards.join(' | '));
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

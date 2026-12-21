@@ -299,6 +299,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'لیول اور ریکارڈ',
   'progress.none': '—',
   'progress.stats': 'فعال دن: {days} · سیشن: {runs}',
+  'progress.activeDays': 'فعال دن',
   'progress.week': 'اس ہفتے: {n}/4 تربیت کے دن',
   'progress.tab.overview': 'جائزہ',
   'progress.tab.exercises': 'مشقیں',

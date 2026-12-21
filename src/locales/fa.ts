@@ -299,6 +299,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'سطح‌ها و رکوردها',
   'progress.none': '—',
   'progress.stats': 'روزهای فعال: {days} · جلسه‌ها: {runs}',
+  'progress.activeDays': 'روزهای فعال',
   'progress.week': 'این هفته: {n}/4 روز تمرین',
   'progress.tab.overview': 'نمای کلی',
   'progress.tab.exercises': 'تمرین‌ها',

@@ -299,6 +299,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'ระดับและสถิติ',
   'progress.none': '—',
   'progress.stats': 'วันที่ฝึก: {days} · รอบที่เล่น: {runs}',
+  'progress.activeDays': 'วันที่ฝึก',
   'progress.week': 'สัปดาห์นี้: ฝึก {n}/4 วัน',
   'progress.tab.overview': 'ภาพรวม',
   'progress.tab.exercises': 'แบบฝึก',

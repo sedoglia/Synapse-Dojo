@@ -415,6 +415,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'Рівні й рекорди',
   'progress.none': '—',
   'progress.stats': 'Активних днів: {days} · Занять: {runs}',
+  'progress.activeDays': 'Активних днів',
   'progress.week': 'Цього тижня днів тренувань: {n}/4',
   'progress.tab.overview': 'Огляд',
   'progress.tab.exercises': 'Вправи',

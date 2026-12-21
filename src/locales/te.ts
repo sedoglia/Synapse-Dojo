@@ -299,6 +299,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'స్థాయిలు, రికార్డులు',
   'progress.none': '—',
   'progress.stats': 'చురుకైన రోజులు: {days} · సెషన్లు: {runs}',
+  'progress.activeDays': 'చురుకైన రోజులు',
   'progress.week': 'ఈ వారం: {n}/4 శిక్షణ రోజులు',
   'progress.tab.overview': 'అవలోకనం',
   'progress.tab.exercises': 'వ్యాయామాలు',
