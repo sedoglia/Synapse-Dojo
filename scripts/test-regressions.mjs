@@ -107,6 +107,18 @@ test('rematch: a neutral game even when the oldest duel was on a game the server
   assert.strictEqual(game, REMATCH_GAMES[0], 'the rematch game played longest ago');
 });
 
+test('sudoku: a grid solved after more than two hours on the clock is accepted', async () => {
+  const { checkPlay } = await import('../server/sudoku.ts');
+  const { bankPuzzle } = await import('../src/sudoku/deal.ts');
+  const { solution } = await import('../src/sudoku/grid.ts');
+  const puzzle = bankPuzzle(JSON.parse(readFileSync(new URL('../src/sudoku/banks/belt-2.json', import.meta.url), 'utf8')), 10, 'abc');
+  const solvedIn = (raw) => checkPlay(puzzle, { grid: solution(puzzle).join(''), raw, errors: 0, hints: 0, seq: [[puzzle.indexOf('0'), raw / 100]] });
+  assert.ok(solvedIn(1.9 * HOUR), 'under two hours');
+  assert.ok(solvedIn(2.1 * HOUR), 'over two hours');
+  assert.ok(solvedIn(4 * HOUR), 'up to the four hours the clock allows');
+  assert.strictEqual(solvedIn(4 * HOUR + 100), null, 'and no further');
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
