@@ -95,6 +95,18 @@ test('push: an address whose key cannot be used is dropped after five tries', as
   assert.strictEqual(p.db.q('SELECT fails FROM push_subs')[0].fails, 5);
 });
 
+test('rematch: a neutral game even when the oldest duel was on a game the server does not check', async () => {
+  const { neutralGame, REMATCH_GAMES } = await import('../server/rematch.ts');
+  const db = newDb();
+  // Oldest first: sudoku, then every game a rematch can be on.
+  ['sudoku', ...REMATCH_GAMES].forEach((ex, i) => {
+    db.q("INSERT INTO duels (id, code, kind, games, seed, created, expires) VALUES (?, ?, 'duel', ?, 's', ?, ?)", `d${i}`, `CODE${i}`, JSON.stringify([{ ex, level: 1 }]), i, i + DAY);
+    for (const [role, id] of [['a', 'me'], ['b', 'rival']]) db.q('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, 1, 0)', `d${i}`, role, id);
+  });
+  const game = await neutralGame({ DB: db }, 'me', { other: 'rival', name: 1, history: [{ t: 1 }], mutedByMe: false, mutedByOther: false });
+  assert.strictEqual(game, REMATCH_GAMES[0], 'the rematch game played longest ago');
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
