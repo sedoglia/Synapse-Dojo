@@ -1025,7 +1025,8 @@ export const openDailySudoku = () => showDailySudoku();
 
 function showDailySudoku(fresh = false, gained = 0, played?: { game: SudokuGameSave; r: SudokuResult; report: Promise<{ pts: number; daily?: DailyBoard } | null> }) {
   const s = sd();
-  const date = todayKey();
+  // A grid just finished shows its own result, even when midnight passed while playing.
+  const date = played?.game.date ?? todayKey();
   const done = s.daily?.date === date ? s.daily : null;
   const n = sudokuNumber(date);
   if (!done) {

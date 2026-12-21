@@ -147,6 +147,16 @@ test('daily: opening a sudoku already solved today does not celebrate again', as
   assert.strictEqual(confetti(), 0);
 });
 
+test('daily: a sudoku finished after midnight still shows its result', async () => {
+  const store = await dojo((today, yesterday) => ({ game: almostDone({ kind: 'daily', date: yesterday, ref: `daily:${yesterday}` }) }));
+  button('Resume').click();
+  fillLastCell();
+  await until(() => store.data.sudoku.daily, 'the end of the grid');
+  await wait(400);
+  assert.match(text(), /1:4\d/, 'its time');
+  assert.strictEqual(confetti(), 28);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
