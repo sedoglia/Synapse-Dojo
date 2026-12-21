@@ -7,6 +7,8 @@
 // The real screens run on a minimal page (scripts/test-dom.mjs), their modules served by Vite as in development, and
 // are played with clicks and keys. No network and no production service is ever reached: `fetch` is always replaced.
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { installPage, pressKey } from './test-dom.mjs';
 
 const cases = [];
@@ -191,6 +193,31 @@ test('settings: deleting all the data also turns the reminders off on the server
   document.querySelector('.btn.danger').click();
   await wait(100);
   assert.ok(calls.includes('DELETE push'), `asked the server: ${calls.join(', ') || 'nothing'}`);
+});
+
+test('offline: a link with parameters opens the page kept without them, and nothing else changes', async () => {
+  const handlers = {};
+  const site = 'https://test.invalid/';
+  const kept = [site, `${site}guide`, `${site}assets/a.js`];
+  const cache = { put() {}, match: async (r, o) => kept.find((u) => u === (o?.ignoreSearch ? r.url.split('?')[0] : r.url)) };
+  runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), {
+    self: { registration: { scope: site }, location: new URL(site), addEventListener: (type, fn) => (handlers[type] = fn) },
+    caches: { open: async () => cache },
+    fetch: async () => {
+      throw new TypeError('offline');
+    },
+    URL,
+    Error,
+  });
+  const open = async (path, mode = 'navigate') => {
+    let answer;
+    handlers.fetch({ request: { method: 'GET', url: site + path, mode }, respondWith: (p) => (answer = p) });
+    return answer.catch(() => 'failed');
+  };
+  assert.strictEqual(await open(''), site);
+  assert.strictEqual(await open('?sudoku=daily&from=push'), site, 'the notification’s link');
+  assert.strictEqual(await open('games/none?x=1'), 'failed', 'a page never kept');
+  assert.strictEqual(await open('assets/a.js?v=2', 'cors'), 'failed', 'another version of a file');
 });
 
 // ---------- run ----------

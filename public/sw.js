@@ -29,6 +29,9 @@ self.addEventListener('fetch', (e) => {
       } catch {
         const hit = await cache.match(e.request);
         if (hit) return hit;
+        // A page opened with parameters (a notification, a shared link) is the one kept without them.
+        const page = e.request.mode === 'navigate' && (await cache.match(e.request, { ignoreSearch: true }));
+        if (page) return page;
         throw new Error('offline and not cached');
       }
     })(),
