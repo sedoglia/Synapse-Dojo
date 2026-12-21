@@ -140,8 +140,13 @@ export function statsBeforeCleanup(db: D1Database, oldDuels: string, cutoff: num
   const yesterday = day(now - DAY);
   const weekStart = day(now - 7 * DAY);
   // Unclosed duels about to be deleted: answered by a ghost, a team match that both teams played, or expired.
+  // A ghost also closes its duel when someone looks at it (loadDuel in server/duels.ts): those are counted here too.
+  const byGhost = `EXISTS (SELECT 1 FROM duel_players p WHERE p.duel_id = d.id AND p.player_id LIKE 'ghost:%')`;
   const outcome = `CASE
-      WHEN d.ghost IS NOT NULL AND d.kind = 'open' THEN 'ghost'
+      WHEN ${byGhost} THEN 'ghost'
+      WHEN d.ghost IS NOT NULL AND d.kind = 'open'
+        AND EXISTS (SELECT 1 FROM duel_players p WHERE p.duel_id = d.id AND p.role = 'a' AND p.finished IS NOT NULL)
+        AND NOT EXISTS (SELECT 1 FROM duel_players p WHERE p.duel_id = d.id AND p.role = 'b') THEN 'ghost'
       WHEN d.kind = 'team'
         AND EXISTS (SELECT 1 FROM duel_players p WHERE p.duel_id = d.id AND p.role LIKE 'a%' AND p.finished IS NOT NULL)
         AND EXISTS (SELECT 1 FROM duel_players p WHERE p.duel_id = d.id AND p.role LIKE 'b%' AND p.finished IS NOT NULL) THEN 'done'
@@ -155,7 +160,7 @@ export function statsBeforeCleanup(db: D1Database, oldDuels: string, cutoff: num
         `INSERT INTO duel_stats (day, kind, metric, n)
           SELECT strftime('%Y-%m-%d', d.expires / 1000, 'unixepoch'),
                  CASE WHEN d.grp IS NOT NULL THEN 'group' WHEN d.target IS NOT NULL THEN 'direct' ELSE d.kind END, ${outcome}, COUNT(*)
-            FROM duels d WHERE d.closed IS NULL AND d.id IN (${oldDuels}) GROUP BY 1, 2, 3
+            FROM duels d WHERE (d.closed IS NULL OR ${byGhost}) AND d.id IN (${oldDuels}) GROUP BY 1, 2, 3
           ON CONFLICT (day, kind, metric) DO UPDATE SET n = n + excluded.n`,
       )
       .bind(cutoff),
@@ -170,7 +175,7 @@ export function statsBeforeCleanup(db: D1Database, oldDuels: string, cutoff: num
       .prepare(
         `INSERT INTO duel_stats (day, kind, metric, n)
           SELECT strftime('%Y-%m-%d', d.expires / 1000, 'unixepoch'), 'sudoku', 'ch_' || ${outcome}, COUNT(*)
-            FROM duels d WHERE d.closed IS NULL AND ${SUDOKU_DUEL_SQL} AND d.id IN (${oldDuels}) GROUP BY 1, 3
+            FROM duels d WHERE (d.closed IS NULL OR ${byGhost}) AND ${SUDOKU_DUEL_SQL} AND d.id IN (${oldDuels}) GROUP BY 1, 3
           ON CONFLICT (day, kind, metric) DO UPDATE SET n = n + excluded.n`,
       )
       .bind(cutoff),

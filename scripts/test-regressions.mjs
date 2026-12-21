@@ -119,6 +119,25 @@ test('sudoku: a grid solved after more than two hours on the clock is accepted',
   assert.strictEqual(solvedIn(4 * HOUR + 100), null, 'and no further');
 });
 
+test('stats: open challenges answered by a ghost are counted, those the challenger never played are not', async () => {
+  const { statsBeforeCleanup } = await import('../server/duelStats.ts');
+  const db = newDb();
+  clock = RealDate.UTC(2026, 11, 21, 3);
+  const expired = clock - 9 * DAY;
+  const duel = (id, closed, ...players) => {
+    db.q(`INSERT INTO duels (id, code, kind, games, seed, created, expires, closed, ghost) VALUES (?, ?, 'open', '[{"ex":"sudoku","level":2}]', 's', ?, ?, ?, 'g')`, id, id, expired - DAY, expired, closed);
+    for (const [role, player, finished] of players) db.q('INSERT INTO duel_players (duel_id, role, player_id, name_code, started, finished) VALUES (?, ?, ?, 1, 0, ?)', id, role, player, finished);
+  };
+  duel('seen', expired + HOUR, ['a', 'p1', 1], ['b', 'ghost:g', expired]); // the challenger came back: the ghost closed it
+  duel('unseen', null, ['a', 'p2', 1]); // nobody looked at it again: the ghost's all the same
+  duel('unplayed', null, ['a', 'p3', null]); // left before the end: no ghost ever answers
+  duel('taken', null, ['a', 'p4', 1], ['b', 'p5', null]); // someone took it and never finished
+  duel('played', expired, ['a', 'p6', 1], ['b', 'p7', 1]); // counted when it was finished
+  await db.batch(statsBeforeCleanup(db, 'SELECT id FROM duels WHERE COALESCE(closed, expires) < ?', clock - 7 * DAY, clock));
+  const count = (kind) => Object.fromEntries(db.q("SELECT metric, n FROM duel_stats WHERE kind = ? AND metric NOT LIKE '%challengers%' ORDER BY metric", kind).map((r) => [r.metric, r.n]));
+  assert.deepStrictEqual([count('open'), count('sudoku')], [{ expired: 2, ghost: 2 }, { ch_expired: 2, ch_ghost: 2 }]);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
