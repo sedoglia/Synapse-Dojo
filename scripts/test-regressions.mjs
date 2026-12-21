@@ -1,0 +1,107 @@
+// One check for each bug fixed after the audit of December 2026, so that none comes back:
+//
+//   npm run test:regressions            all of them
+//   npm run test:regressions -- push    only those whose name contains "push"
+//
+// The server's run its real functions on an in-memory SQLite database with all the migrations applied and a simulated
+// clock. No network and no production service is ever reached: `fetch` is always replaced.
+import assert from 'node:assert';
+import { readdirSync, readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+
+const RealDate = Date;
+let clock = null; // null: the real time
+globalThis.Date = class extends RealDate {
+  constructor(...args) {
+    if (args.length === 0) super(clock ?? RealDate.now());
+    else super(...args);
+  }
+  static now() {
+    return clock ?? RealDate.now();
+  }
+};
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
+globalThis.fetch = async (url) => {
+  throw new Error(`no network in the tests: ${url}`);
+};
+
+// ---- D1 on node:sqlite ----
+function newDb() {
+  const sqlite = new DatabaseSync(':memory:');
+  const dir = new URL('../migrations/', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) sqlite.exec(readFileSync(new URL(f, dir), 'utf8'));
+  const exec = (sql, args) => {
+    const st = sqlite.prepare(sql);
+    if (st.columns().length > 0) return { results: st.all(...args), success: true, meta: { changes: 0 } };
+    return { results: [], success: true, meta: { changes: Number(st.run(...args).changes) } };
+  };
+  const statement = (sql, args = []) => ({ sql, args, bind: (...a) => statement(sql, a), run: async () => exec(sql, args), all: async () => exec(sql, args), first: async () => exec(sql, args).results[0] ?? null });
+  return { prepare: (sql) => statement(sql), batch: async (list) => list.map((s) => exec(s.sql, s.args)), q: (sql, ...a) => sqlite.prepare(sql).all(...a) };
+}
+
+const cases = [];
+const test = (name, run) => cases.push([name, run]);
+
+// ---------- server ----------
+
+/** The reminders' server with a fake push service: `sent` gets the local time (UTC+1) of every reminder that goes. */
+async function pushServer() {
+  const { b64u, dailyReminders } = await import('../server/push.ts');
+  const raw = async (pair) => b64u.encode(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey)));
+  const vapid = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const p256dh = await raw(await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']));
+  const auth = b64u.encode(crypto.getRandomValues(new Uint8Array(16)));
+  const db = newDb();
+  const env = { DB: db, VAPID_PUBLIC_KEY: await raw(vapid), VAPID_PRIVATE_KEY: JSON.stringify(await crypto.subtle.exportKey('jwk', vapid.privateKey)) };
+  const sent = [];
+  globalThis.fetch = async () => (sent.push(new RealDate(clock + HOUR).toISOString().slice(0, 16)), new Response(null, { status: 201 }));
+  return {
+    db,
+    sent,
+    /** Someone in Italy (UTC+1) who chose this local time and these days (bit 0 Monday). */
+    subscribe: (hour, minute, days = 127, key = p256dh) =>
+      db.q("INSERT INTO push_subs (id, secret_hash, endpoint, p256dh, auth, minute, days, tz, lang, daily, duels, created, updated) VALUES ('me', 'x', 'https://fcm.googleapis.com/fcm/send/me', ?, ?, ?, ?, 60, 'it', 1, 0, 0, 0)", key, auth, (hour * 60 + minute - 60 + 1440) % 1440, days),
+    /** The cron, every 5 minutes. */
+    async run(from, until) {
+      for (clock = from; clock < until; clock += 300_000) await dailyReminders(env);
+    },
+  };
+}
+
+test('push: a reminder late in the evening comes once a day, at its time', async () => {
+  const p = await pushServer();
+  p.subscribe(22, 30);
+  const monday = RealDate.UTC(2026, 11, 21, 11); // noon in Italy
+  await p.run(monday, monday + 3 * DAY);
+  assert.deepStrictEqual(p.sent, ['2026-12-21T22:30', '2026-12-22T22:30', '2026-12-23T22:30']);
+});
+
+test('push: a late reminder on Mondays only comes on Monday evening', async () => {
+  const p = await pushServer();
+  p.subscribe(22, 30, 1);
+  const sunday = RealDate.UTC(2026, 11, 20, 11);
+  await p.run(sunday, sunday + 8 * DAY);
+  assert.deepStrictEqual(p.sent, ['2026-12-21T22:30']);
+});
+
+// ---------- run ----------
+
+const only = process.argv[2] ?? '';
+let failed = 0;
+const realError = console.error;
+for (const [name, run] of cases.filter(([n]) => n.includes(only))) {
+  try {
+    await run();
+    console.log(`✓ ${name}`);
+  } catch (e) {
+    failed++;
+    console.log(`✗ ${name}\n${String(e?.message ?? e).split('\n').slice(0, 24).map((l) => `    ${l}`).join('\n')}`);
+  } finally {
+    clock = null;
+    console.error = realError;
+  }
+}
+console.log(failed ? `=== ${failed} REGRESSION TEST(S) FAILED ===` : '=== ALL REGRESSION TESTS PASSED ===');
+process.exit(failed ? 1 : 0);
