@@ -125,6 +125,28 @@ test('challenge: a grid already complete is sent as soon as the challenge is ope
   assert.strictEqual(store.data.xp, paid, 'and paid once');
 });
 
+/** The Dojo with today's or an earlier daily sudoku in its save. */
+async function dojo(sudoku) {
+  const { load, store } = await app();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  const { todayKey } = await load('/src/dom.ts');
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, ...sudoku(todayKey(), todayKey(yesterday)) };
+  (await load('/src/screens/sudoku.ts')).showSudoku(() => {});
+  await until(() => buttons().length > 3, 'the Dojo');
+  return store;
+}
+const confetti = () => document.querySelectorAll('.confetti-particle').length;
+
+test('daily: opening a sudoku already solved today does not celebrate again', async () => {
+  await dojo((today) => ({ daily: { date: today, belt: 2, secs: 300, hints: 0, errors: 0 }, dailyDays: [today] }));
+  button('✅').click();
+  await until(() => text().includes('5:00'), 'the result');
+  await wait(300);
+  assert.strictEqual(confetti(), 0);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
