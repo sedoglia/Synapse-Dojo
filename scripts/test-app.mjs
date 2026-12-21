@@ -157,6 +157,25 @@ test('daily: a sudoku finished after midnight still shows its result', async () 
   assert.strictEqual(confetti(), 28);
 });
 
+test('lock: Enter on a button that was clicked tries the code once', async () => {
+  const { load } = await app();
+  const { Ctx } = await load('/src/ctx.ts');
+  const { byId } = await load('/src/exercises/index.ts');
+  const { seededStream, useGameStream } = await load('/src/dom.ts');
+  useGameStream(seededStream('a lock that neither 000 nor 500 opens'));
+  const stage = document.createElement('div');
+  document.getElementById('app').append(stage);
+  const ctx = new Ctx(stage, 'train', 1, 1, { progress() {}, combo() {}, toast() {}, answer() {} });
+  void byId('crackTheCode').run(ctx).catch(() => {});
+  const left = () => Number(document.querySelector('.ctc-tries-badge').textContent.match(/\d+/)[0]);
+  const all = left();
+  document.querySelector('.ctc-unlock-btn').click();
+  assert.strictEqual(left(), all - 1);
+  pressKey('5');
+  pressKey('Enter');
+  assert.strictEqual(left(), all - 2);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
