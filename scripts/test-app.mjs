@@ -176,6 +176,12 @@ test('lock: Enter on a button that was clicked tries the code once', async () =>
   assert.strictEqual(left(), all - 2);
 });
 
+test('time: seconds with decimals are rounded before being split into minutes', async () => {
+  const { load } = await app();
+  const { clock } = await load('/src/daily.ts');
+  assert.deepStrictEqual([59.4, 59.6, 119.7, 61, 3599.5].map(clock), ['0:59', '1:00', '2:00', '1:01', '60:00']);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
