@@ -86,6 +86,15 @@ test('push: a late reminder on Mondays only comes on Monday evening', async () =
   assert.deepStrictEqual(p.sent, ['2026-12-21T22:30']);
 });
 
+test('push: an address whose key cannot be used is dropped after five tries', async () => {
+  const p = await pushServer();
+  p.subscribe(20, 0, 127, 'AAAA');
+  console.error = () => {}; // the cause goes to the Worker's logs
+  const monday = RealDate.UTC(2026, 11, 21, 11);
+  await p.run(monday, monday + 8 * DAY);
+  assert.strictEqual(p.db.q('SELECT fails FROM push_subs')[0].fails, 5);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

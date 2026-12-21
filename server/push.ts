@@ -145,7 +145,14 @@ export async function sendReminder(env: PushEnv, sub: PushSub, kind: PushKind, v
   const claim = await env.DB.prepare('UPDATE push_subs SET last_sent = ? WHERE id = ? AND (last_sent IS NULL OR last_sent != ?)').bind(day, sub.id, day).run();
   if (!claim.meta.changes) return false;
   const text = pushText(sub.lang, kind, vars);
-  const body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify({ ...text, kind, url: kind === 'daily' ? '/?sudoku=daily&from=push' : '/?sudoku&from=push' }));
+  let body: Awaited<ReturnType<typeof encryptPayload>>;
+  try {
+    body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify({ ...text, kind, url: kind === 'daily' ? '/?sudoku=daily&from=push' : '/?sudoku&from=push' }));
+  } catch (e) {
+    // A key that cannot be used counts as a failure too, or the address would be tried every day for ever.
+    await env.DB.prepare('UPDATE push_subs SET fails = fails + 1 WHERE id = ?').bind(sub.id).run();
+    throw e;
+  }
   let res: Response;
   try {
     res = await fetch(sub.endpoint, {
