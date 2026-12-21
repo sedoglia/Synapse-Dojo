@@ -78,6 +78,34 @@ test('challenge: sending the result again pays the XP and counts the grid once',
   assert.deepStrictEqual([store.data.xp, store.data.runs.length, store.data.counters.sudokuDuels], once);
 });
 
+test('challenge: starting another one asks before losing the grid in progress', async () => {
+  const made = { code: 'ZZZZZZZZ', seed: 'abcdef0123456789abcdef0123456789' };
+  const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() }, (method, path) => (method === 'POST' && path === 'duels' ? made : { duels: [], open: [] }));
+  let asked = 0;
+  let answer = false;
+  globalThis.confirm = () => (asked++, answer);
+  button('Challenge a friend').click();
+  button('Lightning').click();
+  await wait(300);
+  assert.deepStrictEqual([asked, store.data.sudoku.duel.code], [1, 'ABCDEFGH'], 'refused: the grid stays');
+  answer = true;
+  button('Lightning').click();
+  await until(() => store.data.sudoku.duel.code === 'ZZZZZZZZ', 'the new challenge');
+  assert.strictEqual(asked, 2);
+});
+
+test('challenge: accepting someone’s asks before losing the grid in progress', async () => {
+  const taken = [];
+  const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() }, (method, path) => (taken.push(`${method} ${path}`), { seed: 'abcdef0123456789abcdef0123456789' }));
+  globalThis.confirm = () => false;
+  const { showSudokuDuelLink } = await vite.ssrLoadModule('/src/screens/sudokuChallenge.ts');
+  await showSudokuDuelLink({ code: 'YYYYYYYY', kind: 'open', status: 'open', role: null, a: 3, b: null, games: [{ ex: 'sudoku', level: 8 }], expires: Date.now() + 3_600_000 }, () => {});
+  taken.length = 0;
+  button('⚔️').click();
+  await wait(300);
+  assert.deepStrictEqual([taken, store.data.sudoku.duel.code], [[], 'ABCDEFGH']);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

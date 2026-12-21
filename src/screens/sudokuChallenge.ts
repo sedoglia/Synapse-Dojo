@@ -198,8 +198,12 @@ function pickLevel(kind: 'duel' | 'open' | 'couch', back: () => void) {
   );
 }
 
+/** One challenge is kept at a time, and a started one cannot be taken again: another one is confirmed first. */
+const okToReplace = () => !sd().duel || confirm(t('sudoku.replaceConfirm'));
+
 /** The challenger posts a duel or an open challenge and plays it at once. */
 async function startOwn(kind: 'duel' | 'open', level: number, back: () => void, rematch = false) {
+  if (!okToReplace()) return;
   const box = h('div', { class: 'turnstile-box' });
   const error = h('p', { class: 'error small', role: 'alert' });
   render(page(t('sudoku.ch.title'), back, h('section', { class: 'card' }, h('p', { class: 'muted' }, t('sudoku.ch.preparing')), box, error)));
@@ -366,6 +370,7 @@ export async function showSudokuDuelLink(info: DuelInfo, next: () => void) {
     ),
   );
   accept.addEventListener('click', async () => {
+    if (!okToReplace()) return;
     accept.disabled = true;
     try {
       const seed = await asDueler(box, () => takeChallenge(info.code));
