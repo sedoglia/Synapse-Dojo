@@ -1,6 +1,7 @@
 // Makes the banks of the Dojo's variants, Diagonal and Killer sudoku, three levels each, offline:
 //
-//   node --import ./scripts/ts-hooks.mjs scripts/sudoku-variants.mjs [seed]
+//   node --import ./scripts/ts-hooks.mjs scripts/sudoku-variants.mjs <seed> --add   (more grids, after the ones there)
+//   node --import ./scripts/ts-hooks.mjs scripts/sudoku-variants.mjs [seed]         (new banks from nothing)
 //
 // Output: src/sudoku/banks/variants.json, { x1, x2, x3, k1, k2, k3 }: lists of lines "x|puzzle" or
 // "k|puzzle|cage letters|sums" (src/sudoku/variants.ts parseVariantLine). Every puzzle has exactly one solution.
@@ -8,9 +9,10 @@
 //   the level is how many givens are left (more givens, gentler).
 // - Killer: a random full grid cut into cages of distinct digits (small cages are gentler), with a few givens at the
 //   gentle levels; givens are added back only where needed to keep the solution unique.
-// Changing a bank changes which puzzle a ref points at: only append, or bump BANK_VERSION in src/sudoku/deal.ts.
+// Changing a bank changes which puzzle a ref points at: only append (--add, with a seed never used: v1 and v2 are),
+// or bump BANK_VERSION in src/sudoku/deal.ts.
 
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodeCages, variantSolveCount } from '../src/sudoku/variants.ts';
@@ -111,6 +113,8 @@ function killer(level) {
   return { line: `k|${vals.join('')}|${enc}`, clues: vals.filter(Boolean).length };
 }
 
+const before = process.argv.includes('--add') ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
+const known = new Set(Object.values(before).flat());
 const banks = { x1: [], x2: [], x3: [], k1: [], k2: [], k3: [] };
 const t0 = Date.now();
 for (const [key, min] of [['x1', 36], ['x2', 28], ['x3', 18]]) {
@@ -118,7 +122,7 @@ for (const [key, min] of [['x1', 36], ['x2', 28], ['x3', 18]]) {
     const p = diagonal(min);
     // Each level keeps a band of clue counts, so a gentle grid is never as bare as a hard one.
     const ok = key === 'x1' ? p.clues >= 36 && p.clues <= 40 : key === 'x2' ? p.clues >= 28 && p.clues <= 32 : p.clues <= 26;
-    if (ok) banks[key].push(p.line);
+    if (ok && !known.has(p.line)) banks[key].push(p.line);
   }
   console.log(key, banks[key].length, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
@@ -126,10 +130,10 @@ for (const level of [1, 2, 3]) {
   const key = `k${level}`;
   while (banks[key].length < QUOTA) {
     const p = killer(level);
-    if (p) banks[key].push(p.line);
+    if (p && !known.has(p.line)) banks[key].push(p.line);
   }
   console.log(key, banks[key].length, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
-writeFileSync(OUT, JSON.stringify(banks));
+writeFileSync(OUT, JSON.stringify(Object.fromEntries(Object.entries(banks).map(([k, l]) => [k, [...(before[k] ?? []), ...l]]))));
 console.log('written', OUT, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
 void g;

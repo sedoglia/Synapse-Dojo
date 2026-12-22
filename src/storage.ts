@@ -310,11 +310,12 @@ function withDefaults(old: Partial<SaveData>): SaveData {
 /** The keys of the exercises' recently-seen lists (`synapse_<exercise>_recent_<items>`). */
 const RECENT_KEY = /^synapse_[a-z]+_recent_[a-z]+$/;
 
+/** The sudoku list holds every grid dealt (src/sudoku/bank.ts), the others a few dozen items. */
 function cleanRecent(saved: unknown): Record<string, string[]> | undefined {
   if (!isObj(saved)) return undefined;
   const lists = Object.entries(saved).filter(
     (e): e is [string, string[]] =>
-      RECENT_KEY.test(e[0]) && Array.isArray(e[1]) && e[1].length <= 200 && e[1].every((x) => typeof x === 'string' && x.length <= 300),
+      RECENT_KEY.test(e[0]) && Array.isArray(e[1]) && e[1].length <= 6000 && e[1].every((x) => typeof x === 'string' && x.length <= 300),
   );
   return lists.length ? Object.fromEntries(lists) : undefined;
 }

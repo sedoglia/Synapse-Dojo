@@ -6,6 +6,19 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.49.0] - 2026-12-22
+
+### Added
+
+- **Synapse Sudoku Dojo**: twice as many 9×9 grids, from 2,230 to 4,460, for every belt from yellow up and for the Diagonal and Killer variants; each has one solution only and none is another one shuffled (1059365).
+
+### Changed
+
+- **No grid repeated while there are new ones**: the app remembers every grid dealt on the device, those of the day and of the challenges included, no longer just the last 120; in free play one comes back only after all the others that fit. The list moves with the save to another device (1059365).
+- **Daily sudoku**: from 7 January 2027 it uses the new grids too, in an order that repeats none for at least 144 days (1059365).
+- **Challenges on the same phone**: they use every grid (1059365).
+- **Online challenges**: those created from 7 January 2027 use all 3,740 classic grids; earlier ones, and the past games that stand in as opponents, stay on the grids they had (1de9a55).
+
 ## [0.48.11] - 2026-12-22
 
 ### Fixed

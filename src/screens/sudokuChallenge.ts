@@ -18,7 +18,7 @@ import { countSolved, countSudoku, nickname, boardErrorText, syncBoard } from '.
 import { asDueler, duelLink, hideDuel, markSeen, shareText, type DuelInfo } from '../duel';
 import { geometry, parse } from '../sudoku/grid';
 import { newSudoku, type SudokuGameSave, type SudokuSave } from '../sudoku/save';
-import { BELT_LIST, dealChallenge, type Deal } from '../sudoku/bank';
+import { BELT_LIST, dealChallenge, dealFromBank, type Deal } from '../sudoku/bank';
 import { LIGHTNING } from '../sudoku/deal';
 import {
   BoardError,
@@ -563,8 +563,8 @@ export function reveal(o: { title: string; puzzle: string | null; mine: Side; th
 
 /** Two people, one phone: the same grid one after the other, then the reveal. Nothing goes online. */
 async function couch(level: number, back: () => void) {
-  const seed = `couch-${Date.now()}-${Math.random()}`;
-  const deal = await dealChallenge(level, seed);
+  // Nothing to agree on with another phone: a grid of the whole bank not seen yet, away from the very easiest ones.
+  const deal = level === LIGHTNING ? await dealChallenge(level, `couch-${Date.now()}-${Math.random()}`) : await dealFromBank(level, 0.15 + Math.random() * 0.85);
   const results: SudokuResult[] = [];
   const turn = (k: number) => {
     const intro = h(

@@ -4,6 +4,7 @@ import { recompute } from './verify';
 import { VERIFIED_GAMES } from '../src/trials';
 import { countDuel } from './duelStats';
 import { settleDuel } from './duelPoints';
+import { markSeed } from '../src/sudoku/deal';
 import { challengeGrid, checkPlay, isChallengeLevel, penalised } from './sudoku';
 
 const HOUR = 3_600_000;
@@ -482,6 +483,7 @@ export async function insertDuel(
   now = Date.now(),
 ): Promise<{ code: string; seed: string } | null> {
   let seed = randomSecret().slice(0, 16);
+  if (o.games.some((g) => g.ex === 'sudoku')) seed = markSeed(seed, now);
   const owner = await ghostOwner(env, me.id);
   let ghost: string | null = null;
   if (o.kind === 'open') {

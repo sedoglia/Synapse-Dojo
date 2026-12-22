@@ -9,7 +9,7 @@ import { makeState, nextStep, apply, grade, TECHS } from '../src/sudoku/solver.t
 import { makePuzzle, smallPuzzle } from '../src/sudoku/generator.ts';
 import { seededStream } from '../src/trials.ts';
 import { readFileSync } from 'node:fs';
-import { bankPuzzle, challengePuzzle, dailyPuzzle, solves, variantPuzzle, variantSolution, LIGHTNING } from '../src/sudoku/deal.ts';
+import { FULL_FROM, FULL_MARK, challengeIndex, challengeSeed, markSeed, bankPuzzle, byScore, challengePuzzle, dailyIndex, dailyPuzzle, solves, variantPuzzle, variantSolution, LIGHTNING } from '../src/sudoku/deal.ts';
 import { keepsVariant, parseVariantLine, variantSolveCount } from '../src/sudoku/variants.ts';
 
 console.log('=== SUDOKU ENGINE TESTS ===');
@@ -108,6 +108,85 @@ for (const [key, lines] of Object.entries(vbanks)) {
   }
 }
 console.log('✓ variant banks unique and checked');
+
+// 7. The whole banks: no grid twice, not even turned, relabelled or shuffled; and what older versions of the app rely on.
+// A signature no symmetry changes: how many clues share each unit's profile, digit by digit. Different signatures are
+// surely different grids; equal ones would need a closer look, and there are none.
+const signature = (p, cages = '') => {
+  const v = parse(p);
+  const line = (cell) => {
+    // Bands of three lines, each line with its clues per box: sorted at every level.
+    const bands = [0, 1, 2].map((b) =>
+      [0, 1, 2].map((r) => [0, 1, 2].map((s) => [0, 1, 2].filter((c) => v[cell(b * 3 + r, s * 3 + c)]).length).sort().join('')).sort().join(','),
+    );
+    return bands.sort().join('/');
+  };
+  const digits = Array.from({ length: 9 }, (_, d) => v.filter((x) => x === d + 1).length).sort().join('');
+  // For each clue, how many clues of its row, column and box, and how many twins of the same digit share its band and stack.
+  const cells = v
+    .map((d, i) => {
+      if (!d) return '';
+      const [r, c] = [Math.floor(i / 9), i % 9];
+      const n = (f) => v.filter((x, j) => x && f(Math.floor(j / 9), j % 9, x)).length;
+      const band = (a, b) => Math.floor(a / 3) === Math.floor(b / 3);
+      return [
+        [n((y) => y === r), n((_, x) => x === c)].sort().join('.'),
+        n((y, x) => band(y, r) && band(x, c)),
+        [n((y, _, k) => k === d && band(y, r)), n((_, x, k) => k === d && band(x, c))].sort().join('.'),
+        n((_y, _x, k) => k === d),
+      ].join(':');
+    })
+    .sort()
+    .join(' ');
+  return [[line((a, b) => a * 9 + b), line((a, b) => b * 9 + a)].sort().join('|'), digits, cells, cages].join('#');
+};
+const FIRST = { 1: 400, 2: 300, 3: 300, 4: 300, 5: 250, 6: 200, 7: 120 };
+const signatures = new Set();
+let grids = 0;
+for (const b of [1, 2, 3, 4, 5, 6, 7]) {
+  const lines = bank(b);
+  assert.strictEqual(lines.length, FIRST[b] * 2, `belt ${b}: ${lines.length} grids`);
+  for (const line of lines) {
+    const [p, score] = line.split('|');
+    const g = grade(g9, parse(p));
+    assert.ok(g.solved && g.belt === b && g.score === Number(score), `belt ${b}: ${p}`);
+    assert.strictEqual(solveCount(g9, parse(p), 2), 1, `belt ${b}: ${p} unique`);
+    signatures.add(signature(p));
+    grids++;
+  }
+  const order = byScore(lines).map((i) => Number(lines[i].split('|')[1]));
+  assert.ok(order.every((s, i) => !i || s >= order[i - 1]), 'easiest to hardest');
+  // Challenges and the daily grids before the switch come out as with the first batch alone, as older versions make them.
+  const first = lines.slice(0, FIRST[b]);
+  for (let k = 0; k < 50; k++) assert.strictEqual(challengePuzzle(lines, b, `S${k}`), challengePuzzle(first, b, `S${k}`));
+  // A marked seed draws from the whole bank but its easiest 15%, the grids of the second batch too.
+  const reach = new Set();
+  for (let k = 0; k < 4000; k++) reach.add(challengeIndex(lines, b, `${FULL_MARK}S${k}`, seededStream(challengeSeed(`${FULL_MARK}S${k}`, 0))));
+  const easiest = new Set(byScore(lines).slice(0, Math.floor(lines.length * 0.15)));
+  assert.ok([...reach].every((i) => i >= 0 && i < lines.length && !easiest.has(i)), `belt ${b}: never the easiest`);
+  assert.ok(reach.size > (lines.length - easiest.size) * 0.95 && [...reach].some((i) => i >= FIRST[b]), `belt ${b}: ${reach.size} grids in challenges`);
+  for (const day of ['2026-12-22', '2027-01-06']) assert.strictEqual(dailyPuzzle(lines, b, day), dailyPuzzle(first, b, day));
+  // From the switch on, no daily grid comes back before all the others of the middle.
+  const pool = Math.floor(lines.length * 0.85) - Math.floor(lines.length * 0.25);
+  const days = Array.from({ length: pool }, (_, k) => new Date(Date.parse(`${FULL_FROM}T00:00:00Z`) + k * 86_400_000).toISOString().slice(0, 10));
+  assert.strictEqual(new Set(days.map((d) => dailyIndex(lines, b, d, () => 0))).size, pool, `belt ${b}: ${pool} different days`);
+}
+const switchAt = Date.parse('2027-01-07T00:00:00Z');
+assert.strictEqual(markSeed('abc', switchAt - 1), 'abc');
+assert.strictEqual(markSeed('abc', switchAt), '2.abc');
+for (const lines of Object.values(vbanks)) {
+  assert.strictEqual(lines.length, 120);
+  assert.strictEqual(new Set(lines).size, lines.length);
+  for (const line of lines) {
+    const { puzzle, variant } = parseVariantLine(line);
+    assert.strictEqual(variantSolveCount(parse(puzzle), variant, 2), 1, `${line} unique`);
+    // A killer grid with few clues or none is told by its cages: their sizes and sums.
+    signatures.add(signature(puzzle, variant.kind === 'x' ? 'x' : variant.cages.map((c) => `${c.cells.length}.${c.sum}`).sort().join(' ')));
+    grids++;
+  }
+}
+assert.strictEqual(signatures.size, grids, 'no grid is another one in disguise');
+console.log(`✓ ${grids} bank grids, all graded, unique and different from one another`);
 
 const missing = TECHS.filter((t) => !seen[t.id]).map((t) => t.id);
 if (missing.length) console.log('  (not seen in this sample:', missing.join(', '), ')');
