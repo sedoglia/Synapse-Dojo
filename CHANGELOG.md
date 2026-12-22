@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.5] - 2026-12-22
+
+### Fixed
+
+- ****: on narrow screens both panels always stay on the screen, also when the time is up and in languages with long words (83c92da).
+- **The wrong answer message**, once faded, no longer widens the page for a moment (559f478).
+
 ## [0.48.4] - 2026-12-22
 
 ### Fixed

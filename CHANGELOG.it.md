@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.5] - 2026-12-22
+
+### Corretto
+
+- ****: su schermi stretti i due pannelli restano sempre nello schermo, anche a tempo scaduto e nelle lingue con parole lunghe (83c92da).
+- **Il messaggio di risposta sbagliata**, dopo essere sparito, non allarga più la pagina per un attimo (559f478).
+
 ## [0.48.4] - 2026-12-22
 
 ### Corretto
