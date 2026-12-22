@@ -119,7 +119,7 @@ export const fluency: Exercise = {
         await ctx.wait(300);
       }
       card.classList.remove('swipe-right', 'swipe-left');
-      card.textContent = choice !== null ? '' : `⏱ ${t('common.timeout')}`;
+      card.replaceChildren(choice !== null ? '' : h('span', { class: 'timeout-text' }, `⏱ ${t('common.timeout')}`));
       await ctx.wait(ok ? 250 : 650);
     }
 

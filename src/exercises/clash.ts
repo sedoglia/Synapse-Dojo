@@ -71,7 +71,7 @@ export const clash: Exercise = {
         word.style.textShadow = `0 0 28px ${COLORS.find((c) => c.id === target)?.css || 'var(--accent)'}`;
       } else targetBtn.classList.add('correct-hint');
       if (choice) flash(buttons[COLORS.findIndex((c) => c.id === choice)], ok ? 'good' : 'bad');
-      word.textContent = choice ? '' : `⏱ ${t('common.timeout')}`;
+      word.replaceChildren(choice ? '' : h('span', { class: 'timeout-text' }, `⏱ ${t('common.timeout')}`));
       word.style.color = '';
       word.style.textShadow = '';
       await ctx.wait(ok ? 300 : 1100);
