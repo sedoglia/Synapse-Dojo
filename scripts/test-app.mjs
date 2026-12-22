@@ -420,6 +420,20 @@ test('another grid: always one that uses the technique practised, the ones seen 
   assert.deepStrictEqual([next.kind, next.belt, next.tech, next.ref.split(':')[0]], ['practice', 3, lesson, `b${techBelt(lesson)}`]);
 });
 
+test('reveal: Skip shows both grids complete', async () => {
+  const { load, store } = await app();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2 };
+  const { reveal } = await load('/src/screens/sudokuChallenge.ts');
+  const empty = [...PUZZLE].flatMap((c, i) => (c === '0' ? [i] : []));
+  const score = (ms) => ({ m: 'solve', ok: 1, n: 1, ms, marks: [1], e: 0, h: 0, seq: empty.map((c, k) => [c, (k + 1) * 20]) });
+  reveal({ title: 'x', puzzle: PUZZLE, mine: { name: 'me', score: score(100000) }, theirs: { name: 'you', score: score(120000) }, back() {}, level: 2 });
+  await wait(200);
+  assert.ok(document.querySelectorAll('.rv-fill').length < empty.length * 2, 'still filling up');
+  button('Skip').click();
+  assert.strictEqual(document.querySelectorAll('.rv-fill').length, empty.length * 2);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

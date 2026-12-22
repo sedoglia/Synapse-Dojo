@@ -504,6 +504,8 @@ export function reveal(o: { title: string; puzzle: string | null; mine: Side; th
   };
   const paintFilled = () => {
     for (const s of sides) {
+      // Every cell each player filled, also the ones Skip did not leave the time to show.
+      s.shown = s.seq.length;
       for (let k = 0; k < s.shown; k++) {
         const cell = s.seq[k][0];
         s.view.cells[cell].classList.add('rv-fill');
