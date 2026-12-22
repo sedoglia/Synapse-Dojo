@@ -483,6 +483,23 @@ test('daily sudoku: a streak goes past 60 days, also after a reload', async () =
   assert.match(text(), /401 days in a row/);
 });
 
+test('import: the belts are told again when this device keeps its own identity', async () => {
+  const { load, store } = await app();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  const who = (n) => ({ id: `00000000-0000-4000-8000-00000000000${n}`, secret: String(n).repeat(43), nameCode: n });
+  const member = (n) => ({ ...who(n), ageBand: null, pending: false });
+  const blank = JSON.parse(JSON.stringify(store.data));
+  const sentAfter = (here, backup) => {
+    Object.assign(store.data, { board: null, duelGuest: null }, here);
+    store.replace({ ...blank, ...backup, sudoku: { ...newSudoku(), start: 'good', belt: 2, earned: { 0: '2026-12-19', 1: '2026-12-20' }, beltsSent: 2 } });
+    return store.data.sudoku.beltsSent;
+  };
+  assert.strictEqual(sentAfter({ board: member(1) }, { duelGuest: who(2) }), 0, 'a member here, a guest in the backup');
+  assert.strictEqual(sentAfter({ duelGuest: who(1) }, {}), 0, 'a guest here, nobody in the backup');
+  assert.strictEqual(sentAfter({ duelGuest: who(1) }, { board: member(2) }), 2, 'the member of the backup had told them');
+  assert.strictEqual(sentAfter({ board: member(1) }, { board: member(1) }), 2, 'the same member');
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
