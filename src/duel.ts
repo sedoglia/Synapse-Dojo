@@ -347,6 +347,8 @@ export async function failure(res: Response): Promise<BoardError> {
   if (
     code === 'taken' ||
     code === 'expired' ||
+    code === 'finished' ||
+    code === 'not_player' ||
     code === 'open_limit' ||
     code === 'group_limit' ||
     code === 'daily_done' ||
@@ -683,8 +685,14 @@ export async function startDuel(code: string, team?: 'a' | 'b'): Promise<{ seed:
 
 /** Sends this player's results (once). Returns the duel as it now stands. */
 export async function finishDuel(code: string, results: DuelScore[]): Promise<DuelInfo> {
-  const res = await call('POST', `/${encodeURIComponent(code)}/finish`, { results });
-  if (!res.ok) throw await failure(res);
+  let res = await call('POST', `/${encodeURIComponent(code)}/finish`, { results });
+  if (!res.ok) {
+    const e = await failure(res);
+    if (e.code !== 'finished') throw e;
+    // Received already, but the answer was lost on the way: the duel is read as it stands.
+    res = await call('GET', `/${encodeURIComponent(code)}`);
+    if (!res.ok) throw await failure(res);
+  }
   const info = (await res.json()) as DuelInfo;
   noteDuels([info]);
   return info;

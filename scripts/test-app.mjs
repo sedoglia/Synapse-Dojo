@@ -236,6 +236,29 @@ test('progress: the best streak is one of days, not of right answers, and every 
   assert.ok(cards.some((c) => c.includes('Giorni attivi')), cards.join(' | '));
 });
 
+/** An answer of the server with its status. */
+const reply = (code, body = {}) => new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json' } });
+
+for (const [name, code, error, sent] of [
+  ['already received', 409, 'finished', true],
+  ['expired', 409, 'expired', false],
+  ['deleted', 404, 'not_found', false],
+  ['of another identity', 403, 'not_player', false],
+])
+  test(`stuck challenge: one ${name} does not stay to be finished for ever`, async () => {
+    const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() });
+    const info = { code: 'ABCDEFGH', kind: 'duel', status: 'waiting', role: 'a', a: 7, b: null, games: [{ ex: 'sudoku', level: 2 }], expires: Date.now() + 3_600_000 };
+    globalThis.fetch = async (url) => (String(url).includes('finish') ? reply(code, { error }) : sent ? reply(200, info) : reply(404, { error: 'not_found' }));
+    button('Finish your challenge').click();
+    fillLastCell();
+    await until(() => !text().includes('Undo') && text().length > 30 && !text().includes('Sending'), 'the answer');
+    await wait(100);
+    assert.strictEqual(store.data.sudoku.duel, null);
+    assert.ok(!text().includes('Try again'), text());
+    assert.ok(!text().includes('There is no group'), text());
+    assert.strictEqual('ABCDEFGH' in store.data.sudoku.chPuzzles, sent, 'the grid is kept for the reveal');
+  });
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

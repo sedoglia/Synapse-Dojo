@@ -62,6 +62,9 @@ type ErrorCode =
   // Duels: someone else accepted first, too late, three open challenges already today.
   | 'taken'
   | 'expired'
+  // Duels: the result was already received; this identity is not one of the duel's players.
+  | 'finished'
+  | 'not_player'
   | 'open_limit'
   // The duel of the day: already played today.
   | 'daily_done'
@@ -94,7 +97,8 @@ export function nickname(code: number): string {
 export function boardErrorText(e: unknown): string {
   const code = e instanceof BoardError ? e.code : 'server';
   if (code === 'offline' || code === 'human_check' || code === 'server') return t(`board.err.${code}`);
-  if (code === 'unknown_identity') return t('board.err.server');
+  if (code === 'unknown_identity' || code === 'finished') return t('board.err.server');
+  if (code === 'not_player') return t('duel.gone');
   if (code === 'taken') return t('duel.taken');
   if (code === 'expired') return t('duel.expiredLink');
   if (code === 'open_limit') return t('duel.openNone');
