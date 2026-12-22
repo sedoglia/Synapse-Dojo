@@ -10,6 +10,7 @@ import { showDaily } from './screens/daily';
 import { applySettings } from './ui';
 import { showAfterGame, showStart } from './screens/onboarding';
 import { clearInvite, countFunnel, leaveBoard, resumeBoardSync, takeInviteFromUrl } from './board';
+import { refreshReminder } from './push';
 import { watchForUpdates } from './update';
 import { showTransferImportDialog } from './transfer';
 import { startBackNavigation } from './nav';
@@ -93,6 +94,7 @@ loadLang(store.fresh && isLang(incomingPlay.lang) ? incomingPlay.lang : startLan
   else showStart();
   startBackNavigation();
   resumeBoardSync();
+  void refreshReminder();
   if (incomingTransfer) {
     showTransferImportDialog(incomingTransfer, showStart);
   }

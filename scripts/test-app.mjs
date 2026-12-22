@@ -361,6 +361,32 @@ test('reminder: a failure of the server is not called "offline"', async () => {
   assert.strictEqual(await error(async () => Promise.reject(new TypeError('network'))), 'offline');
 });
 
+test('reminder: opening the app where the clock has changed saves it again, at the same local time', async () => {
+  const { load, store } = await app();
+  pushBrowser();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  const { refreshReminder } = await load('/src/push.ts');
+  const tz = -new Date().getTimezoneOffset();
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const posts = [];
+  globalThis.fetch = async (url, init = {}) => (init.method === 'POST' ? (posts.push(JSON.parse(init.body)), reply(200, { id: 'i', secret: 's' })) : reply(200, { key: 'AAAA' }));
+  store.data.sudoku = newSudoku();
+  await refreshReminder();
+  assert.strictEqual(posts.length, 0, 'off: nothing to do');
+  store.data.sudoku.reminder = { id: 'i', secret: 's', at: 1200, days: 3, daily: true, duels: false, tz: tz - 60, zone };
+  await refreshReminder();
+  assert.deepStrictEqual(posts.map((p) => [(p.minute + p.tz + 1440) % 1440, p.days, p.duels, p.tz, p.zone, p.id]), [[1200, 3, false, tz, zone, 'i']]);
+  const { cleanSudoku } = await load('/src/sudoku/save.ts');
+  store.data.sudoku = cleanSudoku(JSON.parse(JSON.stringify(store.data.sudoku)));
+  await refreshReminder();
+  assert.strictEqual(posts.length, 1, 'same clock: not again, even after a reload');
+  // Never the browser's question: permission taken away means nothing to refresh.
+  store.data.sudoku.reminder.tz = tz - 60;
+  Notification.permission = 'denied';
+  await refreshReminder();
+  assert.strictEqual(posts.length, 1);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

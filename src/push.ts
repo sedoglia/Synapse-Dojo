@@ -26,7 +26,7 @@ export type ReminderError = 'unsupported' | 'denied' | 'not_configured' | 'offli
  * Turns the reminders on (asking the browser's permission the first time) or saves new choices. `at` is a minute of
  * the person's own day; the server gets it in UTC with the time zone, so it is sent at the right local time.
  */
-export async function saveReminder(choice: Omit<Reminder, 'id' | 'secret'>): Promise<Reminder> {
+export async function saveReminder(choice: Pick<Reminder, 'at' | 'days' | 'daily' | 'duels'>): Promise<Reminder> {
   if (!pushSupported()) throw new Error('unsupported' satisfies ReminderError);
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('denied' satisfies ReminderError);
@@ -38,7 +38,7 @@ export async function saveReminder(choice: Omit<Reminder, 'id' | 'secret'>): Pro
   const reg = await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(key) }));
   const json = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
-  const tz = -new Date().getTimezoneOffset();
+  const { tz, zone } = clockHere();
   const old = store.data.sudoku?.reminder;
   const me = identity();
   const res = await fetch('api/push', {
@@ -50,6 +50,7 @@ export async function saveReminder(choice: Omit<Reminder, 'id' | 'secret'>): Pro
       minute: (((choice.at - tz) % 1440) + 1440) % 1440,
       days: choice.days,
       tz,
+      zone,
       lang: store.data.settings.lang,
       daily: choice.daily,
       duels: choice.duels,
@@ -58,10 +59,23 @@ export async function saveReminder(choice: Omit<Reminder, 'id' | 'secret'>): Pro
   }).catch(() => null);
   if (!res?.ok) throw new Error(res ? 'server' : 'offline');
   const ids = (await res.json()) as { id: string; secret: string };
-  const saved: Reminder = { ...choice, id: ids.id, secret: ids.secret };
+  const saved: Reminder = { ...choice, id: ids.id, secret: ids.secret, tz, zone };
   if (store.data.sudoku) store.data.sudoku.reminder = saved;
   store.save();
   return saved;
+}
+
+const clockHere = () => ({ tz: -new Date().getTimezoneOffset(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+
+/**
+ * At start-up: a reminder saved with another clock (a journey, or before the server knew the zone's name) is saved
+ * again, so it goes at the chosen time here. Never asks for the permission; a failure waits for the next start.
+ */
+export async function refreshReminder(): Promise<void> {
+  const r = store.data.sudoku?.reminder;
+  const here = clockHere();
+  if (!r || (r.tz === here.tz && r.zone === here.zone) || !pushSupported() || Notification.permission !== 'granted') return;
+  await saveReminder({ at: r.at, days: r.days, daily: r.daily, duels: r.duels }).catch(() => {});
 }
 
 /** Turns the reminders off: the server deletes the push address, the browser forgets it. */

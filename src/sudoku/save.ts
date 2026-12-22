@@ -100,6 +100,9 @@ export interface Reminder {
   days: number;
   daily: boolean;
   duels: boolean;
+  /** The clock it was last saved with (minutes from UTC, and the zone's name): another one, and it is saved again. */
+  tz?: number;
+  zone?: string;
 }
 
 export const BELTS = 8;
@@ -210,6 +213,8 @@ export function cleanSudoku(v: unknown): SudokuSave | null {
             days: int(v.reminder.days, 1, 127, 127),
             daily: v.reminder.daily !== false,
             duels: v.reminder.duels !== false,
+            ...(Number.isInteger(v.reminder.tz) ? { tz: int(v.reminder.tz, -840, 840, 0) } : {}),
+            ...(typeof v.reminder.zone === 'string' ? { zone: v.reminder.zone.slice(0, 64) } : {}),
           }
         : null,
   };
