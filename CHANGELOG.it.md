@@ -6,6 +6,14 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.10] - 2026-12-22
+
+### Corretto
+
+- **Guida**: la risposta su dove sono salvati i dati elenca tutti i casi in cui escono dal dispositivo, compresi il sudoku online e i promemoria, in tutte le 25 lingue (fc18f50).
+- **Informativa sulla privacy**: l'indirizzo dei promemoria si cancella dopo un anno senza modifiche né promemoria inviati, come fa il server dalla 0.46.1 (fc18f50).
+- **README e basi scientifiche**: conteggio anonimo a 24 ore, peso dell'app, Sudoku delle Feste, limiti giornalieri, sudoku online, promemoria e comandi dei test (c4ef0a4).
+
 ## [0.48.9] - 2026-12-22
 
 ### Sicurezza

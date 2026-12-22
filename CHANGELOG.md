@@ -6,6 +6,14 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.10] - 2026-12-22
+
+### Fixed
+
+- **Guide**: the answer on where data is kept lists every case in which it leaves the device, online sudoku and reminders included, in all 25 languages (fc18f50).
+- **Privacy notice**: the reminders' push address is deleted after a year with no changes and no reminders sent, as the server has done since 0.46.1 (fc18f50).
+- **README and scientific foundations**: 24-hour anonymous count, app size, Holiday Sudoku, daily limits, online sudoku, reminders and test commands (c4ef0a4).
+
 ## [0.48.9] - 2026-12-22
 
 ### Security
