@@ -12,8 +12,21 @@ export default {
       console.log('Sudoku reminders sent:', await dailyReminders(env));
       return;
     }
-    console.log('Leaderboard and duels cleanup, rows deleted:', JSON.stringify(await cleanUp(env.DB)));
-    const sudoku = await env.DB.batch(sudokuCleanup(env.DB, Date.now()));
-    console.log('Sudoku cleanup, rows deleted:', sudoku.reduce((n, r) => n + (r.meta.changes ?? 0), 0));
+    // Two separate parts: if the first fails, the second still deletes what is due. The run is then marked as failed.
+    const errors: unknown[] = [];
+    try {
+      console.log('Leaderboard and duels cleanup, rows deleted:', JSON.stringify(await cleanUp(env.DB)));
+    } catch (e) {
+      console.error('Leaderboard and duels cleanup failed:', e);
+      errors.push(e);
+    }
+    try {
+      const sudoku = await env.DB.batch(sudokuCleanup(env.DB, Date.now()));
+      console.log('Sudoku cleanup, rows deleted:', sudoku.reduce((n, r) => n + (r.meta.changes ?? 0), 0));
+    } catch (e) {
+      console.error('Sudoku cleanup failed:', e);
+      errors.push(e);
+    }
+    if (errors.length) throw errors[0];
   },
 } satisfies ExportedHandler<PushEnv>;
