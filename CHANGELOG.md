@@ -6,6 +6,20 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.4] - 2026-12-22
+
+### Fixed
+
+- **Sudoku challenges**: one already received by the server, expired or deleted no longer stays to be finished (32756a1); "Skip" shows the complete grids in the reveal (d322124).
+- **Leaderboard**: a guest who joins keeps their duels, rivalries and nickname (5918081, 7e86584); improvements left waiting from the day before are saved (f5d6ec3), and no empty upload goes when the week has changed (ada3e2d).
+- **Duels**: one created while the list is being updated stays in the list (20b03d9); a result sent twice at once counts once in the anonymous counts (ceb8942).
+- **Belts**: a new identity sends them to the roll again (45217fa).
+- **Groups**: joining twice at once no longer gives an error (9dbbc46).
+- **Reminders**: the chosen time stays the same when the clocks change and on a journey (e8508c7, 9968421); a server error is no longer shown as being offline (acb1841).
+- **Synapse Sudoku Dojo**: "Another grid" always uses the technique chosen (f2485cc); the streak of the sudoku of the day goes past 60 days (5424591).
+- **Tangram**: every keyboard shortcut works, not only the arrows (e023f3a).
+- **Progress and Leaderboard**: the tabs no longer run off narrow screens (5e688c7).
+
 ## [0.48.3] - 2026-12-22
 
 ### Fixed

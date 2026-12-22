@@ -138,6 +138,122 @@ test('stats: open challenges answered by a ghost are counted, those the challeng
   assert.deepStrictEqual([count('open'), count('sudoku')], [{ expired: 2, ghost: 2 }, { ch_expired: 2, ch_ghost: 2 }]);
 });
 
+const request = (method, path, who, body) =>
+  new Request(`http://localhost${path}`, { method, headers: { 'Content-Type': 'application/json', ...(who ? { Authorization: `Bearer ${who.id}.${who.secret}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+/** A leaderboard member, or a duel guest, already in the database. */
+async function person(db, table = 'players') {
+  const { sha256 } = await import('../server/board.ts');
+  const p = { id: crypto.randomUUID(), secret: 's'.repeat(43) };
+  db.q(`INSERT INTO ${table} (id, secret_hash, name_code, created, last_seen) VALUES (?, ?, 7, ?, ?)`, p.id, await sha256(p.secret), Date.now(), Date.now());
+  return p;
+}
+
+test('guest joins (server): the duel guest becomes the member, so its duels stay its own', async () => {
+  const { onRequestPost } = await import('../functions/api/join.ts');
+  const { authenticateDueler } = await import('../server/duels.ts');
+  const env = { DB: newDb() };
+  const guest = await person(env.DB, 'duel_guests');
+  const join = async (who) => {
+    const res = await onRequestPost({ request: request('POST', '/api/join', who, { ageBand: '30-49' }), env });
+    return [res.status, await res.json()];
+  };
+  const [status, me] = await join(guest);
+  assert.deepStrictEqual([status, me.id, me.nameCode, me.ageBand], [201, guest.id, 7, '30-49']);
+  assert.deepStrictEqual(await authenticateDueler(request('GET', '/', guest), env), { id: guest.id, nameCode: 7, guest: false });
+  assert.strictEqual(env.DB.q('SELECT COUNT(*) AS n FROM duel_guests')[0].n, 0);
+  assert.strictEqual((await join(guest))[1].id, guest.id, 'the answer was lost: joining again finds the same member');
+  // Anyone else, or a wrong secret, is a new player as always.
+  for (const who of [null, { ...guest, secret: 'x'.repeat(43) }]) {
+    const [, other] = await join(who);
+    assert.ok(other.id !== guest.id && other.secret.length > 20);
+  }
+  assert.strictEqual(env.DB.q('SELECT COUNT(*) AS n FROM players')[0].n, 3);
+});
+
+test('finish twice at once: a duel is counted as finished once', async () => {
+  const { onRequestPost: create } = await import('../functions/api/duels/index.ts');
+  const { onRequestPost: start } = await import('../functions/api/duels/[code]/start.ts');
+  const { onRequestPost: finish } = await import('../functions/api/duels/[code]/finish.ts');
+  const env = { DB: newDb() };
+  clock = RealDate.UTC(2026, 11, 22, 9);
+  const [a, b] = [await person(env.DB), await person(env.DB)];
+  const call = async (run, who, body, code) => {
+    const res = await run({ request: request('POST', '/api/duels', who, body), env, params: { code }, waitUntil() {} });
+    return res.json();
+  };
+  const results = [{ m: 'trials', ok: 10, n: 16, ms: 600, marks: Array.from({ length: 16 }, (_, i) => (i < 10 ? 1 : 0)) }];
+  const { code } = await call(create, a, { kind: 'duel', games: [{ ex: 'rotate', level: 3 }], lang: 'it' });
+  clock += 60_000;
+  await call(finish, a, { results }, code);
+  await call(start, b, { lang: 'it' }, code);
+  clock += 60_000;
+  const both = await Promise.all([call(finish, b, { results }, code), call(finish, b, { results }, code)]);
+  assert.ok(both.some((d) => d.status === 'done'), JSON.stringify(both));
+  assert.strictEqual(env.DB.q("SELECT n FROM duel_stats WHERE kind = 'duel' AND metric = 'done'")[0].n, 1);
+});
+
+test('yesterday’s results (server): the week is saved even with nothing done today', async () => {
+  const { onRequestPost } = await import('../functions/api/submit.ts');
+  const env = { DB: newDb() };
+  clock = RealDate.UTC(2026, 11, 22, 9);
+  const me = await person(env.DB);
+  const send = async (todayCount) => {
+    clock += HOUR;
+    const body = { today: '2026-12-22', todayCount, relaxed: false, improvement: 0, exercises: [{ ex: 'flanker', improvement: 5, best: 50 }] };
+    return (await onRequestPost({ request: request('POST', '/api/submit', me, body), env })).status;
+  };
+  assert.strictEqual(await send(0), 200);
+  assert.strictEqual(env.DB.q("SELECT best FROM entries WHERE ex = 'flanker'")[0].best, 50);
+  const day = () => ({ ...env.DB.q('SELECT days, points FROM entries WHERE days > 0 OR points > 0')[0] });
+  assert.deepStrictEqual(day(), {}, 'no training day is added');
+  assert.strictEqual(await send(2), 200);
+  assert.deepStrictEqual(day(), { days: 1, points: 12 });
+  await send(0);
+  assert.deepStrictEqual(day(), { days: 1, points: 12 }, 'nor taken away');
+  assert.strictEqual(await send(-1), 400);
+});
+
+test('group joined twice at once: no error, one member', async () => {
+  const { onRequestPost: create } = await import('../functions/api/groups/index.ts');
+  const { onRequestPost: join } = await import('../functions/api/groups/join.ts');
+  const env = { DB: newDb() };
+  const [owner, friend] = [await person(env.DB), await person(env.DB)];
+  const { group } = await (await create({ request: request('POST', '/api/groups', owner, { name: 'Prova' }), env })).json();
+  // Both requests have looked for the member before either writes it.
+  const slow = (st, sql) => ({ ...st, bind: (...a) => slow(st.bind(...a), sql), run: async () => (await new Promise((r) => setTimeout(r, sql.includes('INTO group_members') ? 50 : 0)), st.run()) });
+  const both = { DB: { ...env.DB, prepare: (sql) => slow(env.DB.prepare(sql), sql) } };
+  const once = async () => {
+    const res = await join({ request: request('POST', '/api/groups/join', friend, { code: group.code }), env: both });
+    return [res.status, (await res.json()).group.members];
+  };
+  assert.deepStrictEqual(await Promise.all([once(), once()]), [[200, 2], [200, 2]]);
+  assert.strictEqual(env.DB.q('SELECT COUNT(*) AS n FROM group_members')[0].n, 2);
+});
+
+test('push: 20:00 stays 20:00 when the clocks change', async () => {
+  const p = await pushServer();
+  p.subscribe(20, 0);
+  p.db.q("UPDATE push_subs SET zone = 'Europe/Rome'");
+  const rome = [];
+  globalThis.fetch = async () => (rome.push(new RealDate(clock).toLocaleString('sv-SE', { timeZone: 'Europe/Rome' }).slice(5, 16)), new Response(null, { status: 201 }));
+  for (const from of [RealDate.UTC(2027, 2, 26, 11), RealDate.UTC(2027, 9, 29, 11)]) await p.run(from, from + 4 * DAY);
+  assert.deepStrictEqual(rome, ['03-26', '03-27', '03-28', '03-29', '10-29', '10-30', '10-31', '11-01'].map((d) => `${d} 20:00`));
+});
+
+test('push: the time zone is kept with the reminder, only if it is a real one', async () => {
+  const { onRequestPost } = await import('../functions/api/push.ts');
+  const env = { DB: newDb() };
+  const send = async (zone, ids = {}) => {
+    const body = { endpoint: 'https://fcm.googleapis.com/fcm/send/me', keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) }, minute: 1140, days: 127, tz: 60, zone, lang: 'it', daily: true, duels: true, ...ids };
+    const res = await onRequestPost({ request: request('POST', '/api/push', null, body), env });
+    return [await res.json(), env.DB.q('SELECT zone FROM push_subs')[0].zone];
+  };
+  const [ids, first] = await send('Europe/Rome');
+  assert.strictEqual(first, 'Europe/Rome');
+  assert.strictEqual((await send('Asia/Tokyo', ids))[1], 'Asia/Tokyo');
+  for (const bad of [undefined, 7, 'Nowhere/Land', 'x'.repeat(200)]) assert.strictEqual((await send(bad, ids))[1], null);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

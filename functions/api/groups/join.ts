@@ -20,7 +20,8 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     if (banned) return fail(403, 'banned');
     if (members >= MAX_MEMBERS) return fail(409, 'full');
     if ((await groupCount(db, player.id)) >= MAX_GROUPS) return fail(409, 'limit');
-    await db.prepare('INSERT INTO group_members (group_id, player_id, joined) VALUES (?, ?, ?)').bind(group.id, player.id, Date.now()).run();
+    // Two requests at once (a double tap): the second finds the row already there.
+    await db.prepare('INSERT OR IGNORE INTO group_members (group_id, player_id, joined) VALUES (?, ?, ?)').bind(group.id, player.id, Date.now()).run();
     members++;
   }
   return json({ group: { id: group.id, name: group.name, code: group.code, members, mine: group.owner === player.id } });

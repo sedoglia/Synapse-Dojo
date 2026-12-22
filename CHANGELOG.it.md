@@ -6,6 +6,20 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.4] - 2026-12-22
+
+### Corretto
+
+- **Sfide Sudoku**: una sfida già ricevuta dal server, scaduta o cancellata non resta più da finire (32756a1); «Salta» mostra le griglie complete nella rivelazione (d322124).
+- **Classifica**: chi entra da ospite tiene i suoi duelli, le rivalità e il soprannome (5918081, 7e86584); i miglioramenti rimasti in attesa dal giorno prima vengono salvati (f5d6ec3) e non parte più un invio vuoto a settimana cambiata (ada3e2d).
+- **Duelli**: uno creato mentre l'elenco si aggiorna resta in lista (20b03d9); un risultato inviato due volte insieme conta una volta nei conteggi anonimi (ceb8942).
+- **Cinture**: una nuova identità le invia di nuovo all'albo (45217fa).
+- **Gruppi**: due ingressi contemporanei non danno più errore (9dbbc46).
+- **Promemoria**: l'ora scelta resta la stessa al cambio dell'ora legale e in viaggio (e8508c7, 9968421); un errore del server non è più mostrato come assenza di rete (acb1841).
+- **Synapse Dojo del Sudoku**: «Un'altra griglia» usa sempre la tecnica scelta (f2485cc); la serie del sudoku del giorno supera i 60 giorni (5424591).
+- **Tangram**: funzionano tutte le scorciatoie da tastiera, non solo le frecce (e023f3a).
+- **Progressi e Classifica**: le schede non escono più dagli schermi stretti (5e688c7).
+
 ## [0.48.3] - 2026-12-22
 
 ### Corretto

@@ -264,6 +264,12 @@ async function sendResult(code: string, level: number, game: SudokuGameSave, r: 
   try {
     info = await finishChallenge(code, r);
   } catch (e) {
+    // Over for good (too late, deleted, or started with an identity no longer here): sending again can't help.
+    if (e instanceof BoardError && ['expired', 'not_found', 'not_player', 'unknown_identity'].includes(e.code)) {
+      s.duel = null;
+      store.save();
+      return render(page(t('sudoku.ch.title'), back, h('section', { class: 'card' }, h('p', { class: 'error' }, e.code === 'expired' ? errorText(e) : t('duel.gone')))));
+    }
     return render(
       page(
         t('sudoku.ch.title'),
@@ -498,6 +504,8 @@ export function reveal(o: { title: string; puzzle: string | null; mine: Side; th
   };
   const paintFilled = () => {
     for (const s of sides) {
+      // Every cell each player filled, also the ones Skip did not leave the time to show.
+      s.shown = s.seq.length;
       for (let k = 0; k < s.shown; k++) {
         const cell = s.seq[k][0];
         s.view.cells[cell].classList.add('rv-fill');

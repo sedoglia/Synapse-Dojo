@@ -62,6 +62,9 @@ type ErrorCode =
   // Duels: someone else accepted first, too late, three open challenges already today.
   | 'taken'
   | 'expired'
+  // Duels: the result was already received; this identity is not one of the duel's players.
+  | 'finished'
+  | 'not_player'
   | 'open_limit'
   // The duel of the day: already played today.
   | 'daily_done'
@@ -94,7 +97,8 @@ export function nickname(code: number): string {
 export function boardErrorText(e: unknown): string {
   const code = e instanceof BoardError ? e.code : 'server';
   if (code === 'offline' || code === 'human_check' || code === 'server') return t(`board.err.${code}`);
-  if (code === 'unknown_identity') return t('board.err.server');
+  if (code === 'unknown_identity' || code === 'finished') return t('board.err.server');
+  if (code === 'not_player') return t('duel.gone');
   if (code === 'taken') return t('duel.taken');
   if (code === 'expired') return t('duel.expiredLink');
   if (code === 'open_limit') return t('duel.openNone');
@@ -119,8 +123,7 @@ export const boardAvailable = () => location.protocol === 'https:' || ['localhos
 /** The leaderboard and its groups, where players meet others: not offered to a minor in the Android app. */
 export const socialAvailable = () => boardAvailable() && !isMinor();
 
-async function call(method: string, path: string, body?: unknown): Promise<Response> {
-  const acc = store.data.board;
+async function call(method: string, path: string, body?: unknown, acc: { id: string; secret: string } | null = store.data.board): Promise<Response> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (acc) headers.Authorization = `Bearer ${acc.id}.${acc.secret}`;
@@ -135,6 +138,7 @@ async function call(method: string, path: string, body?: unknown): Promise<Respo
 function forget(acc: BoardAccount) {
   if (store.data.board !== acc) return;
   store.data.board = null;
+  if (store.data.sudoku) store.data.sudoku.beltsSent = 0;
   store.save();
 }
 
@@ -242,10 +246,16 @@ async function flush() {
   const acc = store.data.board;
   if (!acc?.pending) return;
   const sent = changes;
+  const week = snapshot();
+  // Left over from a week already gone: this one has nothing yet, and an empty upload would enter it with no points.
+  if (!week.todayCount && !week.exercises.length) {
+    acc.pending = false;
+    return store.save();
+  }
   lastSent = Date.now();
   let res: Response;
   try {
-    res = await call('POST', 'submit', snapshot());
+    res = await call('POST', 'submit', week);
   } catch {
     return; // offline: retried when the connection is back or at the next start
   }
@@ -330,11 +340,17 @@ export async function humanToken(box: HTMLElement): Promise<string | undefined> 
 export async function joinBoard(ageBand: AgeBand | null, box: HTMLElement): Promise<void> {
   if (store.data.board) return;
   const token = await humanToken(box);
-  const res = await call('POST', 'join', { ageBand, turnstile: token });
+  // A duel guest becomes the member (functions/api/join.ts): the duels in progress and the rivalries stay theirs.
+  const guest = store.data.duelGuest;
+  const res = await call('POST', 'join', { ageBand, turnstile: token }, guest);
   if (res.status === 403) throw new BoardError('human_check');
   if (!res.ok) throw new BoardError('server');
-  const r = (await res.json()) as { id: string; secret: string; nameCode: number; ageBand: string | null };
-  store.data.board = { id: r.id, secret: r.secret, nameCode: r.nameCode, ageBand: r.ageBand, pending: false };
+  const r = (await res.json()) as { id: string; secret?: string; nameCode: number; ageBand: string | null };
+  const same = guest?.id === r.id;
+  store.data.board = { id: r.id, secret: same ? guest.secret : r.secret!, nameCode: r.nameCode, ageBand: r.ageBand, pending: false };
+  if (same) store.data.duelGuest = null;
+  // The roll of belts goes by identity: a new one tells its belts again (sendBelts).
+  else if (store.data.sudoku) store.data.sudoku.beltsSent = 0;
   store.save();
   // Today counts as a training day only if there was some training today.
   if (store.activeDays().has(todayKey())) syncBoard();

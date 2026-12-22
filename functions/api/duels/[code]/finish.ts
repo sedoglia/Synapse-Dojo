@@ -61,10 +61,12 @@ export const onRequestPost: Handler = async ({ request, env, params, waitUntil }
     mine.role === 'a' || mine.role === 'a1'
       ? db.prepare('UPDATE duels SET expires = ? WHERE id = ?').bind(now + ANSWER_TIME, duel.id)
       : closing
-        ? db.prepare('UPDATE duels SET closed = ? WHERE id = ?').bind(now, duel.id)
+        ? db.prepare('UPDATE duels SET closed = ? WHERE id = ? AND closed IS NULL').bind(now, duel.id)
         : null;
   const ghost = ghostOf(env, duel, games, results, await ghostOwner(env, me.id), me.nameCode, now);
-  await db.batch([update, ...(after ? [after] : []), ...(ghost ? [ghost] : []), ...(closing ? countDuel(db, duel, 'done', now) : [])]);
+  const done = await db.batch([update, ...(after ? [after] : []), ...(ghost ? [ghost] : [])]);
+  // Counted by the request that closed the duel: the same result sent twice at once counts once.
+  if (closing && done[1].meta.changes) await db.batch(countDuel(db, duel, 'done', now));
 
   const fresh = await loadDuel(env, code);
   // Challenge points and rivalries, once the duel (or both teams) has results to settle.

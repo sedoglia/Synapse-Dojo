@@ -186,6 +186,29 @@ export const PER_RUN = 40;
 /** How late a reminder may still go, in minutes, when a busy moment needs more than one run. */
 const CATCH_UP = 180;
 
+/** Minutes to add to UTC in a time zone ("Europe/Rome") at `now`, summer time included; null for an unknown name. */
+export function zoneOffset(zone: string, now = Date.now()): number | null {
+  try {
+    const name = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' }).formatToParts(now).find((p) => p.type === 'timeZoneName')!.value;
+    const m = /^GMT(?:([+-])(\d{2}):(\d{2}))?/.exec(name);
+    return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Where the clocks have changed, the reminders' UTC minute moves with them: 20:00 stays 20:00. */
+async function followClocks(db: D1Database, now: number): Promise<void> {
+  const { results } = await db.prepare('SELECT DISTINCT zone, tz FROM push_subs WHERE zone IS NOT NULL').all<{ zone: string; tz: number }>();
+  const moved = results.flatMap(({ zone, tz }) => {
+    const offset = zoneOffset(zone, now);
+    return offset === null || offset === tz
+      ? []
+      : [db.prepare('UPDATE push_subs SET minute = (minute + tz - ?1 + 1440) % 1440, tz = ?1 WHERE zone = ?2 AND tz = ?3').bind(offset, zone, tz)];
+  });
+  if (moved.length) await db.batch(moved);
+}
+
 /**
  * The daily reminders due now: run every 5 minutes by the cron Worker (cleanup/index.ts). Picks the addresses whose
  * chosen minute fell in the last CATCH_UP minutes, on one of their chosen days, not yet reminded on their own day:
@@ -194,6 +217,8 @@ const CATCH_UP = 180;
 export async function dailyReminders(env: PushEnv, now = Date.now()): Promise<number> {
   if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return 0;
   const minute = Math.floor((now % 86_400_000) / 60_000);
+  // Once an hour is enough: the clocks change on the hour.
+  if (minute % 60 < 5) await followClocks(env.DB, now);
   const from = minute - CATCH_UP;
   // The window may wrap around midnight UTC (minutes ?1 to ?2 then become ?1+1440..1439 and 0..?2). The person's
   // day and weekday are worked out in SQL from their offset, so addresses already reminded or off today are not read

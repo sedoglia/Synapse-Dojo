@@ -236,6 +236,253 @@ test('progress: the best streak is one of days, not of right answers, and every 
   assert.ok(cards.some((c) => c.includes('Giorni attivi')), cards.join(' | '));
 });
 
+/** An answer of the server with its status. */
+const reply = (code, body = {}) => new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json' } });
+
+for (const [name, code, error, sent] of [
+  ['already received', 409, 'finished', true],
+  ['expired', 409, 'expired', false],
+  ['deleted', 404, 'not_found', false],
+  ['of another identity', 403, 'not_player', false],
+])
+  test(`stuck challenge: one ${name} does not stay to be finished for ever`, async () => {
+    const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() });
+    const info = { code: 'ABCDEFGH', kind: 'duel', status: 'waiting', role: 'a', a: 7, b: null, games: [{ ex: 'sudoku', level: 2 }], expires: Date.now() + 3_600_000 };
+    globalThis.fetch = async (url) => (String(url).includes('finish') ? reply(code, { error }) : sent ? reply(200, info) : reply(404, { error: 'not_found' }));
+    button('Finish your challenge').click();
+    fillLastCell();
+    await until(() => !text().includes('Undo') && text().length > 30 && !text().includes('Sending'), 'the answer');
+    await wait(100);
+    assert.strictEqual(store.data.sudoku.duel, null);
+    assert.ok(!text().includes('Try again'), text());
+    assert.ok(!text().includes('There is no group'), text());
+    assert.strictEqual('ABCDEFGH' in store.data.sudoku.chPuzzles, sent, 'the grid is kept for the reveal');
+  });
+
+const ME = { id: '00000000-0000-4000-8000-000000000001', secret: 's'.repeat(43), nameCode: 7 };
+const waiting = (code) => ({ code, kind: 'duel', status: 'waiting', role: 'a', a: 7, b: null, games: [{ ex: 'flanker', level: 3 }], expires: Date.now() + 3_600_000, results: {} });
+
+test('new duel: one made while the list is being read stays in the list', async () => {
+  const { load, store } = await app();
+  store.data.duelGuest = { ...ME };
+  store.data.duels = ['ABCDEFGH', 'DELETED2'].map((code) => ({ code, role: 'a', seen: false, added: '2026-12-22' }));
+  globalThis.fetch = async (url) => {
+    if (!String(url).includes('/mine')) return reply(201, { code: 'NEWDUEL2', seed: 'x' });
+    await wait(100);
+    return reply(200, { duels: [waiting('ABCDEFGH')] });
+  };
+  const duel = await load('/src/duel.ts');
+  const list = duel.myDuels();
+  await duel.createDuel('duel', [{ ex: 'flanker', level: 3 }]);
+  await list;
+  assert.deepStrictEqual(store.data.duels.map((d) => d.code), ['NEWDUEL2', 'ABCDEFGH'], 'the new one stays, the one the server deleted goes');
+});
+
+test('guest joins (app): the duels in progress stay in the list', async () => {
+  const { load, store } = await app();
+  store.data.duelGuest = { ...ME };
+  store.data.duels = [{ code: 'ABCDEFGH', role: 'a', seen: false, added: '2026-12-22' }];
+  // As the server does: a guest who joins keeps its id, and each identity sees only its own duels.
+  globalThis.fetch = async (url, init = {}) => {
+    const mine = String(init.headers?.Authorization) === `Bearer ${ME.id}.${ME.secret}`;
+    if (String(url).includes('join')) return mine ? reply(201, { id: ME.id, nameCode: 7, ageBand: null }) : reply(201, { id: 'other', secret: 't'.repeat(43), nameCode: 9, ageBand: null });
+    return reply(200, String(url).includes('/mine') ? { duels: mine ? [waiting('ABCDEFGH')] : [] } : {});
+  };
+  await (await load('/src/board.ts')).joinBoard(null, document.createElement('div'));
+  assert.deepStrictEqual([store.data.board.id, store.data.board.secret, store.data.duelGuest], [ME.id, ME.secret, null]);
+  assert.strictEqual((await (await load('/src/duel.ts')).myDuels()).length, 1);
+});
+
+test('belts: a new identity tells the roll of belts again', async () => {
+  const { load, store } = await app();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  await load('/src/screens/sudoku.ts'); // the modules in the app's order
+  const online = await load('/src/sudoku/online.ts');
+  const board = await load('/src/board.ts');
+  const other = (n) => ({ ...ME, id: ME.id.replace(/1$/, n), secret: n.repeat(43) });
+  const sent = [];
+  let known = true;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url).includes('belts')) sent.push(init.headers.Authorization.slice(-1));
+    if (String(url).includes('join')) return reply(201, { ...other('5'), ageBand: null });
+    return reply(known ? 200 : 401, {});
+  };
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, earned: { 0: '2026-12-19', 1: '2026-12-20' } };
+  store.data.duelGuest = { ...ME };
+  await online.sendBelts();
+  await online.sendBelts();
+  assert.deepStrictEqual(sent, ['s'], 'once per identity');
+  // The server no longer knows this guest: a new one is made.
+  known = false;
+  await online.fetchLeague().catch(() => {});
+  known = true;
+  store.data.duelGuest = other('3');
+  await online.sendBelts();
+  // Then a new leaderboard member, who leaves and goes back to being a guest.
+  await board.joinBoard(null, document.createElement('div'));
+  await online.sendBelts();
+  await board.leaveBoard();
+  await online.sendBelts();
+  assert.deepStrictEqual(sent, ['s', '3', '5', '3']);
+});
+
+test('yesterday’s results (app): with nothing trained this week there is nothing to send', async () => {
+  const { load, store } = await app();
+  const { todayKey } = await load('/src/dom.ts');
+  const old = new Date();
+  old.setDate(old.getDate() - 10);
+  store.data.runs = [{ ex: 'flanker', date: todayKey(old), score: 80, detail: '' }];
+  store.data.board = { ...ME, ageBand: null, pending: true };
+  const sent = [];
+  globalThis.fetch = async (url) => (sent.push(String(url)), reply(200, {}));
+  (await load('/src/board.ts')).resumeBoardSync();
+  await wait(100);
+  assert.deepStrictEqual([sent.filter((u) => u.includes('submit')).length, store.data.board.pending], [0, false]);
+});
+
+/** A browser with push already allowed and subscribed. */
+function pushBrowser() {
+  globalThis.PushManager = class {};
+  globalThis.Notification = { permission: 'granted', requestPermission: async () => 'granted' };
+  const sub = { toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/me', keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) } }) };
+  Object.assign(navigator, { serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription: async () => sub } }) } });
+}
+
+test('reminder: a failure of the server is not called "offline"', async () => {
+  const { load } = await app();
+  pushBrowser();
+  const { saveReminder } = await load('/src/push.ts');
+  const error = (answer) => {
+    globalThis.fetch = answer;
+    return saveReminder({ at: 1200, days: 127, daily: true, duels: true }).then(() => 'saved', (e) => e.message);
+  };
+  assert.strictEqual(await error(async () => reply(500)), 'server');
+  assert.strictEqual(await error(async () => reply(404)), 'not_configured');
+  assert.strictEqual(await error(async () => Promise.reject(new TypeError('network'))), 'offline');
+});
+
+test('reminder: opening the app where the clock has changed saves it again, at the same local time', async () => {
+  const { load, store } = await app();
+  pushBrowser();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  const { refreshReminder } = await load('/src/push.ts');
+  const tz = -new Date().getTimezoneOffset();
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const posts = [];
+  globalThis.fetch = async (url, init = {}) => (init.method === 'POST' ? (posts.push(JSON.parse(init.body)), reply(200, { id: 'i', secret: 's' })) : reply(200, { key: 'AAAA' }));
+  store.data.sudoku = newSudoku();
+  await refreshReminder();
+  assert.strictEqual(posts.length, 0, 'off: nothing to do');
+  store.data.sudoku.reminder = { id: 'i', secret: 's', at: 1200, days: 3, daily: true, duels: false, tz: tz - 60, zone };
+  await refreshReminder();
+  assert.deepStrictEqual(posts.map((p) => [(p.minute + p.tz + 1440) % 1440, p.days, p.duels, p.tz, p.zone, p.id]), [[1200, 3, false, tz, zone, 'i']]);
+  const { cleanSudoku } = await load('/src/sudoku/save.ts');
+  store.data.sudoku = cleanSudoku(JSON.parse(JSON.stringify(store.data.sudoku)));
+  await refreshReminder();
+  assert.strictEqual(posts.length, 1, 'same clock: not again, even after a reload');
+  // Never the browser's question: permission taken away means nothing to refresh.
+  store.data.sudoku.reminder.tz = tz - 60;
+  Notification.permission = 'denied';
+  await refreshReminder();
+  assert.strictEqual(posts.length, 1);
+});
+
+test('another grid: always one that uses the technique practised, the ones seen longest ago first', async () => {
+  const { load, store } = await app();
+  const { dealFromBank, loadBelt } = await load('/src/sudoku/bank.ts');
+  const { TECHS, techBelt } = await load('/src/sudoku/solver.ts');
+  for (const { id } of TECHS) {
+    const belt = Math.max(1, techBelt(id));
+    const list = await loadBelt(belt);
+    const all = list.filter((e) => e.techs.includes(id)).length;
+    if (!all || all > 30) continue; // none in the bank; or too many to run out here
+    localStorage.clear();
+    const dealt = [];
+    for (let k = 0; k < all * 2 + 2; k++) dealt.push(Number((await dealFromBank(belt, 0.4, id)).ref.split(':')[1]));
+    assert.ok(dealt.every((i) => list[i].techs.includes(id)), `${id}: ${dealt}`);
+    assert.strictEqual(new Set(dealt.slice(0, all)).size, all, `${id}: every one before any comes back`);
+    if (all > 1) assert.ok(dealt.every((i, k) => i !== dealt[k - 1]), `${id}: never the same twice in a row`);
+  }
+  // From the result's screen: a lesson of the yellow belt whose technique has its grids in the bank of another belt.
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  const { BELT_LIST } = await load('/src/sudoku/belts.ts');
+  const lesson = BELT_LIST[3].lessons.find((l) => l === 'hiddenTriple');
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 3, game: { ...almostDone(), kind: 'practice', ref: 'b3:0:a', belt: 3, tech: lesson } };
+  (await load('/src/screens/sudoku.ts')).showSudoku(() => {});
+  await until(() => buttons().length > 3, 'the Dojo');
+  button('Resume').click();
+  fillLastCell();
+  await until(() => buttons().some((b) => b.textContent.includes('Another')), 'the result');
+  button('Another').click();
+  await until(() => store.data.sudoku.game, 'the next grid');
+  const next = store.data.sudoku.game;
+  assert.ok((await loadBelt(techBelt(lesson)))[Number(next.ref.split(':')[1])].techs.includes(lesson));
+  assert.deepStrictEqual([next.kind, next.belt, next.tech, next.ref.split(':')[0]], ['practice', 3, lesson, `b${techBelt(lesson)}`]);
+});
+
+test('reveal: Skip shows both grids complete', async () => {
+  const { load, store } = await app();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2 };
+  const { reveal } = await load('/src/screens/sudokuChallenge.ts');
+  const empty = [...PUZZLE].flatMap((c, i) => (c === '0' ? [i] : []));
+  const score = (ms) => ({ m: 'solve', ok: 1, n: 1, ms, marks: [1], e: 0, h: 0, seq: empty.map((c, k) => [c, (k + 1) * 20]) });
+  reveal({ title: 'x', puzzle: PUZZLE, mine: { name: 'me', score: score(100000) }, theirs: { name: 'you', score: score(120000) }, back() {}, level: 2 });
+  await wait(200);
+  assert.ok(document.querySelectorAll('.rv-fill').length < empty.length * 2, 'still filling up');
+  button('Skip').click();
+  assert.strictEqual(document.querySelectorAll('.rv-fill').length, empty.length * 2);
+});
+
+test('tangram: every keyboard shortcut works, not only the arrows', async () => {
+  const { load } = await app();
+  const { Ctx } = await load('/src/ctx.ts');
+  const { byId } = await load('/src/exercises/index.ts');
+  const { seededStream, useGameStream } = await load('/src/dom.ts');
+  useGameStream(seededStream('tangram'));
+  const stage = document.createElement('div');
+  document.getElementById('app').append(stage);
+  byId('tangram').run(new Ctx(stage, 'train', 3, 1, { progress() {}, combo() {}, toast() {}, answer() {} })).catch(() => {});
+  await wait(200);
+  const look = (e) => (typeof e === 'string' ? e : `${e.tagName}.${e.className}${JSON.stringify(e.attrs)}${e.disabled}[${e.childNodes.map(look).join('')}]`);
+  const changes = async (key) => {
+    const before = look(stage);
+    document.activeElement = document.body;
+    pressKey(key);
+    await wait(20);
+    return look(stage) !== before;
+  };
+  const dead = [];
+  for (const key of ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D', 'r', 'R', '2', '3', '4', '1']) if (!(await changes(key))) dead.push(key);
+  // Only the parallelogram can be mirrored: it is one of the first four pieces here.
+  let mirrored = 0;
+  for (const key of ['1', '2', '3', '4']) {
+    pressKey(key);
+    if ((await changes('f')) && (await changes('F'))) mirrored++;
+  }
+  if (mirrored !== 1) dead.push('f');
+  for (const key of ['h', 'z', 'H', 'Z']) if (!(await changes(key))) dead.push(key);
+  assert.deepStrictEqual(dead, []);
+});
+
+test('daily sudoku: a streak goes past 60 days, also after a reload', async () => {
+  const { load, store } = await app();
+  const { newSudoku, cleanSudoku } = await load('/src/sudoku/save.ts');
+  const { todayKey } = await load('/src/dom.ts');
+  const dailyDays = Array.from({ length: 400 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - 400 + i);
+    return todayKey(d);
+  });
+  store.data.sudoku = cleanSudoku(JSON.parse(JSON.stringify({ ...newSudoku(), start: 'good', belt: 2, dailyDays, game: { ...almostDone(), kind: 'daily', date: todayKey(), ref: `daily:${todayKey()}` } })));
+  (await load('/src/screens/sudoku.ts')).showSudoku(() => {});
+  await until(() => buttons().length > 3, 'the Dojo');
+  button('Resume').click();
+  fillLastCell();
+  await until(() => text().includes('days in a row'), 'the result');
+  assert.match(text(), /401 days in a row/);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

@@ -347,6 +347,8 @@ export async function failure(res: Response): Promise<BoardError> {
   if (
     code === 'taken' ||
     code === 'expired' ||
+    code === 'finished' ||
+    code === 'not_player' ||
     code === 'open_limit' ||
     code === 'group_limit' ||
     code === 'daily_done' ||
@@ -399,6 +401,8 @@ function forgetGuest(res: Response) {
   if (store.data.board) store.data.board = null;
   else if (store.data.duelGuest) store.data.duelGuest = null;
   else return;
+  // The roll of belts goes by identity: the next one tells its belts again (sendBelts).
+  if (store.data.sudoku) store.data.sudoku.beltsSent = 0;
   store.save();
 }
 
@@ -683,8 +687,14 @@ export async function startDuel(code: string, team?: 'a' | 'b'): Promise<{ seed:
 
 /** Sends this player's results (once). Returns the duel as it now stands. */
 export async function finishDuel(code: string, results: DuelScore[]): Promise<DuelInfo> {
-  const res = await call('POST', `/${encodeURIComponent(code)}/finish`, { results });
-  if (!res.ok) throw await failure(res);
+  let res = await call('POST', `/${encodeURIComponent(code)}/finish`, { results });
+  if (!res.ok) {
+    const e = await failure(res);
+    if (e.code !== 'finished') throw e;
+    // Received already, but the answer was lost on the way: the duel is read as it stands.
+    res = await call('GET', `/${encodeURIComponent(code)}`);
+    if (!res.ok) throw await failure(res);
+  }
   const info = (await res.json()) as DuelInfo;
   noteDuels([info]);
   return info;
@@ -738,8 +748,8 @@ function noteDuels(list: DuelInfo[]) {
 /** This device's duels, as the server has them; duels the server has deleted are forgotten here too. */
 export async function myDuels(): Promise<DuelInfo[]> {
   if (!identity() || !store.data.duels.length) return [];
-  const codes = store.data.duels.map((d) => d.code).join(',');
-  const res = await call('GET', `/mine?codes=${codes}`);
+  const asked = store.data.duels.map((d) => d.code);
+  const res = await call('GET', `/mine?codes=${asked.join(',')}`);
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   const list = ((await res.json()) as { duels: DuelInfo[] }).duels;
@@ -747,7 +757,8 @@ export async function myDuels(): Promise<DuelInfo[]> {
   noteWaiting(list);
   const known = new Set(list.map((d) => d.code));
   const before = store.data.duels.length;
-  store.data.duels = store.data.duels.filter((d) => known.has(d.code));
+  // One made or accepted while the answer was on its way was not asked about: it stays.
+  store.data.duels = store.data.duels.filter((d) => known.has(d.code) || !asked.includes(d.code));
   if (store.data.duels.length !== before) store.save();
   return list;
 }

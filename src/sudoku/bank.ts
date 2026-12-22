@@ -113,11 +113,13 @@ export function dealSmall(n: 4 | 6, easy: boolean, seed?: string): Deal {
 
 /**
  * A grid of a belt near a point of its bank (0 easiest … 1 hardest), skipping the ones seen recently. With `tech`,
- * only grids that use it.
+ * only grids that use it: some techniques have few, and once all are recent the one seen longest ago comes back (with
+ * another symmetry, so it does not look the same).
  */
 export async function dealFromBank(belt: number, pos: number, tech?: TechId): Promise<Deal> {
   const list = await loadBelt(belt);
-  const recent = new Set(getRecentHistory(RECENT));
+  const seen = getRecentHistory(RECENT); // oldest first
+  const recent = new Set(seen);
   const ok = (i: number) => !recent.has(`b${belt}:${i}`) && (!tech || list[i].techs.includes(tech));
   const target = Math.round(Math.min(1, Math.max(0, pos)) * (list.length - 1));
   let best = -1;
@@ -126,6 +128,9 @@ export async function dealFromBank(belt: number, pos: number, tech?: TechId): Pr
     const jitter = Math.floor(secureRandom() * 5) - 2;
     for (const i of [target + d + jitter, target - d + jitter]) if (i >= 0 && i < list.length && ok(i)) best = i;
   }
+  // The jitter can step over the last few that fit.
+  if (best < 0) best = list.findIndex((_, i) => ok(i));
+  if (best < 0 && tech) best = Number(seen.find((k) => k.startsWith(`b${belt}:`) && list[Number(k.split(':')[1])]?.techs.includes(tech))?.split(':')[1] ?? -1);
   if (best < 0) best = Math.floor(secureRandom() * list.length);
   saveRecentHistory(RECENT, `b${belt}:${best}`, 120);
   // The symmetry comes from a seed kept in the ref, so the server can rebuild the very same grid (leagues).
