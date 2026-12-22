@@ -6,6 +6,18 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.49.0] - 2026-12-22
+
+### Aggiunto
+
+- **Synapse Dojo del Sudoku**: schemi 9×9 raddoppiati, da 2.230 a 4.460, per tutte le cinture dalla gialla in su e per le varianti Diagonale e Killer; ognuno ha una sola soluzione e nessuno è un altro rimescolato (1059365).
+
+### Modificato
+
+- **Schemi mai ripetuti finché ce ne sono di nuovi**: l'app ricorda tutti gli schemi proposti sul dispositivo, compresi quelli del giorno e delle sfide, e non più gli ultimi 120; nel gioco libero uno torna solo dopo tutti gli altri adatti. L'elenco segue il salvataggio su un altro dispositivo (1059365).
+- **Sudoku del giorno**: dal 7 gennaio 2027 usa anche gli schemi nuovi, in un ordine che non ne ripete nessuno per almeno 144 giorni (1059365).
+- **Sfide sullo stesso telefono**: usano tutti gli schemi; quelle online restano sui primi 1.870, uguali anche per chi ha una versione precedente (1059365).
+
 ## [0.48.11] - 2026-12-22
 
 ### Corretto
