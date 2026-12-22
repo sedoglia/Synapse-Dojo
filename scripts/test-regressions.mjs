@@ -230,6 +230,30 @@ test('group joined twice at once: no error, one member', async () => {
   assert.strictEqual(env.DB.q('SELECT COUNT(*) AS n FROM group_members')[0].n, 2);
 });
 
+test('push: 20:00 stays 20:00 when the clocks change', async () => {
+  const p = await pushServer();
+  p.subscribe(20, 0);
+  p.db.q("UPDATE push_subs SET zone = 'Europe/Rome'");
+  const rome = [];
+  globalThis.fetch = async () => (rome.push(new RealDate(clock).toLocaleString('sv-SE', { timeZone: 'Europe/Rome' }).slice(5, 16)), new Response(null, { status: 201 }));
+  for (const from of [RealDate.UTC(2027, 2, 26, 11), RealDate.UTC(2027, 9, 29, 11)]) await p.run(from, from + 4 * DAY);
+  assert.deepStrictEqual(rome, ['03-26', '03-27', '03-28', '03-29', '10-29', '10-30', '10-31', '11-01'].map((d) => `${d} 20:00`));
+});
+
+test('push: the time zone is kept with the reminder, only if it is a real one', async () => {
+  const { onRequestPost } = await import('../functions/api/push.ts');
+  const env = { DB: newDb() };
+  const send = async (zone, ids = {}) => {
+    const body = { endpoint: 'https://fcm.googleapis.com/fcm/send/me', keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) }, minute: 1140, days: 127, tz: 60, zone, lang: 'it', daily: true, duels: true, ...ids };
+    const res = await onRequestPost({ request: request('POST', '/api/push', null, body), env });
+    return [await res.json(), env.DB.q('SELECT zone FROM push_subs')[0].zone];
+  };
+  const [ids, first] = await send('Europe/Rome');
+  assert.strictEqual(first, 'Europe/Rome');
+  assert.strictEqual((await send('Asia/Tokyo', ids))[1], 'Asia/Tokyo');
+  for (const bad of [undefined, 7, 'Nowhere/Land', 'x'.repeat(200)]) assert.strictEqual((await send(bad, ids))[1], null);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
