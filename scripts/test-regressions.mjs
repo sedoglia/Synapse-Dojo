@@ -138,6 +138,38 @@ test('stats: open challenges answered by a ghost are counted, those the challeng
   assert.deepStrictEqual([count('open'), count('sudoku')], [{ expired: 2, ghost: 2 }, { ch_expired: 2, ch_ghost: 2 }]);
 });
 
+const request = (method, path, who, body) =>
+  new Request(`http://localhost${path}`, { method, headers: { 'Content-Type': 'application/json', ...(who ? { Authorization: `Bearer ${who.id}.${who.secret}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+/** A leaderboard member, or a duel guest, already in the database. */
+async function person(db, table = 'players') {
+  const { sha256 } = await import('../server/board.ts');
+  const p = { id: crypto.randomUUID(), secret: 's'.repeat(43) };
+  db.q(`INSERT INTO ${table} (id, secret_hash, name_code, created, last_seen) VALUES (?, ?, 7, ?, ?)`, p.id, await sha256(p.secret), Date.now(), Date.now());
+  return p;
+}
+
+test('guest joins (server): the duel guest becomes the member, so its duels stay its own', async () => {
+  const { onRequestPost } = await import('../functions/api/join.ts');
+  const { authenticateDueler } = await import('../server/duels.ts');
+  const env = { DB: newDb() };
+  const guest = await person(env.DB, 'duel_guests');
+  const join = async (who) => {
+    const res = await onRequestPost({ request: request('POST', '/api/join', who, { ageBand: '30-49' }), env });
+    return [res.status, await res.json()];
+  };
+  const [status, me] = await join(guest);
+  assert.deepStrictEqual([status, me.id, me.nameCode, me.ageBand], [201, guest.id, 7, '30-49']);
+  assert.deepStrictEqual(await authenticateDueler(request('GET', '/', guest), env), { id: guest.id, nameCode: 7, guest: false });
+  assert.strictEqual(env.DB.q('SELECT COUNT(*) AS n FROM duel_guests')[0].n, 0);
+  assert.strictEqual((await join(guest))[1].id, guest.id, 'the answer was lost: joining again finds the same member');
+  // Anyone else, or a wrong secret, is a new player as always.
+  for (const who of [null, { ...guest, secret: 'x'.repeat(43) }]) {
+    const [, other] = await join(who);
+    assert.ok(other.id !== guest.id && other.secret.length > 20);
+  }
+  assert.strictEqual(env.DB.q('SELECT COUNT(*) AS n FROM players')[0].n, 3);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
