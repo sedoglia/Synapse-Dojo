@@ -169,6 +169,9 @@ export function localDay(tz: number, now = Date.now()): { day: string; weekday: 
   return { day: d.toISOString().slice(0, 10), weekday: (d.getUTCDay() + 6) % 7 };
 }
 
+/** How long a push service has to answer one reminder. */
+const SEND_TIMEOUT_MS = 10_000;
+
 /**
  * Sends one reminder, if this person has not had one today: returns true when sent. A push address the service
  * says is gone (404, 410) is deleted; other failures are counted and the address dropped after five.
@@ -196,7 +199,11 @@ export async function sendReminder(env: PushEnv, sub: PushSub, kind: PushKind, v
       method: 'POST',
       headers: { Authorization: auth, TTL: String(12 * 3600), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Urgency: 'normal' },
       body,
+      // A push service that never answers must not hold up the rest of the run.
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     });
+    // Only the status is read: the unread body would keep its connection open for the rest of the run.
+    await res.body?.cancel().catch(() => {});
   } catch {
     await env.DB.prepare('UPDATE push_subs SET fails = fails + 1 WHERE id = ?').bind(sub.id).run();
     return false;

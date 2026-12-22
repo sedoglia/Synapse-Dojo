@@ -473,7 +473,7 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
     if (values.some((v) => !v)) return;
     if (values.every((v, i) => v === sol[i])) {
       finished = true;
-      clearInterval(tick);
+      stop();
       game.values = values.join('');
       store.save();
       grid.el.classList.add('solved');
@@ -606,7 +606,7 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
 
   // ---------- keyboard and time ----------
   const onKey = (e: KeyboardEvent) => {
-    if (!view.isConnected) return document.removeEventListener('keydown', onKey);
+    if (!view.isConnected) return stop();
     if (e.ctrlKey || e.metaKey || e.altKey) {
       if ((e.key === 'z' || e.key === 'Z') && !finished) (e.preventDefault(), e.shiftKey ? doRedo() : doUndo());
       if ((e.key === 'y' || e.key === 'Y') && !finished) (e.preventDefault(), doRedo());
@@ -632,7 +632,7 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
     const now = performance.now();
     const step = Math.min(1000, now - last);
     last = now;
-    if (!view.isConnected) return clearInterval(tick);
+    if (!view.isConnected) return stop();
     if (finished || document.visibilityState !== 'visible') return;
     game.ms! += step;
     const secs = Math.floor(game.ms! / 1000);
@@ -642,6 +642,11 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
       if (game.secs % 10 === 0) store.save();
     }
   }, 250);
+  /** Solved or left: the clock and the keys go together, or every grid played would stay in memory with its listener. */
+  function stop() {
+    clearInterval(tick);
+    document.removeEventListener('keydown', onKey);
+  }
 
   render(view);
   paint();

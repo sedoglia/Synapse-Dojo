@@ -16,9 +16,6 @@ export interface Variant {
   cages?: Cage[];
 }
 
-/** The levels of a variant: 1 gentle, 2 medium, 3 hard. */
-export const VARIANT_LEVELS = [1, 2, 3] as const;
-
 const g9 = () => geometry(9);
 export const DIAGONALS = [Array.from({ length: 9 }, (_, i) => i * 10), Array.from({ length: 9 }, (_, i) => (i + 1) * 8)];
 

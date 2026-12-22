@@ -428,6 +428,52 @@ test('team match: the last two finishing at once close it, counted once', async 
 
 // ---------- run ----------
 
+test('delete: the rematches sent to a player who leaves go too, with their id and nickname', async () => {
+  const { deletePlayer } = await import('../server/board.ts');
+  const db = newDb();
+  for (const id of ['me', 'rival', 'other']) db.q("INSERT INTO players (id, secret_hash, name_code, created, last_seen) VALUES (?, 'h', 1, 0, 0)", id);
+  for (const [id, target] of [['d1', 'me'], ['d2', 'other']]) {
+    db.q("INSERT INTO duels (id, code, kind, games, seed, created, expires, target, target_name) VALUES (?, ?, 'duel', '[]', 's', 0, 1, ?, 1)", id, id, target);
+    db.q("INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, 'a', 'rival', 1, 0)", id);
+  }
+  await db.batch(deletePlayer(db, 'me'));
+  assert.deepStrictEqual(db.q('SELECT id FROM duels').map((d) => d.id), ['d2']);
+  assert.deepStrictEqual(db.q('SELECT duel_id FROM duel_players').map((d) => d.duel_id), ['d2']);
+});
+
+test('cleanup: a failure in the first part does not stop the second, and the run still fails', async () => {
+  const { default: worker } = await import('../cleanup/index.ts');
+  const db = newDb();
+  console.error = () => {};
+  db.q("INSERT INTO player_limits (day, player_id, kind, n) VALUES ('2020-01-01', 'p', 'submit', 1)");
+  let batches = 0;
+  const broken = { ...db, batch: async (list) => (batches++ ? db.batch(list) : Promise.reject(new Error('D1 down'))) };
+  const log = console.log;
+  console.log = () => {};
+  try {
+    await assert.rejects(worker.scheduled({ cron: '0 3 * * *' }, { DB: broken }), /D1 down/);
+  } finally {
+    console.log = log;
+  }
+  assert.strictEqual(db.q('SELECT * FROM player_limits').length, 0, 'the second part ran');
+});
+
+test('reminders: a push service has ten seconds, and its unread answer is closed', async () => {
+  const p = await pushServer();
+  p.subscribe(20, 0, 127);
+  let closed = false;
+  let signal;
+  globalThis.fetch = async (_url, init) => {
+    signal = init.signal;
+    return new Response(new ReadableStream({ cancel: () => void (closed = true) }), { status: 201 });
+  };
+  const monday = RealDate.UTC(2026, 11, 21, 18, 30);
+  await p.run(monday, monday + HOUR);
+  assert.ok(signal instanceof AbortSignal);
+  assert.ok(closed);
+  assert.strictEqual(p.db.q('SELECT fails FROM push_subs')[0].fails, 0);
+});
+
 const only = process.argv[2] ?? '';
 let failed = 0;
 const realError = console.error;

@@ -87,7 +87,7 @@ synapse-dojo/
 ├── server/pushTexts.ts     Reminder texts in the 25 languages
 ├── migrations/             D1 database schema for the leaderboard and duels (applied automatically on deploy)
 ├── cleanup/                Cron Worker: every night it applies the leaderboard, duel and sudoku retention rules; every 5 minutes it sends the reminders that are due
-├── scripts/                Build & deploy (deploy-web.mjs), dictionary checks (check-anagrams.mjs), i18n verify (verify-i18n.mjs), public pages (build-seo-pages.mjs), sudoku banks (sudoku-generate.mjs, sudoku-variants.mjs), PNG icons (make-icons.mjs) & tests (test-*.mjs)
+├── scripts/                Build & deploy (deploy-web.mjs), dictionary checks (check-anagrams.mjs), i18n verify (verify-i18n.mjs), public pages (build-seo-pages.mjs), offline cache file list (build-sw.mjs), sudoku banks (sudoku-generate.mjs, sudoku-variants.mjs), PNG icons (make-icons.mjs) & tests (test-*.mjs)
 ├── src/
 │   ├── exercises/          40 exercise implementations, index.ts (catalog & battery), types.ts, puzzle datasets
 │   ├── screens/            App views: home, onboarding, training, play, daily, progress, settings, board, boardJoin, groups, duels, guide, privacy, license and the Synapse Sudoku Dojo (sudoku, sudokuGame, sudokuBoards, sudokuChallenge, sudokuFeste)

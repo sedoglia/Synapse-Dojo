@@ -1,7 +1,6 @@
 import type { Locale, Passage } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': 'چند دقیقه در روز برای تمرین ذهن',
   'home.how': 'هر روز تمرین کنید و خودتان را بسنجید تا پیشرفتتان را ببینید',
   'onboard.title': 'خوش آمدید!',
   'onboard.ask': 'اسم شما چیست؟',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': '40 بازی شناختی و دوطرفه، الهام‌گرفته از الگوهای پژوهشی، برای تمرین حافظه، توجه، هماهنگی، سرعت پردازش و واکنش. صددرصد رایگان، بدون تبلیغ، بدون ثبت‌نام و بدون رمز عبور.',
   'landing.badgeFree': 'صددرصد رایگان',
   'landing.badgePrivacy': 'حریم خصوصی کامل · داده‌های محلی',
-  'landing.badgeScience': 'الهام‌گرفته از پژوهش',
-  'landing.badgeOpenSource': 'کد منبع در دسترس',
-  'landing.startCardTitle': 'همین حالا تمرین را شروع کنید',
   'landing.startCardDesc': 'نیازی به ثبت‌نام نیست. یک نام مستعار انتخاب کنید تا تجربه‌تان شخصی شود و پیشرفتتان در مرورگر خودتان ثبت شود.',
-  'landing.guestBtn': 'بازی به‌عنوان مهمان',
-  'landing.guestName': 'مهمان',
   'landing.guideBtn': '📖 راهنما و دستور بازی‌ها',
   'landing.howItWorks': 'Synapse Dojo چگونه کار می‌کند',
   'landing.pillar1Title': 'تمرین روزانه',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': 'اکنون را با مورد مشخص‌شده مقایسه کنید: همان مربع ← «مکان»، همان حرف ← «حرف».',
   'ex.echo.back1': 'مربع درست قبلی',
   'ex.echo.backN': 'مربع {n} قدم قبل',
-  'ex.echo.dualTitle': 'از این به بعد دوگانه است!',
   'ex.echo.dualText': 'علاوه بر مربع، یک حرف هم می‌شنوید که داخل مربع هم نوشته شده. اگر مربع با {back} یکی بود «مکان» را بزنید و اگر حرف با {back} یکی بود «حرف» را. ممکن است هر دو، یکی یا هیچ‌کدام یکی باشند.',
   'ex.echo.series': 'سری {i} از {n}',
   'ex.echo.seriesStart1': 'این سری {len} مربع دارد. اولی فقط برای به خاطر سپردن است: نزنید. از دومی به بعد، هر مربع را با درست قبلی مقایسه کنید.',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-back · با درست قبلی مقایسه کنید',
   'ex.echo.ruleDual': '{n}-back ×2 · مربع و حرف را با {back} مقایسه کنید',
   'ex.echo.rule': '{n}-back · با {n} قدم قبل مقایسه کنید',
-  'ex.echo.block': 'بلوک {i}: دقت {acc}% (پاسخ‌های درست منهای هشدارهای اشتباه)',
   'ex.echo.cr': '✓ تطابقی نبود: درست دست نگه داشتید',
   'ex.echo.crNote': 'بدون تطابق',
   'ex.echo.crPractice': '✓ فرق داشتند: آفرین که نزدید!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': 'بر اساس سطحی که در هر تمرین رسیده‌اید.',
   'progress.exercises': 'سطح‌ها و رکوردها',
   'progress.none': '—',
-  'progress.stats': 'روزهای فعال: {days} · جلسه‌ها: {runs}',
   'progress.activeDays': 'روزهای فعال',
   'progress.week': 'این هفته: {n}/4 روز تمرین',
   'progress.tab.overview': 'نمای کلی',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': 'تمرینی',
   'practice.done': 'تمرین آزمایشی تمام شد!',
   'practice.doneSub': 'حالا قوانین را می‌دانید. برای دور اصلی آماده‌اید؟',
-  'result.accuracy': 'دقت: {pct}%',
   'result.combo': 'بهترین رشته: ×{n}',
   'result.msgUp': 'دارید پیشرفت می‌کنید: از این‌جا بازی کمی سخت‌تر می‌شود.',
   'result.msgDown': 'سطح کمی پایین آمد تا در نقطهٔ مناسب تمرین کنید. این عادی است!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': 'استاد تانگرام',
   'badge.tangramMaster.desc': 'در تانگرام با حل سایه‌نماهای پیچیده به سطح 6 برسید',
   'share.done.mathMaster': 'رسیدن به سطح 6 در حساب سریع',
-  'share.done.tangramMaster': 'رسیدن به سطح 6 در تانگرام',
   'share.done.combo10': '10 پاسخ درست پشت سر هم',
   'share.done.combo25': '25 پاسخ درست پشت سر هم',
   'share.done.levelups25': '25 بار ارتقای سطح',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': 'باز کردن بازی',
 
   'license.title': 'مجوز و شرایط',
-  'license.subtitle': 'مجوز نرم‌افزار، کاربردهای مجاز و شرایط حق نشر',
   'license.authorH': 'پدیدآورنده و مالکیت فکری',
   'license.authorP': 'Synapse Dojo پروژه‌ای اصیل و مستقل است که Sergio Dogliani آن را ساخته است. همهٔ حقوق تجاری محفوظ است.',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': 'پیوندها و مستندات رسمی',
   'license.officialLink': 'خواندن متن رسمی PolyForm Noncommercial 1.0.0',
   'license.repoLink': 'دیدن فایل LICENSE در مخزن GitHub',
-  'license.open': 'باز کردن بازی',
 
   'domain.coordination': 'هماهنگی',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': 'عسل',
   'ex.resources.task2': 'پنیر',
   'ex.resources.task1': 'سیب',
-  'ex.resources.confirm': 'خرید',
   'ex.resources.sell': '🧺 فروش در بازار',
   'ex.reaction.target': 'هدف: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': 'قانون پنهان دسته‌بندی (رنگ، شکل یا تعداد) را از بازخوردها کشف کنید و وقتی عوض شد سریع خودتان را تطبیق دهید',
   'ex.sorting.why': 'الهام‌گرفته از آزمون دسته‌بندی کارت ویسکانسین (Wisconsin Card Sorting Test, WCST)؛ انعطاف‌پذیری شناختی، استنباط قانون و جابه‌جایی ذهنی را تمرین می‌دهد.',
   'ex.sorting.example': 'کارتی با 3 مثلث قرمز: جور کردن بر اساس شکل، رنگ یا تعداد را امتحان کنید. قانون را کشف کنید و زنجیرهٔ پاسخ‌های درست را ادامه دهید!',
-  'ex.sorting.hint': 'به 3 معیار دقت کنید: فرضیه‌ها را بیازمایید، قانون‌های نادرست را کنار بگذارید و زنجیره را ادامه دهید!',
   'ex.sorting.detail': '{ok}/{n} درست · {cats} قانون کشف شد',
   'ex.sorting.secretRule': 'قانون پنهان: معیار را پیدا کنید',
   'ex.sorting.dimColor': 'رنگ',
@@ -1081,8 +1066,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': 'راهنمایی',
   'ex.tangram.undo': 'برگرداندن',
   'ex.tangram.clear': 'از نو',
-  'ex.tangram.rotateHint': 'برای جا افتادن 45° بچرخانید!',
-  'ex.tangram.wrongPiece': 'این شکل در این بخش از سایه‌نما جا نمی‌شود',
   'ex.tangram.wrongAngle': 'شکل برای این بخش درست است! بچرخانیدش تا زاویهٔ دقیق را پیدا کنید',
   'ex.tangram.selectPieceFirst': 'اول یک قطعه از سینی پایین انتخاب کنید',
   'ex.tangram.solved': '✨ {name} کامل شد!',
@@ -1212,7 +1195,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': '{k}/{n} جفت',
   'ex.memoria.combo': 'زنجیره ×{n}!',
   'ex.memoria.match': 'جفت پیدا شد!',
-  'ex.memoria.clear': 'صفحه پاک شد!',
   'ex.memoria.detail': '{pairs} جفت در {turns} حرکت (کارایی {eff}%)',
 
   // tapSeq
@@ -1366,7 +1348,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 خرج‌شده {cost} از {budget} · {left} مانده',
   'ex.resources.over': '🪙 خرج‌شده {cost} از {budget}: زیاد است، چیزی را بردارید',
-  'ex.resources.total': '📈 درآمد: {val} · هدف: دست‌کم {target}',
   'ex.resources.targetGoal': '🎯 هدف: دست‌کم {target} 🪙 درآمد',
   'ex.resources.tally': '📈 جمع فروش: {val} / {target} 🪙',
   'ex.resources.success': '✓ فروش عالی! {val} 🪙 درآمد (هدف {target} بود)',

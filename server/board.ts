@@ -281,6 +281,9 @@ export const deleteDuelsOf = (db: D1Database, id: string) => [
   // pass over all the seats of every duel.
   db.prepare('DELETE FROM duels WHERE id IN (SELECT duel_id FROM duel_players WHERE player_id = ?)').bind(id),
   db.prepare('DELETE FROM duel_players WHERE duel_id IN (SELECT duel_id FROM duel_players WHERE player_id = ?)').bind(id),
+  // The rematches others sent to this player and nobody has taken carry their id and nickname too.
+  db.prepare('DELETE FROM duel_players WHERE duel_id IN (SELECT id FROM duels WHERE target = ?)').bind(id),
+  db.prepare('DELETE FROM duels WHERE target = ?').bind(id),
   deleteRivalriesOf(db, id),
 ];
 

@@ -566,15 +566,24 @@ export const store = {
 
   /** The longest streak of days ever (`bestStreak` in the save is another thing: right answers in a row). */
   longestStreak(): number {
-    return Math.max(this.streak(), ...[...this.activeDays()].map((day) => this.streak(new Date(`${day}T12:00:00`))));
+    // A streak still going the day after is one longer there: only the days it stops on are worth counting from.
+    const days = this.activeDays();
+    let longest = this.streak(new Date(), days);
+    for (const day of days) {
+      const end = new Date(`${day}T12:00:00`);
+      const next = new Date(end);
+      next.setDate(next.getDate() + 1);
+      if (!days.has(todayKey(next))) longest = Math.max(longest, this.streak(end, days));
+    }
+    return longest;
   },
 
   /**
    * Days of activity in a row, ending today (or yesterday if today is still open).
    * One rest day per week doesn't break the streak: missing a day shouldn't wipe out weeks of effort.
    */
-  streak(until = new Date()): number {
-    const days = this.activeDays();
+  streak(until = new Date(), known?: Set<string>): number {
+    const days = known ?? this.activeDays();
     const d = new Date(until);
     let n = 0;
     let sinceRest = 7;

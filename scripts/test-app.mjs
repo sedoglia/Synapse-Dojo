@@ -549,6 +549,107 @@ test('tangram: when the time is up the page scrolls to the name of the figure', 
   assert.deepStrictEqual(seen, ['tangram-reveal-banner']);
 });
 
+/** The service worker of a build with `assets`, on a cache holding `files` (address → text), online with `site`. */
+function worker(assets, files, network) {
+  const handlers = {};
+  const root = 'https://test.invalid/';
+  const page = (body) => new Response(body, { headers: { 'content-type': body.startsWith('<') ? 'text/html' : 'text/javascript' } });
+  const kept = new Map(Object.entries(files).map(([path, body]) => [root + path, body]));
+  const key = (r) => (typeof r === 'string' ? r : r.url);
+  const asked = [];
+  const cache = {
+    keys: async () => [...kept.keys()].map((url) => ({ url })),
+    match: async (r) => (kept.has(key(r)) ? page(kept.get(key(r))) : undefined),
+    put: async (r, res) => void kept.set(key(r), await res.text()),
+    delete: async (r) => kept.delete(key(r)),
+  };
+  const source = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8').replace('const ASSETS = [];', `const ASSETS = ${JSON.stringify(assets)};`);
+  runInNewContext(source, {
+    self: { registration: { scope: root }, location: new URL(root), addEventListener: (type, fn) => (handlers[type] = fn) },
+    caches: { open: async () => cache },
+    fetch: async (r) => (asked.push(r.url.slice(root.length)), page(network[r.url.slice(root.length).split('?')[0]])),
+    URL,
+    Error,
+  });
+  const open = async (path, mode = 'navigate') => {
+    let answer;
+    const after = [];
+    handlers.fetch({ request: { method: 'GET', url: root + path, mode, destination: '' }, respondWith: (p) => (answer = p), waitUntil: (p) => after.push(p) });
+    const body = answer && (await (await answer).text());
+    await Promise.all(after);
+    return body;
+  };
+  return { open, asked, kept: () => [...kept.keys()].map((u) => u.slice(root.length)).sort() };
+}
+const OLD_HOME = '<script src="./assets/main-old.js">';
+const NEW_HOME = '<script src="./assets/main-new.js">';
+
+test('service worker: Home of a new version deletes the files, pages and copies of the old ones', async () => {
+  const files = { '': OLD_HOME, '?duel=ABCDEFGH': OLD_HOME, guide: OLD_HOME, 'games/x': '<p>no files</p>', 'icon.svg': 'x', 'assets/main-old.js': 'old', 'assets/it-new.js': 'it' };
+  const sw = worker(['main-new.js', 'it-new.js'], files, { '': NEW_HOME });
+  assert.strictEqual(await sw.open('?sudoku=daily&from=push'), NEW_HOME);
+  assert.deepStrictEqual(sw.kept(), ['', 'assets/it-new.js', 'games/x', 'icon.svg']);
+});
+
+test('service worker: a Home that is not of its version deletes nothing', async () => {
+  const sw = worker(['main-new.js'], { '': OLD_HOME, 'assets/main-old.js': 'old' }, { '': OLD_HOME });
+  await sw.open('');
+  assert.deepStrictEqual(sw.kept(), ['', 'assets/main-old.js']);
+});
+
+test('service worker: hashed files come from the cache, duel links are never kept', async () => {
+  const sw = worker(['main-new.js'], {}, { 'assets/main-new.js': 'new', 'assets/gone.js': '<p>404</p>', 'icon.svg': 'x' });
+  assert.strictEqual(await sw.open('assets/main-new.js', 'cors'), 'new');
+  assert.strictEqual(await sw.open('assets/main-new.js', 'cors'), 'new');
+  await sw.open('icon.svg', 'cors');
+  await sw.open('icon.svg', 'cors');
+  await sw.open('assets/gone.js', 'cors');
+  assert.strictEqual(await sw.open('d/ABCDEFGH'), undefined, 'left to the browser');
+  assert.deepStrictEqual(sw.asked, ['assets/main-new.js', 'icon.svg', 'icon.svg', 'assets/gone.js']);
+  assert.deepStrictEqual(sw.kept(), ['assets/main-new.js', 'icon.svg'], 'no page under the name of a file');
+});
+
+test('best streak: counting only from the days a streak stops gives the same as counting from every day', async () => {
+  const { store } = await app();
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let round = 0; round < 60; round++) {
+    const share = 0.5 + (round % 10) / 20;
+    store.data.runs = [];
+    for (let i = 0; i < 90; i++) {
+      const d = new Date(Date.now() - i * 86_400_000);
+      const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (random() < share) store.data.runs.push({ ex: 'reaction', date, score: 50, detail: '' });
+    }
+    const every = Math.max(store.streak(), ...[...store.activeDays()].map((day) => store.streak(new Date(`${day}T12:00:00`))));
+    assert.strictEqual(store.longestStreak(), every);
+  }
+});
+
+test('sudoku: the keyboard listener goes when the grid is left or solved', async () => {
+  await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() });
+  const keys = new Set();
+  const { addEventListener: add, removeEventListener: remove } = document;
+  document.addEventListener = function (type, fn, ...rest) {
+    if (type === 'keydown') keys.add(fn);
+    return add.call(this, type, fn, ...rest);
+  };
+  document.removeEventListener = function (type, fn, ...rest) {
+    keys.delete(fn);
+    return remove.call(this, type, fn, ...rest);
+  };
+  try {
+    button('Finish your challenge').click();
+    assert.strictEqual(keys.size, 1, 'listening while playing');
+    document.querySelector('#app').replaceChildren();
+    await wait(400);
+    assert.strictEqual(keys.size, 0, 'left, without any key pressed');
+  } finally {
+    document.addEventListener = add;
+    document.removeEventListener = remove;
+  }
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

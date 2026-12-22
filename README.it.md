@@ -88,7 +88,7 @@ synapse-dojo/
 ├── server/pushTexts.ts     testi dei promemoria nelle 25 lingue
 ├── migrations/             schema del database D1 di classifica e duelli (applicato in automatico dal deploy)
 ├── cleanup/                Worker con cron: ogni notte applica le regole di conservazione di classifica, duelli e sudoku; ogni 5 minuti manda i promemoria dovuti
-├── scripts/                build e deploy (deploy-web.mjs), verifica dizionari (check-anagrams.mjs), coerenza i18n (verify-i18n.mjs), pagine pubbliche (build-seo-pages.mjs), banche del sudoku (sudoku-generate.mjs, sudoku-variants.mjs), icone PNG (make-icons.mjs) e test (test-*.mjs)
+├── scripts/                build e deploy (deploy-web.mjs), verifica dizionari (check-anagrams.mjs), coerenza i18n (verify-i18n.mjs), pagine pubbliche (build-seo-pages.mjs), elenco dei file per la cache offline (build-sw.mjs), banche del sudoku (sudoku-generate.mjs, sudoku-variants.mjs), icone PNG (make-icons.mjs) e test (test-*.mjs)
 ├── src/
 │   ├── exercises/          i 40 esercizi (uno per file), index.ts (catalogo e batteria), types.ts e dataset dei puzzle
 │   ├── screens/            schermate dell'app: home, onboarding, training, play, daily, progress, settings, board, boardJoin, groups, duels, guide, privacy, license e il Synapse Dojo del Sudoku (sudoku, sudokuGame, sudokuBoards, sudokuChallenge, sudokuFeste)

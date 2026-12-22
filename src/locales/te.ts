@@ -1,7 +1,6 @@
 import type { Locale, Passage } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': 'మీ మెదడుకు శిక్షణ ఇవ్వడానికి రోజుకు కొన్ని నిమిషాలు',
   'home.how': 'ప్రతిరోజూ సాధన చేయండి, మీ పురోగతిని చూడటానికి మిమ్మల్ని మీరు కొలుచుకోండి',
   'onboard.title': 'స్వాగతం!',
   'onboard.ask': 'మీ పేరు ఏమిటి?',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': 'పరిశోధనా పద్ధతుల స్ఫూర్తితో రూపొందిన 40 జ్ఞానాత్మక, ద్విపార్శ్వ ఆటలు: జ్ఞాపకశక్తి, శ్రద్ధ, సమన్వయం, ఆలోచనా వేగం, ప్రతిచర్యలను సాధన చేయడానికి. 100% ఉచితం, ప్రకటనలు లేవు, నమోదు లేదా పాస్‌వర్డ్ అవసరం లేదు.',
   'landing.badgeFree': '100% ఉచితం',
   'landing.badgePrivacy': 'పూర్తి గోప్యత · డేటా మీ పరికరంలోనే',
-  'landing.badgeScience': 'పరిశోధనల స్ఫూర్తితో',
-  'landing.badgeOpenSource': 'సోర్స్ కోడ్ అందుబాటులో ఉంది',
-  'landing.startCardTitle': 'ఇప్పుడే శిక్షణ మొదలుపెట్టండి',
   'landing.startCardDesc': 'నమోదు అవసరం లేదు. మీ అనుభవాన్ని మీకు తగ్గట్టుగా మార్చుకోవడానికి ఒక మారుపేరు ఎంచుకోండి, మీ పురోగతిని మీ బ్రౌజర్‌లోనే గమనించండి.',
-  'landing.guestBtn': 'అతిథిగా ఆడండి',
-  'landing.guestName': 'అతిథి',
   'landing.guideBtn': '📖 ఆటల గైడ్ & సూచనలు',
   'landing.howItWorks': 'Synapse Dojo ఎలా పనిచేస్తుంది',
   'landing.pillar1Title': 'రోజువారీ వర్కౌట్',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': 'ఇప్పుడు ఉన్నదాన్ని హైలైట్ చేసినదానితో పోల్చండి: అదే చతురస్రం → స్థానం, అదే అక్షరం → అక్షరం.',
   'ex.echo.back1': 'సరిగ్గా ముందు ఉన్నది',
   'ex.echo.backN': '{n} అడుగుల ముందు ఉన్నది',
-  'ex.echo.dualTitle': 'ఇప్పటి నుండి ఇది ద్వంద్వం!',
   'ex.echo.dualText': 'చతురస్రంతో పాటు మీకు ఒక అక్షరం వినిపిస్తుంది, అది చతురస్రం లోపల కూడా రాసి ఉంటుంది. చతురస్రం {back} తో సరిపోతే స్థానం నొక్కండి, అక్షరం {back} తో సరిపోతే అక్షరం నొక్కండి. రెండూ, ఒకటి లేదా ఏదీ సరిపోకపోవచ్చు.',
   'ex.echo.series': 'శ్రేణి {i}/{n}',
   'ex.echo.seriesStart1': 'ఈ శ్రేణిలో {len} చతురస్రాలు ఉన్నాయి. మొదటిది గుర్తుంచుకోవడానికి మాత్రమే: నొక్కకండి. రెండవది నుండి, ప్రతి చతురస్రాన్ని సరిగ్గా ముందు ఉన్నదానితో పోల్చండి.',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-back · సరిగ్గా ముందు ఉన్నదానితో పోల్చండి',
   'ex.echo.ruleDual': '{n}-back ×2 · చతురస్రాన్ని, అక్షరాన్ని {back} తో పోల్చండి',
   'ex.echo.rule': '{n}-back · {n} అడుగుల ముందు ఉన్నదానితో పోల్చండి',
-  'ex.echo.block': 'బ్లాక్ {i}: {acc}% ఖచ్చితత్వం (సరైనవి మైనస్ తప్పుడు హెచ్చరికలు)',
   'ex.echo.cr': '✓ సరిపోలలేదు: సరిగ్గా ఆగారు',
   'ex.echo.crNote': 'సరిపోలలేదు',
   'ex.echo.crPractice': '✓ అవి భిన్నంగా ఉన్నాయి: నొక్కకుండా ఉండటం బాగుంది!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': 'ప్రతి వ్యాయామంలో చేరిన స్థాయి ఆధారంగా.',
   'progress.exercises': 'స్థాయిలు, రికార్డులు',
   'progress.none': '—',
-  'progress.stats': 'చురుకైన రోజులు: {days} · సెషన్లు: {runs}',
   'progress.activeDays': 'చురుకైన రోజులు',
   'progress.week': 'ఈ వారం: {n}/4 శిక్షణ రోజులు',
   'progress.tab.overview': 'అవలోకనం',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': 'సాధన',
   'practice.done': 'సాధన పూర్తయింది!',
   'practice.doneSub': 'ఇప్పుడు మీకు నియమాలు తెలుసు. అసలు ఆటకు సిద్ధమా?',
-  'result.accuracy': 'ఖచ్చితత్వం: {pct}%',
   'result.combo': 'ఉత్తమ వరుస: ×{n}',
   'result.msgUp': 'మీరు మెరుగుపడుతున్నారు: ఇక్కడి నుండి ఆట కొంచెం కష్టమవుతుంది.',
   'result.msgDown': 'మీరు సరైన స్థాయిలో సాధన చేయడానికి స్థాయి కొంచెం తగ్గింది. అది సహజమే!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': 'టాన్‌గ్రామ్ నిపుణుడు',
   'badge.tangramMaster.desc': 'క్లిష్టమైన ఆకృతులను పూర్తి చేస్తూ టాన్‌గ్రామ్‌లో స్థాయి 6 చేరండి',
   'share.done.mathMaster': 'లెక్కల పరుగులో స్థాయి 6 చేరారు',
-  'share.done.tangramMaster': 'టాన్‌గ్రామ్‌లో స్థాయి 6 చేరారు',
   'share.done.combo10': 'వరుసగా 10 సరైన జవాబులు',
   'share.done.combo25': 'వరుసగా 25 సరైన జవాబులు',
   'share.done.levelups25': '25 సార్లు స్థాయి పెరిగింది',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': 'ఆటను తెరవండి',
 
   'license.title': 'లైసెన్స్ & నిబంధనలు',
-  'license.subtitle': 'సాఫ్ట్‌వేర్ లైసెన్స్, అనుమతించిన ఉపయోగాలు, కాపీరైట్ నిబంధనలు',
   'license.authorH': 'రచయిత & మేధో సంపత్తి',
   'license.authorP': 'Synapse Dojo అనేది Sergio Dogliani సృష్టించిన అసలైన, స్వతంత్ర ప్రాజెక్ట్. అన్ని వాణిజ్య హక్కులు ప్రత్యేకించబడ్డాయి.',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': 'అధికారిక లింక్‌లు & పత్రాలు',
   'license.officialLink': 'అధికారిక PolyForm Noncommercial 1.0.0 పాఠ్యాన్ని చదవండి',
   'license.repoLink': 'GitHub రిపోజిటరీలో LICENSE ఫైల్‌ను చూడండి',
-  'license.open': 'ఆటను తెరవండి',
 
   'domain.coordination': 'సమన్వయం',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': 'తేనె',
   'ex.resources.task2': 'జున్ను',
   'ex.resources.task1': 'ఆపిల్ పండ్లు',
-  'ex.resources.confirm': 'కొనండి',
   'ex.resources.sell': '🧺 సంతలో అమ్మండి',
   'ex.reaction.target': 'లక్ష్యం: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': 'సూచనల నుండి రహస్య వర్గీకరణ నియమాన్ని (రంగు, ఆకారం లేదా సంఖ్య) కనుగొని, అది మారినప్పుడు వేగంగా సర్దుకోండి',
   'ex.sorting.why': 'Wisconsin Card Sorting Test (WCST) స్ఫూర్తితో, జ్ఞానాత్మక సౌలభ్యం, నియమాలను గ్రహించడం, దృష్టి మార్పుకు శిక్షణ ఇస్తుంది.',
   'ex.sorting.example': '3 ఎరుపు త్రిభుజాలున్న కార్డు: ఆకారం, రంగు లేదా సంఖ్య ప్రకారం సరిపోల్చి చూడండి. నియమాన్ని కనుగొని కాంబో వరుసను కొనసాగించండి!',
-  'ex.sorting.hint': '3 ప్రమాణాలను గమనించండి: ఊహలను పరీక్షించండి, తప్పుడు నియమాలను తొలగించండి, వరుసను కొనసాగించండి!',
   'ex.sorting.detail': '{ok}/{n} సరైనవి · {cats} నియమాలు కనుగొన్నారు',
   'ex.sorting.secretRule': 'రహస్య నియమం: ప్రమాణాన్ని కనుగొనండి',
   'ex.sorting.dimColor': 'రంగు',
@@ -1081,8 +1066,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': 'సూచన',
   'ex.tangram.undo': 'రద్దు చేయండి',
   'ex.tangram.clear': 'మళ్ళీ మొదలుపెట్టండి',
-  'ex.tangram.rotateHint': 'సరిగ్గా అమర్చడానికి 45° తిప్పండి!',
-  'ex.tangram.wrongPiece': 'ఈ ఆకారం ఆకృతిలోని ఈ భాగంలో సరిపోదు',
   'ex.tangram.wrongAngle': 'ఈ ప్రాంతానికి సరైన ఆకారమే! ఖచ్చితమైన కోణం కోసం దాన్ని తిప్పండి',
   'ex.tangram.selectPieceFirst': 'ముందుగా కింద ఉన్న ట్రే నుండి ఒక ముక్కను ఎంచుకోండి',
   'ex.tangram.solved': '✨ {name} పూర్తయింది!',
@@ -1212,7 +1195,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': '{k}/{n} జంటలు',
   'ex.memoria.combo': 'కాంబో ×{n}!',
   'ex.memoria.match': 'జంట దొరికింది!',
-  'ex.memoria.clear': 'బోర్డు ఖాళీ అయింది!',
   'ex.memoria.detail': '{turns} కదలికల్లో {pairs} జంటలు ({eff}% సామర్థ్యం)',
 
   // tapSeq
@@ -1366,7 +1348,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 {budget} లో {cost} ఖర్చు · {left} మిగిలింది',
   'ex.resources.over': '🪙 {budget} లో {cost} ఖర్చు: చాలా ఎక్కువ, ఏదైనా తీసివేయండి',
-  'ex.resources.total': '📈 ఆదాయం: {val} · లక్ష్యం: కనీసం {target}',
   'ex.resources.targetGoal': '🎯 లక్ష్యం: కనీసం {target} 🪙 సంపాదించండి',
   'ex.resources.tally': '📈 అమ్మకాలు లెక్కిస్తున్నాం: {val} / {target} 🪙',
   'ex.resources.success': '✓ మంచి అమ్మకం! {val} 🪙 సంపాదించారు (లక్ష్యం {target})',

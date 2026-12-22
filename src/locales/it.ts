@@ -1,7 +1,6 @@
 import type { Locale, Passage } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': 'Pochi minuti al giorno per allenare la mente',
   'home.how': 'Allenati ogni giorno e misurati per vedere i progressi',
   'onboard.title': 'Benvenuto!',
   'onboard.ask': 'Come ti chiami?',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': '40 esercizi cognitivi e bilaterali ispirati ai paradigmi della ricerca, per esercitare memoria, attenzione, coordinazione e riflessi. 100% gratuito, senza pubblicità, nessun account o password.',
   'landing.badgeFree': '100% Gratuito',
   'landing.badgePrivacy': 'Privacy totale · Dati locali',
-  'landing.badgeScience': 'Ispirato alla ricerca',
-  'landing.badgeOpenSource': 'Codice Disponibile',
-  'landing.startCardTitle': 'Inizia subito l’allenamento',
   'landing.startCardDesc': 'Nessuna registrazione richiesta. Scegli un nome o nickname per salvare i progressi nel browser.',
-  'landing.guestBtn': 'Oppure entra come Ospite',
-  'landing.guestName': 'Ospite',
   'landing.guideBtn': '📖 Guida & Istruzioni ai Giochi',
   'landing.howItWorks': 'Come funziona Synapse Dojo',
   'landing.pillar1Title': 'Allenamento Giornaliero',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': 'Confronta ADESSO con quella evidenziata: stessa casella → POSIZIONE, stessa lettera → LETTERA.',
   'ex.echo.back1': 'quella appena prima',
   'ex.echo.backN': 'quella di {n} passi fa',
-  'ex.echo.dualTitle': 'Da ora è doppio!',
   'ex.echo.dualText': 'Oltre alla casella senti una lettera, che vedi anche scritta nella casella. Premi POSIZIONE se la casella è uguale a {back} e LETTERA se la lettera è uguale a {back}. Possono essere uguali tutte e due, una sola o nessuna.',
   'ex.echo.series': 'Serie {i} di {n}',
   'ex.echo.seriesStart1': 'Questa serie ha {len} caselle. La prima serve solo da memorizzare: non premere. Dalla seconda in poi, confronta ogni casella con quella appena prima.',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-back · confronta con la casella appena prima',
   'ex.echo.ruleDual': '{n}-back ×2 · confronta casella e lettera con {back}',
   'ex.echo.rule': '{n}-back · confronta con {n} passi fa',
-  'ex.echo.block': 'Blocco {i}: precisione {acc}% (bersagli colti meno falsi allarmi)',
   'ex.echo.cr': '✓ Nessun bersaglio: corretto non premere',
   'ex.echo.crNote': 'Nessun bersaglio',
   'ex.echo.crPractice': '✓ Erano diverse: ben fatto a non premere!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': 'Basato sul livello raggiunto in ogni esercizio.',
   'progress.exercises': 'Livelli e record',
   'progress.none': '—',
-  'progress.stats': 'Giorni attivi: {days} · Sessioni: {runs}',
   'progress.activeDays': 'Giorni attivi',
   'progress.week': 'Questa settimana: {n}/4 giorni di allenamento',
   'progress.tab.overview': 'Panoramica',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': 'Prova',
   'practice.done': 'Prova completata!',
   'practice.doneSub': 'Ora conosci le regole. Pronto per la partita vera?',
-  'result.accuracy': 'Precisione: {pct}%',
   'result.combo': 'Serie migliore: ×{n}',
   'result.msgUp': 'Stai migliorando: da qui il gioco sarà un po’ più difficile.',
   'result.msgDown': 'Il livello si è abbassato un po’ per farti allenare nel punto giusto. È normale!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': 'Maestro del Tangram',
   'badge.tangramMaster.desc': 'Raggiungi il livello 6 nel Tangram completando sagome complesse',
   'share.done.mathMaster': 'Livello 6 raggiunto nello Sprint di calcolo',
-  'share.done.tangramMaster': 'Livello 6 raggiunto nel Tangram',
   'share.done.combo10': '10 risposte giuste di fila',
   'share.done.combo25': '25 risposte giuste di fila',
   'share.done.levelups25': '25 salite di livello raggiunte',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': 'Apri il gioco',
 
   'license.title': 'Licenza e Termini',
-  'license.subtitle': 'Licenza software, usi consentiti e proprietà intellettuale',
   'license.authorH': 'Autore e Proprietà Intellettuale',
   'license.authorP': 'Synapse Dojo è un progetto originale e indipendente ideato e sviluppato da Sergio Dogliani. Tutti i diritti commerciali sono riservati.',
   'license.polyformH': 'Licenza PolyForm Noncommercial 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': 'Documentazione e link ufficiali',
   'license.officialLink': 'Leggi il testo integrale ufficiale PolyForm Noncommercial 1.0.0',
   'license.repoLink': 'Visualizza il file LICENSE su GitHub',
-  'license.open': 'Apri il gioco',
 
   'domain.coordination': 'Coordinazione',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': 'Miele',
   'ex.resources.task2': 'Formaggio',
   'ex.resources.task1': 'Mele',
-  'ex.resources.confirm': '🧺 Vendi al mercato',
   'ex.resources.sell': '🧺 Vendi al mercato',
   'ex.reaction.target': 'Obiettivo: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': 'Scopri la regola segreta (Colore, Forma o Quantità) dai feedback e adattati rapidamente quando cambia',
   'ex.sorting.why': 'Ispirato al Wisconsin Card Sorting Test (WCST), allena la flessibilità cognitiva, l\'induzione di regole, il set-shifting e l\'inibizione della perseverazione.',
   'ex.sorting.example': 'Carta con 3 triangoli rossi: prova ad abbinare per Forma, Colore o Quantità. Trova la regola ed entra in serie di combo!',
-  'ex.sorting.hint': 'Osserva i 3 criteri: fai ipotesi, escludi le regole errate e sfrutta il momento Eureka per chiudere la serie!',
   'ex.sorting.detail': '{ok}/{n} corretti · {cats} regole scoperte',
   'ex.sorting.secretRule': 'Regola segreta: trova il criterio',
   'ex.sorting.dimColor': 'Colore',
@@ -1083,8 +1068,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': 'Aiuto',
   'ex.tangram.undo': 'Annulla',
   'ex.tangram.clear': 'Ripristina',
-  'ex.tangram.rotateHint': 'Ruota di 45° per incastrare!',
-  'ex.tangram.wrongPiece': 'Questa forma non si adatta a questa parte della sagoma',
   'ex.tangram.wrongAngle': 'Forma corretta per quest\'area! Ruotala per trovare l\'angolazione esatta',
   'ex.tangram.selectPieceFirst': 'Seleziona prima un pezzo nel vassoio in basso',
   'ex.tangram.solved': '✨ {name} completato!',
@@ -1219,7 +1202,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': '{k}/{n} coppie',
   'ex.memoria.combo': 'COMBO ×{n}!',
   'ex.memoria.match': 'COPPIA TROVATA!',
-  'ex.memoria.clear': 'TAVOLO COMPLETATO!',
   'ex.memoria.detail': '{pairs} coppie in {turns} mosse ({eff}% efficienza)',
 
   // tapSeq
@@ -1371,7 +1353,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 Spesi {cost} su {budget} · ne restano {left}',
   'ex.resources.over': '🪙 Spesi {cost} su {budget}: troppo, togli qualcosa',
-  'ex.resources.total': '📈 Guadagno: {val} · obiettivo: almeno {target}',
   'ex.resources.targetGoal': '🎯 Obiettivo: incassare almeno {target} 🪙',
   'ex.resources.tally': '📈 Calcolo incasso: {val} / {target} 🪙',
   'ex.resources.success': '✓ Ottimo affare! Incassati {val} 🪙 (obiettivo: {target})',

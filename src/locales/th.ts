@@ -1,7 +1,6 @@
 import type { Locale, Passage } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': 'วันละไม่กี่นาทีเพื่อฝึกสมองของคุณ',
   'home.how': 'ฝึกทุกวันและวัดผลตัวเองเพื่อดูความก้าวหน้า',
   'onboard.title': 'ยินดีต้อนรับ!',
   'onboard.ask': 'คุณชื่ออะไร',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': 'เกมฝึกความคิดและการประสานสองซีก 40 เกมที่ได้แรงบันดาลใจจากรูปแบบการทดลองในงานวิจัย เพื่อฝึกความจำ สมาธิ การประสานงาน ความเร็วในการประมวลผล และปฏิกิริยาตอบสนอง ฟรี 100% ไม่มีโฆษณา ไม่ต้องสมัครสมาชิกหรือใช้รหัสผ่าน',
   'landing.badgeFree': 'ฟรี 100%',
   'landing.badgePrivacy': 'เป็นส่วนตัวเต็มที่ · ข้อมูลอยู่ในเครื่อง',
-  'landing.badgeScience': 'ได้แรงบันดาลใจจากงานวิจัย',
-  'landing.badgeOpenSource': 'เปิดเผยซอร์สโค้ด',
-  'landing.startCardTitle': 'เริ่มฝึกได้เลยตอนนี้',
   'landing.startCardDesc': 'ไม่ต้องลงทะเบียน เลือกชื่อเล่นเพื่อให้เป็นแบบของคุณเอง และติดตามความก้าวหน้าในเบราว์เซอร์ของคุณ',
-  'landing.guestBtn': 'เล่นแบบผู้เยี่ยมชม',
-  'landing.guestName': 'ผู้เยี่ยมชม',
   'landing.guideBtn': '📖 คู่มือและวิธีเล่นเกม',
   'landing.howItWorks': 'Synapse Dojo ทำงานอย่างไร',
   'landing.pillar1Title': 'ชุดฝึกประจำวัน',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': 'เทียบ ตอนนี้ กับช่องที่ไฮไลต์: ช่องเดียวกัน → ตำแหน่ง ตัวอักษรเดียวกัน → ตัวอักษร',
   'ex.echo.back1': 'อันก่อนหน้าทันที',
   'ex.echo.backN': 'อันเมื่อ {n} ครั้งก่อน',
-  'ex.echo.dualTitle': 'จากนี้ไปเป็นแบบคู่!',
   'ex.echo.dualText': 'นอกจากช่องสี่เหลี่ยมแล้ว คุณจะได้ยินตัวอักษรหนึ่งตัว ซึ่งเขียนไว้ในช่องด้วย กด ตำแหน่ง ถ้าช่องตรงกับ{back} และกด ตัวอักษร ถ้าตัวอักษรตรงกับ{back} อาจตรงทั้งคู่ ตรงอย่างเดียว หรือไม่ตรงเลยก็ได้',
   'ex.echo.series': 'ชุดที่ {i} จาก {n}',
   'ex.echo.seriesStart1': 'ชุดนี้มี {len} ช่อง ช่องแรกแค่ให้จำ ไม่ต้องกด ตั้งแต่ช่องที่สองเป็นต้นไป ให้เปรียบเทียบแต่ละช่องกับช่องก่อนหน้าทันที',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-back · เทียบกับช่องก่อนหน้าทันที',
   'ex.echo.ruleDual': '{n}-back ×2 · เทียบช่องและตัวอักษรกับ{back}',
   'ex.echo.rule': '{n}-back · เทียบกับเมื่อ {n} ครั้งก่อน',
-  'ex.echo.block': 'ช่วงที่ {i}: ความแม่นยำ {acc}% (ตอบถูกลบด้วยกดผิด)',
   'ex.echo.cr': '✓ ไม่ตรงกัน: ไม่กดได้ถูกต้อง',
   'ex.echo.crNote': 'ไม่ตรงกัน',
   'ex.echo.crPractice': '✓ ต่างกัน: ดีมากที่ไม่กด!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': 'อิงจากระดับที่ทำได้ในแต่ละแบบฝึก',
   'progress.exercises': 'ระดับและสถิติ',
   'progress.none': '—',
-  'progress.stats': 'วันที่ฝึก: {days} · รอบที่เล่น: {runs}',
   'progress.activeDays': 'วันที่ฝึก',
   'progress.week': 'สัปดาห์นี้: ฝึก {n}/4 วัน',
   'progress.tab.overview': 'ภาพรวม',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': 'ฝึกซ้อม',
   'practice.done': 'ฝึกซ้อมเสร็จแล้ว!',
   'practice.doneSub': 'ตอนนี้คุณรู้กติกาแล้ว พร้อมเล่นจริงหรือยัง',
-  'result.accuracy': 'ความแม่นยำ: {pct}%',
   'result.combo': 'ถูกติดกันมากที่สุด: ×{n}',
   'result.msgUp': 'คุณเก่งขึ้นแล้ว จากนี้เกมจะยากขึ้นอีกนิด',
   'result.msgDown': 'ระดับลดลงเล็กน้อยเพื่อให้คุณฝึกในจุดที่เหมาะสม เป็นเรื่องปกติ!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': 'ปรมาจารย์แทนแกรม',
   'badge.tangramMaster.desc': 'ขึ้นถึงระดับ 6 ในเกมแทนแกรมด้วยการต่อเงาภาพที่ซับซ้อน',
   'share.done.mathMaster': 'ขึ้นถึงระดับ 6 ในเกมคิดเลขเร็ว',
-  'share.done.tangramMaster': 'ขึ้นถึงระดับ 6 ในเกมแทนแกรม',
   'share.done.combo10': 'ตอบถูก 10 ครั้งติดต่อกัน',
   'share.done.combo25': 'ตอบถูก 25 ครั้งติดต่อกัน',
   'share.done.levelups25': 'เลื่อนระดับครบ 25 ครั้ง',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': 'เปิดเกม',
 
   'license.title': 'สัญญาอนุญาตและข้อกำหนด',
-  'license.subtitle': 'สัญญาอนุญาตซอฟต์แวร์ การใช้งานที่อนุญาต และข้อกำหนดลิขสิทธิ์',
   'license.authorH': 'ผู้สร้างและทรัพย์สินทางปัญญา',
   'license.authorP': 'Synapse Dojo เป็นโปรเจกต์อิสระต้นฉบับที่สร้างโดย Sergio Dogliani สงวนสิทธิ์ทางการค้าทั้งหมด',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': 'ลิงก์และเอกสารทางการ',
   'license.officialLink': 'อ่านข้อความทางการของ PolyForm Noncommercial 1.0.0',
   'license.repoLink': 'ดูไฟล์ LICENSE ในคลังโค้ดบน GitHub',
-  'license.open': 'เปิดเกม',
 
   'domain.coordination': 'การประสานงาน',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': 'น้ำผึ้ง',
   'ex.resources.task2': 'ชีส',
   'ex.resources.task1': 'แอปเปิล',
-  'ex.resources.confirm': 'ซื้อ',
   'ex.resources.sell': '🧺 ขายที่ตลาด',
   'ex.reaction.target': 'เป้าหมาย: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': 'ค้นหากฎลับในการจัดกลุ่ม (สี รูปทรง หรือจำนวน) จากผลตอบกลับ และปรับตัวให้เร็วเมื่อกฎเปลี่ยน',
   'ex.sorting.why': 'ได้แรงบันดาลใจจาก Wisconsin Card Sorting Test (WCST) ช่วยฝึกความยืดหยุ่นทางความคิด การอนุมานกฎ และการเปลี่ยนชุดความคิด',
   'ex.sorting.example': 'ไพ่ที่มีสามเหลี่ยมสีแดง 3 รูป: ลองจับคู่ตามรูปทรง สี หรือจำนวน ค้นหากฎแล้วทำคอมโบต่อเนื่อง!',
-  'ex.sorting.hint': 'ดูเกณฑ์ทั้ง 3: ทดสอบสมมติฐาน ตัดกฎที่ผิดออก และทำคอมโบต่อเนื่อง!',
   'ex.sorting.detail': 'ถูก {ok}/{n} · ไขกฎได้ {cats} ข้อ',
   'ex.sorting.secretRule': 'กฎลับ: หาเกณฑ์ให้เจอ',
   'ex.sorting.dimColor': 'สี',
@@ -1081,8 +1066,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': 'คำใบ้',
   'ex.tangram.undo': 'ย้อนกลับ',
   'ex.tangram.clear': 'เริ่มใหม่',
-  'ex.tangram.rotateHint': 'หมุนทีละ 45° เพื่อให้ตรงกัน!',
-  'ex.tangram.wrongPiece': 'รูปทรงนี้ใส่ในส่วนนี้ของเงาภาพไม่ได้',
   'ex.tangram.wrongAngle': 'รูปทรงถูกแล้วสำหรับตรงนี้! หมุนเพื่อหามุมที่พอดี',
   'ex.tangram.selectPieceFirst': 'เลือกชิ้นส่วนจากถาดด้านล่างก่อน',
   'ex.tangram.solved': '✨ ต่อ{name}สำเร็จ!',
@@ -1212,7 +1195,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': '{k}/{n} คู่',
   'ex.memoria.combo': 'คอมโบ ×{n}!',
   'ex.memoria.match': 'เจอคู่แล้ว!',
-  'ex.memoria.clear': 'เคลียร์กระดานแล้ว!',
   'ex.memoria.detail': '{pairs} คู่ใน {turns} ครั้ง (ประสิทธิภาพ {eff}%)',
 
   // tapSeq
@@ -1366,7 +1348,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 ใช้ไป {cost} จาก {budget} · เหลือ {left}',
   'ex.resources.over': '🪙 ใช้ไป {cost} จาก {budget}: เกินงบ เอาบางอย่างออก',
-  'ex.resources.total': '📈 รายได้: {val} · เป้าหมาย: อย่างน้อย {target}',
   'ex.resources.targetGoal': '🎯 เป้าหมาย: หารายได้อย่างน้อย {target} 🪙',
   'ex.resources.tally': '📈 กำลังรวมยอดขาย: {val} / {target} 🪙',
   'ex.resources.success': '✓ ขายดีมาก! ได้ {val} 🪙 (เป้าหมายคือ {target})',

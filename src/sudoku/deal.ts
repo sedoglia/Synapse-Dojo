@@ -4,7 +4,7 @@
  * server (server/sudoku.ts) imports it to check a grid without trusting the phone.
  */
 import { seededStream } from '../trials';
-import { format, geometry, parse, sizeOf, solution, transform } from './grid';
+import { geometry, parse, sizeOf, transform } from './grid';
 import { smallPuzzle } from './generator';
 import { encodeCages, parseVariantLine, transformVariant, variantSolveCount, type Variant } from './variants';
 
@@ -13,7 +13,6 @@ export const BANK_VERSION = 1;
 
 /** Challenge levels: 1-7 a 9×9 grid of that belt; LIGHTNING a quick 6×6. */
 export const LIGHTNING = 8;
-export const CHALLENGE_LEVELS = [LIGHTNING, 1, 2, 3, 4, 5, 6, 7];
 
 /** The puzzle of a bank line ("puzzle|score|techs"). */
 export const linePuzzle = (line: string) => line.split('|')[0];
@@ -60,12 +59,6 @@ export function solves(puzzle: string, grid: string): boolean {
   }
   return true;
 }
-
-/** The solution of a puzzle as a string (null if it has none). */
-export const solutionOf = (puzzle: string) => {
-  const s = solution(puzzle);
-  return s ? format(s) : null;
-};
 
 /** A variant grid of its bank through the symmetry of `tseed` (src/sudoku/variants.ts), with its rule. */
 export function variantPuzzle(lines: readonly string[], index: number, tseed: string): { puzzle: string; variant: Variant } | null {
