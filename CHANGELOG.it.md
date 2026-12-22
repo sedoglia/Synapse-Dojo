@@ -10,7 +10,7 @@ I numeri di versione vengono da `package.json` e ogni data è il giorno del comm
 
 ### Corretto
 
-- ****: su schermi stretti i due pannelli restano sempre nello schermo, anche a tempo scaduto e nelle lingue con parole lunghe (83c92da).
+- **Dual-Task Bilaterale**: su schermi stretti i due pannelli restano sempre nello schermo, anche a tempo scaduto e nelle lingue con parole lunghe (83c92da).
 - **Il messaggio di risposta sbagliata**, dopo essere sparito, non allarga più la pagina per un attimo (559f478).
 
 ## [0.48.4] - 2026-12-22

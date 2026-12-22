@@ -10,7 +10,7 @@ Version numbers come from `package.json`, and each date is the day of the commit
 
 ### Fixed
 
-- ****: on narrow screens both panels always stay on the screen, also when the time is up and in languages with long words (83c92da).
+- **Bilateral Dual-Task**: on narrow screens both panels always stay on the screen, also when the time is up and in languages with long words (83c92da).
 - **The wrong answer message**, once faded, no longer widens the page for a moment (559f478).
 
 ## [0.48.4] - 2026-12-22
