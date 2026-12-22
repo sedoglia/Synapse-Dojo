@@ -500,6 +500,30 @@ test('import: the belts are told again when this device keeps its own identity',
   assert.strictEqual(sentAfter({ board: member(1) }, { board: member(1) }), 2, 'the same member');
 });
 
+test('tangram: when the time is up the page scrolls to the name of the figure', async () => {
+  const { load } = await app();
+  const { Ctx } = await load('/src/ctx.ts');
+  const { byId } = await load('/src/exercises/index.ts');
+  const stage = document.createElement('div');
+  document.getElementById('app').append(stage);
+  const seen = [];
+  const proto = Object.getPrototypeOf(stage);
+  const { scrollIntoView } = proto;
+  proto.scrollIntoView = function () {
+    seen.push(this.className);
+  };
+  const real = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms, ...args) => real(fn, ms > 10_000 ? 50 : ms, ...args); // the minutes of the figure
+  try {
+    byId('tangram').run(new Ctx(stage, 'train', 3, 1, { progress() {}, combo() {}, toast() {}, answer() {} })).catch(() => {});
+    await wait(300);
+  } finally {
+    globalThis.setTimeout = real;
+    proto.scrollIntoView = scrollIntoView;
+  }
+  assert.deepStrictEqual(seen, ['tangram-reveal-banner']);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
