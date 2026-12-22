@@ -201,7 +201,7 @@ export const dualTask: Exercise = {
         }
         await ctx.wait(350);
       }
-      cogCard.textContent = choice ? '' : `⏱ ${t('common.timeout')}`;
+      cogCard.replaceChildren(choice ? '' : h('span', { class: 'dualtask-timeout' }, `⏱ ${t('common.timeout')}`));
       await ctx.wait(ok ? 250 : 700);
     }
 

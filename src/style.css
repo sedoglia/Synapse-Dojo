@@ -4645,6 +4645,7 @@ html.big-text {
 }
 .dualtask-panel {
   flex: 1;
+  min-width: 0; /* both always half the width, whatever they hold */
   padding: 14px 10px;
   border-radius: var(--radius);
   background: var(--surface);
@@ -4722,8 +4723,14 @@ html.big-text {
   place-items: center;
   color: var(--accent);
 }
+.dualtask-timeout {
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+}
 .dualtask-buttons {
   display: flex;
+  flex-wrap: wrap; /* long words (Polish, Tamil…) on a narrow phone: one button above the other */
   gap: 8px;
   width: 100%;
 }
