@@ -746,8 +746,8 @@ function noteDuels(list: DuelInfo[]) {
 /** This device's duels, as the server has them; duels the server has deleted are forgotten here too. */
 export async function myDuels(): Promise<DuelInfo[]> {
   if (!identity() || !store.data.duels.length) return [];
-  const codes = store.data.duels.map((d) => d.code).join(',');
-  const res = await call('GET', `/mine?codes=${codes}`);
+  const asked = store.data.duels.map((d) => d.code);
+  const res = await call('GET', `/mine?codes=${asked.join(',')}`);
   forgetGuest(res);
   if (!res.ok) throw await failure(res);
   const list = ((await res.json()) as { duels: DuelInfo[] }).duels;
@@ -755,7 +755,8 @@ export async function myDuels(): Promise<DuelInfo[]> {
   noteWaiting(list);
   const known = new Set(list.map((d) => d.code));
   const before = store.data.duels.length;
-  store.data.duels = store.data.duels.filter((d) => known.has(d.code));
+  // One made or accepted while the answer was on its way was not asked about: it stays.
+  store.data.duels = store.data.duels.filter((d) => known.has(d.code) || !asked.includes(d.code));
   if (store.data.duels.length !== before) store.save();
   return list;
 }

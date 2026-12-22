@@ -259,6 +259,25 @@ for (const [name, code, error, sent] of [
     assert.strictEqual('ABCDEFGH' in store.data.sudoku.chPuzzles, sent, 'the grid is kept for the reveal');
   });
 
+const ME = { id: '00000000-0000-4000-8000-000000000001', secret: 's'.repeat(43), nameCode: 7 };
+const waiting = (code) => ({ code, kind: 'duel', status: 'waiting', role: 'a', a: 7, b: null, games: [{ ex: 'flanker', level: 3 }], expires: Date.now() + 3_600_000, results: {} });
+
+test('new duel: one made while the list is being read stays in the list', async () => {
+  const { load, store } = await app();
+  store.data.duelGuest = { ...ME };
+  store.data.duels = ['ABCDEFGH', 'DELETED2'].map((code) => ({ code, role: 'a', seen: false, added: '2026-12-22' }));
+  globalThis.fetch = async (url) => {
+    if (!String(url).includes('/mine')) return reply(201, { code: 'NEWDUEL2', seed: 'x' });
+    await wait(100);
+    return reply(200, { duels: [waiting('ABCDEFGH')] });
+  };
+  const duel = await load('/src/duel.ts');
+  const list = duel.myDuels();
+  await duel.createDuel('duel', [{ ex: 'flanker', level: 3 }]);
+  await list;
+  assert.deepStrictEqual(store.data.duels.map((d) => d.code), ['NEWDUEL2', 'ABCDEFGH'], 'the new one stays, the one the server deleted goes');
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
