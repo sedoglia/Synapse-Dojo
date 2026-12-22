@@ -192,6 +192,27 @@ test('finish twice at once: a duel is counted as finished once', async () => {
   assert.strictEqual(env.DB.q("SELECT n FROM duel_stats WHERE kind = 'duel' AND metric = 'done'")[0].n, 1);
 });
 
+test('yesterday’s results (server): the week is saved even with nothing done today', async () => {
+  const { onRequestPost } = await import('../functions/api/submit.ts');
+  const env = { DB: newDb() };
+  clock = RealDate.UTC(2026, 11, 22, 9);
+  const me = await person(env.DB);
+  const send = async (todayCount) => {
+    clock += HOUR;
+    const body = { today: '2026-12-22', todayCount, relaxed: false, improvement: 0, exercises: [{ ex: 'flanker', improvement: 5, best: 50 }] };
+    return (await onRequestPost({ request: request('POST', '/api/submit', me, body), env })).status;
+  };
+  assert.strictEqual(await send(0), 200);
+  assert.strictEqual(env.DB.q("SELECT best FROM entries WHERE ex = 'flanker'")[0].best, 50);
+  const day = () => ({ ...env.DB.q('SELECT days, points FROM entries WHERE days > 0 OR points > 0')[0] });
+  assert.deepStrictEqual(day(), {}, 'no training day is added');
+  assert.strictEqual(await send(2), 200);
+  assert.deepStrictEqual(day(), { days: 1, points: 12 });
+  await send(0);
+  assert.deepStrictEqual(day(), { days: 1, points: 12 }, 'nor taken away');
+  assert.strictEqual(await send(-1), 400);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

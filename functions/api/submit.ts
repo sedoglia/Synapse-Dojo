@@ -24,7 +24,8 @@ const isBest = (v: unknown): v is number => Number.isInteger(v) && (v as number)
  * { today: "YYYY-MM-DD", todayCount, relaxed, improvement, exercises: [{ ex, improvement, best }] }.
  * `todayCount` is how many activities (exercises and Neuro checks) the player finished today. It counts only for
  * the local date the results arrive on, so days can't be backdated, and it can grow by at most one activity per
- * minute since the previous upload, which is faster than anyone can play.
+ * minute since the previous upload, which is faster than anyone can play. It is 0 for results of the days before
+ * that could not be sent then (no network): the week's levels are saved, no training day is added.
  * The week's best per exercise only goes up; improvement is replaced (it can fall back).
  * Each value has its own "reached at" time, used to break ties in favour of whoever got there first.
  */
@@ -41,7 +42,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   if (typeof body.relaxed !== 'boolean' || !isImprovement(body.improvement)) return fail(400, 'bad_body');
   // Version 0.8.0 of the app sent no count: an upload means at least one activity today.
   const todayCount = body.todayCount ?? 1;
-  if (!Number.isInteger(todayCount) || (todayCount as number) < 1 || (todayCount as number) > MAX_PER_DAY) return fail(400, 'bad_body');
+  if (!Number.isInteger(todayCount) || (todayCount as number) < 0 || (todayCount as number) > MAX_PER_DAY) return fail(400, 'bad_body');
   const list = body.exercises;
   if (!Array.isArray(list) || list.length > MAX_EXERCISES) return fail(400, 'bad_exercises');
   const exercises = new Map<string, { improvement: number; best: number }>();
