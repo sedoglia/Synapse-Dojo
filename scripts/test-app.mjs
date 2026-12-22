@@ -434,6 +434,37 @@ test('reveal: Skip shows both grids complete', async () => {
   assert.strictEqual(document.querySelectorAll('.rv-fill').length, empty.length * 2);
 });
 
+test('tangram: every keyboard shortcut works, not only the arrows', async () => {
+  const { load } = await app();
+  const { Ctx } = await load('/src/ctx.ts');
+  const { byId } = await load('/src/exercises/index.ts');
+  const { seededStream, useGameStream } = await load('/src/dom.ts');
+  useGameStream(seededStream('tangram'));
+  const stage = document.createElement('div');
+  document.getElementById('app').append(stage);
+  byId('tangram').run(new Ctx(stage, 'train', 3, 1, { progress() {}, combo() {}, toast() {}, answer() {} })).catch(() => {});
+  await wait(200);
+  const look = (e) => (typeof e === 'string' ? e : `${e.tagName}.${e.className}${JSON.stringify(e.attrs)}${e.disabled}[${e.childNodes.map(look).join('')}]`);
+  const changes = async (key) => {
+    const before = look(stage);
+    document.activeElement = document.body;
+    pressKey(key);
+    await wait(20);
+    return look(stage) !== before;
+  };
+  const dead = [];
+  for (const key of ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D', 'r', 'R', '2', '3', '4', '1']) if (!(await changes(key))) dead.push(key);
+  // Only the parallelogram can be mirrored: it is one of the first four pieces here.
+  let mirrored = 0;
+  for (const key of ['1', '2', '3', '4']) {
+    pressKey(key);
+    if ((await changes('f')) && (await changes('F'))) mirrored++;
+  }
+  if (mirrored !== 1) dead.push('f');
+  for (const key of ['h', 'z', 'H', 'Z']) if (!(await changes(key))) dead.push(key);
+  assert.deepStrictEqual(dead, []);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

@@ -740,14 +740,20 @@ export const tangram: Exercise = {
       // Keyboard Controls
       onKeys(ctx, {
         ArrowLeft: () => rotateSelected(-45),
-        KeyA: () => rotateSelected(-45),
+        a: () => rotateSelected(-45),
+        A: () => rotateSelected(-45),
         ArrowRight: () => rotateSelected(45),
-        KeyD: () => rotateSelected(45),
-        KeyR: () => rotateSelected(45),
-        KeyF: () => flipSelected(),
-        KeyZ: () => undoBtn.click(),
-        KeyH: () => hintBtn.click(),
-        Digit1: () => {
+        d: () => rotateSelected(45),
+        D: () => rotateSelected(45),
+        r: () => rotateSelected(45),
+        R: () => rotateSelected(45),
+        f: () => flipSelected(),
+        F: () => flipSelected(),
+        z: () => undoBtn.click(),
+        Z: () => undoBtn.click(),
+        h: () => hintBtn.click(),
+        H: () => hintBtn.click(),
+        '1': () => {
           const unplaced = pieces.filter((p) => p.placedSlotId === null);
           if (unplaced[0]) {
             selectedPieceId = unplaced[0].id;
@@ -757,7 +763,7 @@ export const tangram: Exercise = {
             updateControlsState();
           }
         },
-        Digit2: () => {
+        '2': () => {
           const unplaced = pieces.filter((p) => p.placedSlotId === null);
           if (unplaced[1]) {
             selectedPieceId = unplaced[1].id;
@@ -767,7 +773,7 @@ export const tangram: Exercise = {
             updateControlsState();
           }
         },
-        Digit3: () => {
+        '3': () => {
           const unplaced = pieces.filter((p) => p.placedSlotId === null);
           if (unplaced[2]) {
             selectedPieceId = unplaced[2].id;
@@ -777,7 +783,7 @@ export const tangram: Exercise = {
             updateControlsState();
           }
         },
-        Digit4: () => {
+        '4': () => {
           const unplaced = pieces.filter((p) => p.placedSlotId === null);
           if (unplaced[3]) {
             selectedPieceId = unplaced[3].id;
@@ -787,7 +793,7 @@ export const tangram: Exercise = {
             updateControlsState();
           }
         },
-        Space: () => {
+        ' ': () => {
           const sp = getSelectedPiece();
           if (!sp || solved || sp.isDecoy) return;
           const readySlot = slots.find(
