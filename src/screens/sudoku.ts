@@ -15,7 +15,7 @@ import { countSolved, countSudoku, syncBoard, type SudokuMetric } from '../board
 import { sudokuPath } from '../seoPages';
 import { bit, digitsOf, geometry, parse, popcount } from '../sudoku/grid';
 import { apply, makeState, nextStep, techBelt, type Step, type TechId } from '../sudoku/solver';
-import { newSudoku, type GameKind, type SudokuGameSave, type SudokuSave } from '../sudoku/save';
+import { DAILY_DAYS, newSudoku, type GameKind, type SudokuGameSave, type SudokuSave } from '../sudoku/save';
 import {
   BELT_LIST,
   EXAM_AFTER,
@@ -360,7 +360,7 @@ function finish(game: SudokuGameSave, r: SudokuResult) {
   if (game.tech) s.practice[game.tech] = (s.practice[game.tech] ?? 0) + 1;
   if (game.kind === 'daily' && game.date) {
     s.daily = { date: game.date, belt: game.belt, secs: r.secs, hints: r.hints, errors: r.errors };
-    if (!s.dailyDays.includes(game.date)) s.dailyDays = [...s.dailyDays, game.date].slice(-60);
+    if (!s.dailyDays.includes(game.date)) s.dailyDays = [...s.dailyDays, game.date].slice(-DAILY_DAYS);
   }
   store.save();
   syncBoard();

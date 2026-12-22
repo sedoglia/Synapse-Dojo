@@ -106,6 +106,8 @@ export interface Reminder {
 }
 
 export const BELTS = 8;
+/** Days of the daily sudoku kept for the streak: ten years, about 50 KB. */
+export const DAILY_DAYS = 3650;
 
 export function newSudoku(): SudokuSave {
   return {
@@ -191,7 +193,7 @@ export function cleanSudoku(v: unknown): SudokuSave | null {
     daily: daily
       ? { date: daily.date as string, belt: int(daily.belt, 0, BELTS - 1, 0), secs: int(daily.secs, 0, 360000, 0), hints: int(daily.hints, 0, 999, 0), errors: int(daily.errors, 0, 999, 0) }
       : null,
-    dailyDays: Array.isArray(v.dailyDays) ? v.dailyDays.filter(isDate).slice(-60) : [],
+    dailyDays: Array.isArray(v.dailyDays) ? v.dailyDays.filter(isDate).slice(-DAILY_DAYS) : [],
     aidsAlways: v.aidsAlways === true || base.aidsAlways,
     big: v.big === true,
     variants: counts(v.variants, 1e6),

@@ -465,6 +465,24 @@ test('tangram: every keyboard shortcut works, not only the arrows', async () => 
   assert.deepStrictEqual(dead, []);
 });
 
+test('daily sudoku: a streak goes past 60 days, also after a reload', async () => {
+  const { load, store } = await app();
+  const { newSudoku, cleanSudoku } = await load('/src/sudoku/save.ts');
+  const { todayKey } = await load('/src/dom.ts');
+  const dailyDays = Array.from({ length: 400 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - 400 + i);
+    return todayKey(d);
+  });
+  store.data.sudoku = cleanSudoku(JSON.parse(JSON.stringify({ ...newSudoku(), start: 'good', belt: 2, dailyDays, game: { ...almostDone(), kind: 'daily', date: todayKey(), ref: `daily:${todayKey()}` } })));
+  (await load('/src/screens/sudoku.ts')).showSudoku(() => {});
+  await until(() => buttons().length > 3, 'the Dojo');
+  button('Resume').click();
+  fillLastCell();
+  await until(() => text().includes('days in a row'), 'the result');
+  assert.match(text(), /401 days in a row/);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
