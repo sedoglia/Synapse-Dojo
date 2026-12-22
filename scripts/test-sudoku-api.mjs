@@ -401,4 +401,44 @@ console.log('✓ free-plan limits: nothing written past the cap, dates checked, 
   assert.deepStrictEqual(db.q('PRAGMA table_info(duel_stats)').map((c) => c.name), ['day', 'kind', 'metric', 'n']);
 }
 console.log('✓ the Dojo’s anonymous numbers: app metrics capped, sudoku challenges apart, reminders, nightly snapshots');
+
+// ---------- 8. challenges on the whole bank from 7 January ----------
+{
+  const make = async (who, kind, games = [{ ex: 'sudoku', level: 7 }]) => {
+    const made = await call(createDuel, 'duels', who.auth, { kind, games, lang: 'it' });
+    assert.strictEqual(made.status, 201, JSON.stringify(made.body));
+    return made.body;
+  };
+  const result = (seed) => ({ results: [{ m: 'solve', ok: 1, n: 1, ms: 0, marks: [1], ...play(challengePuzzle(bank(7), 7, seed, 0), { raw: 240_000 }) }] });
+  const finish = (who, made) => call(finishDuel, `duels/${made.code}/finish`, who.auth, result(made.seed), { code: made.code });
+  db.q('DELETE FROM duel_ghosts');
+  // The last second before the switch: an open challenge whose play is kept as a ghost, on the first grids.
+  clock = RealDate.UTC(2027, 0, 6, 23, 59, 59);
+  const before = guest();
+  const old = await make(before, 'open');
+  assert.ok(!old.seed.includes('.'), 'no mark before the switch');
+  clock += 5 * 60_000;
+  r = await finish(before, old);
+  assert.strictEqual(r.status, 200, `finished after midnight: ${JSON.stringify(r.body)}`);
+  // After it: a new challenge is marked, and both players' grids are checked on the whole bank.
+  const [p1, p2, p3] = [guest(), guest(), guest()];
+  const made = await make(p1, 'duel');
+  assert.ok(made.seed.startsWith('2.'), 'marked from 7 January');
+  clock += 5 * 60_000;
+  assert.strictEqual((await finish(p1, made)).status, 200);
+  r = await call(startDuel, `duels/${made.code}/start`, p2.auth, { lang: 'it' }, { code: made.code });
+  assert.strictEqual(r.body.seed, made.seed, 'the mark reaches the second player');
+  clock += 5 * 60_000;
+  r = await finish(p2, made);
+  assert.strictEqual(r.body.status, 'done', JSON.stringify(r.body));
+  // An open challenge that reuses the old ghost keeps its seed, so the grid that was really played.
+  db.q('DELETE FROM duel_ghosts WHERE seed != ?', old.seed);
+  const reused = await make(p3, 'open');
+  assert.strictEqual(reused.seed, old.seed, "a ghost's seed is never marked");
+  clock += 5 * 60_000;
+  assert.strictEqual((await finish(p3, reused)).status, 200);
+  // The other games keep their seeds as they are.
+  assert.ok(!(await make(guest(), 'duel', [{ ex: 'flanker', level: 3 }])).seed.includes('.'));
+}
+console.log('✓ challenges from 7 January: marked seeds on the whole bank, old ghosts on their own grids');
 console.log('=== ALL SUDOKU API TESTS PASSED ===');

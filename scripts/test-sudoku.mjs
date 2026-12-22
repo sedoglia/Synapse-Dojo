@@ -9,7 +9,7 @@ import { makeState, nextStep, apply, grade, TECHS } from '../src/sudoku/solver.t
 import { makePuzzle, smallPuzzle } from '../src/sudoku/generator.ts';
 import { seededStream } from '../src/trials.ts';
 import { readFileSync } from 'node:fs';
-import { FULL_DAILY_FROM, bankPuzzle, byScore, challengePuzzle, dailyIndex, dailyPuzzle, solves, variantPuzzle, variantSolution, LIGHTNING } from '../src/sudoku/deal.ts';
+import { FULL_FROM, FULL_MARK, challengeIndex, challengeSeed, markSeed, bankPuzzle, byScore, challengePuzzle, dailyIndex, dailyPuzzle, solves, variantPuzzle, variantSolution, LIGHTNING } from '../src/sudoku/deal.ts';
 import { keepsVariant, parseVariantLine, variantSolveCount } from '../src/sudoku/variants.ts';
 
 console.log('=== SUDOKU ENGINE TESTS ===');
@@ -159,12 +159,21 @@ for (const b of [1, 2, 3, 4, 5, 6, 7]) {
   // Challenges and the daily grids before the switch come out as with the first batch alone, as older versions make them.
   const first = lines.slice(0, FIRST[b]);
   for (let k = 0; k < 50; k++) assert.strictEqual(challengePuzzle(lines, b, `S${k}`), challengePuzzle(first, b, `S${k}`));
+  // A marked seed draws from the whole bank but its easiest 15%, the grids of the second batch too.
+  const reach = new Set();
+  for (let k = 0; k < 4000; k++) reach.add(challengeIndex(lines, b, `${FULL_MARK}S${k}`, seededStream(challengeSeed(`${FULL_MARK}S${k}`, 0))));
+  const easiest = new Set(byScore(lines).slice(0, Math.floor(lines.length * 0.15)));
+  assert.ok([...reach].every((i) => i >= 0 && i < lines.length && !easiest.has(i)), `belt ${b}: never the easiest`);
+  assert.ok(reach.size > (lines.length - easiest.size) * 0.95 && [...reach].some((i) => i >= FIRST[b]), `belt ${b}: ${reach.size} grids in challenges`);
   for (const day of ['2026-12-22', '2027-01-06']) assert.strictEqual(dailyPuzzle(lines, b, day), dailyPuzzle(first, b, day));
   // From the switch on, no daily grid comes back before all the others of the middle.
   const pool = Math.floor(lines.length * 0.85) - Math.floor(lines.length * 0.25);
-  const days = Array.from({ length: pool }, (_, k) => new Date(Date.parse(`${FULL_DAILY_FROM}T00:00:00Z`) + k * 86_400_000).toISOString().slice(0, 10));
+  const days = Array.from({ length: pool }, (_, k) => new Date(Date.parse(`${FULL_FROM}T00:00:00Z`) + k * 86_400_000).toISOString().slice(0, 10));
   assert.strictEqual(new Set(days.map((d) => dailyIndex(lines, b, d, () => 0))).size, pool, `belt ${b}: ${pool} different days`);
 }
+const switchAt = Date.parse('2027-01-07T00:00:00Z');
+assert.strictEqual(markSeed('abc', switchAt - 1), 'abc');
+assert.strictEqual(markSeed('abc', switchAt), '2.abc');
 for (const lines of Object.values(vbanks)) {
   assert.strictEqual(lines.length, 120);
   assert.strictEqual(new Set(lines).size, lines.length);

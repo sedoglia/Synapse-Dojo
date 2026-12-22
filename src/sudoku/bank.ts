@@ -162,7 +162,7 @@ export async function dealDaily(belt: number, date = todayKey()): Promise<Deal> 
 /** The grid of a challenge, from its seed: the same on both phones and on the server. */
 export async function dealChallenge(level: number, seed: string, index = 0): Promise<Deal> {
   const lines = level >= 1 && level <= 7 ? await beltLines(level) : null;
-  if (lines) remember(`b${level}:${challengeIndex(lines, level, seededStream(challengeSeed(seed, index)))}`);
+  if (lines) remember(`b${level}:${challengeIndex(lines, level, seed, seededStream(challengeSeed(seed, index)))}`);
   return withSolution(challengePuzzle(lines, level, seed, index), `c${level}`);
 }
 
