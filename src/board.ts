@@ -246,10 +246,16 @@ async function flush() {
   const acc = store.data.board;
   if (!acc?.pending) return;
   const sent = changes;
+  const week = snapshot();
+  // Left over from a week already gone: this one has nothing yet, and an empty upload would enter it with no points.
+  if (!week.todayCount && !week.exercises.length) {
+    acc.pending = false;
+    return store.save();
+  }
   lastSent = Date.now();
   let res: Response;
   try {
-    res = await call('POST', 'submit', snapshot());
+    res = await call('POST', 'submit', week);
   } catch {
     return; // offline: retried when the connection is back or at the next start
   }

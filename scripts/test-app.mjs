@@ -326,6 +326,20 @@ test('belts: a new identity tells the roll of belts again', async () => {
   assert.deepStrictEqual(sent, ['s', '3', '5', '3']);
 });
 
+test('yesterday’s results (app): with nothing trained this week there is nothing to send', async () => {
+  const { load, store } = await app();
+  const { todayKey } = await load('/src/dom.ts');
+  const old = new Date();
+  old.setDate(old.getDate() - 10);
+  store.data.runs = [{ ex: 'flanker', date: todayKey(old), score: 80, detail: '' }];
+  store.data.board = { ...ME, ageBand: null, pending: true };
+  const sent = [];
+  globalThis.fetch = async (url) => (sent.push(String(url)), reply(200, {}));
+  (await load('/src/board.ts')).resumeBoardSync();
+  await wait(100);
+  assert.deepStrictEqual([sent.filter((u) => u.includes('submit')).length, store.data.board.pending], [0, false]);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
