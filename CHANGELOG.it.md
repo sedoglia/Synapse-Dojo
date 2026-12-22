@@ -6,6 +6,25 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.11] - 2026-12-22
+
+### Corretto
+
+- **Uso offline**: i file delle versioni precedenti non restano più sul dispositivo a ogni aggiornamento; i link dei duelli, privati, non vengono conservati (c829084).
+- **Synapse Dojo del Sudoku**: ogni griglia giocata liberava la memoria solo alla pressione di un tasto, quindi quasi mai sui telefoni (c829084).
+- **Cancellazione dei dati**: spariscono subito anche le rivincite in attesa inviate a chi si cancella, con il suo nickname (bb0274d).
+- **Pulizia notturna**: se una parte fallisce, l'altra viene eseguita lo stesso (bb0274d).
+- **Promemoria del Sudoku**: un servizio di notifiche che non risponde viene lasciato dopo 10 secondi e non blocca gli altri invii (bb0274d).
+
+### Modificato
+
+- **Apertura dell'app**: i file già salvati si leggono dal dispositivo, senza riscriverli ogni volta (c829084).
+- **Progressi**: il record di serie si calcola molto più in fretta per chi si allena da anni (c829084).
+
+### Rimosso
+
+- Funzioni, stili e 19 testi per lingua che l'app non usava più (59f6c09).
+
 ## [0.48.10] - 2026-12-22
 
 ### Corretto

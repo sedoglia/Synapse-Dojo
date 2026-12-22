@@ -6,6 +6,25 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.11] - 2026-12-22
+
+### Fixed
+
+- **Offline use**: files of earlier versions no longer pile up on the device at each update; duel links, which are private, are not kept (c829084).
+- **Synapse Sudoku Dojo**: each grid played freed its memory only at a key press, so almost never on phones (c829084).
+- **Deleting your data**: the pending rematches sent to whoever leaves now go at once too, with their nickname (bb0274d).
+- **Nightly cleanup**: if one part fails, the other still runs (bb0274d).
+- **Sudoku reminders**: a push service that does not answer is dropped after 10 seconds and no longer holds up the others (bb0274d).
+
+### Changed
+
+- **Opening the app**: files already saved are read from the device, without writing them again each time (c829084).
+- **Progress**: the best streak is worked out much faster for those who have trained for years (c829084).
+
+### Removed
+
+- Functions, styles and 19 texts per language the app no longer used (59f6c09).
+
 ## [0.48.10] - 2026-12-22
 
 ### Fixed
