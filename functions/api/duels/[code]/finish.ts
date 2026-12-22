@@ -15,7 +15,7 @@ import {
   parseResults,
   type Game,
 } from '../../../../server/duels';
-import { allPlayed, anyView } from '../../../../server/teams';
+import { anyView } from '../../../../server/teams';
 import { countDuel } from '../../../../server/duelStats';
 import { settleDuel } from '../../../../server/duelPoints';
 import { challengeReminder } from '../../../../server/push';
@@ -53,15 +53,22 @@ export const onRequestPost: Handler = async ({ request, env, params, waitUntil }
 
   const db = env.DB;
   const other = players.find((p) => p.role !== mine.role);
-  // A duel closes when the second player finishes, a team match when the last seat does.
-  const closing = duel.kind === 'team' ? allPlayed(duel, players, mine.role) : !!other?.finished;
+  // A duel closes when the second player finishes, a team match when the last seat does: the database tells which one
+  // that is, as the last two may finish at the same time.
+  const team = duel.kind === 'team';
+  const closing = team ? mine.role !== 'a1' : !!other?.finished;
   const update = db.prepare('UPDATE duel_players SET finished = ?, results = ? WHERE duel_id = ? AND role = ? AND finished IS NULL')
     .bind(now, JSON.stringify(results), duel.id, mine.role);
   const after =
     mine.role === 'a' || mine.role === 'a1'
       ? db.prepare('UPDATE duels SET expires = ? WHERE id = ?').bind(now + ANSWER_TIME, duel.id)
       : closing
-        ? db.prepare('UPDATE duels SET closed = ? WHERE id = ? AND closed IS NULL').bind(now, duel.id)
+        ? db
+            .prepare(
+              `UPDATE duels SET closed = ?1 WHERE id = ?2 AND closed IS NULL
+                 AND (?3 = 0 OR (SELECT COUNT(*) FROM duel_players WHERE duel_id = ?2 AND finished IS NOT NULL) = ?3)`,
+            )
+            .bind(now, duel.id, team ? 2 * (duel.seats ?? 0) : 0)
         : null;
   const ghost = ghostOf(env, duel, games, results, await ghostOwner(env, me.id), me.nameCode, now);
   const done = await db.batch([update, ...(after ? [after] : []), ...(ghost ? [ghost] : [])]);
@@ -72,6 +79,6 @@ export const onRequestPost: Handler = async ({ request, env, params, waitUntil }
   // Challenge points and rivalries, once the duel (or both teams) has results to settle.
   if (fresh) await settleDuel(env, fresh.duel, fresh.players, now);
   // A Sudoku challenge answered: the challenger may have asked for a reminder (at most one a day).
-  if (closing && duel.kind !== 'team' && games[0]?.ex === 'sudoku' && other && mine.role === 'b') waitUntil(challengeReminder(env, other.player_id, now));
+  if (closing && !team && games[0]?.ex === 'sudoku' && other && mine.role === 'b') waitUntil(challengeReminder(env, other.player_id, now));
   return fresh ? json(anyView(fresh.duel, fresh.players, me.id, now)) : fail(404, 'not_found');
 };
