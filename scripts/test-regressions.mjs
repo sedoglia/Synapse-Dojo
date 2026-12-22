@@ -254,6 +254,66 @@ test('push: the time zone is kept with the reminder, only if it is a real one', 
   for (const bad of [undefined, 7, 'Nowhere/Land', 'x'.repeat(200)]) assert.strictEqual((await send(bad, ids))[1], null);
 });
 
+test('push: saves are limited per network by the hour and the day, and in all; a refusal writes nothing', async () => {
+  const { onRequestPost, onRequestDelete } = await import('../functions/api/push.ts');
+  const { PUSH_HOUR_LIMIT, PUSH_DAY_LIMIT, PUSH_TOTAL_LIMIT } = await import('../server/push.ts');
+  const { sudokuCleanup } = await import('../server/sudoku.ts');
+  const env = { DB: newDb() };
+  const start = RealDate.UTC(2026, 11, 22, 9);
+  clock = start;
+  let k = 0;
+  const from = (ip, method, body) => {
+    const r = request(method, '/api/push', null, body);
+    r.headers.set('CF-Connecting-IP', ip);
+    return { request: r, env };
+  };
+  const save = (ip, extra = {}) =>
+    onRequestPost(from(ip, 'POST', { endpoint: `https://fcm.googleapis.com/fcm/send/${k++}`, keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) }, minute: 600, days: 127, tz: 60, lang: 'it', ...extra }));
+  const count = (sql) => env.DB.q(sql)[0].n;
+  const rows = () => count('SELECT COUNT(*) AS n FROM push_subs');
+  const total = () => count("SELECT n FROM push_limits WHERE net = '*'");
+
+  // An invalid request is refused before it counts.
+  assert.strictEqual((await save('203.0.113.1', { days: 0 })).status, 400);
+  assert.strictEqual(count('SELECT COUNT(*) AS n FROM push_limits'), 0);
+
+  const first = await (await save('203.0.113.1')).json();
+  for (let i = 1; i < PUSH_HOUR_LIMIT; i++) assert.strictEqual((await save('203.0.113.1')).status, 201);
+  const refused = await save('203.0.113.1');
+  assert.strictEqual(refused.status, 429);
+  assert.ok(refused.headers.get('Retry-After'));
+  // Changing one's own reminder is a write too: same limit. Turning it off always works.
+  assert.strictEqual((await save('203.0.113.1', first)).status, 429);
+  assert.deepStrictEqual([rows(), total()], [PUSH_HOUR_LIMIT, PUSH_HOUR_LIMIT]);
+  assert.strictEqual((await onRequestDelete(from('203.0.113.1', 'DELETE', first))).status, 200);
+  // Another network is not affected; an IPv6 /64 counts as one.
+  assert.strictEqual((await save('203.0.113.2')).status, 201);
+  for (let i = 0; i < PUSH_HOUR_LIMIT; i++) assert.strictEqual((await save(`2001:db8:1:2::${i + 1}`)).status, 201);
+  assert.strictEqual((await save('2001:db8:1:2:ffff::1')).status, 429);
+
+  // The next hours open again, up to the day's limit; the next day starts from zero.
+  let ok = PUSH_HOUR_LIMIT;
+  for (let h = 1; h <= 5; h++) {
+    clock = start + h * 3_600_000;
+    for (let i = 0; i < PUSH_HOUR_LIMIT; i++) if ((await save('203.0.113.1')).status === 201) ok++;
+  }
+  assert.strictEqual(ok, PUSH_DAY_LIMIT);
+  clock = start + 24 * 3_600_000;
+  assert.strictEqual((await save('203.0.113.1')).status, 201);
+
+  // Everyone together: past the total nothing more is saved, from any network.
+  env.DB.q("UPDATE push_limits SET n = ? WHERE net = '*' AND day = '2026-12-23'", PUSH_TOTAL_LIMIT - 1);
+  assert.strictEqual((await save('198.51.100.1')).status, 201);
+  const before = rows();
+  assert.strictEqual((await save('198.51.100.2')).status, 503);
+  assert.strictEqual(rows(), before);
+
+  // No address is stored, and the counts go once their day is over.
+  assert.ok(env.DB.q('SELECT net FROM push_limits').every((r) => r.net === '*' || /^[0-9a-f]{32}$/.test(r.net)));
+  await env.DB.batch(sudokuCleanup(env.DB, clock));
+  assert.deepStrictEqual(env.DB.q('SELECT DISTINCT day FROM push_limits').map((r) => r.day), ['2026-12-23']);
+});
+
 test('team match: the last two finishing at once close it, counted once', async () => {
   const { onRequestPost: create } = await import('../functions/api/duels/index.ts');
   const { onRequestPost: start } = await import('../functions/api/duels/[code]/start.ts');

@@ -251,6 +251,7 @@ export function sudokuCleanup(db: D1Database, now: number) {
     db.prepare('DELETE FROM sudoku_counted WHERE created < ?').bind(now - 8 * DAY),
     // A division is kept for someone who comes back after a while; gone after 90 days away, like an idle player.
     db.prepare('DELETE FROM sudoku_divisions WHERE week < ?').bind(isoWeek(new Date(now - 90 * DAY))),
+    db.prepare('DELETE FROM push_limits WHERE day < ?').bind(dayKey(now)),
     // Push addresses that kept failing (the browser dropped them), or neither changed nor reminded for a year: one
     // still receiving its reminders stays, however old its choices are.
     db.prepare('DELETE FROM push_subs WHERE fails >= 5 OR (updated < ? AND (last_sent IS NULL OR last_sent < ?))').bind(now - 365 * DAY, dayKey(now - 365 * DAY)),
