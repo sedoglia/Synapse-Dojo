@@ -428,6 +428,21 @@ test('another grid: always one that uses the technique practised, the ones seen 
     assert.strictEqual(new Set(dealt.slice(0, all)).size, all, `${id}: every one before any comes back`);
     if (all > 1) assert.ok(dealt.every((i, k) => i !== dealt[k - 1]), `${id}: never the same twice in a row`);
   }
+  // Free play, the daily sudoku and the variants: a whole bank goes by before a grid comes back.
+  localStorage.clear();
+  const { dealDaily, dealVariant } = await load('/src/sudoku/bank.ts');
+  await dealDaily(7, '2026-12-22');
+  const bank7 = (await loadBelt(7)).length;
+  const refs = [];
+  for (let k = 0; k < bank7 - 1; k++) refs.push(Number((await dealFromBank(7, 0.5)).ref.split(':')[1]));
+  const mark = JSON.parse(localStorage.getItem('synapse_sudoku_recent_grids'));
+  assert.strictEqual(new Set(refs).size, bank7 - 1, 'never the same grid');
+  assert.strictEqual(new Set(mark).size, bank7, "the day's grid is not dealt again either");
+  const score = async (i) => (await loadBelt(7))[i].score;
+  assert.ok((await score((await dealFromBank(7, 0)).ref.split(':')[1])) > 0, 'and then it starts again');
+  const variants = [];
+  for (let k = 0; k < 120; k++) variants.push((await dealVariant('x', 1)).ref.split(':')[1]);
+  assert.strictEqual(new Set(variants).size, 120, 'nor the same variant');
   // From the result's screen: a lesson of the yellow belt whose technique has its grids in the bank of another belt.
   const { newSudoku } = await load('/src/sudoku/save.ts');
   const { BELT_LIST } = await load('/src/sudoku/belts.ts');

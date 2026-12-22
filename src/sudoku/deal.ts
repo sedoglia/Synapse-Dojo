@@ -3,12 +3,12 @@
  * and the grids of the bank seen through a known symmetry. Nothing here touches the page or the storage, so the
  * server (server/sudoku.ts) imports it to check a grid without trusting the phone.
  */
-import { seededStream } from '../trials';
+import { seededStream, type Rng } from '../trials';
 import { geometry, parse, sizeOf, transform } from './grid';
 import { smallPuzzle } from './generator';
 import { encodeCages, parseVariantLine, transformVariant, variantSolveCount, type Variant } from './variants';
 
-/** Bump when the banks are regenerated: it changes the seeds of the daily grids. */
+/** Bump when the banks are regenerated (not when grids are added at the end of them): it changes the seeds of the daily grids. */
 export const BANK_VERSION = 1;
 
 /** Challenge levels: 1-7 a 9×9 grid of that belt; LIGHTNING a quick 6×6. */
@@ -17,24 +17,75 @@ export const LIGHTNING = 8;
 /** The puzzle of a bank line ("puzzle|score|techs"). */
 export const linePuzzle = (line: string) => line.split('|')[0];
 
-/** Where today's grid of a belt sits in its bank: the middle, neither the gentlest nor the hardest grids. */
+/**
+ * How many grids each bank had when the Dojo opened, the first of its file. A challenge carries only a seed, kept up
+ * to 30 days as a ghost and opened by phones with an older version of the app: its grid must always come out the
+ * same, so challenges draw from these and never from the ones added later.
+ */
+const FIRST_BATCH: Record<number, number> = { 1: 400, 2: 300, 3: 300, 4: 300, 5: 250, 6: 200, 7: 120 };
+
+/** From this day the daily sudoku draws from the whole bank, once every phone has a version that knows it. */
+export const FULL_DAILY_FROM = '2027-01-07';
+
+const orders = new WeakMap<readonly string[], number[]>();
+/** The places of a bank's lines from the easiest to the hardest (the file is sorted only within each batch). */
+export function byScore(lines: readonly string[]): number[] {
+  let order = orders.get(lines);
+  if (!order) {
+    const score = lines.map((l) => Number(l.split('|')[1]));
+    order = lines.map((_, i) => i).sort((a, b) => score[a] - score[b] || a - b);
+    orders.set(lines, order);
+  }
+  return order;
+}
+
+/**
+ * The place in its bank of the daily grid of a belt: from the middle, neither the gentlest nor the hardest grids.
+ * `rng` is the day's stream, which then draws the symmetry. From FULL_DAILY_FROM the days go through the middle in a
+ * fixed shuffled order, so a grid comes back only after all the others.
+ */
+export function dailyIndex(lines: readonly string[], belt: number, date: string, rng: Rng): number {
+  const full = date >= FULL_DAILY_FROM;
+  const n = full ? lines.length : Math.min(lines.length, FIRST_BATCH[belt]);
+  const lo = Math.floor(n * 0.25);
+  const hi = Math.floor(n * 0.85);
+  if (!full) return lo + Math.floor(rng() * (hi - lo));
+  const pool = byScore(lines).slice(lo, hi);
+  const mix = seededStream(`synapse-dojo/sudoku-daily-order/v${BANK_VERSION}/${belt}`);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(mix() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool[Math.round(Date.parse(`${date}T00:00:00Z`) / 86_400_000) % pool.length];
+}
+
+/** The seed of a belt's daily grid. */
+export const dailySeed = (belt: number, date: string) => `synapse-dojo/sudoku-daily/v${BANK_VERSION}/${date}/${belt}`;
+
+/** Today's grid of a belt. */
 export function dailyPuzzle(lines: readonly string[] | null, belt: number, date: string): string {
-  const seed = `synapse-dojo/sudoku-daily/v${BANK_VERSION}/${date}/${belt}`;
-  if (belt === 0 || !lines) return smallPuzzle(6, seededStream(seed), false).puzzle;
-  const rng = seededStream(seed);
-  const lo = Math.floor(lines.length * 0.25);
-  const hi = Math.floor(lines.length * 0.85);
-  const i = lo + Math.floor(rng() * (hi - lo));
+  const rng = seededStream(dailySeed(belt, date));
+  if (belt === 0 || !lines) return smallPuzzle(6, rng, false).puzzle;
+  const i = dailyIndex(lines, belt, date, rng);
   return transform(linePuzzle(lines[i]), rng);
 }
 
+/** The place in its bank of a challenge's grid; `rng` is the challenge's stream, which then draws the symmetry. */
+export function challengeIndex(lines: readonly string[], level: number, rng: Rng): number {
+  const n = Math.min(lines.length, FIRST_BATCH[level]);
+  // Away from the very easiest grids of the belt, where two players would tie on speed alone.
+  const lo = Math.floor(n * 0.15);
+  return lo + Math.floor(rng() * (n - lo));
+}
+
+/** The seed of game `index` of a challenge. */
+export const challengeSeed = (seed: string, index: number) => `${seed}|sudoku|${index}`;
+
 /** The grid of game `index` of a challenge with this seed. */
 export function challengePuzzle(lines: readonly string[] | null, level: number, seed: string, index = 0): string {
-  const rng = seededStream(`${seed}|sudoku|${index}`);
+  const rng = seededStream(challengeSeed(seed, index));
   if (level === LIGHTNING || !lines) return smallPuzzle(6, rng, false).puzzle;
-  // Away from the very easiest grids of the belt, where two players would tie on speed alone.
-  const lo = Math.floor(lines.length * 0.15);
-  const i = lo + Math.floor(rng() * (lines.length - lo));
+  const i = challengeIndex(lines, level, rng);
   return transform(linePuzzle(lines[i]), rng);
 }
 
