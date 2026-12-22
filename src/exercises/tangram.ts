@@ -359,6 +359,13 @@ export const tangram: Exercise = {
 
       // Victory / Reveal Banner
       const revealBanner = h('div', { class: 'tangram-reveal-banner hidden' });
+      let scrolledFrom = 0;
+      const showBanner = () => {
+        revealBanner.classList.remove('hidden');
+        // On a short screen it would come up below the bottom edge.
+        scrolledFrom = window.scrollY;
+        revealBanner.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      };
 
       // Assemble stage layout
       tangramWrap.append(headerBar, timerRow, boardContainer, controlsBar, trayContainer, revealBanner);
@@ -846,7 +853,7 @@ export const tangram: Exercise = {
             `${t('ex.tangram.solved', { name: t(puzzle.name as any) })} · ${tierIconStr} ${t(tierLabelKey as any)}`,
           ),
         );
-        revealBanner.classList.remove('hidden');
+        showBanner();
 
         // Brief delay for the player to enjoy the completed figure
         setTimeout(() => {
@@ -882,7 +889,7 @@ export const tangram: Exercise = {
           h('span', { class: 'tangram-reveal-icon' }, puzzle.icon),
           h('span', { class: 'tangram-reveal-text' }, `⏱ ${t('common.timeout')} · ${t(puzzle.name as any)}`),
         );
-        revealBanner.classList.remove('hidden');
+        showBanner();
       }
       // Clean solve requires completing without hints, with focused, deliberate moves and in reasonable time
       const cleanSolve = Boolean(
@@ -894,6 +901,7 @@ export const tangram: Exercise = {
       ctx.track(st, cleanSolve, { heard: result, note: result ? undefined : t('common.timeout') });
       if (result) correct++;
       await ctx.wait(result ? 350 : 2200);
+      window.scrollTo(0, scrolledFrom); // the next figure starts from where the page was
     }
 
     ctx.progress(1);
