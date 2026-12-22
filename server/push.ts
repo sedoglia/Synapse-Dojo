@@ -126,6 +126,43 @@ export const isPushEndpoint = (url: unknown): url is string => {
   }
 };
 
+/**
+ * Saving the reminders needs no account, so three limits keep a loop from using up the database's 100,000 daily writes
+ * (a save takes up to about 8). Per network: room for many people behind one address (a school, a mobile carrier),
+ * each saving a few times while choosing the hour. All together: far above real use (a handful a day in December
+ * 2026), and at most about 16,000 writes a day.
+ */
+export const PUSH_HOUR_LIMIT = 20;
+export const PUSH_DAY_LIMIT = 60;
+export const PUSH_TOTAL_LIMIT = 2_000;
+const HOUR = 3_600_000;
+
+/**
+ * Counts one save of the reminders: 'network' if this network is over its limits, 'total' if everyone together is,
+ * null if it may go on. Each check and its count are one statement, so requests at the same time can't slip past, and
+ * a refusal by the network's own limit writes nothing. The network goes first: a blocked one never uses up the total.
+ */
+export async function overPushLimit(db: D1Database, net: string, day: string, now = Date.now()): Promise<'network' | 'total' | null> {
+  const hour = Math.floor(now / HOUR) * HOUR;
+  const own = await db
+    .prepare(
+      `INSERT INTO push_limits (day, net, n, hour_start, hour_n) VALUES (?1, ?2, 1, ?3, 1)
+       ON CONFLICT (day, net) DO UPDATE SET
+         n = n + 1,
+         hour_n = CASE WHEN hour_start = excluded.hour_start THEN hour_n + 1 ELSE 1 END,
+         hour_start = excluded.hour_start
+       WHERE n < ?4 AND (hour_start <> excluded.hour_start OR hour_n < ?5)`,
+    )
+    .bind(day, net, hour, PUSH_DAY_LIMIT, PUSH_HOUR_LIMIT)
+    .run();
+  if (!own.meta.changes) return 'network';
+  const all = await db
+    .prepare("INSERT INTO push_limits (day, net, n) VALUES (?1, '*', 1) ON CONFLICT (day, net) DO UPDATE SET n = n + 1 WHERE n < ?2")
+    .bind(day, PUSH_TOTAL_LIMIT)
+    .run();
+  return all.meta.changes ? null : 'total';
+}
+
 /** The person's own day ("YYYY-MM-DD") and weekday (0 Monday) at `now`, from their offset in minutes. */
 export function localDay(tz: number, now = Date.now()): { day: string; weekday: number } {
   const d = new Date(now + tz * 60_000);
