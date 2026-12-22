@@ -138,6 +138,7 @@ async function call(method: string, path: string, body?: unknown, acc: { id: str
 function forget(acc: BoardAccount) {
   if (store.data.board !== acc) return;
   store.data.board = null;
+  if (store.data.sudoku) store.data.sudoku.beltsSent = 0;
   store.save();
 }
 
@@ -342,6 +343,8 @@ export async function joinBoard(ageBand: AgeBand | null, box: HTMLElement): Prom
   const same = guest?.id === r.id;
   store.data.board = { id: r.id, secret: same ? guest.secret : r.secret!, nameCode: r.nameCode, ageBand: r.ageBand, pending: false };
   if (same) store.data.duelGuest = null;
+  // The roll of belts goes by identity: a new one tells its belts again (sendBelts).
+  else if (store.data.sudoku) store.data.sudoku.beltsSent = 0;
   store.save();
   // Today counts as a training day only if there was some training today.
   if (store.activeDays().has(todayKey())) syncBoard();

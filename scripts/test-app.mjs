@@ -293,6 +293,39 @@ test('guest joins (app): the duels in progress stay in the list', async () => {
   assert.strictEqual((await (await load('/src/duel.ts')).myDuels()).length, 1);
 });
 
+test('belts: a new identity tells the roll of belts again', async () => {
+  const { load, store } = await app();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  await load('/src/screens/sudoku.ts'); // the modules in the app's order
+  const online = await load('/src/sudoku/online.ts');
+  const board = await load('/src/board.ts');
+  const other = (n) => ({ ...ME, id: ME.id.replace(/1$/, n), secret: n.repeat(43) });
+  const sent = [];
+  let known = true;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url).includes('belts')) sent.push(init.headers.Authorization.slice(-1));
+    if (String(url).includes('join')) return reply(201, { ...other('5'), ageBand: null });
+    return reply(known ? 200 : 401, {});
+  };
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, earned: { 0: '2026-12-19', 1: '2026-12-20' } };
+  store.data.duelGuest = { ...ME };
+  await online.sendBelts();
+  await online.sendBelts();
+  assert.deepStrictEqual(sent, ['s'], 'once per identity');
+  // The server no longer knows this guest: a new one is made.
+  known = false;
+  await online.fetchLeague().catch(() => {});
+  known = true;
+  store.data.duelGuest = other('3');
+  await online.sendBelts();
+  // Then a new leaderboard member, who leaves and goes back to being a guest.
+  await board.joinBoard(null, document.createElement('div'));
+  await online.sendBelts();
+  await board.leaveBoard();
+  await online.sendBelts();
+  assert.deepStrictEqual(sent, ['s', '3', '5', '3']);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

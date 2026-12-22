@@ -401,6 +401,8 @@ function forgetGuest(res: Response) {
   if (store.data.board) store.data.board = null;
   else if (store.data.duelGuest) store.data.duelGuest = null;
   else return;
+  // The roll of belts goes by identity: the next one tells its belts again (sendBelts).
+  if (store.data.sudoku) store.data.sudoku.beltsSent = 0;
   store.save();
 }
 
