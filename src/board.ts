@@ -123,8 +123,7 @@ export const boardAvailable = () => location.protocol === 'https:' || ['localhos
 /** The leaderboard and its groups, where players meet others: not offered to a minor in the Android app. */
 export const socialAvailable = () => boardAvailable() && !isMinor();
 
-async function call(method: string, path: string, body?: unknown): Promise<Response> {
-  const acc = store.data.board;
+async function call(method: string, path: string, body?: unknown, acc: { id: string; secret: string } | null = store.data.board): Promise<Response> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (acc) headers.Authorization = `Bearer ${acc.id}.${acc.secret}`;
@@ -334,11 +333,15 @@ export async function humanToken(box: HTMLElement): Promise<string | undefined> 
 export async function joinBoard(ageBand: AgeBand | null, box: HTMLElement): Promise<void> {
   if (store.data.board) return;
   const token = await humanToken(box);
-  const res = await call('POST', 'join', { ageBand, turnstile: token });
+  // A duel guest becomes the member (functions/api/join.ts): the duels in progress and the rivalries stay theirs.
+  const guest = store.data.duelGuest;
+  const res = await call('POST', 'join', { ageBand, turnstile: token }, guest);
   if (res.status === 403) throw new BoardError('human_check');
   if (!res.ok) throw new BoardError('server');
-  const r = (await res.json()) as { id: string; secret: string; nameCode: number; ageBand: string | null };
-  store.data.board = { id: r.id, secret: r.secret, nameCode: r.nameCode, ageBand: r.ageBand, pending: false };
+  const r = (await res.json()) as { id: string; secret?: string; nameCode: number; ageBand: string | null };
+  const same = guest?.id === r.id;
+  store.data.board = { id: r.id, secret: same ? guest.secret : r.secret!, nameCode: r.nameCode, ageBand: r.ageBand, pending: false };
+  if (same) store.data.duelGuest = null;
   store.save();
   // Today counts as a training day only if there was some training today.
   if (store.activeDays().has(todayKey())) syncBoard();

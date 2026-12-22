@@ -278,6 +278,21 @@ test('new duel: one made while the list is being read stays in the list', async 
   assert.deepStrictEqual(store.data.duels.map((d) => d.code), ['NEWDUEL2', 'ABCDEFGH'], 'the new one stays, the one the server deleted goes');
 });
 
+test('guest joins (app): the duels in progress stay in the list', async () => {
+  const { load, store } = await app();
+  store.data.duelGuest = { ...ME };
+  store.data.duels = [{ code: 'ABCDEFGH', role: 'a', seen: false, added: '2026-12-22' }];
+  // As the server does: a guest who joins keeps its id, and each identity sees only its own duels.
+  globalThis.fetch = async (url, init = {}) => {
+    const mine = String(init.headers?.Authorization) === `Bearer ${ME.id}.${ME.secret}`;
+    if (String(url).includes('join')) return mine ? reply(201, { id: ME.id, nameCode: 7, ageBand: null }) : reply(201, { id: 'other', secret: 't'.repeat(43), nameCode: 9, ageBand: null });
+    return reply(200, String(url).includes('/mine') ? { duels: mine ? [waiting('ABCDEFGH')] : [] } : {});
+  };
+  await (await load('/src/board.ts')).joinBoard(null, document.createElement('div'));
+  assert.deepStrictEqual([store.data.board.id, store.data.board.secret, store.data.duelGuest], [ME.id, ME.secret, null]);
+  assert.strictEqual((await (await load('/src/duel.ts')).myDuels()).length, 1);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
