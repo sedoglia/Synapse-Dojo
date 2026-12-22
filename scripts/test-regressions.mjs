@@ -170,6 +170,28 @@ test('guest joins (server): the duel guest becomes the member, so its duels stay
   assert.strictEqual(env.DB.q('SELECT COUNT(*) AS n FROM players')[0].n, 3);
 });
 
+test('finish twice at once: a duel is counted as finished once', async () => {
+  const { onRequestPost: create } = await import('../functions/api/duels/index.ts');
+  const { onRequestPost: start } = await import('../functions/api/duels/[code]/start.ts');
+  const { onRequestPost: finish } = await import('../functions/api/duels/[code]/finish.ts');
+  const env = { DB: newDb() };
+  clock = RealDate.UTC(2026, 11, 22, 9);
+  const [a, b] = [await person(env.DB), await person(env.DB)];
+  const call = async (run, who, body, code) => {
+    const res = await run({ request: request('POST', '/api/duels', who, body), env, params: { code }, waitUntil() {} });
+    return res.json();
+  };
+  const results = [{ m: 'trials', ok: 10, n: 16, ms: 600, marks: Array.from({ length: 16 }, (_, i) => (i < 10 ? 1 : 0)) }];
+  const { code } = await call(create, a, { kind: 'duel', games: [{ ex: 'rotate', level: 3 }], lang: 'it' });
+  clock += 60_000;
+  await call(finish, a, { results }, code);
+  await call(start, b, { lang: 'it' }, code);
+  clock += 60_000;
+  const both = await Promise.all([call(finish, b, { results }, code), call(finish, b, { results }, code)]);
+  assert.ok(both.some((d) => d.status === 'done'), JSON.stringify(both));
+  assert.strictEqual(env.DB.q("SELECT n FROM duel_stats WHERE kind = 'duel' AND metric = 'done'")[0].n, 1);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
