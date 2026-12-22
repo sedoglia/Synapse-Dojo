@@ -16,7 +16,8 @@ I numeri di versione vengono da `package.json` e ogni data è il giorno del comm
 
 - **Schemi mai ripetuti finché ce ne sono di nuovi**: l'app ricorda tutti gli schemi proposti sul dispositivo, compresi quelli del giorno e delle sfide, e non più gli ultimi 120; nel gioco libero uno torna solo dopo tutti gli altri adatti. L'elenco segue il salvataggio su un altro dispositivo (1059365).
 - **Sudoku del giorno**: dal 7 gennaio 2027 usa anche gli schemi nuovi, in un ordine che non ne ripete nessuno per almeno 144 giorni (1059365).
-- **Sfide sullo stesso telefono**: usano tutti gli schemi; quelle online restano sui primi 1.870, uguali anche per chi ha una versione precedente (1059365).
+- **Sfide sullo stesso telefono**: usano tutti gli schemi (1059365).
+- **Sfide online**: quelle create dal 7 gennaio 2027 usano tutti i 3.740 schemi classici; quelle precedenti, e le partite già giocate che fanno da avversario, restano sulle griglie di prima (1de9a55).
 
 ## [0.48.11] - 2026-12-22
 
