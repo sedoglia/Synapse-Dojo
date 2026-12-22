@@ -4742,6 +4742,8 @@ html.big-text {
 /* ---------- weekly leaderboard ---------- */
 .seg {
   display: flex;
+  /* Long labels (Tamil, Russian…) on a narrow phone go on a second row instead of off the screen. */
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -4760,6 +4762,15 @@ html.big-text {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow);
+}
+@media (max-width: 420px) {
+  .seg {
+    gap: 2px;
+    padding: 3px;
+  }
+  .seg button {
+    padding-inline: 3px;
+  }
 }
 .board-filters {
   display: flex;
