@@ -74,7 +74,8 @@ export async function neutralGame(env: Env, me: string, rival: RivalRow): Promis
   const last = rival.history[rival.history.length - 1]?.t ?? 0;
   const h = parseInt((await sha256(`rematch|${pair}|${last}`)).slice(0, 8), 16);
   if (fresh.length) return fresh[h % fresh.length];
-  const oldest = Math.max(...recent.values());
+  // Among the rematch games only: the pair's oldest duel may be on another one (Sudoku, a game not checked here).
+  const oldest = Math.max(...REMATCH_GAMES.map((ex) => recent.get(ex)!));
   const candidates = REMATCH_GAMES.filter((ex) => recent.get(ex) === oldest);
   return candidates[h % candidates.length];
 }

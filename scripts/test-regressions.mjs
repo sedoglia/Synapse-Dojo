@@ -1,0 +1,159 @@
+// One check for each bug fixed after the audit of December 2026, so that none comes back:
+//
+//   npm run test:regressions            all of them
+//   npm run test:regressions -- push    only those whose name contains "push"
+//
+// The server's run its real functions on an in-memory SQLite database with all the migrations applied and a simulated
+// clock. No network and no production service is ever reached: `fetch` is always replaced.
+import assert from 'node:assert';
+import { readdirSync, readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+
+const RealDate = Date;
+let clock = null; // null: the real time
+globalThis.Date = class extends RealDate {
+  constructor(...args) {
+    if (args.length === 0) super(clock ?? RealDate.now());
+    else super(...args);
+  }
+  static now() {
+    return clock ?? RealDate.now();
+  }
+};
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
+globalThis.fetch = async (url) => {
+  throw new Error(`no network in the tests: ${url}`);
+};
+
+// ---- D1 on node:sqlite ----
+function newDb() {
+  const sqlite = new DatabaseSync(':memory:');
+  const dir = new URL('../migrations/', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) sqlite.exec(readFileSync(new URL(f, dir), 'utf8'));
+  const exec = (sql, args) => {
+    const st = sqlite.prepare(sql);
+    if (st.columns().length > 0) return { results: st.all(...args), success: true, meta: { changes: 0 } };
+    return { results: [], success: true, meta: { changes: Number(st.run(...args).changes) } };
+  };
+  const statement = (sql, args = []) => ({ sql, args, bind: (...a) => statement(sql, a), run: async () => exec(sql, args), all: async () => exec(sql, args), first: async () => exec(sql, args).results[0] ?? null });
+  return { prepare: (sql) => statement(sql), batch: async (list) => list.map((s) => exec(s.sql, s.args)), q: (sql, ...a) => sqlite.prepare(sql).all(...a) };
+}
+
+const cases = [];
+const test = (name, run) => cases.push([name, run]);
+
+// ---------- server ----------
+
+/** The reminders' server with a fake push service: `sent` gets the local time (UTC+1) of every reminder that goes. */
+async function pushServer() {
+  const { b64u, dailyReminders } = await import('../server/push.ts');
+  const raw = async (pair) => b64u.encode(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey)));
+  const vapid = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const p256dh = await raw(await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']));
+  const auth = b64u.encode(crypto.getRandomValues(new Uint8Array(16)));
+  const db = newDb();
+  const env = { DB: db, VAPID_PUBLIC_KEY: await raw(vapid), VAPID_PRIVATE_KEY: JSON.stringify(await crypto.subtle.exportKey('jwk', vapid.privateKey)) };
+  const sent = [];
+  globalThis.fetch = async () => (sent.push(new RealDate(clock + HOUR).toISOString().slice(0, 16)), new Response(null, { status: 201 }));
+  return {
+    db,
+    sent,
+    /** Someone in Italy (UTC+1) who chose this local time and these days (bit 0 Monday). */
+    subscribe: (hour, minute, days = 127, key = p256dh) =>
+      db.q("INSERT INTO push_subs (id, secret_hash, endpoint, p256dh, auth, minute, days, tz, lang, daily, duels, created, updated) VALUES ('me', 'x', 'https://fcm.googleapis.com/fcm/send/me', ?, ?, ?, ?, 60, 'it', 1, 0, 0, 0)", key, auth, (hour * 60 + minute - 60 + 1440) % 1440, days),
+    /** The cron, every 5 minutes. */
+    async run(from, until) {
+      for (clock = from; clock < until; clock += 300_000) await dailyReminders(env);
+    },
+  };
+}
+
+test('push: a reminder late in the evening comes once a day, at its time', async () => {
+  const p = await pushServer();
+  p.subscribe(22, 30);
+  const monday = RealDate.UTC(2026, 11, 21, 11); // noon in Italy
+  await p.run(monday, monday + 3 * DAY);
+  assert.deepStrictEqual(p.sent, ['2026-12-21T22:30', '2026-12-22T22:30', '2026-12-23T22:30']);
+});
+
+test('push: a late reminder on Mondays only comes on Monday evening', async () => {
+  const p = await pushServer();
+  p.subscribe(22, 30, 1);
+  const sunday = RealDate.UTC(2026, 11, 20, 11);
+  await p.run(sunday, sunday + 8 * DAY);
+  assert.deepStrictEqual(p.sent, ['2026-12-21T22:30']);
+});
+
+test('push: an address whose key cannot be used is dropped after five tries', async () => {
+  const p = await pushServer();
+  p.subscribe(20, 0, 127, 'AAAA');
+  console.error = () => {}; // the cause goes to the Worker's logs
+  const monday = RealDate.UTC(2026, 11, 21, 11);
+  await p.run(monday, monday + 8 * DAY);
+  assert.strictEqual(p.db.q('SELECT fails FROM push_subs')[0].fails, 5);
+});
+
+test('rematch: a neutral game even when the oldest duel was on a game the server does not check', async () => {
+  const { neutralGame, REMATCH_GAMES } = await import('../server/rematch.ts');
+  const db = newDb();
+  // Oldest first: sudoku, then every game a rematch can be on.
+  ['sudoku', ...REMATCH_GAMES].forEach((ex, i) => {
+    db.q("INSERT INTO duels (id, code, kind, games, seed, created, expires) VALUES (?, ?, 'duel', ?, 's', ?, ?)", `d${i}`, `CODE${i}`, JSON.stringify([{ ex, level: 1 }]), i, i + DAY);
+    for (const [role, id] of [['a', 'me'], ['b', 'rival']]) db.q('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, 1, 0)', `d${i}`, role, id);
+  });
+  const game = await neutralGame({ DB: db }, 'me', { other: 'rival', name: 1, history: [{ t: 1 }], mutedByMe: false, mutedByOther: false });
+  assert.strictEqual(game, REMATCH_GAMES[0], 'the rematch game played longest ago');
+});
+
+test('sudoku: a grid solved after more than two hours on the clock is accepted', async () => {
+  const { checkPlay } = await import('../server/sudoku.ts');
+  const { bankPuzzle } = await import('../src/sudoku/deal.ts');
+  const { solution } = await import('../src/sudoku/grid.ts');
+  const puzzle = bankPuzzle(JSON.parse(readFileSync(new URL('../src/sudoku/banks/belt-2.json', import.meta.url), 'utf8')), 10, 'abc');
+  const solvedIn = (raw) => checkPlay(puzzle, { grid: solution(puzzle).join(''), raw, errors: 0, hints: 0, seq: [[puzzle.indexOf('0'), raw / 100]] });
+  assert.ok(solvedIn(1.9 * HOUR), 'under two hours');
+  assert.ok(solvedIn(2.1 * HOUR), 'over two hours');
+  assert.ok(solvedIn(4 * HOUR), 'up to the four hours the clock allows');
+  assert.strictEqual(solvedIn(4 * HOUR + 100), null, 'and no further');
+});
+
+test('stats: open challenges answered by a ghost are counted, those the challenger never played are not', async () => {
+  const { statsBeforeCleanup } = await import('../server/duelStats.ts');
+  const db = newDb();
+  clock = RealDate.UTC(2026, 11, 21, 3);
+  const expired = clock - 9 * DAY;
+  const duel = (id, closed, ...players) => {
+    db.q(`INSERT INTO duels (id, code, kind, games, seed, created, expires, closed, ghost) VALUES (?, ?, 'open', '[{"ex":"sudoku","level":2}]', 's', ?, ?, ?, 'g')`, id, id, expired - DAY, expired, closed);
+    for (const [role, player, finished] of players) db.q('INSERT INTO duel_players (duel_id, role, player_id, name_code, started, finished) VALUES (?, ?, ?, 1, 0, ?)', id, role, player, finished);
+  };
+  duel('seen', expired + HOUR, ['a', 'p1', 1], ['b', 'ghost:g', expired]); // the challenger came back: the ghost closed it
+  duel('unseen', null, ['a', 'p2', 1]); // nobody looked at it again: the ghost's all the same
+  duel('unplayed', null, ['a', 'p3', null]); // left before the end: no ghost ever answers
+  duel('taken', null, ['a', 'p4', 1], ['b', 'p5', null]); // someone took it and never finished
+  duel('played', expired, ['a', 'p6', 1], ['b', 'p7', 1]); // counted when it was finished
+  await db.batch(statsBeforeCleanup(db, 'SELECT id FROM duels WHERE COALESCE(closed, expires) < ?', clock - 7 * DAY, clock));
+  const count = (kind) => Object.fromEntries(db.q("SELECT metric, n FROM duel_stats WHERE kind = ? AND metric NOT LIKE '%challengers%' ORDER BY metric", kind).map((r) => [r.metric, r.n]));
+  assert.deepStrictEqual([count('open'), count('sudoku')], [{ expired: 2, ghost: 2 }, { ch_expired: 2, ch_ghost: 2 }]);
+});
+
+// ---------- run ----------
+
+const only = process.argv[2] ?? '';
+let failed = 0;
+const realError = console.error;
+for (const [name, run] of cases.filter(([n]) => n.includes(only))) {
+  try {
+    await run();
+    console.log(`✓ ${name}`);
+  } catch (e) {
+    failed++;
+    console.log(`✗ ${name}\n${String(e?.message ?? e).split('\n').slice(0, 24).map((l) => `    ${l}`).join('\n')}`);
+  } finally {
+    clock = null;
+    console.error = realError;
+  }
+}
+console.log(failed ? `=== ${failed} REGRESSION TEST(S) FAILED ===` : '=== ALL REGRESSION TESTS PASSED ===');
+process.exit(failed ? 1 : 0);

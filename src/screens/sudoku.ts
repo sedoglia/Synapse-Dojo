@@ -170,7 +170,7 @@ function hub() {
       // The holiday tree (24/12 → 6/1, announced a few days before): above the belt while it runs.
       festeCard(s.dailyDays, showDailySudoku),
       beltCard,
-      menu(daily ? '✅' : '📅', t('sudoku.daily', { n: sudokuNumber() }), daily ? t('sudoku.dailyDone', { time: clock(daily.secs) }) : t('sudoku.dailySub'), showDailySudoku, daily ? 'done' : ''),
+      menu(daily ? '✅' : '📅', t('sudoku.daily', { n: sudokuNumber() }), daily ? t('sudoku.dailyDone', { time: clock(daily.secs) }) : t('sudoku.dailySub'), () => showDailySudoku(), daily ? 'done' : ''),
       menu('🥋', t('sudoku.path'), t('sudoku.pathSub'), showPath),
       menu('🎲', t('sudoku.free'), t('sudoku.freeSub'), showFree),
       menu('⚔️', t('sudoku.ch.title'), t('sudoku.chSub'), () => void import('./sudokuChallenge').then((m) => m.showChallenges(hub)), s.duel ? 'featured' : ''),
@@ -1025,7 +1025,8 @@ export const openDailySudoku = () => showDailySudoku();
 
 function showDailySudoku(fresh = false, gained = 0, played?: { game: SudokuGameSave; r: SudokuResult; report: Promise<{ pts: number; daily?: DailyBoard } | null> }) {
   const s = sd();
-  const date = todayKey();
+  // A grid just finished shows its own result, even when midnight passed while playing.
+  const date = played?.game.date ?? todayKey();
   const done = s.daily?.date === date ? s.daily : null;
   const n = sudokuNumber(date);
   if (!done) {

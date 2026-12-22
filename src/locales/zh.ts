@@ -415,6 +415,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': '等级和纪录',
   'progress.none': '—',
   'progress.stats': '活跃天数：{days} · 练习次数：{runs}',
+  'progress.activeDays': '活跃天数',
   'progress.week': '本周：{n}/4 天训练',
   'progress.tab.overview': '总览',
   'progress.tab.exercises': '训练项目',

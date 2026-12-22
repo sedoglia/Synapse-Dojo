@@ -437,7 +437,7 @@ function renderHabits(): HTMLElement[] {
   const { runs, checks } = store.data;
   const activeDays = store.activeDays();
   const streak = store.streak();
-  const bestStreak = store.data.bestStreak ?? streak;
+  const bestStreak = store.longestStreak();
 
   return [
     h(
@@ -482,7 +482,7 @@ function renderHabits(): HTMLElement[] {
           { class: 'progress-stat-card' },
           h('span', { class: 'stat-icon' }, '📅'),
           h('span', { class: 'stat-val' }, String(activeDays.size)),
-          h('span', { class: 'stat-lbl' }, `${activeDays.size} days active`),
+          h('span', { class: 'stat-lbl' }, t('progress.activeDays')),
         ),
         h(
           'div',

@@ -28,6 +28,8 @@ export const ERROR_MS = 20_000;
 export const HINT_MS = 60_000;
 /** Nobody fills a cell faster than this, thinking included. */
 const MS_PER_CELL = 350;
+/** The longest time on the clock a grid may take: four hours. */
+const MAX_MS = 4 * 3_600_000;
 
 const int = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 
@@ -36,7 +38,7 @@ export function cleanSeq(v: unknown, cells: number): number[][] | null {
   if (!Array.isArray(v) || v.length > cells) return null;
   const out: number[][] = [];
   for (const x of v) {
-    if (!Array.isArray(x) || x.length !== 2 || !int(x[0], 0, cells - 1) || !int(x[1], 0, 72_000)) return null;
+    if (!Array.isArray(x) || x.length !== 2 || !int(x[0], 0, cells - 1) || !int(x[1], 0, MAX_MS / 100)) return null;
     out.push([x[0], x[1]]);
   }
   return out;
@@ -54,7 +56,7 @@ export interface SudokuPlay {
 export function checkPlay(puzzle: string, body: Record<string, unknown>): SudokuPlay | null {
   const { grid, raw, errors, hints, seq } = body;
   if (typeof grid !== 'string' || !solves(puzzle, grid)) return null;
-  if (!int(raw, 0, 4 * 3_600_000) || !int(errors, 0, 500) || !int(hints, 0, 200)) return null;
+  if (!int(raw, 0, MAX_MS) || !int(errors, 0, 500) || !int(hints, 0, 200)) return null;
   // A hint fills a cell for you: those cells take no typing time.
   if ((raw as number) < Math.max(0, emptyCells(puzzle) - (hints as number)) * MS_PER_CELL) return null;
   const clean = cleanSeq(seq ?? [], puzzle.length);

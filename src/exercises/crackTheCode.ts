@@ -358,6 +358,7 @@ export const crackTheCode: Exercise = {
           } else if (e.key === 'ArrowDown') {
             setDial(focusedDial, (dialValues[focusedDial] + 9) % 10);
           } else if (e.key === 'Enter') {
+            e.preventDefault(); // or it would also press the button clicked last, trying the code again
             onUnlockAttempt?.();
           } else if (e.key === 'Backspace') {
             setDial(focusedDial, 0);

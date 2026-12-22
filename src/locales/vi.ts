@@ -299,6 +299,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'Cấp độ và kỷ lục',
   'progress.none': '—',
   'progress.stats': 'Ngày tập: {days} · Lượt chơi: {runs}',
+  'progress.activeDays': 'Ngày tập',
   'progress.week': 'Tuần này: {n}/4 ngày tập',
   'progress.tab.overview': 'Tổng quan',
   'progress.tab.exercises': 'Bài tập',

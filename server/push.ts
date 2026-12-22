@@ -145,7 +145,14 @@ export async function sendReminder(env: PushEnv, sub: PushSub, kind: PushKind, v
   const claim = await env.DB.prepare('UPDATE push_subs SET last_sent = ? WHERE id = ? AND (last_sent IS NULL OR last_sent != ?)').bind(day, sub.id, day).run();
   if (!claim.meta.changes) return false;
   const text = pushText(sub.lang, kind, vars);
-  const body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify({ ...text, kind, url: kind === 'daily' ? '/?sudoku=daily&from=push' : '/?sudoku&from=push' }));
+  let body: Awaited<ReturnType<typeof encryptPayload>>;
+  try {
+    body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify({ ...text, kind, url: kind === 'daily' ? '/?sudoku=daily&from=push' : '/?sudoku&from=push' }));
+  } catch (e) {
+    // A key that cannot be used counts as a failure too, or the address would be tried every day for ever.
+    await env.DB.prepare('UPDATE push_subs SET fails = fails + 1 WHERE id = ?').bind(sub.id).run();
+    throw e;
+  }
   let res: Response;
   try {
     res = await fetch(sub.endpoint, {
@@ -191,25 +198,28 @@ export async function dailyReminders(env: PushEnv, now = Date.now()): Promise<nu
   // The window may wrap around midnight UTC (minutes ?1 to ?2 then become ?1+1440..1439 and 0..?2). The person's
   // day and weekday are worked out in SQL from their offset, so addresses already reminded or off today are not read
   // again in every run of the window.
-  const local = '(?3 / 1000 + tz * 60)';
+  // It is the day of the chosen minute, not of the sending: a 22:30 is still yesterday's when the window passes midnight.
+  const late = '((?2 - minute + 1440) % 1440)';
+  const local = `(?3 / 1000 - ${late} * 60 + tz * 60)`;
   const { results } = await env.DB.prepare(
-    `SELECT id, endpoint, p256dh, auth, lang, tz, days, last_sent, fails FROM push_subs
+    `SELECT id, endpoint, p256dh, auth, lang, tz, days, last_sent, fails, ${late} AS late FROM push_subs
       WHERE daily = 1 AND fails < 5
         AND ((minute > ?1 AND minute <= ?2) OR (?1 < 0 AND minute > ?1 + 1440))
-        AND (last_sent IS NULL OR last_sent != date(${local}, 'unixepoch'))
+        AND (last_sent IS NULL OR last_sent < date(${local}, 'unixepoch'))
         AND (days >> ((CAST(strftime('%w', ${local}, 'unixepoch') AS INTEGER) + 6) % 7)) & 1 = 1
-      ORDER BY ((?2 - minute + 1440) % 1440) DESC
+      ORDER BY late DESC
       LIMIT ?4`,
   )
     .bind(from, minute, now, PER_RUN)
-    .all<PushSub & { days: number }>();
+    .all<PushSub & { days: number; late: number }>();
   if (results.length === PER_RUN) console.log('Sudoku reminders: a full run, the rest go in the next ones');
   let sent = 0;
   for (const sub of results) {
-    const { weekday } = localDay(sub.tz, now);
+    const due = now - sub.late * 60_000;
+    const { weekday } = localDay(sub.tz, due);
     if (!(sub.days & (1 << weekday))) continue;
     // One failure (a broken address, the network) never stops the others; the cause goes to the Worker's logs.
-    if (await sendReminder(env, sub, 'daily', {}, now).catch((e) => (console.error('Sudoku daily reminder failed:', e), false))) sent++;
+    if (await sendReminder(env, sub, 'daily', {}, due).catch((e) => (console.error('Sudoku daily reminder failed:', e), false))) sent++;
   }
   // One write for the whole run, for the Dojo's numbers (server/duelStats.ts).
   if (sent) await addStat(env.DB, 'sudoku', 'push_sent', sent, now).run();

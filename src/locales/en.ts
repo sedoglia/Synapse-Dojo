@@ -299,6 +299,7 @@ export const ui = {
   'progress.exercises': 'Levels and records',
   'progress.none': '—',
   'progress.stats': 'Active days: {days} · Sessions: {runs}',
+  'progress.activeDays': 'Active days',
   'progress.week': 'This week: {n}/4 training days',
   'progress.tab.overview': 'Overview',
   'progress.tab.exercises': 'Exercises',

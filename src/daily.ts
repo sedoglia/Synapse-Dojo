@@ -33,7 +33,7 @@ export function dailySquares(r: Pick<DailyRecord, 'used' | 'max' | 'solved'>): s
 }
 
 /** "1:42" */
-export const clock = (secs: number) => `${Math.floor(secs / 60)}:${String(Math.round(secs) % 60).padStart(2, '0')}`;
+export const clock = (secs: number) => `${Math.floor(Math.round(secs) / 60)}:${String(Math.round(secs) % 60).padStart(2, '0')}`;
 
 /** The public page of the challenge in a language, where a shared result leads. */
 export const dailyUrl = (lang: string) => `${SITE_URL}${dailyPath(lang)}`;

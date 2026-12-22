@@ -415,6 +415,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'レベルと記録',
   'progress.none': '—',
   'progress.stats': '活動日数：{days} · セッション：{runs}',
+  'progress.activeDays': '活動日数',
   'progress.week': '今週：{n}/4 日トレーニング',
   'progress.tab.overview': '概要',
   'progress.tab.exercises': '種目一覧',

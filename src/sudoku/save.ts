@@ -82,7 +82,7 @@ export interface SudokuSave {
   /** Belts already sent to the roll of belts (the server's counts). */
   beltsSent: number;
   /** A challenge being played: its code and grid, kept apart from the game in progress. */
-  duel: { code: string; level: number; game: SudokuGameSave } | null;
+  duel: { code: string; level: number; game: SudokuGameSave; /** XP already given for this grid, once solved. */ gained?: number } | null;
   /** The grids of the last challenges played here, by code: the reveal draws them. */
   chPuzzles: Record<string, string>;
   /** The optional reminders, if turned on: the server's id and secret for this browser, and the choices made. */
@@ -196,7 +196,7 @@ export function cleanSudoku(v: unknown): SudokuSave | null {
     rmAsk: int(v.rmAsk, 0, 9, 0),
     duel:
       isObj(v.duel) && typeof v.duel.code === 'string' && /^[A-Z0-9]{8}$/.test(v.duel.code) && cleanGame(v.duel.game)
-        ? { code: v.duel.code, level: int(v.duel.level, 1, 8, 1), game: cleanGame(v.duel.game)! }
+        ? { code: v.duel.code, level: int(v.duel.level, 1, 8, 1), game: cleanGame(v.duel.game)!, ...(Number.isInteger(v.duel.gained) ? { gained: int(v.duel.gained, 0, 1000, 0) } : {}) }
         : null,
     chPuzzles: isObj(v.chPuzzles)
       ? (Object.fromEntries(Object.entries(v.chPuzzles).filter(([k, p]) => /^[A-Z0-9]{8}$/.test(k) && grid(p)).slice(-30)) as Record<string, string>)

@@ -415,6 +415,7 @@ const ui: Locale['ui'] = {
   'progress.exercises': 'Level dan rekor',
   'progress.none': '—',
   'progress.stats': 'Hari aktif: {days} · Sesi: {runs}',
+  'progress.activeDays': 'Hari aktif',
   'progress.week': 'Minggu ini: {n}/4 hari latihan',
   'progress.tab.overview': 'Ringkasan',
   'progress.tab.exercises': 'Latihan',

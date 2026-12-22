@@ -1,7 +1,7 @@
 {
   "name": "synapse-dojo",
   "private": true,
-  "version": "0.48.2",
+  "version": "0.48.3",
   "type": "module",
   "license": "PolyForm-Noncommercial-1.0.0",
   "engines": {
@@ -17,6 +17,8 @@
     "test:community": "node --import ./scripts/ts-hooks.mjs scripts/test-community.mjs",
     "test:sudoku-api": "node --import ./scripts/ts-hooks.mjs scripts/test-sudoku-api.mjs",
     "test:api": "node --import ./scripts/ts-hooks.mjs scripts/test-api-queries.mjs",
+    "test:regressions": "node --import ./scripts/ts-hooks.mjs scripts/test-regressions.mjs",
+    "test:app": "node scripts/test-app.mjs",
     "check:i18n": "node scripts/verify-i18n.mjs",
     "check:api": "wrangler types server/worker-configuration.d.ts && tsc -p tsconfig.api.json",
     "dev:api": "wrangler d1 migrations apply synapse-board --local && wrangler pages dev dist --port 8788",

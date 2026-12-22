@@ -192,9 +192,10 @@ assert.deepStrictEqual(
     muted: stat('rivalry', 'muted'),
     daily: stat('daily', 'played'),
   },
-  // 5 rematches, each counted once as after a win, a defeat or a draw; 4 refusals: one already waiting for B, two
-  // while A's was open for C, the fourth in all; only A–B became a rivalry by playing (the others were written in).
-  { created: 5, accepted: 1, home: 1, done: 1, after: 5, blocked: 4, duelCreated: 2, formed: 1, muted: 1, daily: 1 },
+  // 5 rematches, each counted once as after a win, a defeat or a draw; 3 refusals: one already waiting for B, one
+  // while A's was open for C (C asked twice, but it counts once a day per player and rivalry), the fourth in all;
+  // only A–B became a rivalry by playing (the others were written in).
+  { created: 5, accepted: 1, home: 1, done: 1, after: 5, blocked: 3, duelCreated: 2, formed: 1, muted: 1, daily: 1 },
 );
 // A lost the second duel to B just before asking for the first rematch.
 assert.ok(stat('direct', 'after_loss') >= 1);

@@ -1,0 +1,254 @@
+// One check for each bug fixed in the app after the audit of December 2026, so that none comes back (the server's are
+// in scripts/test-regressions.mjs):
+//
+//   npm run test:app                 all of them
+//   npm run test:app -- challenge    only those whose name contains "challenge"
+//
+// The real screens run on a minimal page (scripts/test-dom.mjs), their modules served by Vite as in development, and
+// are played with clicks and keys. No network and no production service is ever reached: `fetch` is always replaced.
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { installPage, pressKey } from './test-dom.mjs';
+
+const cases = [];
+const test = (name, run) => cases.push([name, run]);
+
+let vite = null;
+/** The app's modules as Vite serves them, on an empty page with an empty save; `api(method, path)` answers the server. */
+async function app(api = () => null) {
+  // Vite first: it takes Node for a browser once there is a page.
+  const { createServer } = await import('vite');
+  await vite?.close();
+  vite = await createServer({ server: { middlewareMode: true, ws: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
+  installPage();
+  globalThis.fetch = async (url, init = {}) => {
+    const answer = api(init.method ?? 'GET', String(url).replace(/^.*?api\//, ''), init);
+    if (!answer) throw new TypeError('offline');
+    return new Response(JSON.stringify(answer), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const load = (path) => vite.ssrLoadModule(path);
+  const { store } = await load('/src/storage.ts');
+  store.data.settings.sound = false;
+  store.data.name = 'Test';
+  return { load, store };
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const text = () => document.body.textContent;
+const buttons = () => document.querySelectorAll('button');
+const button = (label) => buttons().find((b) => b.textContent.includes(label)) ?? assert.fail(`no button "${label}" in: ${text().slice(0, 300)}`);
+/** Waits for `ready` to hold (a screen shown after a pause or an answer), at most three seconds. */
+async function until(ready, what) {
+  for (let i = 0; i < 150; i++) {
+    if (ready()) return;
+    await wait(20);
+  }
+  assert.fail(`${what} never came; on screen: ${text().slice(0, 300)}`);
+}
+
+const PUZZLE = '060700200201000708900005060690000000040600907000009146409006010312800000000000370';
+const SOLVED = '564718239231964758987235461698471523145623987723589146479356812312847695856192374';
+/** A grid with only its last cell (a 4) left to fill. */
+const almostDone = (more = {}) => ({ kind: 'challenge', belt: 2, puzzle: PUZZLE, solution: SOLVED, ref: 'x', values: `${SOLVED.slice(0, 80)}0`, notes: new Array(81).fill(0), elim: [], manual: false, errors: 0, hints: 0, filled: false, secs: 100, ms: 100_000, seq: [], ...more });
+const fillLastCell = () => {
+  document.querySelectorAll('.sdk-cell')[80].click();
+  pressKey('4');
+};
+/** The Dojo's challenges screen, with an identity for the duels. */
+async function challenges(duel, api) {
+  const { load, store } = await app(api);
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  store.data.duelGuest = { id: '00000000-0000-4000-8000-000000000001', secret: 's'.repeat(43), nameCode: 7 };
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, duel };
+  const { showChallenges } = await load('/src/screens/sudokuChallenge.ts');
+  showChallenges(() => document.getElementById('app').replaceChildren('the Dojo'));
+  return store;
+}
+
+test('challenge: sending the result again pays the XP and counts the grid once', async () => {
+  const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() });
+  button('Finish your challenge').click();
+  fillLastCell();
+  await until(() => text().includes('Try again'), 'the failed sending');
+  const once = [store.data.xp, store.data.runs.length, store.data.counters.sudokuDuels];
+  assert.deepStrictEqual(once.slice(1), [1, 1]);
+  for (let i = 0; i < 2; i++) {
+    button('Try again').click();
+    await until(() => text().includes('Try again'), 'the failed sending');
+  }
+  assert.deepStrictEqual([store.data.xp, store.data.runs.length, store.data.counters.sudokuDuels], once);
+});
+
+test('challenge: starting another one asks before losing the grid in progress', async () => {
+  const made = { code: 'ZZZZZZZZ', seed: 'abcdef0123456789abcdef0123456789' };
+  const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() }, (method, path) => (method === 'POST' && path === 'duels' ? made : { duels: [], open: [] }));
+  let asked = 0;
+  let answer = false;
+  globalThis.confirm = () => (asked++, answer);
+  button('Challenge a friend').click();
+  button('Lightning').click();
+  await wait(300);
+  assert.deepStrictEqual([asked, store.data.sudoku.duel.code], [1, 'ABCDEFGH'], 'refused: the grid stays');
+  answer = true;
+  button('Lightning').click();
+  await until(() => store.data.sudoku.duel.code === 'ZZZZZZZZ', 'the new challenge');
+  assert.strictEqual(asked, 2);
+});
+
+test('challenge: accepting someone’s asks before losing the grid in progress', async () => {
+  const taken = [];
+  const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() }, (method, path) => (taken.push(`${method} ${path}`), { seed: 'abcdef0123456789abcdef0123456789' }));
+  globalThis.confirm = () => false;
+  const { showSudokuDuelLink } = await vite.ssrLoadModule('/src/screens/sudokuChallenge.ts');
+  await showSudokuDuelLink({ code: 'YYYYYYYY', kind: 'open', status: 'open', role: null, a: 3, b: null, games: [{ ex: 'sudoku', level: 8 }], expires: Date.now() + 3_600_000 }, () => {});
+  taken.length = 0;
+  button('⚔️').click();
+  await wait(300);
+  assert.deepStrictEqual([taken, store.data.sudoku.duel.code], [[], 'ABCDEFGH']);
+});
+
+test('challenge: a grid already complete is sent as soon as the challenge is opened again', async () => {
+  let online = false;
+  const store = await challenges({ code: 'ABCDEFGH', level: 2, game: almostDone() }, (method, path) => {
+    if (!online) return null;
+    return path === 'duels/ABCDEFGH/finish' ? { code: 'ABCDEFGH', kind: 'duel', status: 'waiting', role: 'a', a: 7, b: null, games: [{ ex: 'sudoku', level: 2 }], expires: Date.now() + 3_600_000 } : { duels: [], open: [] };
+  });
+  button('Finish your challenge').click();
+  fillLastCell();
+  await until(() => text().includes('Try again'), 'the failed sending');
+  const paid = store.data.xp;
+  buttons()[0].click(); // back
+  online = true;
+  const { showChallenges } = await vite.ssrLoadModule('/src/screens/sudokuChallenge.ts');
+  showChallenges(() => {});
+  button('Finish your challenge').click();
+  await until(() => store.data.sudoku.duel === null, 'the result sent');
+  assert.strictEqual(store.data.xp, paid, 'and paid once');
+});
+
+/** The Dojo with today's or an earlier daily sudoku in its save. */
+async function dojo(sudoku) {
+  const { load, store } = await app();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  const { todayKey } = await load('/src/dom.ts');
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, ...sudoku(todayKey(), todayKey(yesterday)) };
+  (await load('/src/screens/sudoku.ts')).showSudoku(() => {});
+  await until(() => buttons().length > 3, 'the Dojo');
+  return store;
+}
+const confetti = () => document.querySelectorAll('.confetti-particle').length;
+
+test('daily: opening a sudoku already solved today does not celebrate again', async () => {
+  await dojo((today) => ({ daily: { date: today, belt: 2, secs: 300, hints: 0, errors: 0 }, dailyDays: [today] }));
+  button('✅').click();
+  await until(() => text().includes('5:00'), 'the result');
+  await wait(300);
+  assert.strictEqual(confetti(), 0);
+});
+
+test('daily: a sudoku finished after midnight still shows its result', async () => {
+  const store = await dojo((today, yesterday) => ({ game: almostDone({ kind: 'daily', date: yesterday, ref: `daily:${yesterday}` }) }));
+  button('Resume').click();
+  fillLastCell();
+  await until(() => store.data.sudoku.daily, 'the end of the grid');
+  await wait(400);
+  assert.match(text(), /1:4\d/, 'its time');
+  assert.strictEqual(confetti(), 28);
+});
+
+test('lock: Enter on a button that was clicked tries the code once', async () => {
+  const { load } = await app();
+  const { Ctx } = await load('/src/ctx.ts');
+  const { byId } = await load('/src/exercises/index.ts');
+  const { seededStream, useGameStream } = await load('/src/dom.ts');
+  useGameStream(seededStream('a lock that neither 000 nor 500 opens'));
+  const stage = document.createElement('div');
+  document.getElementById('app').append(stage);
+  const ctx = new Ctx(stage, 'train', 1, 1, { progress() {}, combo() {}, toast() {}, answer() {} });
+  void byId('crackTheCode').run(ctx).catch(() => {});
+  const left = () => Number(document.querySelector('.ctc-tries-badge').textContent.match(/\d+/)[0]);
+  const all = left();
+  document.querySelector('.ctc-unlock-btn').click();
+  assert.strictEqual(left(), all - 1);
+  pressKey('5');
+  pressKey('Enter');
+  assert.strictEqual(left(), all - 2);
+});
+
+test('time: seconds with decimals are rounded before being split into minutes', async () => {
+  const { load } = await app();
+  const { clock } = await load('/src/daily.ts');
+  assert.deepStrictEqual([59.4, 59.6, 119.7, 61, 3599.5].map(clock), ['0:59', '1:00', '2:00', '1:01', '60:00']);
+});
+
+test('settings: deleting all the data also turns the reminders off on the server', async () => {
+  const calls = [];
+  const { load, store } = await app((method, path) => (calls.push(`${method} ${path}`), {}));
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  store.data.sudoku = { ...newSudoku(), reminder: { id: 'sub', secret: 'r'.repeat(43), minute: 1200, days: 127, daily: true, duels: false } };
+  (await load('/src/screens/settings.ts')).showSettings();
+  document.querySelector('.btn.danger').click();
+  await wait(100);
+  assert.ok(calls.includes('DELETE push'), `asked the server: ${calls.join(', ') || 'nothing'}`);
+});
+
+test('offline: a link with parameters opens the page kept without them, and nothing else changes', async () => {
+  const handlers = {};
+  const site = 'https://test.invalid/';
+  const kept = [site, `${site}guide`, `${site}assets/a.js`];
+  const cache = { put() {}, match: async (r, o) => kept.find((u) => u === (o?.ignoreSearch ? r.url.split('?')[0] : r.url)) };
+  runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), {
+    self: { registration: { scope: site }, location: new URL(site), addEventListener: (type, fn) => (handlers[type] = fn) },
+    caches: { open: async () => cache },
+    fetch: async () => {
+      throw new TypeError('offline');
+    },
+    URL,
+    Error,
+  });
+  const open = async (path, mode = 'navigate') => {
+    let answer;
+    handlers.fetch({ request: { method: 'GET', url: site + path, mode }, respondWith: (p) => (answer = p) });
+    return answer.catch(() => 'failed');
+  };
+  assert.strictEqual(await open(''), site);
+  assert.strictEqual(await open('?sudoku=daily&from=push'), site, 'the notification’s link');
+  assert.strictEqual(await open('games/none?x=1'), 'failed', 'a page never kept');
+  assert.strictEqual(await open('assets/a.js?v=2', 'cors'), 'failed', 'another version of a file');
+});
+
+test('progress: the best streak is one of days, not of right answers, and every label is translated', async () => {
+  const { load, store } = await app();
+  await load('/src/exercises/index.ts');
+  const { loadLang } = await load('/src/i18n.ts');
+  store.data.settings.lang = await loadLang('it');
+  // Three days in a row long ago, and today.
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  store.data.runs = ['2026-03-02', '2026-03-03', '2026-03-04', today].map((date) => ({ ex: 'reaction', date, score: 50, detail: '' }));
+  store.data.bestStreak = 25; // right answers in a row
+  (await load('/src/screens/progress.ts')).showProgress('habits');
+  const cards = document.querySelectorAll('.progress-stat-card').map((c) => c.textContent);
+  assert.ok(cards.some((c) => c.includes('Record serie: 3 giorni')), cards.join(' | '));
+  assert.ok(cards.some((c) => c.includes('Giorni attivi')), cards.join(' | '));
+});
+
+// ---------- run ----------
+
+const only = process.argv[2] ?? '';
+let failed = 0;
+for (const [name, run] of cases.filter(([n]) => n.includes(only))) {
+  try {
+    await run();
+    console.log(`✓ ${name}`);
+  } catch (e) {
+    failed++;
+    console.log(`✗ ${name}\n${String(e?.message ?? e).split('\n').slice(0, 24).map((l) => `    ${l}`).join('\n')}`);
+  }
+}
+await vite?.close();
+console.log(failed ? `=== ${failed} APP REGRESSION TEST(S) FAILED ===` : '=== ALL APP REGRESSION TESTS PASSED ===');
+process.exit(failed ? 1 : 0);
