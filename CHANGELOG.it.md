@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.8] - 2026-12-22
+
+### Sicurezza
+
+- **Promemoria del Sudoku**: i salvataggi sono limitati a 20 all'ora e 60 al giorno per rete, e a 2.000 al giorno in tutto, così una richiesta ripetuta non può esaurire le scritture giornaliere del database; disattivarli funziona sempre. L'informativa lo dice in ogni lingua (bc78dee).
+
 ## [0.48.7] - 2026-12-22
 
 ### Corretto

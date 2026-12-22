@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.8] - 2026-12-22
+
+### Security
+
+- **Sudoku reminders**: saving them is limited to 20 an hour and 60 a day per network, and 2,000 a day in all, so a loop can't use up the database's daily writes; turning them off always works. The privacy notes say so in every language (bc78dee).
+
 ## [0.48.7] - 2026-12-22
 
 ### Fixed
