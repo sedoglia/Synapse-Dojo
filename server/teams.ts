@@ -45,10 +45,6 @@ export function teamStatus(duel: DuelRow, players: PlayerRow[], now = Date.now()
   return played('a') && played('b') ? 'done' : 'expired';
 }
 
-/** Whether the team match closes now that this seat has finished: every seat taken and played. */
-export const allPlayed = (duel: DuelRow, players: PlayerRow[], finishing: string) =>
-  players.length === 2 * (duel.seats ?? 0) && players.every((p) => p.finished || p.role === finishing);
-
 /**
  * The team match as one person sees it: both teams with each member's nickname and whether they have played; the
  * results only to those who played in it, their own at once and everyone's once the match is over. A member of the

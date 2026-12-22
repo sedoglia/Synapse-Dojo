@@ -6,6 +6,14 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.6] - 2026-12-22
+
+### Corretto
+
+- **Sfide a squadre**: la sfida si chiude, e si conta una volta sola, anche se gli ultimi due giocatori finiscono insieme (dab7975).
+- **Sudoku**: dopo aver importato i progressi, le cinture arrivano all'albo anche se il dispositivo mantiene la propria identità (461fb85).
+- **Schermi stretti**: scritte e pulsanti restano nello schermo in tutte le lingue in Interferenza Multipla (MSIT), Scontro di colori, Sprint di Parole, Coppie, Banco del mercato, Memoria di carte (b9c18be).
+
 ## [0.48.5] - 2026-12-22
 
 ### Corretto

@@ -479,6 +479,8 @@ export const store = {
     // claim them here (they would keep reaching the old device) nor drop the ones set on this one.
     const here = old.sudoku?.reminder ?? null;
     const sudoku = imported.sudoku || here ? { ...(imported.sudoku ?? newSudoku()), reminder: here } : null;
+    // The roll of belts goes by identity: unless the backup's is the one in use, the belts are told again (sendBelts).
+    if (sudoku && active?.id !== (imported.board ?? imported.duelGuest)?.id) sudoku.beltsSent = 0;
     this.data = {
       ...imported,
       sudoku,

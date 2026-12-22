@@ -254,6 +254,30 @@ test('push: the time zone is kept with the reminder, only if it is a real one', 
   for (const bad of [undefined, 7, 'Nowhere/Land', 'x'.repeat(200)]) assert.strictEqual((await send(bad, ids))[1], null);
 });
 
+test('team match: the last two finishing at once close it, counted once', async () => {
+  const { onRequestPost: create } = await import('../functions/api/duels/index.ts');
+  const { onRequestPost: start } = await import('../functions/api/duels/[code]/start.ts');
+  const { onRequestPost: finish } = await import('../functions/api/duels/[code]/finish.ts');
+  const env = { DB: newDb() };
+  clock = RealDate.UTC(2026, 11, 22, 9);
+  const [a, b, c, d] = [await person(env.DB), await person(env.DB), await person(env.DB), await person(env.DB)];
+  const call = async (run, who, body, code) => {
+    const res = await run({ request: request('POST', '/api/duels', who, body), env, params: { code }, waitUntil() {} });
+    return res.json();
+  };
+  const results = [{ m: 'trials', ok: 10, n: 16, ms: 600, marks: Array.from({ length: 16 }, (_, i) => (i < 10 ? 1 : 0)) }];
+  const { code } = await call(create, a, { kind: 'team', games: [{ ex: 'rotate', level: 3 }], seats: 2, lang: 'it' });
+  clock += 60_000;
+  await call(finish, a, { results }, code);
+  for (const [who, team] of [[b, 'a'], [c, 'b'], [d, 'b']]) await call(start, who, { lang: 'it', team }, code);
+  clock += 60_000;
+  assert.strictEqual((await call(finish, b, { results }, code)).status, 'waiting');
+  assert.strictEqual(env.DB.q('SELECT closed FROM duels')[0].closed, null, 'still open with two seats to play');
+  await Promise.all([call(finish, c, { results }, code), call(finish, d, { results }, code)]);
+  assert.strictEqual(env.DB.q('SELECT closed FROM duels')[0].closed, clock, 'closed');
+  assert.strictEqual(env.DB.q("SELECT n FROM duel_stats WHERE kind = 'team' AND metric = 'done'")[0]?.n, 1);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

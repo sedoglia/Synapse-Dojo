@@ -771,6 +771,12 @@ a.btn {
   min-height: 4.4rem;
   letter-spacing: 0.04em;
 }
+/* "Time's up" where a number or a word was: a sentence, in every language, does not fit at that size. */
+.timeout-text {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
 .clash-grid {
   width: 100%;
   display: grid;
@@ -1633,8 +1639,12 @@ a.btn {
 .pairs-options {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+.pairs-options:not(.single) .btn {
+  padding-inline: 10px;
+  overflow-wrap: anywhere; /* the longest words (Tamil) */
 }
 .pairs-options.single {
   grid-template-columns: 1fr;
@@ -3852,7 +3862,7 @@ html.big-text {
 }
 .resources-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
   margin-bottom: 16px;
@@ -3888,6 +3898,7 @@ html.big-text {
 }
 .resource-card b {
   font-size: 1.05rem;
+  overflow-wrap: anywhere;
 }
 .resources-submit {
   width: 100%;
@@ -7110,6 +7121,7 @@ html.big-text {
 
 .memoria-header {
   display: flex;
+  flex-wrap: wrap; /* the combo goes below where it does not fit (Tamil, Spanish on a narrow phone) */
   justify-content: space-between;
   align-items: center;
   width: 100%;

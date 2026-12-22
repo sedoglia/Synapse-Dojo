@@ -58,7 +58,7 @@ export const msit: Exercise = {
       });
       const rt = performance.now() - shown;
 
-      display.textContent = choice !== null ? '' : `⏱ ${t('common.timeout')}`;
+      display.replaceChildren(choice !== null ? '' : h('span', { class: 'timeout-text' }, `⏱ ${t('common.timeout')}`));
 
       const ok = ctx.track(st, choice === targetDigit, { rt, was: String(targetDigit), ans: choice });
       const targetBtn = buttons[targetDigit - 1];

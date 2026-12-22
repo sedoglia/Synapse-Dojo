@@ -218,6 +218,9 @@ function round(
     );
 
     floatLayer.append(floater);
+    // Near a side of the board the message stays whole on the screen (1.15: the peak of its animation).
+    const half = (floater.offsetWidth * 1.15) / 2;
+    floater.style.left = `${Math.max(half, Math.min(stageRect.width - half, cx))}px`;
     setTimeout(() => floater.remove(), 850);
   }
 

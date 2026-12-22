@@ -6,6 +6,14 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.6] - 2026-12-22
+
+### Fixed
+
+- **Team challenges**: the match closes, and counts once, even when the last two players finish together (dab7975).
+- **Sudoku**: after importing progress, the belts reach the roll of belts even when the device keeps its own identity (461fb85).
+- **Narrow screens**: texts and buttons stay on the screen in every language in Multi-Source Interference, Color clash, Word Sprint, Pairs, Market Stall, Memory Match (b9c18be).
+
 ## [0.48.5] - 2026-12-22
 
 ### Fixed
