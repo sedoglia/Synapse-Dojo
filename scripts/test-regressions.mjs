@@ -213,6 +213,23 @@ test('yesterday’s results (server): the week is saved even with nothing done t
   assert.strictEqual(await send(-1), 400);
 });
 
+test('group joined twice at once: no error, one member', async () => {
+  const { onRequestPost: create } = await import('../functions/api/groups/index.ts');
+  const { onRequestPost: join } = await import('../functions/api/groups/join.ts');
+  const env = { DB: newDb() };
+  const [owner, friend] = [await person(env.DB), await person(env.DB)];
+  const { group } = await (await create({ request: request('POST', '/api/groups', owner, { name: 'Prova' }), env })).json();
+  // Both requests have looked for the member before either writes it.
+  const slow = (st, sql) => ({ ...st, bind: (...a) => slow(st.bind(...a), sql), run: async () => (await new Promise((r) => setTimeout(r, sql.includes('INTO group_members') ? 50 : 0)), st.run()) });
+  const both = { DB: { ...env.DB, prepare: (sql) => slow(env.DB.prepare(sql), sql) } };
+  const once = async () => {
+    const res = await join({ request: request('POST', '/api/groups/join', friend, { code: group.code }), env: both });
+    return [res.status, (await res.json()).group.members];
+  };
+  assert.deepStrictEqual(await Promise.all([once(), once()]), [[200, 2], [200, 2]]);
+  assert.strictEqual(env.DB.q('SELECT COUNT(*) AS n FROM group_members')[0].n, 2);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';
