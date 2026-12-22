@@ -6,6 +6,14 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.48.9] - 2026-12-22
+
+### Sicurezza
+
+- **Classifica**: si salvano solo gli esercizi del gioco e i valori cambiati, con un limite giornaliero per profilo, così nessuno può esaurire le scritture giornaliere del database; oltre il limite l'app tiene i risultati e li invia più tardi (93b8df8).
+- **Gruppi e nickname**: al massimo 30 modifiche al giorno per profilo; uscire da un gruppo o rimuovere un membro è sempre possibile (93b8df8).
+- **Synapse Dojo del Sudoku**: tetti giornalieri più bassi per i conteggi anonimi (93b8df8).
+
 ## [0.48.8] - 2026-12-22
 
 ### Sicurezza
