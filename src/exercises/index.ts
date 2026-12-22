@@ -92,9 +92,6 @@ export function dailyCheckBattery(date = todayKey()): Exercise[] {
   });
 }
 
-/** Default daily battery for the current day. */
-export const DAILY_CHECK: Exercise[] = dailyCheckBattery();
-
 export const byId = (id: string) => EXERCISES.find((e) => e.id === id);
 export { DOMAINS } from './types';
 export type { Exercise, ExerciseResult, Domain } from './types';

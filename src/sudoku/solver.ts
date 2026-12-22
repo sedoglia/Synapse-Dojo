@@ -655,9 +655,6 @@ export function nextStep(s: State, only?: readonly TechId[]): Step | null {
   return null;
 }
 
-/** A specific technique only, if it applies now. */
-export const findTech = (s: State, id: TechId) => FINDERS[id](s);
-
 export interface Grade {
   solved: boolean;
   /** Techniques used, with how many times. */

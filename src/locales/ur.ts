@@ -1,7 +1,6 @@
 import type { Locale, Passage } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': 'دماغ کی تربیت کے لیے روزانہ چند منٹ',
   'home.how': 'روزانہ تربیت کریں اور اپنی پیش رفت دیکھنے کے لیے خود کو جانچیں',
   'onboard.title': 'خوش آمدید!',
   'onboard.ask': 'آپ کا نام کیا ہے؟',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': 'تحقیقی طریقوں سے متاثر 40 ذہنی اور دو طرفہ کھیل، جو یادداشت، توجہ، ہم آہنگی، سوچنے کی رفتار اور ردعمل کی مشق کراتے ہیں۔ 100% مفت، کوئی اشتہار نہیں، نہ رجسٹریشن نہ پاس ورڈ۔',
   'landing.badgeFree': '100% مفت',
   'landing.badgePrivacy': 'مکمل رازداری · ڈیٹا آپ کے آلے پر',
-  'landing.badgeScience': 'تحقیق سے متاثر',
-  'landing.badgeOpenSource': 'سورس کوڈ دستیاب',
-  'landing.startCardTitle': 'ابھی تربیت شروع کریں',
   'landing.startCardDesc': 'رجسٹریشن کی ضرورت نہیں۔ اپنے تجربے کو ذاتی بنانے اور اپنے براؤزر میں پیش رفت محفوظ رکھنے کے لیے کوئی نام یا عرفی نام چنیں۔',
-  'landing.guestBtn': 'مہمان کے طور پر کھیلیں',
-  'landing.guestName': 'مہمان',
   'landing.guideBtn': '📖 رہنما کتاب اور ہدایات',
   'landing.howItWorks': 'Synapse Dojo کیسے کام کرتا ہے',
   'landing.pillar1Title': 'روزانہ ورزش',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': 'ابھی نمایاں خانے سے موازنہ کریں: وہی خانہ → جگہ، وہی حرف → حرف۔',
   'ex.echo.back1': 'بالکل پچھلا',
   'ex.echo.backN': '{n} قدم پہلے والا',
-  'ex.echo.dualTitle': 'اب سے یہ دوہرا ہے!',
   'ex.echo.dualText': 'خانے کے ساتھ آپ ایک حرف بھی سنیں گے، جو خانے کے اندر لکھا بھی ہوگا۔ اگر خانہ {back} سے ملے تو جگہ دبائیں، اور اگر حرف {back} سے ملے تو حرف۔ دونوں، ایک یا کوئی بھی نہیں مل سکتا۔',
   'ex.echo.series': 'سلسلہ {i} از {n}',
   'ex.echo.seriesStart1': 'اس سلسلے میں {len} خانے ہیں۔ پہلا صرف یاد رکھنے کے لیے ہے: نہ دبائیں۔ دوسرے سے آگے ہر خانے کا موازنہ بالکل پچھلے سے کریں۔',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-back · بالکل پچھلے سے موازنہ کریں',
   'ex.echo.ruleDual': '{n}-back ×2 · خانے اور حرف کا {back} سے موازنہ کریں',
   'ex.echo.rule': '{n}-back · {n} قدم پہلے والے سے موازنہ کریں',
-  'ex.echo.block': 'حصہ {i}: {acc}% درستی (درست جواب منفی غلط الارم)',
   'ex.echo.cr': '✓ کوئی میل نہیں: درست طور پر نہیں دبایا',
   'ex.echo.crNote': 'کوئی میل نہیں',
   'ex.echo.crPractice': '✓ دونوں مختلف تھے: نہ دبا کر اچھا کیا!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': 'ہر مشق میں حاصل کیے گئے لیول کی بنیاد پر۔',
   'progress.exercises': 'لیول اور ریکارڈ',
   'progress.none': '—',
-  'progress.stats': 'فعال دن: {days} · سیشن: {runs}',
   'progress.activeDays': 'فعال دن',
   'progress.week': 'اس ہفتے: {n}/4 تربیت کے دن',
   'progress.tab.overview': 'جائزہ',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': 'آزمائشی',
   'practice.done': 'آزمائشی دور مکمل!',
   'practice.doneSub': 'اب آپ اصول جانتے ہیں۔ اصل کے لیے تیار ہیں؟',
-  'result.accuracy': 'درستی: {pct}%',
   'result.combo': 'بہترین لڑی: ×{n}',
   'result.msgUp': 'آپ بہتر ہو رہے ہیں: یہاں سے کھیل تھوڑا مشکل ہو جائے گا۔',
   'result.msgDown': 'لیول تھوڑا کم ہوا تاکہ آپ صحیح جگہ پر تربیت کریں۔ یہ عام بات ہے!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': 'ٹینگرام کا ماہر',
   'badge.tangramMaster.desc': 'پیچیدہ خاکے حل کر کے ٹینگرام میں لیول 6 تک پہنچیں',
   'share.done.mathMaster': 'حساب کی دوڑ میں لیول 6 حاصل',
-  'share.done.tangramMaster': 'ٹینگرام میں لیول 6 حاصل',
   'share.done.combo10': 'لگاتار 10 درست جواب',
   'share.done.combo25': 'لگاتار 25 درست جواب',
   'share.done.levelups25': '25 بار لیول بڑھا',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': 'کھیل کھولیں',
 
   'license.title': 'لائسنس اور شرائط',
-  'license.subtitle': 'سافٹ ویئر لائسنس، اجازت شدہ استعمال اور کاپی رائٹ کی شرائط',
   'license.authorH': 'مصنف اور دانشورانہ ملکیت',
   'license.authorP': 'Synapse Dojo ایک اصل اور آزاد منصوبہ ہے جسے Sergio Dogliani نے بنایا ہے۔ تمام تجارتی حقوق محفوظ ہیں۔',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': 'سرکاری لنک اور دستاویزات',
   'license.officialLink': 'PolyForm Noncommercial 1.0.0 کا سرکاری متن پڑھیں',
   'license.repoLink': 'GitHub ریپوزٹری میں LICENSE فائل دیکھیں',
-  'license.open': 'کھیل کھولیں',
 
   'domain.coordination': 'ہم آہنگی',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': 'شہد',
   'ex.resources.task2': 'پنیر',
   'ex.resources.task1': 'سیب',
-  'ex.resources.confirm': 'خریدیں',
   'ex.resources.sell': '🧺 بازار میں بیچیں',
   'ex.reaction.target': 'ہدف: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': 'جوابی اشاروں سے چھانٹنے کا خفیہ اصول (رنگ، شکل یا تعداد) دریافت کریں اور اس کے بدلنے پر جلدی ڈھل جائیں',
   'ex.sorting.why': 'Wisconsin Card Sorting Test (WCST) سے متاثر، ذہنی لچک، اصول اخذ کرنے اور ایک اصول سے دوسرے پر جانے کی تربیت کرتا ہے۔',
   'ex.sorting.example': '3 سرخ تکونوں والا کارڈ: شکل، رنگ یا تعداد سے ملا کر آزمائیں۔ اصول دریافت کریں اور درست جوابوں کی لڑی بنائیں!',
-  'ex.sorting.hint': '3 معیار دیکھیں: اندازے آزمائیں، غلط اصول ختم کریں اور لڑی جاری رکھیں!',
   'ex.sorting.detail': '{ok}/{n} درست · {cats} اصول حل',
   'ex.sorting.secretRule': 'خفیہ اصول: معیار ڈھونڈیں',
   'ex.sorting.dimColor': 'رنگ',
@@ -1081,8 +1066,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': 'اشارہ',
   'ex.tangram.undo': 'واپس',
   'ex.tangram.clear': 'نئے سرے سے',
-  'ex.tangram.rotateHint': 'سیدھ میں لانے کے لیے 45° گھمائیں!',
-  'ex.tangram.wrongPiece': 'یہ شکل خاکے کے اس حصے میں نہیں بیٹھتی',
   'ex.tangram.wrongAngle': 'اس جگہ کے لیے شکل درست ہے! ٹھیک زاویہ پانے کے لیے اسے گھمائیں',
   'ex.tangram.selectPieceFirst': 'پہلے نیچے والی ٹرے سے کوئی ٹکڑا چنیں',
   'ex.tangram.solved': '✨ {name} مکمل!',
@@ -1212,7 +1195,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': '{k}/{n} جوڑے',
   'ex.memoria.combo': 'لڑی ×{n}!',
   'ex.memoria.match': 'جوڑا مل گیا!',
-  'ex.memoria.clear': 'بورڈ صاف!',
   'ex.memoria.detail': '{turns} حرکتوں میں {pairs} جوڑے ({eff}% کارکردگی)',
 
   // tapSeq
@@ -1366,7 +1348,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 {budget} میں سے {cost} خرچ · {left} باقی',
   'ex.resources.over': '🪙 {budget} میں سے {cost} خرچ: بہت زیادہ، کچھ ہٹائیں',
-  'ex.resources.total': '📈 کمائی: {val} · ہدف: کم از کم {target}',
   'ex.resources.targetGoal': '🎯 ہدف: کم از کم {target} 🪙 کمائیں',
   'ex.resources.tally': '📈 فروخت کا حساب: {val} / {target} 🪙',
   'ex.resources.success': '✓ بہترین فروخت! {val} 🪙 کمائے (ہدف {target} تھا)',

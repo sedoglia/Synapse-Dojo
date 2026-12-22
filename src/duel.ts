@@ -79,7 +79,6 @@ export interface Rival {
 
 /** Group B: the words come from the player's language, so these are played only between people with the same one. */
 export const LANG_GAMES = ['anagrams', 'fluency', 'vault', 'pairs'];
-export const needsLang = (games: { ex: string }[]) => games.some((g) => LANG_GAMES.includes(g.ex));
 
 /** Never in a duel: Speed reading needs the voice, Story memory is long and verbal. */
 const EXCLUDED = ['reading', 'stories'];
@@ -300,7 +299,6 @@ const API = 'api/duels';
 
 /** The identity this device duels with: its leaderboard membership if any, otherwise its duel guest id. */
 const identity = (): { id: string; secret: string; nameCode: number } | null => store.data.board ?? store.data.duelGuest;
-export const myNameCode = () => identity()?.nameCode ?? null;
 
 async function call(method: string, path: string, body?: unknown, anonymous = false): Promise<Response> {
   const me = anonymous ? null : identity();

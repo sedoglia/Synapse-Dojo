@@ -1,7 +1,6 @@
 import type { Locale, Passage } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': 'Kilka minut dziennie, by ćwiczyć umysł',
   'home.how': 'Trenuj codziennie i mierz swoje wyniki, by widzieć postępy',
   'onboard.title': 'Witaj!',
   'onboard.ask': 'Jak masz na imię?',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': '40 gier poznawczych i obustronnych inspirowanych paradygmatami badawczymi, do ćwiczenia pamięci, uwagi, koordynacji, szybkości przetwarzania i refleksu. W 100% za darmo, bez reklam, bez rejestracji i bez haseł.',
   'landing.badgeFree': 'W 100% za darmo',
   'landing.badgePrivacy': 'Pełna prywatność · dane lokalne',
-  'landing.badgeScience': 'Inspirowane badaniami',
-  'landing.badgeOpenSource': 'Kod źródłowy dostępny',
-  'landing.startCardTitle': 'Zacznij trening już teraz',
   'landing.startCardDesc': 'Bez rejestracji. Wybierz pseudonim, by spersonalizować grę i śledzić postępy w swojej przeglądarce.',
-  'landing.guestBtn': 'Graj jako gość',
-  'landing.guestName': 'Gość',
   'landing.guideBtn': '📖 Przewodnik i instrukcje',
   'landing.howItWorks': 'Jak działa Synapse Dojo',
   'landing.pillar1Title': 'Trening dnia',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': 'Porównaj TERAZ z wyróżnionym: ten sam kwadrat → POZYCJA, ta sama litera → LITERA.',
   'ex.echo.back1': 'poprzednim',
   'ex.echo.backN': 'tym sprzed {n} kroków',
-  'ex.echo.dualTitle': 'Od teraz podwójnie!',
   'ex.echo.dualText': 'Oprócz kwadratu usłyszysz literę, napisaną też w środku kwadratu. Naciśnij POZYCJA, jeśli kwadrat zgadza się z {back}, i LITERA, jeśli litera zgadza się z {back}. Mogą się zgadzać oba, jeden albo żaden.',
   'ex.echo.series': 'Seria {i} z {n}',
   'ex.echo.seriesStart1': 'Kwadraty w tej serii: {len}. Pierwszy jest tylko do zapamiętania: nie naciskaj. Od drugiego porównuj każdy kwadrat z poprzednim.',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-back · porównuj z poprzednim',
   'ex.echo.ruleDual': '{n}-back ×2 · porównuj kwadrat i literę z {back}',
   'ex.echo.rule': '{n}-back · porównuj z tym sprzed {n} kroków',
-  'ex.echo.block': 'Blok {i}: dokładność {acc}% (trafienia minus fałszywe alarmy)',
   'ex.echo.cr': '✓ Brak zgodności: słusznie nie naciśnięto',
   'ex.echo.crNote': 'Brak zgodności',
   'ex.echo.crPractice': '✓ Były różne: dobrze, że nie naciskasz!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': 'Na podstawie poziomu osiągniętego w każdym ćwiczeniu.',
   'progress.exercises': 'Poziomy i rekordy',
   'progress.none': '—',
-  'progress.stats': 'Aktywne dni: {days} · Sesje: {runs}',
   'progress.activeDays': 'Aktywne dni',
   'progress.week': 'Ten tydzień: {n}/4 dni treningu',
   'progress.tab.overview': 'Przegląd',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': 'Próba',
   'practice.done': 'Próba ukończona!',
   'practice.doneSub': 'Znasz już zasady. Zaczynamy prawdziwą grę?',
-  'result.accuracy': 'Dokładność: {pct}%',
   'result.combo': 'Najlepsza seria: ×{n}',
   'result.msgUp': 'Robisz postępy: od teraz gra będzie trochę trudniejsza.',
   'result.msgDown': 'Poziom trochę spadł, by ćwiczenie było w sam raz dla ciebie. To normalne!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': 'Mistrz tangramu',
   'badge.tangramMaster.desc': 'Osiągnij poziom 6 w grze „Tangram”, układając złożone sylwetki',
   'share.done.mathMaster': 'Osiągnięty poziom 6 w grze „Sprint rachunkowy”',
-  'share.done.tangramMaster': 'Osiągnięty poziom 6 w grze „Tangram”',
   'share.done.combo10': '10 poprawnych odpowiedzi z rzędu',
   'share.done.combo25': '25 poprawnych odpowiedzi z rzędu',
   'share.done.levelups25': '25 awansów na wyższy poziom',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': 'Otwórz grę',
 
   'license.title': 'Licencja i warunki',
-  'license.subtitle': 'Licencja oprogramowania, dozwolone zastosowania i prawa autorskie',
   'license.authorH': 'Autor i własność intelektualna',
   'license.authorP': 'Synapse Dojo to oryginalny, niezależny projekt stworzony przez Sergio Doglianiego. Wszelkie prawa komercyjne zastrzeżone.',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': 'Oficjalne linki i dokumentacja',
   'license.officialLink': 'Przeczytaj oficjalny tekst PolyForm Noncommercial 1.0.0',
   'license.repoLink': 'Zobacz plik LICENSE w repozytorium GitHub',
-  'license.open': 'Otwórz grę',
 
   'domain.coordination': 'Koordynacja',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': 'Miód',
   'ex.resources.task2': 'Ser',
   'ex.resources.task1': 'Jabłka',
-  'ex.resources.confirm': 'Kup',
   'ex.resources.sell': '🧺 Sprzedaj na targu',
   'ex.reaction.target': 'Cel: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': 'Odkryj tajną regułę sortowania (kolor, kształt lub liczba) na podstawie podpowiedzi i szybko się dostosuj, gdy się zmieni',
   'ex.sorting.why': 'Inspirowane Testem Sortowania Kart z Wisconsin (WCST): ćwiczy elastyczność poznawczą, wykrywanie reguł i przestawianie się.',
   'ex.sorting.example': 'Karta z 3 czerwonymi trójkątami: sprawdź dopasowanie po kształcie, kolorze lub liczbie. Odkryj regułę i jedź na fali serii!',
-  'ex.sorting.hint': 'Obserwuj 3 kryteria: sprawdzaj hipotezy, odrzucaj fałszywe reguły i jedź na fali serii!',
   'ex.sorting.detail': 'Poprawnie: {ok}/{n} · rozwiązane reguły: {cats}',
   'ex.sorting.secretRule': 'Tajna reguła: znajdź kryterium',
   'ex.sorting.dimColor': 'Kolor',
@@ -1081,8 +1066,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': 'Podpowiedź',
   'ex.tangram.undo': 'Cofnij',
   'ex.tangram.clear': 'Wyczyść',
-  'ex.tangram.rotateHint': 'Obróć o 45°, by dopasować!',
-  'ex.tangram.wrongPiece': 'Ten kształt nie pasuje do tej części sylwetki',
   'ex.tangram.wrongAngle': 'Dobry kształt dla tego miejsca! Obróć go, by znaleźć dokładny kąt',
   'ex.tangram.selectPieceFirst': 'Najpierw wybierz element z tacki poniżej',
   'ex.tangram.solved': '✨ Ułożono: {name}!',
@@ -1212,7 +1195,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': 'Pary: {k}/{n}',
   'ex.memoria.combo': 'COMBO ×{n}!',
   'ex.memoria.match': 'PARA ZNALEZIONA!',
-  'ex.memoria.clear': 'PLANSZA CZYSTA!',
   'ex.memoria.detail': 'Pary: {pairs} · ruchy: {turns} (skuteczność {eff}%)',
 
   // tapSeq
@@ -1366,7 +1348,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 Wydane {cost} z {budget} · zostało {left}',
   'ex.resources.over': '🪙 Wydane {cost} z {budget}: za dużo, usuń coś',
-  'ex.resources.total': '📈 Zarobek: {val} · cel: co najmniej {target}',
   'ex.resources.targetGoal': '🎯 Cel: zarób co najmniej {target} 🪙',
   'ex.resources.tally': '📈 Podliczanie sprzedaży: {val} / {target} 🪙',
   'ex.resources.success': '✓ Świetna sprzedaż! Zarobek: {val} 🪙 (cel: {target})',

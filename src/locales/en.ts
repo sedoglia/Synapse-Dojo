@@ -1,7 +1,6 @@
 import type { Passage } from '../i18n';
 
 export const ui = {
-  'app.tagline': 'A few minutes a day to train your mind',
   'home.how': 'Train every day and measure yourself to see your progress',
   'onboard.title': 'Welcome!',
   'onboard.ask': 'What’s your name?',
@@ -12,12 +11,7 @@ export const ui = {
   'landing.heroSub': '40 cognitive and bilateral games inspired by research paradigms, to practise memory, attention, coordination, processing speed and reflexes. 100% free, no ads, no sign-up or passwords required.',
   'landing.badgeFree': '100% Free',
   'landing.badgePrivacy': 'Total Privacy · Local Data',
-  'landing.badgeScience': 'Research-Inspired',
-  'landing.badgeOpenSource': 'Source Available',
-  'landing.startCardTitle': 'Start training now',
   'landing.startCardDesc': 'No registration needed. Pick a nickname to personalize your experience and track your progress in your browser.',
-  'landing.guestBtn': 'Play as Guest',
-  'landing.guestName': 'Guest',
   'landing.guideBtn': '📖 Game Guide & Instructions',
   'landing.howItWorks': 'How Synapse Dojo Works',
   'landing.pillar1Title': 'Daily Workout',
@@ -178,7 +172,6 @@ export const ui = {
   'ex.echo.stripCompareDual': 'Compare NOW with the highlighted one: same square → POSITION, same letter → LETTER.',
   'ex.echo.back1': 'the one right before',
   'ex.echo.backN': 'the one {n} steps back',
-  'ex.echo.dualTitle': 'It’s dual from now on!',
   'ex.echo.dualText': 'Besides the square you’ll hear a letter, also written inside the square. Press POSITION if the square matches {back} and LETTER if the letter matches {back}. Both, one or neither can match.',
   'ex.echo.series': 'Series {i} of {n}',
   'ex.echo.seriesStart1': 'This series has {len} squares. The first one is just to remember: don’t press. From the second on, compare each square with the one right before.',
@@ -196,7 +189,6 @@ export const ui = {
   'ex.echo.rule1': '1-back · compare with the one right before',
   'ex.echo.ruleDual': '{n}-back ×2 · compare square and letter with {back}',
   'ex.echo.rule': '{n}-back · compare with {n} steps back',
-  'ex.echo.block': 'Block {i}: {acc}% accuracy (hits minus false alarms)',
   'ex.echo.cr': '✓ No match: correctly withheld',
   'ex.echo.crNote': 'No match',
   'ex.echo.crPractice': '✓ They differed: good job not pressing!',
@@ -298,7 +290,6 @@ export const ui = {
   'progress.domainsHint': 'Based on the level reached in each exercise.',
   'progress.exercises': 'Levels and records',
   'progress.none': '—',
-  'progress.stats': 'Active days: {days} · Sessions: {runs}',
   'progress.activeDays': 'Active days',
   'progress.week': 'This week: {n}/4 training days',
   'progress.tab.overview': 'Overview',
@@ -372,7 +363,6 @@ export const ui = {
   'practice.tag': 'Practice',
   'practice.done': 'Practice complete!',
   'practice.doneSub': 'Now you know the rules. Ready for the real thing?',
-  'result.accuracy': 'Accuracy: {pct}%',
   'result.combo': 'Best streak: ×{n}',
   'result.msgUp': 'You’re improving: from here the game gets a bit harder.',
   'result.msgDown': 'The level went down a little so you train at the right spot. That’s normal!',
@@ -563,7 +553,6 @@ export const ui = {
   'badge.tangramMaster.name': 'Tangram Master',
   'badge.tangramMaster.desc': 'Reach level 6 in Tangram solving complex silhouettes',
   'share.done.mathMaster': 'Level 6 reached in Speed math',
-  'share.done.tangramMaster': 'Level 6 reached in Tangram',
   'share.done.combo10': '10 correct answers in a row',
   'share.done.combo25': '25 correct answers in a row',
   'share.done.levelups25': '25 level-ups reached',
@@ -732,7 +721,6 @@ export const ui = {
   'privacy.open': 'Open the game',
 
   'license.title': 'License & Terms',
-  'license.subtitle': 'Software license, permitted uses, and copyright terms',
   'license.authorH': 'Author & Intellectual Property',
   'license.authorP': 'Synapse Dojo is an original, independent project created by Sergio Dogliani. All commercial rights reserved.',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ export const ui = {
   'license.linksH': 'Official Links & Documentation',
   'license.officialLink': 'Read official PolyForm Noncommercial 1.0.0 text',
   'license.repoLink': 'View LICENSE file on GitHub repository',
-  'license.open': 'Open the game',
 
   'domain.coordination': 'Coordination',
 
@@ -789,7 +776,6 @@ export const ui = {
   'ex.resources.task3': 'Honey',
   'ex.resources.task2': 'Cheese',
   'ex.resources.task1': 'Apples',
-  'ex.resources.confirm': 'Buy',
   'ex.resources.sell': '🧺 Sell at market',
   'ex.reaction.target': 'Target: < {ms} ms',
 
@@ -830,7 +816,6 @@ export const ui = {
   'ex.sorting.desc': 'Discover the secret sorting rule (Color, Shape, or Count) from feedback and adapt quickly when it changes',
   'ex.sorting.why': 'Inspired by the Wisconsin Card Sorting Test (WCST), trains cognitive flexibility, rule induction, and set-shifting.',
   'ex.sorting.example': 'Card with 3 red triangles: test matching by Shape, Color, or Count. Discover the rule and ride the combo streak!',
-  'ex.sorting.hint': 'Watch the 3 criteria: test hypotheses, eliminate false rules, and ride the flow streak!',
   'ex.sorting.detail': '{ok}/{n} correct · {cats} rules solved',
   'ex.sorting.secretRule': 'Secret rule: find the criterion',
   'ex.sorting.dimColor': 'Color',
@@ -1083,8 +1068,6 @@ export const ui = {
   'ex.tangram.hint': 'Hint',
   'ex.tangram.undo': 'Undo',
   'ex.tangram.clear': 'Reset',
-  'ex.tangram.rotateHint': 'Rotate by 45° to align!',
-  'ex.tangram.wrongPiece': 'This shape does not fit in this part of the silhouette',
   'ex.tangram.wrongAngle': 'Correct shape for this area! Rotate it to find the exact angle',
   'ex.tangram.selectPieceFirst': 'Select a piece from the tray below first',
   'ex.tangram.solved': '✨ {name} completed!',
@@ -1219,7 +1202,6 @@ export const ui = {
   'ex.memoria.pairsLeft': '{k}/{n} pairs',
   'ex.memoria.combo': 'COMBO ×{n}!',
   'ex.memoria.match': 'PAIR FOUND!',
-  'ex.memoria.clear': 'BOARD CLEARED!',
   'ex.memoria.detail': '{pairs} pairs in {turns} moves ({eff}% efficiency)',
 
   // tapSeq
@@ -1373,7 +1355,6 @@ export const ui = {
 
   'ex.resources.money': '🪙 Spent {cost} of {budget} · {left} left',
   'ex.resources.over': '🪙 Spent {cost} of {budget}: too much, remove something',
-  'ex.resources.total': '📈 Earnings: {val} · goal: at least {target}',
   'ex.resources.targetGoal': '🎯 Target: earn at least {target} 🪙',
   'ex.resources.tally': '📈 Tallying sales: {val} / {target} 🪙',
   'ex.resources.success': '✓ Great sale! Earned {val} 🪙 (goal was {target})',

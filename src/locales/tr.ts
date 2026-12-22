@@ -1,7 +1,6 @@
 import type { Locale, Passage } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': 'Zihnini çalıştırmak için günde birkaç dakika',
   'home.how': 'Her gün antrenman yap ve ilerlemeni görmek için kendini ölç',
   'onboard.title': 'Hoş geldin!',
   'onboard.ask': 'Adın ne?',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': 'Araştırma paradigmalarından esinlenen 40 bilişsel ve çift taraflı oyunla bellek, dikkat, koordinasyon, işlem hızı ve reflekslerini çalıştır. %100 ücretsiz, reklamsız; kayıt ya da şifre gerekmez.',
   'landing.badgeFree': '%100 Ücretsiz',
   'landing.badgePrivacy': 'Tam Gizlilik · Yerel Veri',
-  'landing.badgeScience': 'Araştırmadan Esinlenen',
-  'landing.badgeOpenSource': 'Kaynak Kodu Erişilebilir',
-  'landing.startCardTitle': 'Hemen antrenmana başla',
   'landing.startCardDesc': 'Kayıt gerekmez. Deneyimini kişiselleştirmek için bir takma ad seç; ilerlemen tarayıcında takip edilir.',
-  'landing.guestBtn': 'Misafir olarak oyna',
-  'landing.guestName': 'Misafir',
   'landing.guideBtn': '📖 Oyun Rehberi ve Talimatlar',
   'landing.howItWorks': 'Synapse Dojo nasıl çalışır',
   'landing.pillar1Title': 'Günlük Antrenman',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': 'ŞİMDİ yananı vurgulananla karşılaştır: aynı kare → KONUM, aynı harf → HARF.',
   'ex.echo.back1': 'hemen önceki',
   'ex.echo.backN': '{n} adım önceki',
-  'ex.echo.dualTitle': 'Artık ikili!',
   'ex.echo.dualText': 'Karenin yanında bir harf de duyacaksın; harf karenin içinde de yazılı. Kare {back} ile eşleşirse KONUM’a, harf {back} ile eşleşirse HARF’e bas. İkisi, biri ya da hiçbiri eşleşebilir.',
   'ex.echo.series': 'Dizi {i}/{n}',
   'ex.echo.seriesStart1': 'Bu dizide {len} kare var. İlki yalnızca aklında tutmak için: basma. İkinciden itibaren her kareyi hemen öncekiyle karşılaştır.',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-back · hemen öncekiyle karşılaştır',
   'ex.echo.ruleDual': '{n}-back ×2 · kareyi ve harfi karşılaştır: {back}',
   'ex.echo.rule': '{n}-back · {n} adım öncekiyle karşılaştır',
-  'ex.echo.block': 'Blok {i}: %{acc} doğruluk (isabetler eksi yanlış alarmlar)',
   'ex.echo.cr': '✓ Eşleşme yok: doğru şekilde basmadın',
   'ex.echo.crNote': 'Eşleşme yok',
   'ex.echo.crPractice': '✓ Farklıydılar: basmaman çok iyiydi!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': 'Her egzersizde ulaşılan seviyeye dayanır.',
   'progress.exercises': 'Seviyeler ve rekorlar',
   'progress.none': '—',
-  'progress.stats': 'Aktif gün: {days} · Seans: {runs}',
   'progress.activeDays': 'Aktif gün',
   'progress.week': 'Bu hafta: {n}/4 antrenman günü',
   'progress.tab.overview': 'Genel bakış',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': 'Alıştırma',
   'practice.done': 'Alıştırma tamamlandı!',
   'practice.doneSub': 'Artık kuralları biliyorsun. Gerçeğine hazır mısın?',
-  'result.accuracy': 'Doğruluk: %{pct}',
   'result.combo': 'En iyi seri: ×{n}',
   'result.msgUp': 'Gelişiyorsun: bundan sonra oyun biraz zorlaşacak.',
   'result.msgDown': 'Doğru noktada çalışman için seviye biraz düştü. Bu normal!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': 'Tangram Ustası',
   'badge.tangramMaster.desc': 'Karmaşık siluetleri çözerek Tangram’da 6. seviyeye ulaş',
   'share.done.mathMaster': 'Hızlı Hesap’ta 6. seviyeye ulaşıldı',
-  'share.done.tangramMaster': 'Tangram’da 6. seviyeye ulaşıldı',
   'share.done.combo10': 'Art arda 10 doğru cevap',
   'share.done.combo25': 'Art arda 25 doğru cevap',
   'share.done.levelups25': '25 kez seviye atlandı',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': 'Oyunu aç',
 
   'license.title': 'Lisans ve Koşullar',
-  'license.subtitle': 'Yazılım lisansı, izin verilen kullanımlar ve telif hakkı koşulları',
   'license.authorH': 'Yazar ve Fikrî Mülkiyet',
   'license.authorP': 'Synapse Dojo, Sergio Dogliani tarafından oluşturulmuş özgün ve bağımsız bir projedir. Tüm ticari hakları saklıdır.',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': 'Resmî Bağlantılar ve Belgeler',
   'license.officialLink': 'PolyForm Noncommercial 1.0.0 resmî metnini oku',
   'license.repoLink': 'GitHub deposundaki LICENSE dosyasını gör',
-  'license.open': 'Oyunu aç',
 
   'domain.coordination': 'Koordinasyon',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': 'Bal',
   'ex.resources.task2': 'Peynir',
   'ex.resources.task1': 'Elma',
-  'ex.resources.confirm': 'Satın al',
   'ex.resources.sell': '🧺 Pazarda sat',
   'ex.reaction.target': 'Hedef: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': 'Gizli sınıflama kuralını (Renk, Şekil ya da Sayı) geri bildirimlerden keşfet ve kural değişince hızla uyum sağla',
   'ex.sorting.why': 'Wisconsin Kart Eşleme Testi’nden (WCST) esinlenmiştir; bilişsel esnekliği, kural çıkarmayı ve kurallar arasında geçişi çalıştırır.',
   'ex.sorting.example': '3 kırmızı üçgenli kart: Şekil, Renk ya da Sayıya göre eşleştirmeyi dene. Kuralı keşfet ve kombo serisini sürdür!',
-  'ex.sorting.hint': '3 ölçütü izle: varsayımları dene, yanlış kuralları ele ve akış serisini sürdür!',
   'ex.sorting.detail': '{ok}/{n} doğru · {cats} kural çözüldü',
   'ex.sorting.secretRule': 'Gizli kural: ölçütü bul',
   'ex.sorting.dimColor': 'Renk',
@@ -1081,8 +1066,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': 'İpucu',
   'ex.tangram.undo': 'Geri al',
   'ex.tangram.clear': 'Sıfırla',
-  'ex.tangram.rotateHint': 'Hizalamak için 45° döndür!',
-  'ex.tangram.wrongPiece': 'Bu şekil siluetin bu bölümüne uymuyor',
   'ex.tangram.wrongAngle': 'Bu alan için şekil doğru! Tam açıyı bulmak için döndür',
   'ex.tangram.selectPieceFirst': 'Önce aşağıdaki tepsiden bir parça seç',
   'ex.tangram.solved': '✨ {name} tamamlandı!',
@@ -1212,7 +1195,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': '{k}/{n} çift',
   'ex.memoria.combo': 'KOMBO ×{n}!',
   'ex.memoria.match': 'ÇİFT BULUNDU!',
-  'ex.memoria.clear': 'TAHTA TEMİZLENDİ!',
   'ex.memoria.detail': '{turns} hamlede {pairs} çift (%{eff} verim)',
 
   // tapSeq
@@ -1366,7 +1348,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 Harcanan: {cost} / {budget} · Kalan: {left}',
   'ex.resources.over': '🪙 Harcanan: {cost} / {budget}: fazla, bir şey çıkar',
-  'ex.resources.total': '📈 Kazanç: {val} · hedef: en az {target}',
   'ex.resources.targetGoal': '🎯 Hedef: en az {target} 🪙 kazan',
   'ex.resources.tally': '📈 Satışlar hesaplanıyor: {val} / {target} 🪙',
   'ex.resources.success': '✓ Harika satış! Kazanç: {val} 🪙 (hedef: {target})',

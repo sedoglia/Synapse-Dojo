@@ -1,7 +1,6 @@
 import type { Locale, Passage } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': 'Mỗi ngày vài phút để rèn luyện trí óc',
   'home.how': 'Tập luyện mỗi ngày và tự đo để thấy mình tiến bộ',
   'onboard.title': 'Chào mừng bạn!',
   'onboard.ask': 'Bạn tên là gì?',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': '40 trò chơi nhận thức và vận động hai bên lấy cảm hứng từ các mô hình nghiên cứu, để luyện trí nhớ, sự chú ý, khả năng phối hợp, tốc độ xử lý và phản xạ. Miễn phí 100%, không quảng cáo, không cần đăng ký hay mật khẩu.',
   'landing.badgeFree': 'Miễn phí 100%',
   'landing.badgePrivacy': 'Riêng tư tuyệt đối · Dữ liệu lưu trên máy',
-  'landing.badgeScience': 'Dựa trên nghiên cứu',
-  'landing.badgeOpenSource': 'Mã nguồn công khai',
-  'landing.startCardTitle': 'Bắt đầu tập ngay',
   'landing.startCardDesc': 'Không cần đăng ký. Chọn một biệt danh để cá nhân hóa trải nghiệm và theo dõi tiến trình ngay trên trình duyệt của bạn.',
-  'landing.guestBtn': 'Chơi với tư cách khách',
-  'landing.guestName': 'Khách',
   'landing.guideBtn': '📖 Hướng dẫn trò chơi',
   'landing.howItWorks': 'Synapse Dojo hoạt động thế nào',
   'landing.pillar1Title': 'Buổi tập hằng ngày',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': 'So sánh BÂY GIỜ với ô được tô sáng: cùng ô → VỊ TRÍ, cùng chữ → CHỮ CÁI.',
   'ex.echo.back1': 'ô ngay trước đó',
   'ex.echo.backN': 'ô cách đây {n} bước',
-  'ex.echo.dualTitle': 'Từ giờ là bài kép!',
   'ex.echo.dualText': 'Ngoài ô vuông, bạn sẽ nghe một chữ cái, cũng được viết bên trong ô. Nhấn VỊ TRÍ nếu ô trùng với {back} và CHỮ CÁI nếu chữ trùng với {back}. Có thể trùng cả hai, một hoặc không cái nào.',
   'ex.echo.series': 'Loạt {i} / {n}',
   'ex.echo.seriesStart1': 'Loạt này có {len} ô. Ô đầu tiên chỉ để ghi nhớ: đừng nhấn. Từ ô thứ hai, hãy so sánh mỗi ô với ô ngay trước đó.',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-back · so với ô ngay trước đó',
   'ex.echo.ruleDual': '{n}-back ×2 · so ô và chữ với {back}',
   'ex.echo.rule': '{n}-back · so với ô cách {n} bước',
-  'ex.echo.block': 'Khối {i}: độ chính xác {acc}% (trúng trừ báo nhầm)',
   'ex.echo.cr': '✓ Không trùng: kìm lại đúng lúc',
   'ex.echo.crNote': 'Không trùng',
   'ex.echo.crPractice': '✓ Hai ô khác nhau: không nhấn là đúng rồi!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': 'Dựa trên cấp độ đạt được ở mỗi bài tập.',
   'progress.exercises': 'Cấp độ và kỷ lục',
   'progress.none': '—',
-  'progress.stats': 'Ngày tập: {days} · Lượt chơi: {runs}',
   'progress.activeDays': 'Ngày tập',
   'progress.week': 'Tuần này: {n}/4 ngày tập',
   'progress.tab.overview': 'Tổng quan',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': 'Tập thử',
   'practice.done': 'Xong phần tập thử!',
   'practice.doneSub': 'Giờ bạn đã biết luật chơi. Sẵn sàng chơi thật chưa?',
-  'result.accuracy': 'Độ chính xác: {pct}%',
   'result.combo': 'Chuỗi đúng dài nhất: ×{n}',
   'result.msgUp': 'Bạn đang tiến bộ: từ đây trò chơi sẽ khó hơn một chút.',
   'result.msgDown': 'Cấp độ giảm một chút để bạn tập đúng mức. Điều đó là bình thường!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': 'Bậc thầy Tangram',
   'badge.tangramMaster.desc': 'Đạt cấp độ 6 trong Tangram bằng cách ghép những hình bóng phức tạp',
   'share.done.mathMaster': 'Đã đạt cấp độ 6 trong Tính nhanh',
-  'share.done.tangramMaster': 'Đã đạt cấp độ 6 trong Tangram',
   'share.done.combo10': '10 câu trả lời đúng liên tiếp',
   'share.done.combo25': '25 câu trả lời đúng liên tiếp',
   'share.done.levelups25': 'Đã lên cấp 25 lần',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': 'Mở trò chơi',
 
   'license.title': 'Giấy phép và điều khoản',
-  'license.subtitle': 'Giấy phép phần mềm, mục đích sử dụng được phép và điều khoản bản quyền',
   'license.authorH': 'Tác giả và sở hữu trí tuệ',
   'license.authorP': 'Synapse Dojo là một dự án độc lập, nguyên bản do Sergio Dogliani tạo ra. Mọi quyền thương mại được bảo lưu.',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': 'Liên kết chính thức và tài liệu',
   'license.officialLink': 'Đọc văn bản chính thức của PolyForm Noncommercial 1.0.0',
   'license.repoLink': 'Xem tệp LICENSE trong kho mã GitHub',
-  'license.open': 'Mở trò chơi',
 
   'domain.coordination': 'Phối hợp',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': 'Mật ong',
   'ex.resources.task2': 'Phô mai',
   'ex.resources.task1': 'Táo',
-  'ex.resources.confirm': 'Mua',
   'ex.resources.sell': '🧺 Bán ở chợ',
   'ex.reaction.target': 'Mục tiêu: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': 'Khám phá luật xếp bí mật (Màu, Hình hoặc Số lượng) qua phản hồi và nhanh chóng thích nghi khi luật thay đổi',
   'ex.sorting.why': 'Lấy cảm hứng từ Wisconsin Card Sorting Test (WCST), bài này luyện sự linh hoạt nhận thức, khả năng suy ra quy luật và chuyển đổi cách nhìn.',
   'ex.sorting.example': 'Thẻ có 3 hình tam giác đỏ: thử ghép theo Hình, Màu hoặc Số lượng. Tìm ra luật và giữ vững chuỗi đúng!',
-  'ex.sorting.hint': 'Để ý 3 tiêu chí: thử giả thuyết, loại bỏ luật sai và giữ vững chuỗi đúng!',
   'ex.sorting.detail': 'Đúng {ok}/{n} · đã giải {cats} luật',
   'ex.sorting.secretRule': 'Luật bí mật: tìm tiêu chí',
   'ex.sorting.dimColor': 'Màu',
@@ -1081,8 +1066,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': 'Gợi ý',
   'ex.tangram.undo': 'Hoàn tác',
   'ex.tangram.clear': 'Làm lại',
-  'ex.tangram.rotateHint': 'Xoay 45° để khớp!',
-  'ex.tangram.wrongPiece': 'Mảnh này không vừa với phần này của hình bóng',
   'ex.tangram.wrongAngle': 'Đúng mảnh cho chỗ này rồi! Hãy xoay để tìm góc chính xác',
   'ex.tangram.selectPieceFirst': 'Trước tiên hãy chọn một mảnh ở khay bên dưới',
   'ex.tangram.solved': '✨ Đã hoàn thành {name}!',
@@ -1212,7 +1195,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': '{k}/{n} cặp',
   'ex.memoria.combo': 'CHUỖI ×{n}!',
   'ex.memoria.match': 'TÌM ĐƯỢC CẶP!',
-  'ex.memoria.clear': 'ĐÃ LẬT HẾT!',
   'ex.memoria.detail': '{pairs} cặp trong {turns} nước ({eff}% hiệu quả)',
 
   // tapSeq
@@ -1366,7 +1348,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 Đã tiêu {cost} trên {budget} · còn {left}',
   'ex.resources.over': '🪙 Đã tiêu {cost} trên {budget}: quá nhiều, hãy bỏ bớt',
-  'ex.resources.total': '📈 Tiền lãi: {val} · mục tiêu: ít nhất {target}',
   'ex.resources.targetGoal': '🎯 Mục tiêu: lãi ít nhất {target} 🪙',
   'ex.resources.tally': '📈 Đang tính doanh thu: {val} / {target} 🪙',
   'ex.resources.success': '✓ Bán đắt hàng! Lãi {val} 🪙 (mục tiêu là {target})',

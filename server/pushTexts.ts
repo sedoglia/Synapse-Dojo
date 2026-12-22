@@ -31,8 +31,6 @@ const TEXTS: Record<string, Record<PushKind, [string, string]>> = {
   'zh-TW': { daily: ['今日數獨已就緒', 'Synapse 數獨道場裡有一道適合你段位的新題在等你。'], duel: ['你的挑戰已有人完成', '打開道場，看看誰更快。'] },
 };
 
-export const PUSH_LANGS = Object.keys(TEXTS);
-
 /** Title and body of a reminder in a language (English if the language is unknown). */
 export function pushText(lang: string, kind: PushKind, vars: Record<string, string> = {}): { title: string; body: string } {
   const pair = (TEXTS[lang] ?? TEXTS[lang.split('-')[0]] ?? TEXTS.en)[kind];

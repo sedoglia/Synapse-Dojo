@@ -1,7 +1,6 @@
 import type { Locale, Passage, StoryScenario } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': 'মনকে অনুশীলন করাতে দিনে কয়েক মিনিট',
   'home.how': 'প্রতিদিন অনুশীলন করুন এবং নিজের অগ্রগতি দেখতে নিজেকে মাপুন',
   'onboard.title': 'স্বাগতম!',
   'onboard.ask': 'আপনার নাম কী?',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': 'গবেষণার পদ্ধতি থেকে অনুপ্রাণিত 40টি জ্ঞানীয় ও দ্বিপাক্ষিক খেলা, যা স্মৃতি, মনোযোগ, সমন্বয়, প্রক্রিয়াকরণের গতি ও প্রতিক্রিয়ার অনুশীলন করায়। 100% বিনামূল্যে, কোনো বিজ্ঞাপন নেই, নিবন্ধন বা পাসওয়ার্ড লাগে না।',
   'landing.badgeFree': '100% বিনামূল্যে',
   'landing.badgePrivacy': 'সম্পূর্ণ গোপনীয়তা · স্থানীয় ডেটা',
-  'landing.badgeScience': 'গবেষণা থেকে অনুপ্রাণিত',
-  'landing.badgeOpenSource': 'সোর্স কোড উন্মুক্ত',
-  'landing.startCardTitle': 'এখনই অনুশীলন শুরু করুন',
   'landing.startCardDesc': 'কোনো নিবন্ধন লাগে না। একটি ডাকনাম বেছে নিন এবং আপনার ব্রাউজারেই নিজের অগ্রগতি দেখুন।',
-  'landing.guestBtn': 'অতিথি হিসেবে খেলুন',
-  'landing.guestName': 'অতিথি',
   'landing.guideBtn': '📖 নির্দেশিকা ও নিয়ম',
   'landing.howItWorks': 'Synapse Dojo কীভাবে কাজ করে',
   'landing.pillar1Title': 'দৈনিক ওয়ার্কআউট',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': 'এখনকারটিকে চিহ্নিতটির সঙ্গে মেলান: একই ঘর → অবস্থান, একই অক্ষর → অক্ষর।',
   'ex.echo.back1': 'ঠিক আগেরটি',
   'ex.echo.backN': '{n} ধাপ আগেরটি',
-  'ex.echo.dualTitle': 'এখন থেকে দ্বৈত!',
   'ex.echo.dualText': 'ঘরের পাশাপাশি আপনি একটি অক্ষর শুনবেন, যা ঘরের ভেতরেও লেখা থাকবে। ঘরটি {back}-এর সঙ্গে মিললে অবস্থান চাপুন, আর অক্ষরটি {back}-এর সঙ্গে মিললে অক্ষর চাপুন। দুটোই, একটি বা কোনোটিই না মিলতে পারে।',
   'ex.echo.series': 'সিরিজ {i} / {n}',
   'ex.echo.seriesStart1': 'এই সিরিজে {len}টি ঘর আছে। প্রথমটি শুধু মনে রাখার জন্য: চাপবেন না। দ্বিতীয়টি থেকে প্রতিটি ঘরকে ঠিক আগেরটির সঙ্গে মেলান।',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-back · ঠিক আগেরটির সঙ্গে মেলান',
   'ex.echo.ruleDual': '{n}-back ×2 · ঘর ও অক্ষর {back}-এর সঙ্গে মেলান',
   'ex.echo.rule': '{n}-back · {n} ধাপ আগেরটির সঙ্গে মেলান',
-  'ex.echo.block': 'ব্লক {i}: {acc}% নির্ভুলতা (সঠিক ধরা থেকে ভুল সংকেত বাদ দিয়ে)',
   'ex.echo.cr': '✓ মিল নেই: না চাপাই ঠিক ছিল',
   'ex.echo.crNote': 'মিল নেই',
   'ex.echo.crPractice': '✓ এগুলো আলাদা ছিল: না চেপে ভালো করেছেন!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': 'প্রতিটি অনুশীলনে পৌঁছানো লেভেলের ওপর ভিত্তি করে।',
   'progress.exercises': 'লেভেল ও রেকর্ড',
   'progress.none': '—',
-  'progress.stats': 'সক্রিয় দিন: {days} · সেশন: {runs}',
   'progress.activeDays': 'সক্রিয় দিন',
   'progress.week': 'এই সপ্তাহে: {n}/4 অনুশীলনের দিন',
   'progress.tab.overview': 'সারাংশ',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': 'অনুশীলনী',
   'practice.done': 'অনুশীলনী শেষ!',
   'practice.doneSub': 'এখন আপনি নিয়ম জানেন। আসলটির জন্য প্রস্তুত?',
-  'result.accuracy': 'নির্ভুলতা: {pct}%',
   'result.combo': 'সেরা ধারা: ×{n}',
   'result.msgUp': 'আপনার উন্নতি হচ্ছে: এখান থেকে খেলাটি একটু কঠিন হবে।',
   'result.msgDown': 'লেভেল একটু নেমেছে, যাতে আপনি ঠিক জায়গায় অনুশীলন করেন। এটি স্বাভাবিক!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': 'ট্যানগ্রাম গুরু',
   'badge.tangramMaster.desc': 'জটিল আকৃতি সমাধান করে ট্যানগ্রামে লেভেল 6-এ পৌঁছান',
   'share.done.mathMaster': 'অঙ্কের দৌড়ে লেভেল 6-এ পৌঁছানো হয়েছে',
-  'share.done.tangramMaster': 'ট্যানগ্রামে লেভেল 6-এ পৌঁছানো হয়েছে',
   'share.done.combo10': 'টানা 10টি সঠিক উত্তর',
   'share.done.combo25': 'টানা 25টি সঠিক উত্তর',
   'share.done.levelups25': '25 বার লেভেল বেড়েছে',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': 'খেলাটি খুলুন',
 
   'license.title': 'লাইসেন্স ও শর্তাবলি',
-  'license.subtitle': 'সফটওয়্যার লাইসেন্স, অনুমোদিত ব্যবহার ও কপিরাইটের শর্ত',
   'license.authorH': 'লেখক ও মেধাস্বত্ব',
   'license.authorP': 'Synapse Dojo একটি মৌলিক, স্বাধীন প্রকল্প, তৈরি করেছেন Sergio Dogliani। সব বাণিজ্যিক অধিকার সংরক্ষিত।',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': 'অফিসিয়াল লিংক ও নথি',
   'license.officialLink': 'PolyForm Noncommercial 1.0.0-এর অফিসিয়াল লেখা পড়ুন',
   'license.repoLink': 'GitHub রিপোজিটরিতে LICENSE ফাইলটি দেখুন',
-  'license.open': 'খেলাটি খুলুন',
 
   'domain.coordination': 'সমন্বয়',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': 'মধু',
   'ex.resources.task2': 'পনির',
   'ex.resources.task1': 'আপেল',
-  'ex.resources.confirm': 'কিনুন',
   'ex.resources.sell': '🧺 বাজারে বিক্রি করুন',
   'ex.reaction.target': 'লক্ষ্য: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': 'প্রতিক্রিয়া থেকে গোপন বাছাইয়ের নিয়মটি (রং, আকার বা সংখ্যা) আবিষ্কার করুন এবং বদলালে দ্রুত মানিয়ে নিন',
   'ex.sorting.why': 'উইসকনসিন কার্ড সর্টিং টেস্ট (WCST) থেকে অনুপ্রাণিত, জ্ঞানীয় নমনীয়তা, নিয়ম অনুমান এবং মনোভাব বদলানো অনুশীলন করায়।',
   'ex.sorting.example': '3টি লাল ত্রিভুজের তাস: আকার, রং বা সংখ্যা দিয়ে মিলিয়ে দেখুন। নিয়মটি খুঁজে বের করুন এবং টানা সঠিকের ধারা ধরে রাখুন!',
-  'ex.sorting.hint': '3টি মানদণ্ড লক্ষ করুন: অনুমান যাচাই করুন, ভুল নিয়ম বাদ দিন এবং ধারা ধরে রাখুন!',
   'ex.sorting.detail': '{ok}/{n} সঠিক · {cats}টি নিয়ম সমাধান',
   'ex.sorting.secretRule': 'গোপন নিয়ম: মানদণ্ডটি খুঁজুন',
   'ex.sorting.dimColor': 'রং',
@@ -1081,8 +1066,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': 'ইঙ্গিত',
   'ex.tangram.undo': 'ফিরিয়ে নিন',
   'ex.tangram.clear': 'নতুন করে',
-  'ex.tangram.rotateHint': 'মেলাতে 45° ঘোরান!',
-  'ex.tangram.wrongPiece': 'এই আকারটি আকৃতির এই অংশে বসে না',
   'ex.tangram.wrongAngle': 'এই জায়গার জন্য সঠিক আকার! ঠিক কোণ পেতে ঘোরান',
   'ex.tangram.selectPieceFirst': 'আগে নিচের ট্রে থেকে একটি টুকরো বাছুন',
   'ex.tangram.solved': '✨ {name} সম্পূর্ণ!',
@@ -1212,7 +1195,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': '{k}/{n} জোড়া',
   'ex.memoria.combo': 'কম্বো ×{n}!',
   'ex.memoria.match': 'জোড়া মিলেছে!',
-  'ex.memoria.clear': 'বোর্ড খালি!',
   'ex.memoria.detail': '{turns} চালে {pairs}টি জোড়া ({eff}% দক্ষতা)',
 
   // tapSeq
@@ -1366,7 +1348,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 {budget}-এর মধ্যে {cost} খরচ · {left} বাকি',
   'ex.resources.over': '🪙 {budget}-এর মধ্যে {cost} খরচ: বেশি হয়ে গেছে, কিছু সরান',
-  'ex.resources.total': '📈 আয়: {val} · লক্ষ্য: অন্তত {target}',
   'ex.resources.targetGoal': '🎯 লক্ষ্য: অন্তত {target} 🪙 আয় করুন',
   'ex.resources.tally': '📈 বিক্রির হিসাব: {val} / {target} 🪙',
   'ex.resources.success': '✓ দারুণ বিক্রি! আয় হয়েছে {val} 🪙 (লক্ষ্য ছিল {target})',

@@ -63,10 +63,6 @@ export function geometry(n: Size): Geometry {
   return g;
 }
 
-export const rowOf = (g: Geometry, i: number) => Math.floor(i / g.n);
-export const colOf = (g: Geometry, i: number) => i % g.n;
-export const boxOf = (g: Geometry, i: number) => g.unitsOf[i][2] - 2 * g.n;
-
 export function popcount(m: number): number {
   let c = 0;
   while (m) {

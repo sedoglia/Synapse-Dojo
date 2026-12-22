@@ -1,7 +1,6 @@
 import type { Locale, Passage } from '../i18n';
 
 const ui: Locale['ui'] = {
-  'app.tagline': '하루 몇 분, 마음을 단련하는 시간',
   'home.how': '매일 훈련하고 측정해서 성장을 확인해 보세요',
   'onboard.title': '환영해요!',
   'onboard.ask': '이름이 무엇인가요?',
@@ -12,12 +11,7 @@ const ui: Locale['ui'] = {
   'landing.heroSub': '연구 패러다임에서 영감을 얻은 40가지 인지·양측 협응 게임으로 기억력, 주의력, 협응력, 처리 속도와 반사 신경을 연습해요. 100% 무료이고 광고가 없으며 가입이나 비밀번호도 필요 없어요.',
   'landing.badgeFree': '100% 무료',
   'landing.badgePrivacy': '완벽한 개인정보 보호 · 기기에 저장',
-  'landing.badgeScience': '연구 기반',
-  'landing.badgeOpenSource': '소스 공개',
-  'landing.startCardTitle': '지금 바로 훈련 시작',
   'landing.startCardDesc': '가입할 필요가 없어요. 닉네임을 정하면 나만의 환경으로 꾸미고 브라우저에서 진행 상황을 기록할 수 있어요.',
-  'landing.guestBtn': '게스트로 시작',
-  'landing.guestName': '게스트',
   'landing.guideBtn': '📖 게임 가이드와 설명',
   'landing.howItWorks': 'Synapse Dojo 이용 방법',
   'landing.pillar1Title': '오늘의 트레이닝',
@@ -178,7 +172,6 @@ const ui: Locale['ui'] = {
   'ex.echo.stripCompareDual': '지금을 강조된 칸과 비교하세요. 같은 칸 → 위치, 같은 글자 → 글자.',
   'ex.echo.back1': '바로 앞의 칸',
   'ex.echo.backN': '{n}단계 전의 칸',
-  'ex.echo.dualTitle': '이제부터는 듀얼이에요!',
   'ex.echo.dualText': '칸과 함께 글자 하나가 들리고 칸 안에도 쓰여 있어요. 칸이 {back}과 같으면 위치를, 글자가 {back}과 같으면 글자를 누르세요. 둘 다, 하나만, 또는 아무것도 같지 않을 수 있어요.',
   'ex.echo.series': '시리즈 {i}/{n}',
   'ex.echo.seriesStart1': '이 시리즈에는 칸이 {len}개 있어요. 첫 번째 칸은 기억만 하고 누르지 마세요. 두 번째부터는 각 칸을 바로 앞의 칸과 비교하세요.',
@@ -196,7 +189,6 @@ const ui: Locale['ui'] = {
   'ex.echo.rule1': '1-백 · 바로 앞의 칸과 비교',
   'ex.echo.ruleDual': '{n}-백 ×2 · 칸과 글자를 {back}과 비교',
   'ex.echo.rule': '{n}-백 · {n}단계 전과 비교',
-  'ex.echo.block': '블록 {i}: 정확도 {acc}% (맞힘에서 잘못 누름을 뺀 값)',
   'ex.echo.cr': '✓ 불일치: 잘 참았어요',
   'ex.echo.crNote': '불일치',
   'ex.echo.crPractice': '✓ 서로 달랐어요. 누르지 않은 것 잘했어요!',
@@ -298,7 +290,6 @@ const ui: Locale['ui'] = {
   'progress.domainsHint': '각 훈련에서 도달한 레벨을 바탕으로 해요.',
   'progress.exercises': '레벨과 기록',
   'progress.none': '—',
-  'progress.stats': '활동한 날: {days} · 세션: {runs}',
   'progress.activeDays': '활동한 날',
   'progress.week': '이번 주: 훈련한 날 {n}/4',
   'progress.tab.overview': '개요',
@@ -372,7 +363,6 @@ const ui: Locale['ui'] = {
   'practice.tag': '연습',
   'practice.done': '연습 완료!',
   'practice.doneSub': '이제 규칙을 알았어요. 실전 준비됐나요?',
-  'result.accuracy': '정확도: {pct}%',
   'result.combo': '최고 연속: ×{n}',
   'result.msgUp': '실력이 늘고 있어요. 이제부터 게임이 조금 더 어려워져요.',
   'result.msgDown': '알맞은 수준에서 훈련하도록 레벨이 조금 내려갔어요. 정상이에요!',
@@ -563,7 +553,6 @@ const ui: Locale['ui'] = {
   'badge.tangramMaster.name': '탱그램 마스터',
   'badge.tangramMaster.desc': '복잡한 실루엣을 풀며 탱그램에서 레벨 6 달성하기',
   'share.done.mathMaster': '빠른 계산에서 레벨 6 달성',
-  'share.done.tangramMaster': '탱그램에서 레벨 6 달성',
   'share.done.combo10': '연속 10번 정답',
   'share.done.combo25': '연속 25번 정답',
   'share.done.levelups25': '레벨 업 25번 달성',
@@ -732,7 +721,6 @@ const ui: Locale['ui'] = {
   'privacy.open': '게임 열기',
 
   'license.title': '라이선스와 약관',
-  'license.subtitle': '소프트웨어 라이선스, 허용되는 사용, 저작권 조건',
   'license.authorH': '저작자와 지식재산권',
   'license.authorP': 'Synapse Dojo는 Sergio Dogliani가 만든 독창적인 독립 프로젝트예요. 모든 상업적 권리는 저작자에게 있어요.',
   'license.polyformH': 'PolyForm Noncommercial License 1.0.0',
@@ -746,7 +734,6 @@ const ui: Locale['ui'] = {
   'license.linksH': '공식 링크와 문서',
   'license.officialLink': 'PolyForm Noncommercial 1.0.0 공식 전문 읽기',
   'license.repoLink': 'GitHub 저장소에서 LICENSE 파일 보기',
-  'license.open': '게임 열기',
 
   'domain.coordination': '협응',
 
@@ -789,7 +776,6 @@ const ui: Locale['ui'] = {
   'ex.resources.task3': '꿀',
   'ex.resources.task2': '치즈',
   'ex.resources.task1': '사과',
-  'ex.resources.confirm': '사기',
   'ex.resources.sell': '🧺 시장에서 팔기',
   'ex.reaction.target': '목표: < {ms} ms',
 
@@ -830,7 +816,6 @@ const ui: Locale['ui'] = {
   'ex.sorting.desc': '피드백을 보고 숨은 분류 규칙(색깔, 모양, 개수)을 알아내고, 규칙이 바뀌면 빨리 적응하세요',
   'ex.sorting.why': '위스콘신 카드 분류 검사(WCST)에서 영감을 얻었어요. 인지적 유연성, 규칙 추론, 전환 능력을 훈련해요.',
   'ex.sorting.example': '빨간 삼각형 3개가 그려진 카드: 모양, 색깔, 개수 중 무엇으로 맞출지 시험해 보세요. 규칙을 찾아 연속 콤보를 이어 가세요!',
-  'ex.sorting.hint': '세 가지 기준을 살펴보세요. 가설을 시험하고 틀린 규칙을 지우며 연속 기록을 이어 가세요!',
   'ex.sorting.detail': '{ok}/{n} 정답 · 규칙 {cats}개 해결',
   'ex.sorting.secretRule': '숨은 규칙: 기준을 찾으세요',
   'ex.sorting.dimColor': '색깔',
@@ -1081,8 +1066,6 @@ const ui: Locale['ui'] = {
   'ex.tangram.hint': '힌트',
   'ex.tangram.undo': '취소',
   'ex.tangram.clear': '초기화',
-  'ex.tangram.rotateHint': '45°씩 돌려서 맞추세요!',
-  'ex.tangram.wrongPiece': '이 조각은 실루엣의 이 부분에 맞지 않아요',
   'ex.tangram.wrongAngle': '이 자리에 맞는 조각이에요! 돌려서 정확한 각도를 찾으세요',
   'ex.tangram.selectPieceFirst': '먼저 아래 쟁반에서 조각을 고르세요',
   'ex.tangram.solved': '✨ {name} 완성!',
@@ -1212,7 +1195,6 @@ const ui: Locale['ui'] = {
   'ex.memoria.pairsLeft': '{k}/{n} 짝',
   'ex.memoria.combo': '콤보 ×{n}!',
   'ex.memoria.match': '짝을 찾았어요!',
-  'ex.memoria.clear': '판 완료!',
   'ex.memoria.detail': '{turns}번 이동으로 {pairs}짝 (효율 {eff}%)',
 
   // tapSeq
@@ -1366,7 +1348,6 @@ const ui: Locale['ui'] = {
 
   'ex.resources.money': '🪙 {budget} 중 {cost} 사용 · {left} 남음',
   'ex.resources.over': '🪙 {budget} 중 {cost} 사용: 너무 많아요, 하나를 빼세요',
-  'ex.resources.total': '📈 수익: {val} · 목표: {target} 이상',
   'ex.resources.targetGoal': '🎯 목표: {target} 🪙 이상 벌기',
   'ex.resources.tally': '📈 판매 집계 중: {val} / {target} 🪙',
   'ex.resources.success': '✓ 훌륭한 판매! {val} 🪙 벌었어요 (목표 {target})',
