@@ -1,4 +1,4 @@
-import { authenticate, fail, json, newCode, type Handler } from '../../../../server/board';
+import { authenticate, dayLimit, fail, json, newCode, spend, type Handler } from '../../../../server/board';
 
 /**
  * POST /api/groups/<id>/code: the group's creator replaces the invite code. The old code and links stop working at
@@ -12,6 +12,7 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   const group = await env.DB.prepare('SELECT owner FROM friend_groups WHERE id = ?').bind(id).first<{ owner: string }>();
   if (!group) return fail(404, 'not_found');
   if (group.owner !== player.id) return fail(403, 'not_owner');
+  if (!(await spend(env.DB, player.id, 'account'))) return dayLimit();
 
   // A clash between two random 50-bit codes is practically impossible; one retry covers it anyway.
   for (let attempt = 0; ; attempt++) {

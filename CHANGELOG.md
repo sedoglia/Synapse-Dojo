@@ -6,6 +6,14 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.48.9] - 2026-12-22
+
+### Security
+
+- **Leaderboard**: only the game's exercises and the numbers that changed are saved, with a daily limit per profile, so none can use up the database's daily writes; past it the app keeps the results and sends them later (93b8df8).
+- **Groups and nickname**: at most 30 changes a day per profile; leaving a group or removing a member is never refused (93b8df8).
+- **Synapse Sudoku Dojo**: lower daily caps on the anonymous counts (93b8df8).
+
 ## [0.48.8] - 2026-12-22
 
 ### Security

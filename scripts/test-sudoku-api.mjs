@@ -38,7 +38,7 @@ const { onRequestPost: startDuel } = await import('../functions/api/duels/[code]
 const { onRequestPost: finishDuel } = await import('../functions/api/duels/[code]/finish.ts');
 const push = await import('../functions/api/push.ts');
 const { onRequestPost: funnel } = await import('../functions/api/funnel.ts');
-const { SUDOKU_DAY_CAP } = await import('../server/duelStats.ts');
+const { sudokuDayCap } = await import('../server/duelStats.ts');
 const { encryptPayload, b64u, dailyReminders, localDay, privateJwk, PER_RUN } = await import('../server/push.ts');
 const { bankPuzzle, challengePuzzle, dailyPuzzle, variantPuzzle, variantSolution } = await import('../src/sudoku/deal.ts');
 const { solution } = await import('../src/sudoku/grid.ts');
@@ -366,9 +366,9 @@ console.log('✓ free-plan limits: nothing written past the cap, dates checked, 
   assert.strictEqual((await call(funnel, 'funnel', null, { step: 'arrived' })).status, 204, 'the page funnel still works');
   assert.strictEqual(stat('solved'), 1);
   assert.strictEqual(stat('arrived', 'page'), 1);
-  db.q("UPDATE duel_stats SET n = ? WHERE kind = 'sudoku' AND metric = 'solved'", SUDOKU_DAY_CAP);
+  db.q("UPDATE duel_stats SET n = ? WHERE kind = 'sudoku' AND metric = 'solved'", sudokuDayCap('solved'));
   await call(funnel, 'funnel', null, { flow: 'sudoku', step: 'solved' });
-  assert.strictEqual(stat('solved'), SUDOKU_DAY_CAP, 'nothing past the day’s cap');
+  assert.strictEqual(stat('solved'), sudokuDayCap('solved'), 'nothing past the day’s cap');
   // The Sudoku challenges are counted twice: under their kind (totals unchanged) and under 'sudoku' with ch_.
   assert.ok(stat('ch_created') >= 1, 'sudoku challenges created');
   assert.ok(stat('ch_accepted') >= 1 && stat('ch_done') >= 1, 'accepted and finished');

@@ -25,9 +25,17 @@ export interface Player {
 export const AGE_BANDS = ['u30', '30-49', '50-64', '65-74', '75+'];
 /** Overall row in `entries`; every other `ex` is an exercise id. */
 export const ALL = '_all';
-/** Letters and digits, starting with a letter: `game2048` is an exercise id too. */
-const EX_ID = /^[a-zA-Z][a-zA-Z0-9]{0,23}$/;
-export const isExId = (v: unknown): v is string => typeof v === 'string' && (v === ALL || EX_ID.test(v));
+/**
+ * The game's exercises: the ids in src/exercises/index.ts, repeated here because that file needs a browser (a test,
+ * scripts/test-app.mjs, checks that the two agree). Only these have a board: a made-up name is neither stored nor looked up.
+ */
+export const BOARD_EXERCISES: ReadonlySet<string> = new Set([
+  'glance', 'reflex', 'path', 'reaction', 'pilot', 'radar', 'flanker', 'gonogo', 'msit', 'binding', 'clash', 'switch', 'sorting',
+  'echo', 'grid', 'digits', 'span', 'vault', 'pairs', 'stories', 'memoria', 'rotate', 'matrix', 'nonogram', 'tangram',
+  'towers', 'odd', 'resources', 'game2048', 'crackTheCode', 'math', 'reading', 'dots', 'anagrams', 'fluency',
+  'tapSeq', 'swipePattern', 'rhythm', 'crossMove', 'dualTask',
+]);
+export const isExId = (v: unknown): v is string => typeof v === 'string' && (v === ALL || BOARD_EXERCISES.has(v));
 
 /** Seconds between two result uploads from the same player. */
 export const SUBMIT_INTERVAL = 30;
@@ -171,6 +179,32 @@ export async function humanCheck(request: Request, env: Env, token: unknown): Pr
 
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 
+/**
+ * What one leaderboard profile may spend in a UTC day, so that none can use up the database's 100,000 daily writes.
+ * - submit: one per upload plus one per exercise whose numbers changed. An upload follows a session, which changes one
+ *   exercise or a few: 300 is over a hundred sessions, and at most about 1,500 writes.
+ * - account: groups created and joined, invite codes replaced, nicknames drawn, age bands changed. Leaving a group or
+ *   removing a member is never refused: each needs someone to have joined first.
+ */
+export const PLAYER_DAY_LIMITS = { submit: 300, account: 30 } as const;
+
+/**
+ * Takes `cost` from the player's day; false (and nothing written) if it doesn't fit. One statement checks and counts,
+ * so requests sent together can't slip past.
+ */
+export async function spend(db: D1Database, playerId: string, kind: keyof typeof PLAYER_DAY_LIMITS, cost = 1): Promise<boolean> {
+  const limit = PLAYER_DAY_LIMITS[kind];
+  if (cost > limit) return false;
+  const res = await db
+    .prepare('INSERT INTO player_limits (day, player_id, kind, n) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (day, player_id, kind) DO UPDATE SET n = n + ?4 WHERE n + ?4 <= ?5')
+    .bind(dayKey(new Date()), playerId, kind, cost, limit)
+    .run();
+  return res.meta.changes > 0;
+}
+
+/** The answer to a player over a daily limit: the app waits for the next result instead of trying again. */
+export const dayLimit = () => json({ error: 'day_limit' }, 429, { 'Retry-After': '3600' });
+
 /** ISO 8601 week of a UTC date, e.g. "2026-W45" (Monday to Sunday). */
 export function isoWeek(date: Date): string {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -256,6 +290,7 @@ export const deletePlayer = (db: D1Database, id: string) => [
   ...deleteDuelsOf(db, id),
   db.prepare('DELETE FROM group_members WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM group_bans WHERE player_id = ?').bind(id),
+  db.prepare('DELETE FROM player_limits WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM players WHERE id = ?').bind(id),
   db.prepare(REASSIGN_OWNERS),
   db.prepare(DROP_EMPTY_GROUPS),

@@ -78,11 +78,14 @@ export const SUDOKU_METRICS = [
 ] as const;
 export type SudokuMetric = (typeof SUDOKU_METRICS)[number];
 /**
- * At most this many a day for each Dojo metric: one device sends each once a day, so 3,000 is twenty times today's
- * players, and 20 metrics at the cap stay under 60,000 writes even in a loop (the per-IP rate limit on /api/ comes
- * first).
+ * At most this many a day for each Dojo metric: one device sends each once a day. Opening the Dojo comes from every
+ * visit (656 in the first 8 hours, on 2026-12-20), the rest only from those who play (111 began a grid that day): each
+ * cap stays well above its real count, and all 20 together under 24,000 writes even in a loop. With the page funnel
+ * and the reminders (server/push.ts) the requests without an identity stay near half of the database's daily writes.
  */
-export const SUDOKU_DAY_CAP = 3_000;
+const SUDOKU_VISIT_CAP = 3_000;
+const SUDOKU_PLAY_CAP = 1_000;
+export const sudokuDayCap = (metric: SudokuMetric) => (metric === 'opened' || metric === 'from_site' ? SUDOKU_VISIT_CAP : SUDOKU_PLAY_CAP);
 
 /** The steps of a visit from a game's page to its first finished round (functions/api/funnel.ts). */
 export const FUNNEL_STEPS = ['arrived', 'started', 'done'] as const;

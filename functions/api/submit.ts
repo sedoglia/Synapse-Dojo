@@ -3,12 +3,14 @@ import {
   SUBMIT_INTERVAL,
   authenticate,
   consistencyPoints,
+  dayLimit,
   fail,
   isExId,
   json,
   localDay,
   parseCounts,
   readBody,
+  spend,
   type Handler,
 } from '../../server/board';
 
@@ -27,6 +29,8 @@ const isBest = (v: unknown): v is number => Number.isInteger(v) && (v as number)
  * minute since the previous upload, which is faster than anyone can play. It is 0 for results of the days before
  * that could not be sent then (no network): the week's levels are saved, no training day is added.
  * The week's best per exercise only goes up; improvement is replaced (it can fall back).
+ * Only what changed is written, and a day's uploads are limited (PLAYER_DAY_LIMITS); exercises unknown to the server are
+ * left out, so an older or newer app still sends the rest.
  * Each value has its own "reached at" time, used to break ties in favour of whoever got there first.
  */
 export const onRequestPost: Handler = async ({ request, env }) => {
@@ -49,15 +53,18 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   for (const e of list) {
     if (typeof e !== 'object' || e === null) return fail(400, 'bad_exercises');
     const { ex, improvement, best } = e as Record<string, unknown>;
-    if (!isExId(ex) || ex === ALL || !isImprovement(improvement) || !isBest(best)) return fail(400, 'bad_exercises');
-    exercises.set(ex, { improvement, best });
+    if (typeof ex !== 'string' || !isImprovement(improvement) || !isBest(best)) return fail(400, 'bad_exercises');
+    if (isExId(ex) && ex !== ALL) exercises.set(ex, { improvement, best });
   }
 
   const db = env.DB;
-  const prev = await db
-    .prepare('SELECT day_counts FROM entries WHERE player_id = ? AND week = ? AND ex = ?')
-    .bind(player.id, day.week, ALL)
-    .first<{ day_counts: string }>();
+  // The player's rows of the week, to write only those that change (each costs up to five writes with its indexes).
+  const { results: stored } = await db
+    .prepare('SELECT ex, day_counts, improvement, best, relaxed FROM entries WHERE player_id = ? AND week = ?')
+    .bind(player.id, day.week)
+    .all<{ ex: string; day_counts: string; improvement: number; best: number; relaxed: number }>();
+  const before = new Map(stored.map((r) => [r.ex, r]));
+  const prev = before.get(ALL);
   const counts = parseCounts(prev?.day_counts);
   const growth = Math.max(1, Math.floor((now - player.last_submit) / 60_000));
   counts[day.day] = Math.min(Math.max(counts[day.day], todayCount as number), counts[day.day] + growth, MAX_PER_DAY);
@@ -65,6 +72,13 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const mask = counts.reduce((m, c, i) => (c > 0 ? m | (1 << i) : m), 0);
   const points = consistencyPoints(counts);
   const relaxed = body.relaxed ? 1 : 0;
+  const changed = [...exercises].filter(([ex, e]) => {
+    const old = before.get(ex);
+    return !old || e.improvement !== old.improvement || e.best > old.best || relaxed > old.relaxed;
+  });
+  const dayCounts = JSON.stringify(counts);
+  const overallChanged = !prev || dayCounts !== prev.day_counts || body.improvement !== prev.improvement || relaxed > prev.relaxed;
+  if (!(await spend(db, player.id, 'submit', 1 + changed.length))) return dayLimit();
 
   // In ON CONFLICT … DO UPDATE every right-hand side reads the row as it was, so the order of the SET list doesn't matter.
   const overall = db.prepare(
@@ -86,9 +100,9 @@ export const onRequestPost: Handler = async ({ request, env }) => {
        relaxed = MAX(relaxed, excluded.relaxed), updated = excluded.updated`,
   );
   await db.batch([
-    overall.bind(player.id, day.week, ALL, mask, JSON.stringify(counts), days, points, body.improvement, relaxed, now),
-    ...[...exercises].map(([ex, e]) => perExercise.bind(player.id, day.week, ex, e.improvement, e.best, relaxed, now)),
-    db.prepare('UPDATE players SET last_seen = ?, last_submit = ? WHERE id = ?').bind(now, now, player.id),
+    ...(overallChanged ? [overall.bind(player.id, day.week, ALL, mask, dayCounts, days, points, body.improvement, relaxed, now)] : []),
+    ...changed.map(([ex, e]) => perExercise.bind(player.id, day.week, ex, e.improvement, e.best, relaxed, now)),
+    db.prepare('UPDATE players SET last_submit = ? WHERE id = ?').bind(now, player.id),
   ]);
   return json({ week: day.week, days, points, todayCount: counts[day.day] });
 };
