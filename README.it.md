@@ -25,7 +25,7 @@ Gioco gratuito di allenamento cognitivo e coordinazione bilaterale (source-avail
 - **🥋 Palestra Libera**: catalogo completo di **40 esercizi** suddivisi in **9 aree cognitive e motorie**. Ogni esercizio, Lettura veloce compresa, dispone di un **motore adattivo continuo** che calibra la difficoltà in tempo reale per restare vicino alla tua soglia, né troppo facile né troppo difficile, salvando il livello raggiunto tra una sessione e l'altra.
 - **🏆 Classifica Settimanale e Gruppi di Amici** (facoltativa, disattivata di default): ogni settimana confronta la **costanza** (10 punti per giorno di allenamento più 1 per esercizio, fino a 12 al giorno), il **miglioramento** rispetto al proprio punto di partenza il **livello migliore** per esercizio e, in una quarta scheda, le **sfide** giocate (quante e con quante persone, non quante vinte: chi vince e chi perde prendono gli stessi punti), con fasce d'età facoltative e una classifica separata per chi usa il ritmo rilassato. Si azzera ogni lunedì, mostra la top 3 e i giocatori vicini a te, e si può giocare tra tutti o in **gruppi privati** a cui si entra con un link o un codice. Si usa con un nickname casuale e si esce in qualsiasi momento cancellando tutti i dati. Nell'app per Android non viene offerta a chi ha meno di 18 anni quando Google Play ne comunica l'età (obbligatorio in alcuni luoghi, come California e Brasile dal 2027).
 - **⚔️ Sfide e duelli** (facoltativi): sfida un amico su un gioco o su una serie di tre (al meglio di tre) con un link: giochi per primo, l'altro ha 24 ore e non deve iscriversi. Entrambi giocano le stesse prove (generate da un seme comune) al livello scelto dallo sfidante, e i risultati si svelano prova per prova solo quando hanno giocato tutti e due. Chi vince e chi perde ricevono gli stessi XP, il livello di allenamento non cambia e non esiste una classifica delle vittorie. Chiunque giochi online può anche tenere fino a cinque **Sfide aperte** in attesa alla volta in una bacheca, ognuna presa dal primo giocatore di livello simile che la accetta (entro un livello, due dopo 8 ore); se nessuno lo fa entro 24 ore, risponde un **fantasma** reale quando c'è (la partita di un'altra persona sulle stesse prove, sempre dichiarata come tale, mai un bot). La Home mostra una sfida che aspetta proprio te, e ogni giorno c'è il **Duello del giorno**: lo stesso gioco per tutti, contro chi ha il tuo livello. La **Sfida sul divano** si gioca con un solo telefono, anche offline, con quasi tutti i giochi. Nei cinque giochi veloci chi gioca per secondo vede dal vivo, prova per prova, l'andamento del primo; cinque traguardi sociali premiano il partecipare e il portare amici, mai il vincere. Dopo due duelli con la stessa persona compare una **rivalità privata**: il conto degli ultimi 10 duelli e quanti sono stati di misura, visibile solo a voi due, senza premi e nascondibile nelle Impostazioni; da lì si può chiedere una **rivincita diretta** su un gioco scelto dall'app tra quelli che non avete giocato di recente, che l'altro trova aprendo l'app, senza notifiche. La **Sfida a squadre** mette di fronte due squadre da 2 a 5 persone (famiglia contro famiglia) e somma le risposte giuste di ogni squadra; la **Sfida di gruppo** è una sfida a squadre lanciata in un gruppo privato della classifica, visibile solo ai suoi membri. Nei sette giochi veloci e di logica le cui prove si ricostruiscono dal seme, il server ricalcola ogni risultato dalle risposte invece di fidarsi del telefono. Nell'app Android i duelli online non sono offerti a chi ha meno di 18 anni (il divano resta).
-- **🧩 Synapse Dojo del Sudoku**: una sezione a parte, con cinture dalla bianca (griglie 4×4 e 6×6 con tutti gli aiuti) alla nera e ai dan. La difficoltà si misura dalle tecniche che servono, mai tirando a indovinare; 28 lezioni brevi su una griglia vera, in tutte le 25 lingue, un aiuto in tre passi, esami di cintura e una prova di collocamento. Online e facoltativi: il sudoku del giorno della tua cintura con chi ti sta appena davanti, sfide sulla stessa griglia (un errore +20 s, un aiuto +60 s) con il replay della partita dell'altro, leghe settimanali per cintura da 20 persone in cui i primi 5 salgono e nessuno scende, varianti Killer e diagonale, e promemoria facoltativi, al massimo uno al giorno, all'ora e nei giorni che scegli tu. Nella Home ha una scheda propria in cima, separata da «Allena la mente», con la cintura, l'avanzamento e la cosa da fare adesso: riprendere la griglia, il sudoku di oggi o il passo successivo del percorso (motivazioni in [docs/basi-scientifiche.md](docs/basi-scientifiche.md), §2.12).
+- **🧩 Synapse Dojo del Sudoku**: una sezione a parte, con cinture dalla bianca (griglie 4×4 e 6×6 con tutti gli aiuti) alla nera e ai dan. La difficoltà si misura dalle tecniche che servono, mai tirando a indovinare; 28 lezioni brevi su una griglia vera, in tutte le 25 lingue, un aiuto in tre passi, esami di cintura e una prova di collocamento. Online e facoltativi: il sudoku del giorno della tua cintura con chi ti sta appena davanti, sfide sulla stessa griglia (un errore +20 s, un aiuto +60 s) con il replay della partita dell'altro, leghe settimanali per cintura da 20 persone in cui i primi 5 salgono e nessuno scende, varianti Killer e diagonale, e promemoria facoltativi, al massimo uno al giorno, all'ora e nei giorni che scegli tu. Dal 24 dicembre al 6 gennaio il **Sudoku delle Feste** appende a un piccolo albero una decorazione per ogni sudoku del giorno risolto. Nella Home ha una scheda propria in cima, separata da «Allena la mente», con la cintura, l'avanzamento e la cosa da fare adesso: riprendere la griglia, il sudoku di oggi o il passo successivo del percorso (motivazioni in [docs/basi-scientifiche.md](docs/basi-scientifiche.md), §2.12).
 - **🔓 Sfida del giorno**: un lucchetto di Crack the code al giorno, uguale per tutti (generato dalla data), più facile il lunedì e più difficile il sabato. Il risultato si salva una volta al giorno e si condivide come una riga di quadratini (🟥 sbagliato, 🟩 giusto) con il tempo e un link, senza nulla sul giocatore. Ha una propria pagina pubblica, [`/it/daily`](https://synapsedojo.com/it/daily).
 
 ### Le 9 Aree e i 40 Esercizi
@@ -50,7 +50,7 @@ Gioco gratuito di allenamento cognitivo e coordinazione bilaterale (source-avail
 - **Trasparenza Scientifica**: ogni esercizio include una scheda (nell'app «Su cosa si basa») con il paradigma a cui si ispira e lo studio di riferimento. Gli esercizi sono versioni brevi e ludiche, non test clinici, e i miglioramenti riguardano soprattutto i compiti allenati o molto simili. Cosa le prove dimostrano e cosa no, con la bibliografia completa, è in [docs/basi-scientifiche.md](docs/basi-scientifiche.md) — English: [docs/scientific-foundations.md](docs/scientific-foundations.md).
 - **Istruzioni Chiare, Esempi e Prova Guidata**: ogni esercizio ha un riquadro «Come si gioca» con 3–4 passi numerati (cosa appare, cosa fare, cosa è un errore, come cambia la difficoltà) in tutte le 25 lingue, una spiegazione illustrata e una prova pratica preliminare per familiarizzare con i comandi senza impattare record o livelli.
 - **Ricompense che Motivano, con Limiti Chiari**: XP, livelli, oltre 50 traguardi e combo, più un **moltiplicatore di serie** (+10% di XP per ogni giorno consecutivo, fino a +50%, con un giorno di riposo settimanale), un **bonus di bentornato** per il primo esercizio del giorno, la **Sinapsi d'oro** (bonus a sorpresa di 15–50 XP circa una volta su cinque) e il segnale «a X punti dal record». Gli XP non hanno valore economico, non c'è nulla da acquistare, nessuna pubblicità né notifica sulla serie (gli unici promemoria sono quelli facoltativi del Synapse Dojo del Sudoku), e interrompere la serie non toglie nulla di quanto guadagnato. Non serve allenarsi ogni giorno: due o tre sessioni a settimana bastano. Le ricompense premiano l'impegno, mai il talento (razionale in [`docs/basi-scientifiche.md`](docs/basi-scientifiche.md)).
-- **Privacy Radicale & Zero Cookie**: nessun account, nessuna password, nessun cookie e nessuno strumento di profilazione; le visite sono contate in forma aggregata e anonima con Cloudflare Web Analytics, senza cookie. Tutti i progressi risiedono nel `localStorage` del browser. Puoi esportare e importare backup completi in formato JSON (salvando tutti i giochi, livelli, badge, nickname, gruppi di amici, identità e sfide in corso, e i rompicapi visti di recente) oppure migrare su un altro dispositivo tramite un codice temporaneo cloud a 8 caratteri (valido per 24 ore, eliminato automaticamente subito dopo l'importazione o dalla pulizia notturna per garantire la massima riservatezza). Unica eccezione la **classifica settimanale facoltativa**: chi aderisce invia solo un riepilogo della settimana con un nickname casuale, e solo in quel momento viene caricato il controllo anti-robot Cloudflare Turnstile. Se non lo si disattiva nelle Impostazioni, al massimo una volta ogni 7 giorni il gioco invia solo la data per un **conteggio anonimo delle persone che si sono allenate negli ultimi 7 giorni**, mostrato nella schermata iniziale (nessun identificativo; per limitare gli abusi resta per 2 settimane un'impronta cifrata della rete legata al giorno). Il conteggio delle visite usa Cloudflare Web Analytics, senza cookie.
+- **Privacy Radicale & Zero Cookie**: nessun account, nessuna password, nessun cookie e nessuno strumento di profilazione; le visite sono contate in forma aggregata e anonima con Cloudflare Web Analytics, senza cookie. Tutti i progressi risiedono nel `localStorage` del browser. Puoi esportare e importare backup completi in formato JSON (salvando tutti i giochi, livelli, badge, nickname, gruppi di amici, identità e sfide in corso, e i rompicapi visti di recente) oppure migrare su un altro dispositivo tramite un codice temporaneo cloud a 8 caratteri (valido per 24 ore, eliminato automaticamente subito dopo l'importazione o dalla pulizia notturna per garantire la massima riservatezza). Le altre eccezioni sono facoltative: la **classifica settimanale** (solo un riepilogo della settimana con un nickname casuale), i **duelli online** (i risultati, cancellati 7 giorni dopo la fine), il **Synapse Dojo del Sudoku online** (le griglie risolte, solo se il dispositivo ha già un'identità online) e i **promemoria** (l'indirizzo push e gli orari scelti). Il controllo anti-robot Cloudflare Turnstile viene caricato solo quando si aderisce alla classifica o si gioca il primo duello online. Se non lo si disattiva nelle Impostazioni, al massimo una volta ogni 24 ore il gioco invia solo la data per un **conteggio anonimo delle persone che si sono allenate nelle ultime 24 ore**, mostrato nella schermata iniziale (nessun identificativo; per limitare gli abusi resta per 2 settimane un'impronta cifrata della rete legata al giorno). Con la stessa opzione conta, solo come numeri giornalieri, i passi dalla pagina di un gioco alla partita e l'uso del Synapse Dojo del Sudoku.
 - **Duelli tra Amici, non una Classifica**: sempre tra due persone o due squadre, risultato dell'altro nascosto finché non avete giocato entrambi, stessi XP a chi vince e a chi perde, il tempo conta solo a parità di risposte giuste, nessuna notifica (tranne il promemoria facoltativo del Synapse Dojo del Sudoku che avvisa che la tua sfida è stata giocata) e nessuna quasi-vittoria costruita; la scheda Sfide della classifica conta la partecipazione, e l'unico conto delle vittorie è la rivalità privata tra due persone (motivazioni in [docs/basi-scientifiche.md](docs/basi-scientifiche.md), §2.11).
 - **Classifica Progettata per Non Scoraggiare**: premia impegno e miglioramento invece del talento, mostra a chi è nella metà bassa quanti punti mancano per salire invece della posizione, non penalizza chi torna dopo una pausa e non compare mai durante gli esercizi (razionale scientifico in [docs/basi-scientifiche.md](docs/basi-scientifiche.md), §2.6).
 - **Condivisione Facoltativa dei Traguardi**: un'immagine disegnata sul dispositivo per condividere i giorni di allenamento della settimana e i badge di costanza ed esplorazione. Non contiene nome, punteggi o età e il Neuro Score resta privato (razionale in [docs/basi-scientifiche.md](docs/basi-scientifiche.md), §2.7).
@@ -69,7 +69,7 @@ Gioco gratuito di allenamento cognitivo e coordinazione bilaterale (source-avail
 
 ## 🛠️ Architettura Tecnica
 
-Il progetto è costruito con **TypeScript** e **Vite**, senza l'impiego di framework pesanti (React, Vue o Angular), garantendo un caricamento istantaneo, rendering DOM nativo ultra-performante e un'impronta gzippata minuscola (~34 KB per il runtime UI di base, ~110 KB totali per l'intera app inclusi tutti i 40 giochi).
+Il progetto è costruito con **TypeScript** e **Vite**, senza l'impiego di framework pesanti (React, Vue o Angular), garantendo un caricamento istantaneo, rendering DOM nativo ultra-performante e un'impronta gzippata minuscola (~97 KB per interfaccia, stili e testi inglesi, ~233 KB con tutti i 40 giochi; le altre lingue e le griglie del sudoku si scaricano solo quando servono).
 
 ```
 synapse-dojo/
@@ -88,39 +88,47 @@ synapse-dojo/
 ├── server/pushTexts.ts     testi dei promemoria nelle 25 lingue
 ├── migrations/             schema del database D1 di classifica e duelli (applicato in automatico dal deploy)
 ├── cleanup/                Worker con cron: ogni notte applica le regole di conservazione di classifica, duelli e sudoku; ogni 5 minuti manda i promemoria dovuti
-├── scripts/                build e deploy (deploy-web.mjs), verifica dizionari (check-anagrams.mjs), coerenza i18n (verify-i18n.mjs) e icone PNG (make-icons.mjs)
+├── scripts/                build e deploy (deploy-web.mjs), verifica dizionari (check-anagrams.mjs), coerenza i18n (verify-i18n.mjs), pagine pubbliche (build-seo-pages.mjs), banche del sudoku (sudoku-generate.mjs, sudoku-variants.mjs), icone PNG (make-icons.mjs) e test (test-*.mjs)
 ├── src/
 │   ├── exercises/          i 40 esercizi (uno per file), index.ts (catalogo e batteria), types.ts e dataset dei puzzle
-│   ├── screens/            schermate dell'app: home, onboarding, training, play, daily, progress, settings, board, boardJoin, groups, duels, guide, privacy, license e il Synapse Dojo del Sudoku (sudoku, sudokuGame, sudokuBoards, sudokuChallenge)
+│   ├── screens/            schermate dell'app: home, onboarding, training, play, daily, progress, settings, board, boardJoin, groups, duels, guide, privacy, license e il Synapse Dojo del Sudoku (sudoku, sudokuGame, sudokuBoards, sudokuChallenge, sudokuFeste)
 │   ├── sudoku/             motore del sudoku: griglie, risolutore logico a tecniche, generatore, banche per cintura, varianti, lezioni nelle 25 lingue, salvataggio e client delle API
 │   ├── push.ts             iscrizione ai promemoria facoltativi dal browser o dall'app Android
 │   ├── community.ts        riga della Home con chi si è allenato nelle ultime 24 ore (segnale anonimo)
 │   ├── locales/            moduli di traduzione per le 25 lingue (en.ts è la base di tipizzazione)
 │   ├── adaptive.ts         motore adattivo continuo (weighted up-down staircase)
+│   ├── ageSignal.ts        fascia d'età comunicata dall'app Android: resta sul dispositivo
 │   ├── audio.ts            effetti sonori sintetizzati via Web Audio API e sintesi vocale
 │   ├── board.ts            classifica lato app: riepilogo settimanale, invio in background, gruppi e inviti
 │   ├── trials.ts           prove dei giochi verificati nei duelli, generate da un seme: condivise da giochi, server e test
 │   ├── duel.ts             duelli: elenco dei giochi e metriche, seme per gioco, punteggio, testo da condividere, client delle API
 │   ├── duelCompare.ts      confronto dei risultati di due giocatori, condiviso da app e server
+│   ├── duelMatch.ts        chi incontra chi nelle sfide aperte e gioco del duello del giorno, condiviso da app e server
 │   ├── config.ts           costanti globali dell'applicazione: URL del sito, versione, contatti e repository
 │   ├── ctx.ts              runtime di esecuzione degli esercizi (input, timer, feedback, cancellazione)
+│   ├── daily.ts            sfida del giorno: il lucchetto uguale per tutti e il testo da condividere
 │   ├── dom.ts              costruttore di elementi DOM senza framework (h()), funzioni matematiche, sorgente casuale della partita (con seme, così un duello dà le stesse prove a entrambi) e animazioni
 │   ├── examples.ts         generazione procedurale delle anteprime illustrate
+│   ├── gamePage.ts         entrypoint delle pagine pubbliche dei giochi
 │   ├── guide.ts            entrypoint della pagina guida autonoma
 │   ├── i18n.ts             motore di internazionalizzazione asincrono con fallback a tipi sicuri
 │   ├── license.ts          entrypoint della pagina licenza autonoma
 │   ├── main.ts             entrypoint dell'applicazione principale
+│   ├── nav.ts              tasto Indietro del telefono e navigazione tra le schermate
 │   ├── privacy.ts          entrypoint della pagina privacy autonoma
 │   ├── rewards.ts          calcolo XP, livelli del giocatore e sblocco traguardi
+│   ├── seoPages.ts         indirizzi delle pagine pubbliche nelle 25 lingue, usati anche dallo script di build
 │   ├── share.ts            scheda condivisibile dei traguardi, disegnata sul dispositivo
 │   ├── stats.ts            analisi delle capacità per dominio e selezione allenamento
 │   ├── storage.ts          gestione del salvataggio locale, convalida schema ed esportazione/importazione profilo
 │   ├── style.css           foglio di stile principale (layout responsivo, temi chiaro/scuro, RTL e stili di gioco)
+│   ├── textRules.ts        regole delle lettere di ogni lingua, usate anche dai controlli in scripts/
 │   ├── transfer.ts         trasferimento temporaneo del profilo su cloud, codici, copia/condivisione e dialoghi di importazione
 │   ├── ui.ts               utility di layout, barre di navigazione, modali, toast e gestione impostazioni
 │   ├── update.ts           rilevamento automatico di nuove versioni distribuite e ricaricamento
 │   └── widgets.ts          componenti riutilizzabili (canvas, tastierini numerici, sparkline)
 ├── index.html              pagina principale (PWA)
+├── game.html               modello delle pagine pubbliche dei giochi
 ├── guide.html              pagina indipendente per la guida
 ├── privacy.html            pagina indipendente per la privacy
 ├── license.html            pagina indipendente per la licenza
@@ -149,6 +157,24 @@ npm run build
 ```
 
 Per provare la classifica o i duelli in locale servono due terminali: `npm run dev:api` avvia le API e un database D1 locale su `http://127.0.0.1:8788` (usa la build in `dist/`, quindi va lanciato dopo `npm run build`), mentre `npm run dev` le raggiunge tramite il proxy `/api`. In locale il controllo anti-robot viene saltato. Per giocare un duello contro te stesso apri l'app su `http://localhost:8788` e su `http://127.0.0.1:8788`: i due indirizzi hanno dati separati e fanno da due giocatori. `npm run check:api` esegue solo il type-check del codice server.
+
+### Test e controlli
+
+Non servono altre dipendenze né un server: le API girano su un database SQLite in memoria con tutte le migrazioni.
+
+```bash
+npm run test:app           # schermate dell'app: un controllo per ogni errore già corretto
+npm run test:regressions   # lo stesso per il server
+npm run test:api           # letture del database e protezioni delle API
+npm run test:sudoku        # motore del sudoku
+npm run test:sudoku-api    # API del sudoku e promemoria
+npm run test:community     # conteggio anonimo delle ultime 24 ore
+npm run test:transfers     # backup e trasferimenti
+npm run check:i18n         # coerenza delle 25 lingue
+npm run check:anagrams     # dizionari degli anagrammi
+```
+
+I test completi di sfide aperte, squadre, punti e rivincite (`scripts/test-open-duels.mjs`, `test-teams.mjs`, `test-duel-points.mjs`, `test-rematch.mjs`) richiedono invece le API locali; le istruzioni sono in testa a ogni file.
 
 ### Aggiungere un nuovo esercizio
 

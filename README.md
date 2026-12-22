@@ -24,7 +24,7 @@ Free cognitive training and bilateral coordination web application (source-avail
 - **🥋 Free Gym**: Full catalog of **40 exercises** categorized into **9 cognitive and bilateral coordination domains**. Every exercise, Speed reading included, features a **continuous adaptive difficulty engine** that calibrates in real-time to stay near your own threshold, neither too easy nor too hard, saving your progress across sessions.
 - **🏆 Weekly Leaderboard & Friend Groups** (optional, off by default): each week compare **consistency** (10 points per training day plus 1 per exercise, up to 12 a day), **improvement** against your own starting point **best level** per exercise and, in a fourth tab, the **challenges** played (how many and with how many people, not how many won: winner and loser earn the same points), with optional age groups and a separate board for relaxed-pace players. It resets every Monday, shows the top 3 and the players near you, and works for everyone or in **private groups** joined with a link or a code. It uses a random nickname, and leaving at any time deletes all data. In the Android app it is not offered to people under 18 when Google Play reports their age (mandatory in some places, such as California and Brazil from 2027).
 - **⚔️ Challenges & Duels** (optional): challenge a friend to one game or to a series of three (best of three) with a link: you play first, they have 24 hours and need no sign-up. Both play the same trials (drawn from a shared seed) at the level the challenger picks, and the results are revealed trial by trial only once both have played. Winner and loser get the same XP, the training level never changes and there is no ranking of wins. Anyone who plays online can also keep up to five **Open challenges** waiting at a time on a board, each taken by the first player at a similar level who accepts it (within one level, two after 8 hours); if nobody does within 24 hours, a real **ghost** answers when there is one (someone's earlier play on the same trials, always declared as such, never a bot). The Home shows a challenge waiting for you, and every day there is the **Duel of the day**: the same game for everyone, against someone at your level. The **Couch challenge** works on one phone, even offline, with almost every game. In the five fast games whoever plays second sees the first player's progress live, trial by trial; five social achievements reward taking part and bringing friends, never winning. After two duels with the same person a **private rivalry** appears: the tally of the last 10 duels and how many were close, seen only by the two of you, with no prizes, and it can be hidden in Settings; from there you can ask for a **direct rematch** on a game the app picks among those you have not played lately, which the other finds when they open the app, with no notification. A **Team challenge** pits two teams of 2 to 5 people against each other (family against family), with each team's right answers added up, and a **Group challenge** is a team challenge posted in a private leaderboard group, seen only by its members. In the seven fast and logic games whose trials can be rebuilt from the seed, the server recomputes every result from the answers instead of trusting the phone. In the Android app online duels are not offered to people under 18 (the couch stays).
-- **🧩 Synapse Sudoku Dojo**: a section of its own, with belts from White (4×4 and 6×6 grids with every aid) to Black and the dans. Difficulty is measured by the techniques a grid needs, never guessing; 28 short lessons on a real grid, in all 25 languages, a three-step hint, belt exams and a placement test. Online and optional: the daily sudoku of your belt with the person just ahead of you, challenges on the same grid (a mistake +20 s, a hint +60 s) with the replay of the other's game, weekly belt leagues of 20 people where the top 5 go up and nobody goes down, Killer and diagonal variants, and optional reminders, at most one a day, at the time and on the days you choose. On the Home screen it has a card of its own at the top, apart from «Train your mind», with the belt, the progress and the one thing to do now: resume the grid, today's sudoku or the next step of the path (rationale in [docs/scientific-foundations.md](docs/scientific-foundations.md), §2.12).
+- **🧩 Synapse Sudoku Dojo**: a section of its own, with belts from White (4×4 and 6×6 grids with every aid) to Black and the dans. Difficulty is measured by the techniques a grid needs, never guessing; 28 short lessons on a real grid, in all 25 languages, a three-step hint, belt exams and a placement test. Online and optional: the daily sudoku of your belt with the person just ahead of you, challenges on the same grid (a mistake +20 s, a hint +60 s) with the replay of the other's game, weekly belt leagues of 20 people where the top 5 go up and nobody goes down, Killer and diagonal variants, and optional reminders, at most one a day, at the time and on the days you choose. From 24 December to 6 January the **Holiday Sudoku** hangs an ornament on a little tree for each daily sudoku solved. On the Home screen it has a card of its own at the top, apart from «Train your mind», with the belt, the progress and the one thing to do now: resume the grid, today's sudoku or the next step of the path (rationale in [docs/scientific-foundations.md](docs/scientific-foundations.md), §2.12).
 - **🔓 Daily Challenge**: one Crack the code lock a day, the same for every player (drawn from the date), easier on Monday and hardest on Saturday. The result is saved once a day and can be shared as a line of squares (🟥 wrong, 🟩 right) with the time and a link, and nothing about the player. It has its own public page, [`/daily`](https://synapsedojo.com/daily).
 
 ### The 9 Domains and 40 Exercises
@@ -49,7 +49,7 @@ Free cognitive training and bilateral coordination web application (source-avail
 - **Scientific Transparency**: Every exercise includes a card (labelled "What it’s based on" in the app) naming the paradigm that inspired it and the reference study. The exercises are short, playful versions, not clinical tests, and improvements mostly concern the trained tasks or very similar ones. What the evidence does and does not show, with the full bibliography, is in [docs/scientific-foundations.md](docs/scientific-foundations.md) (Italian: [docs/basi-scientifiche.md](docs/basi-scientifiche.md)).
 - **Clear Instructions, Guided Trials & Illustrated Examples**: Every exercise has a "How to play" box with 3–4 numbered steps (what appears, what to do, what counts as a mistake, how difficulty changes) in all 25 languages, an illustrated example and a preliminary practice trial that does not affect your score or level.
 - **Rewards That Motivate, Within Clear Limits**: XP, levels, 50+ badges and combos, plus a **streak multiplier** (+10% XP per day in a row, up to +50%, with a weekly rest day), a **welcome-back bonus** for the first exercise of the day, the **Golden synapse** (a 15–50 XP surprise bonus about one time in five) and a "points from your record" nudge. XP has no monetary value, there is nothing to buy, no ads and no notifications about the streak (the only reminders are the optional ones of the Synapse Sudoku Dojo), and breaking a streak takes away nothing already earned. You don't need to train every day: two or three sessions a week are enough. Rewards honor effort, never talent (rationale in [`docs/scientific-foundations.md`](docs/scientific-foundations.md)).
-- **Radical Privacy & Zero Cookies**: No accounts, no passwords, no email sign-ups, no cookies and no profiling tools; visits are counted in aggregate, anonymously, with cookieless Cloudflare Web Analytics. All progress stays in your browser's local storage (`localStorage`). You can export/import full JSON backups (saving all games, levels, badges, nicknames, group memberships, duel identity and challenges in progress, and the recently seen puzzles) or migrate across devices with a temporary 8-character cloud transfer code (valid for 24 hours, automatically deleted immediately upon import or by nightly cleanup for radical privacy). The only exception is the **opt-in weekly leaderboard**: players who join send only a weekly summary under a random nickname, and only then is the Cloudflare Turnstile anti-bot check loaded. Unless it is turned off in Settings, at most once every 7 days the game also sends only the date for an **anonymous count of people who trained in the last 7 days**, shown on the home screen (no identifier; to limit abuse a keyed hash of the network, tied to the day, is kept for 2 weeks). Visits are counted with cookie-free Cloudflare Web Analytics.
+- **Radical Privacy & Zero Cookies**: No accounts, no passwords, no email sign-ups, no cookies and no profiling tools; visits are counted in aggregate, anonymously, with cookieless Cloudflare Web Analytics. All progress stays in your browser's local storage (`localStorage`). You can export/import full JSON backups (saving all games, levels, badges, nicknames, group memberships, duel identity and challenges in progress, and the recently seen puzzles) or migrate across devices with a temporary 8-character cloud transfer code (valid for 24 hours, automatically deleted immediately upon import or by nightly cleanup for radical privacy). The other exceptions are optional: the **weekly leaderboard** (only a weekly summary under a random nickname), **online duels** (the results, deleted 7 days after they end), the **online Synapse Sudoku Dojo** (solved grids, only if the device already has an online identity) and the **reminders** (the push address and the chosen times). The Cloudflare Turnstile anti-bot check is loaded only when joining the leaderboard or playing a first online duel. Unless it is turned off in Settings, at most once every 24 hours the game also sends only the date for an **anonymous count of people who trained in the last 24 hours**, shown on the home screen (no identifier; to limit abuse a keyed hash of the network, tied to the day, is kept for 2 weeks). The same option counts, only as daily numbers, the steps from a game's page to a round and the use of the Synapse Sudoku Dojo.
 - **A Leaderboard Designed Not to Discourage**: it rewards effort and improvement rather than talent, shows players in the lower half how many points move them up instead of their rank, never penalises coming back after a break, and never appears during exercises (scientific rationale in [docs/scientific-foundations.md](docs/scientific-foundations.md), §2.6).
 - **Duels Between Friends, Not a Ranking**: always two people or two teams, the other's result hidden until both have played, the same XP for winning and losing, time counting only when the right answers are equal, no notifications (except the optional Synapse Sudoku Dojo reminder that your challenge has been played) and no manufactured near-wins; the leaderboard's Challenges tab counts taking part, and the only tally of wins is the private rivalry between two people (rationale in [docs/scientific-foundations.md](docs/scientific-foundations.md), §2.11).
 - **Optional Milestone Sharing**: an image drawn on the device for sharing your training days this week and your consistency and exploration badges. It holds no name, scores or age, and the Neuro Score stays private (rationale in [docs/scientific-foundations.md](docs/scientific-foundations.md), §2.7).
@@ -68,7 +68,7 @@ Free cognitive training and bilateral coordination web application (source-avail
 
 ## 🛠️ Technical Architecture
 
-Built purely with **TypeScript** and **Vite**, with **zero UI framework dependencies** (no React, Vue, or Angular bloat). This guarantees instant startup times, native DOM rendering performance, and a tiny gzipped bundle size (~34 KB for the core UI runtime, ~110 KB total for the entire app including all 40 games).
+Built purely with **TypeScript** and **Vite**, with **zero UI framework dependencies** (no React, Vue, or Angular bloat). This guarantees instant startup times, native DOM rendering performance, and a tiny gzipped bundle size (~97 KB for the interface, styles and English texts, ~233 KB with all 40 games; other languages and the sudoku grids are downloaded only when needed).
 
 ```
 synapse-dojo/
@@ -87,39 +87,47 @@ synapse-dojo/
 ├── server/pushTexts.ts     Reminder texts in the 25 languages
 ├── migrations/             D1 database schema for the leaderboard and duels (applied automatically on deploy)
 ├── cleanup/                Cron Worker: every night it applies the leaderboard, duel and sudoku retention rules; every 5 minutes it sends the reminders that are due
-├── scripts/                Build & deploy (deploy-web.mjs), dictionary checks (check-anagrams.mjs), i18n verify (verify-i18n.mjs) & PNG icons (make-icons.mjs)
+├── scripts/                Build & deploy (deploy-web.mjs), dictionary checks (check-anagrams.mjs), i18n verify (verify-i18n.mjs), public pages (build-seo-pages.mjs), sudoku banks (sudoku-generate.mjs, sudoku-variants.mjs), PNG icons (make-icons.mjs) & tests (test-*.mjs)
 ├── src/
 │   ├── exercises/          40 exercise implementations, index.ts (catalog & battery), types.ts, puzzle datasets
-│   ├── screens/            App views: home, onboarding, training, play, daily, progress, settings, board, boardJoin, groups, duels, guide, privacy, license and the Synapse Sudoku Dojo (sudoku, sudokuGame, sudokuBoards, sudokuChallenge)
+│   ├── screens/            App views: home, onboarding, training, play, daily, progress, settings, board, boardJoin, groups, duels, guide, privacy, license and the Synapse Sudoku Dojo (sudoku, sudokuGame, sudokuBoards, sudokuChallenge, sudokuFeste)
 │   ├── sudoku/             Sudoku engine: grids, technique-based logical solver, generator, belt banks, variants, lessons in 25 languages, save data and API client
 │   ├── push.ts             Subscribes to the optional reminders from the browser or the Android app
 │   ├── community.ts        Home line with the people who trained in the last 24 hours (anonymous signal)
 │   ├── locales/            25 standalone locale bundles (en.ts is the type-safe blueprint)
 │   ├── adaptive.ts         Continuous adaptive difficulty staircase engine (weighted up-down)
+│   ├── ageSignal.ts        Age signal from the Android app: it stays on the device
 │   ├── audio.ts            Procedural Web Audio API sound synthesis & native SpeechSynthesis
 │   ├── board.ts            Leaderboard client: weekly summary, background upload, groups and invites
 │   ├── trials.ts           Trials of the verified duel games, drawn from a seed: shared by the games, the server and the tests
 │   ├── duel.ts             Duels: game list and metrics, seeds per game, scoring, share text, duel API client
 │   ├── duelCompare.ts      Compares two players' results, shared by the app and the server
+│   ├── duelMatch.ts        Who meets whom in open challenges and the game of the duel of the day, shared by the app and the server
 │   ├── config.ts           Global application constants, site URLs, versioning and repository metadata
 │   ├── ctx.ts              Exercise runtime context (timed inputs, feedback loops, cleanup)
+│   ├── daily.ts            Daily challenge: the lock everyone shares and its share text
 │   ├── dom.ts              Lightweight virtual-less DOM builder (h()), math utilities, the game's random source (seedable, so a duel deals the same trials to both players), flash animations
 │   ├── examples.ts         Procedural visual scene generation for illustrated instructions
+│   ├── gamePage.ts         Entrypoint of the public game pages
 │   ├── guide.ts            Standalone guide page entrypoint
 │   ├── i18n.ts             Asynchronous localization loader with type-safe fallbacks
 │   ├── license.ts          Standalone license page entrypoint
 │   ├── main.ts             Main application entrypoint
+│   ├── nav.ts              Phone Back button and navigation between screens
 │   ├── privacy.ts          Standalone privacy page entrypoint
 │   ├── rewards.ts          XP calculation, player levels, and streak/achievement badges
+│   ├── seoPages.ts         Addresses of the public pages in the 25 languages, also used by the build script
 │   ├── share.ts            Shareable milestone card, drawn on the device
 │   ├── stats.ts            Domain capacity computation & daily workout selector
 │   ├── storage.ts          Local storage persistence, schema validation, and full profile export/import
 │   ├── style.css           Master stylesheet (responsive layout, themes, RTL support, game styling)
+│   ├── textRules.ts        Letter rules of each language, also used by the checks in scripts/
 │   ├── transfer.ts         Temporary cloud progress transfer across devices, codes, copy/share, and import dialogs
 │   ├── ui.ts               UI page layouts, navigation bars, modals, toasts and settings sync
 │   ├── update.ts           Automatic update detection across deploys and graceful reload
 │   └── widgets.ts          Shared components (HTML5 canvas, numeric keypads, sparklines)
 ├── index.html              Primary single-page application (PWA)
+├── game.html               Template of the public game pages
 ├── guide.html              Standalone guide view
 ├── privacy.html            Standalone privacy view
 ├── license.html            Standalone license view
@@ -148,6 +156,24 @@ npm run build
 ```
 
 To try the leaderboard or duels locally, use two terminals: `npm run dev:api` starts the API with a local D1 database on `http://127.0.0.1:8788` (it serves the build in `dist/`, so run it after `npm run build`), and `npm run dev` reaches it through the `/api` proxy. The anti-bot check is skipped locally. To play a duel against yourself, open the app on `http://localhost:8788` and `http://127.0.0.1:8788`: the two addresses keep separate data, so they act as two players. `npm run check:api` only type-checks the server code.
+
+### Tests and checks
+
+They need no extra dependencies and no server: the API runs on an in-memory SQLite database with every migration applied.
+
+```bash
+npm run test:app           # app screens: one check for each bug already fixed
+npm run test:regressions   # the same for the server
+npm run test:api           # database reads and API protections
+npm run test:sudoku        # sudoku engine
+npm run test:sudoku-api    # sudoku API and reminders
+npm run test:community     # anonymous count of the last 24 hours
+npm run test:transfers     # backups and transfers
+npm run check:i18n         # consistency of the 25 languages
+npm run check:anagrams     # anagram dictionaries
+```
+
+The end-to-end tests of open challenges, teams, points and rematches (`scripts/test-open-duels.mjs`, `test-teams.mjs`, `test-duel-points.mjs`, `test-rematch.mjs`) do need the local API; the instructions are at the top of each file.
 
 ### Adding a new exercise
 
