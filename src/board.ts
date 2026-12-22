@@ -260,7 +260,11 @@ async function flush() {
     return; // offline: retried when the connection is back or at the next start
   }
   if (res.status === 401) return forget(acc);
-  if (res.status === 429) return schedule();
+  if (res.status === 429) {
+    // Too soon: again in a moment. The day's uploads used up: it stays pending until the next result or start.
+    const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+    return error === 'day_limit' ? undefined : schedule();
+  }
   // A rejected snapshot won't get better by resending it, so it is dropped like a sent one.
   if (changes === sent && store.data.board === acc && (res.ok || res.status === 400)) {
     acc.pending = false;

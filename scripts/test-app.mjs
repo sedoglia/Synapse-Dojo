@@ -326,6 +326,31 @@ test('belts: a new identity tells the roll of belts again', async () => {
   assert.deepStrictEqual(sent, ['s', '3', '5', '3']);
 });
 
+test('the leaderboard server knows every exercise of the game, and no other', async () => {
+  const { load } = await app();
+  const { EXERCISES } = await load('/src/exercises/index.ts');
+  const { BOARD_EXERCISES } = await load('/server/board.ts');
+  assert.deepStrictEqual([...BOARD_EXERCISES].sort(), EXERCISES.map((e) => e.id).sort());
+});
+
+test('results over the day’s limit wait: the app does not keep asking', async () => {
+  const { load, store } = await app();
+  const { todayKey } = await load('/src/dom.ts');
+  store.data.runs = [{ ex: 'flanker', date: todayKey(), score: 80, detail: '' }];
+  store.data.board = { ...ME, ageBand: null, pending: true };
+  const timers = [];
+  let sent = 0;
+  globalThis.fetch = async (url) => (String(url).includes('submit') ? (sent++, reply(429, { error: 'day_limit' })) : reply(200, {}));
+  const board = await load('/src/board.ts');
+  board.resumeBoardSync();
+  await wait(100);
+  const realTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (run, ms, ...a) => (timers.push(ms), realTimeout(run, ms, ...a));
+  await wait(50);
+  globalThis.setTimeout = realTimeout;
+  assert.deepStrictEqual([sent, store.data.board.pending, timers.filter((ms) => ms > 20_000)], [1, true, []]);
+});
+
 test('yesterday’s results (app): with nothing trained this week there is nothing to send', async () => {
   const { load, store } = await app();
   const { todayKey } = await load('/src/dom.ts');

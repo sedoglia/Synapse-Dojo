@@ -1,4 +1,4 @@
-import { AGE_BANDS, authenticate, deletePlayer, fail, json, randomNameCode, readBody, type Handler } from '../../server/board';
+import { AGE_BANDS, authenticate, dayLimit, deletePlayer, fail, json, randomNameCode, readBody, spend, type Handler } from '../../server/board';
 import { deleteSudokuOf } from '../../server/sudoku';
 import { ghostOwner } from '../../server/duels';
 
@@ -20,9 +20,10 @@ export const onRequestPatch: Handler = async ({ request, env }) => {
     ageBand = body.ageBand as string | null;
   }
   if (body.rename === true) nameCode = randomNameCode();
-  await env.DB.prepare('UPDATE players SET age_band = ?, name_code = ?, last_seen = ? WHERE id = ?')
-    .bind(ageBand, nameCode, Date.now(), player.id)
-    .run();
+  // Nothing new to write: the request itself already counted as use (authenticate).
+  if (ageBand === player.age_band && nameCode === player.name_code) return json({ nameCode, ageBand });
+  if (!(await spend(env.DB, player.id, 'account'))) return dayLimit();
+  await env.DB.prepare('UPDATE players SET age_band = ?, name_code = ? WHERE id = ?').bind(ageBand, nameCode, player.id).run();
   return json({ nameCode, ageBand });
 };
 

@@ -1,4 +1,4 @@
-import { MAX_GROUPS, authenticate, cleanGroupName, fail, groupCount, json, newCode, readBody, type Handler } from '../../../server/board';
+import { MAX_GROUPS, authenticate, cleanGroupName, dayLimit, fail, groupCount, json, newCode, readBody, spend, type Handler } from '../../../server/board';
 
 interface GroupRow {
   id: string;
@@ -31,6 +31,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const name = cleanGroupName(body?.name);
   if (!name) return fail(400, 'bad_name');
   if ((await groupCount(env.DB, player.id)) >= MAX_GROUPS) return fail(409, 'limit');
+  if (!(await spend(env.DB, player.id, 'account'))) return dayLimit();
 
   const id = crypto.randomUUID();
   const now = Date.now();

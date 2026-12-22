@@ -213,6 +213,94 @@ test('yesterday’s results (server): the week is saved even with nothing done t
   assert.strictEqual(await send(-1), 400);
 });
 
+test('results: only real exercises, only what changed, and a daily limit per profile', async () => {
+  const { onRequestPost } = await import('../functions/api/submit.ts');
+  const { BOARD_EXERCISES, PLAYER_DAY_LIMITS } = await import('../server/board.ts');
+  const env = { DB: newDb() };
+  clock = RealDate.UTC(2026, 11, 22, 9);
+  const [me, other] = [await person(env.DB), await person(env.DB)];
+  const send = async (exercises, { who = me, improvement = 0, relaxed = false, wait = 31_000 } = {}) => {
+    clock += wait;
+    const today = new RealDate(clock).toISOString().slice(0, 10);
+    const res = await onRequestPost({ request: request('POST', '/api/submit', who, { today, todayCount: 1, relaxed, improvement, exercises }), env });
+    return [res.status, (await res.json()).error];
+  };
+  const spent = (who = me) => env.DB.q('SELECT COALESCE(SUM(n), 0) AS n FROM player_limits WHERE player_id = ?', who.id)[0].n;
+  const row = (ex) => ({ ...env.DB.q('SELECT improvement, best, relaxed, updated FROM entries WHERE player_id = ? AND ex = ?', me.id, ex)[0] });
+
+  // Made-up names are left out, the rest is saved.
+  await send([{ ex: 'flanker', improvement: 5, best: 50 }, { ex: 'madeUp1', improvement: 5, best: 50 }, { ex: 'toString', improvement: 5, best: 50 }]);
+  assert.deepStrictEqual(env.DB.q("SELECT ex FROM entries ORDER BY ex").map((r) => r.ex), ['_all', 'flanker']);
+  assert.strictEqual(spent(), 2);
+  // The same numbers again: no row is rewritten.
+  const first = clock;
+  await send([{ ex: 'flanker', improvement: 5, best: 50 }]);
+  assert.deepStrictEqual([row('flanker').updated, row('_all').updated, spent()], [first, first, 3]);
+  // Each kind of change is saved; a lower best is not one.
+  await send([{ ex: 'flanker', improvement: 5, best: 40 }]);
+  assert.strictEqual(row('flanker').updated, first);
+  await send([{ ex: 'flanker', improvement: 5, best: 60 }]);
+  await send([{ ex: 'flanker', improvement: -3, best: 10 }], { improvement: 7 });
+  await send([{ ex: 'flanker', improvement: -3, best: 10 }], { improvement: 7, relaxed: true });
+  assert.deepStrictEqual([row('flanker').improvement, row('flanker').best, row('flanker').relaxed, row('_all').improvement, row('_all').relaxed], [-3, 60, 1, 7, 1]);
+
+  // A loop with every number changed each time stops at the day's limit, also with requests sent together.
+  const all = (k) => [...BOARD_EXERCISES].map((ex) => ({ ex, improvement: k, best: k }));
+  let last;
+  for (let k = 1; k <= 12; k++) last = await send(all(k));
+  assert.deepStrictEqual(last, [429, 'day_limit']);
+  assert.ok(spent() <= PLAYER_DAY_LIMITS.submit);
+  clock += 60_000;
+  await Promise.all(Array.from({ length: 20 }, (_, k) => send(all(k + 30), { who: other, wait: 0 })));
+  assert.ok(spent(other) <= PLAYER_DAY_LIMITS.submit, String(spent(other)));
+  // A long day of real training fits: 100 sessions, each changing one exercise.
+  const fan = await person(env.DB);
+  for (let k = 0; k < 100; k++) assert.strictEqual((await send([{ ex: 'flanker', improvement: k, best: k }], { who: fan }))[0], 200);
+  // The next day starts again.
+  assert.strictEqual((await send(all(50), { wait: DAY }))[0], 200);
+});
+
+test('groups and nickname: a daily limit per profile; leaving is never refused', async () => {
+  const { onRequestPost: create } = await import('../functions/api/groups/index.ts');
+  const { onRequestPost: join } = await import('../functions/api/groups/join.ts');
+  const { onRequestPost: newCode } = await import('../functions/api/groups/[id]/code.ts');
+  const { onRequestDelete: leave } = await import('../functions/api/groups/[id].ts');
+  const { onRequestPatch, onRequestDelete: leaveBoard } = await import('../functions/api/me.ts');
+  const { PLAYER_DAY_LIMITS } = await import('../server/board.ts');
+  const { sudokuCleanup } = await import('../server/sudoku.ts');
+  const env = { DB: newDb() };
+  clock = RealDate.UTC(2026, 11, 22, 9);
+  const [me, friend] = [await person(env.DB), await person(env.DB)];
+  const call = async (run, who, method, body, id) => {
+    const res = await run({ request: request(method, '/api/x', who, body), env, params: { id } });
+    return [res.status, await res.json()];
+  };
+  const spent = () => env.DB.q('SELECT COALESCE(SUM(n), 0) AS n FROM player_limits WHERE player_id = ?', me.id)[0].n;
+  // Nothing changes: nothing is written nor counted.
+  assert.deepStrictEqual([(await call(onRequestPatch, me, 'PATCH', { ageBand: null }))[0], spent()], [200, 0]);
+  assert.deepStrictEqual([(await call(onRequestPatch, me, 'PATCH', { ageBand: '30-49' }))[1].ageBand, spent()], ['30-49', 1]);
+  const [, { group }] = await call(create, me, 'POST', { name: 'Prova' });
+  assert.strictEqual((await call(newCode, me, 'POST', null, group.id))[0], 200);
+  assert.strictEqual((await call(onRequestPatch, me, 'PATCH', { rename: true }))[0], 200);
+  while (spent() < PLAYER_DAY_LIMITS.account) assert.strictEqual((await call(onRequestPatch, me, 'PATCH', { rename: true }))[0], 200);
+  const [, theirs] = await call(create, friend, 'POST', { name: 'Altro' });
+  const refused = [
+    await call(onRequestPatch, me, 'PATCH', { rename: true }),
+    await call(newCode, me, 'POST', null, group.id),
+    await call(create, me, 'POST', { name: 'Ancora' }),
+    await call(join, me, 'POST', { code: theirs.group.code }),
+  ];
+  assert.deepStrictEqual(refused.map(([s, b]) => [s, b.error]), Array(4).fill([429, 'day_limit']));
+  assert.strictEqual((await call(leave, me, 'DELETE', null, group.id))[0], 200);
+  // The next day it works again; the counts of the day before go at night, a player's own with the player.
+  clock += DAY;
+  assert.strictEqual((await call(join, me, 'POST', { code: theirs.group.code }))[0], 200);
+  await env.DB.batch(sudokuCleanup(env.DB, clock));
+  assert.deepStrictEqual(env.DB.q('SELECT day, n FROM player_limits').map((r) => ({ ...r })), [{ day: '2026-12-23', n: 1 }]);
+  await call(leaveBoard, me, 'DELETE');
+  assert.strictEqual(env.DB.q('SELECT COUNT(*) AS n FROM player_limits')[0].n, 0);
+});
+
 test('group joined twice at once: no error, one member', async () => {
   const { onRequestPost: create } = await import('../functions/api/groups/index.ts');
   const { onRequestPost: join } = await import('../functions/api/groups/join.ts');
