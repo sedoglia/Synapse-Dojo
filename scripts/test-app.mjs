@@ -387,6 +387,39 @@ test('reminder: opening the app where the clock has changed saves it again, at t
   assert.strictEqual(posts.length, 1);
 });
 
+test('another grid: always one that uses the technique practised, the ones seen longest ago first', async () => {
+  const { load, store } = await app();
+  const { dealFromBank, loadBelt } = await load('/src/sudoku/bank.ts');
+  const { TECHS, techBelt } = await load('/src/sudoku/solver.ts');
+  for (const { id } of TECHS) {
+    const belt = Math.max(1, techBelt(id));
+    const list = await loadBelt(belt);
+    const all = list.filter((e) => e.techs.includes(id)).length;
+    if (!all || all > 30) continue; // none in the bank; or too many to run out here
+    localStorage.clear();
+    const dealt = [];
+    for (let k = 0; k < all * 2 + 2; k++) dealt.push(Number((await dealFromBank(belt, 0.4, id)).ref.split(':')[1]));
+    assert.ok(dealt.every((i) => list[i].techs.includes(id)), `${id}: ${dealt}`);
+    assert.strictEqual(new Set(dealt.slice(0, all)).size, all, `${id}: every one before any comes back`);
+    if (all > 1) assert.ok(dealt.every((i, k) => i !== dealt[k - 1]), `${id}: never the same twice in a row`);
+  }
+  // From the result's screen: a lesson of the yellow belt whose technique has its grids in the bank of another belt.
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  const { BELT_LIST } = await load('/src/sudoku/belts.ts');
+  const lesson = BELT_LIST[3].lessons.find((l) => l === 'hiddenTriple');
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 3, game: { ...almostDone(), kind: 'practice', ref: 'b3:0:a', belt: 3, tech: lesson } };
+  (await load('/src/screens/sudoku.ts')).showSudoku(() => {});
+  await until(() => buttons().length > 3, 'the Dojo');
+  button('Resume').click();
+  fillLastCell();
+  await until(() => buttons().some((b) => b.textContent.includes('Another')), 'the result');
+  button('Another').click();
+  await until(() => store.data.sudoku.game, 'the next grid');
+  const next = store.data.sudoku.game;
+  assert.ok((await loadBelt(techBelt(lesson)))[Number(next.ref.split(':')[1])].techs.includes(lesson));
+  assert.deepStrictEqual([next.kind, next.belt, next.tech, next.ref.split(':')[0]], ['practice', 3, lesson, `b${techBelt(lesson)}`]);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

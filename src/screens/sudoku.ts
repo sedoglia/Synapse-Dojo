@@ -380,7 +380,10 @@ function finish(game: SudokuGameSave, r: SudokuResult) {
     r,
     gained,
     badges: badges.map((b) => b.icon).join(' '),
-    again: game.kind === 'lesson' ? null : () => void playBelt(game.belt, game.kind === 'practice' ? 'practice' : 'free', game.tech as TechId | undefined),
+    again:
+      game.kind === 'lesson'
+        ? null
+        : () => void (game.kind === 'practice' && game.belt > 0 && game.tech ? practiceGrid(game.belt, game.tech as TechId) : playBelt(game.belt, game.kind === 'practice' ? 'practice' : 'free', game.tech as TechId | undefined)),
     report,
   });
 }
@@ -831,7 +834,11 @@ function alsoPlaces(g: ReturnType<typeof geometry>, ex: Example, tech: TechId, i
 async function practice(id: LessonId) {
   const b = lessonBelt(id);
   if (b === 0) return playBelt(0, 'practice');
-  const tech = lessonTech(id)!;
+  return practiceGrid(b, lessonTech(id)!);
+}
+
+/** One more grid with a lesson's technique; `b` is the lesson's belt. */
+async function practiceGrid(b: number, tech: TechId) {
   if (!okToReplace()) return;
   // The bank of the technique's belt, among the grids that use it.
   const deal = await dealFromBank(Math.max(1, techBelt(tech) === 0 ? 1 : techBelt(tech)), 0.2 + secureRandom() * 0.4, tech === 'hiddenSingle' ? undefined : tech);
