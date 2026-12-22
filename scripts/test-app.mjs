@@ -340,6 +340,27 @@ test('yesterday’s results (app): with nothing trained this week there is nothi
   assert.deepStrictEqual([sent.filter((u) => u.includes('submit')).length, store.data.board.pending], [0, false]);
 });
 
+/** A browser with push already allowed and subscribed. */
+function pushBrowser() {
+  globalThis.PushManager = class {};
+  globalThis.Notification = { permission: 'granted', requestPermission: async () => 'granted' };
+  const sub = { toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/me', keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) } }) };
+  Object.assign(navigator, { serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription: async () => sub } }) } });
+}
+
+test('reminder: a failure of the server is not called "offline"', async () => {
+  const { load } = await app();
+  pushBrowser();
+  const { saveReminder } = await load('/src/push.ts');
+  const error = (answer) => {
+    globalThis.fetch = answer;
+    return saveReminder({ at: 1200, days: 127, daily: true, duels: true }).then(() => 'saved', (e) => e.message);
+  };
+  assert.strictEqual(await error(async () => reply(500)), 'server');
+  assert.strictEqual(await error(async () => reply(404)), 'not_configured');
+  assert.strictEqual(await error(async () => Promise.reject(new TypeError('network'))), 'offline');
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

@@ -30,15 +30,11 @@ export async function saveReminder(choice: Omit<Reminder, 'id' | 'secret'>): Pro
   if (!pushSupported()) throw new Error('unsupported' satisfies ReminderError);
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('denied' satisfies ReminderError);
-  let key: string;
-  try {
-    const res = await fetch('api/push');
-    if (res.status === 404) throw new Error('not_configured' satisfies ReminderError);
-    if (!res.ok) throw new Error('server' satisfies ReminderError);
-    key = ((await res.json()) as { key: string }).key;
-  } catch (e) {
-    throw e instanceof Error && e.message === 'not_configured' ? e : new Error('offline' satisfies ReminderError);
-  }
+  const got = await fetch('api/push').catch(() => null);
+  if (!got) throw new Error('offline' satisfies ReminderError);
+  if (got.status === 404) throw new Error('not_configured' satisfies ReminderError);
+  if (!got.ok) throw new Error('server' satisfies ReminderError);
+  const { key } = (await got.json()) as { key: string };
   const reg = await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(key) }));
   const json = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
