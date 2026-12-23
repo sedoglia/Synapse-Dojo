@@ -87,8 +87,10 @@ export interface SudokuSave {
   chPuzzles: Record<string, string>;
   /** The optional reminders, if turned on: the server's id and secret for this browser, and the choices made. */
   reminder: Reminder | null;
-  /** How many times the offer to turn on the reminder, under the daily result, was turned down (it stops at 2). */
+  /** How many times the offer to turn on the reminder, under a result, was turned down (it stops at 2). */
   rmAsk: number;
+  /** The days the offer after a game was shown (screens/remind.ts): at most once a day, and it stops after a few. */
+  rmDays: string[];
 }
 
 export interface Reminder {
@@ -99,6 +101,8 @@ export interface Reminder {
   /** Bit 0 Monday … bit 6 Sunday. */
   days: number;
   daily: boolean;
+  /** The daily reminder is about the daily challenge, not about today's sudoku. */
+  mind?: boolean;
   duels: boolean;
   /** The clock it was last saved with (minutes from UTC, and the zone's name): another one, and it is saved again. */
   tz?: number;
@@ -131,6 +135,7 @@ export function newSudoku(): SudokuSave {
     chPuzzles: {},
     reminder: null,
     rmAsk: 0,
+    rmDays: [],
   };
 }
 
@@ -199,6 +204,7 @@ export function cleanSudoku(v: unknown): SudokuSave | null {
     variants: counts(v.variants, 1e6),
     beltsSent: int(v.beltsSent, 0, 8, 0),
     rmAsk: int(v.rmAsk, 0, 9, 0),
+    rmDays: Array.isArray(v.rmDays) ? v.rmDays.filter(isDate).slice(-10) : [],
     duel:
       isObj(v.duel) && typeof v.duel.code === 'string' && /^[A-Z0-9]{8}$/.test(v.duel.code) && cleanGame(v.duel.game)
         ? { code: v.duel.code, level: int(v.duel.level, 1, 8, 1), game: cleanGame(v.duel.game)!, ...(Number.isInteger(v.duel.gained) ? { gained: int(v.duel.gained, 0, 1000, 0) } : {}) }
@@ -215,6 +221,7 @@ export function cleanSudoku(v: unknown): SudokuSave | null {
             days: int(v.reminder.days, 1, 127, 127),
             daily: v.reminder.daily !== false,
             duels: v.reminder.duels !== false,
+            ...(v.reminder.mind === true ? { mind: true } : {}),
             ...(Number.isInteger(v.reminder.tz) ? { tz: int(v.reminder.tz, -840, 840, 0) } : {}),
             ...(typeof v.reminder.zone === 'string' ? { zone: v.reminder.zone.slice(0, 64) } : {}),
           }

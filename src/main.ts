@@ -9,7 +9,7 @@ import { playPractice } from './screens/play';
 import { showDaily } from './screens/daily';
 import { applySettings } from './ui';
 import { showAfterGame, showStart } from './screens/onboarding';
-import { clearInvite, countFunnel, leaveBoard, resumeBoardSync, takeInviteFromUrl } from './board';
+import { clearInvite, countFunnel, countSudoku, leaveBoard, resumeBoardSync, takeInviteFromUrl } from './board';
 import { refreshReminder } from './push';
 import { watchForUpdates } from './update';
 import { showTransferImportDialog } from './transfer';
@@ -42,7 +42,7 @@ function takePlayFromUrl(): { ex: Exercise | null; daily: boolean; challenge: bo
   // ?sudoku opens the Synapse Sudoku Dojo; ?sudoku=daily its daily sudoku, ?sudoku=<lesson> a lesson (from a technique page).
   const sudoku = url.searchParams.get('sudoku');
   if (id === null && !daily && !challenge && sudoku === null && lang === null) return { ex: null, daily: false, challenge: false, sudoku: null, lang: null };
-  // &from=push: opened from a reminder (server/push.ts), for the Dojo's anonymous count.
+  // &from=push: opened from a reminder (server/push.ts), for the anonymous count.
   const push = url.searchParams.get('from') === 'push';
   for (const k of ['play', 'daily', 'challenge', 'sudoku', 'lang', 'from']) url.searchParams.delete(k);
   history.replaceState(history.state, '', url.toString());
@@ -88,7 +88,10 @@ loadLang(store.fresh && isLang(incomingPlay.lang) ? incomingPlay.lang : startLan
     countFunnel('arrived');
     void playPractice(incomingPlay.ex, showAfterGame, 'page');
   }
-  else if (incomingPlay.daily && !incomingTransfer) showDaily(showAfterGame);
+  else if (incomingPlay.daily && !incomingTransfer) {
+    if (incomingPlay.push) countSudoku('from_mind');
+    showDaily(showAfterGame);
+  }
   else if (incomingPlay.challenge && !incomingTransfer) showDuels(showAfterGame);
   else if (incomingPlay.sudoku !== null && !incomingTransfer) showSudoku(showAfterGame, incomingPlay.sudoku || undefined, incomingPlay.push ? 'push' : 'site');
   else showStart();

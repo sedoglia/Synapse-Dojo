@@ -129,5 +129,8 @@ if (sdk.length) {
   console.log(
     `  newcomers ${ch('newcomers')}, challengers ${chLatest?.n ?? 0} in the 7 days to ${chLatest?.day ?? '–'}, K ${chLatest?.n ? (ch('newcomers') / chLatest.n).toFixed(2) : '–'}`,
   );
-  console.log(`Reminders:            ${of('push_on')} turned on, ${of('push_off')} turned off, ${of('push_sent')} sent`);
+  console.log(`Reminders:            ${of('push_on')} turned on, ${of('push_off')} turned off, ${of('push_sent')} sent, ${of('from_push')} + ${of('from_mind')} opened (sudoku + daily challenge)`);
+  console.log(
+    `  offered after a game to ${of('rm_seen')} device-days: ${of('rm_yes')} yes (${pct(of('rm_yes'), of('rm_seen'))}), ${of('rm_no')} no, ${of('rm_denied')} permission refused; after the daily sudoku to ${of('rm_seen_sdk')}`,
+  );
 }

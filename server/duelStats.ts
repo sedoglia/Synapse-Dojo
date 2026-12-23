@@ -24,7 +24,9 @@
 //   - sent by the app, at most once a day per device and metric (functions/api/funnel.ts, SUDOKU_METRICS): opened,
 //     started, solved (the Dojo's day), first (someone entered it for the first time), m_* (what they finished: daily,
 //     free, learn, exam, variant, challenge, couch), belt1…belt7 (a belt reached), from_push / from_site (the Dojo
-//     opened from a reminder or from the site's sudoku pages);
+//     opened from a reminder or from the site's sudoku pages); and, for the reminders of the whole app: rm_seen (the
+//     offer shown after a game, screens/remind.ts), rm_yes, rm_no, rm_denied (yes, then no to the browser's question),
+//     rm_seen_sdk (the offer shown after the daily sudoku), from_mind (the app opened from a daily challenge reminder);
 //   - counted by the server: ch_* the funnel of the sudoku challenges, also counted under their usual kind
 //     (countDuel), so the totals of every challenge stay as they were; push_on, push_off, push_sent (server/push.ts);
 //   - set by the nightly cleanup (server/sudoku.ts sudokuSnapshots): board_players (the daily boards of the day before),
@@ -75,17 +77,26 @@ export const SUDOKU_METRICS = [
   'belt7',
   'from_push',
   'from_site',
+  'rm_seen',
+  'rm_yes',
+  'rm_no',
+  'rm_denied',
+  'rm_seen_sdk',
+  'from_mind',
 ] as const;
 export type SudokuMetric = (typeof SUDOKU_METRICS)[number];
 /**
  * At most this many a day for each Dojo metric: one device sends each once a day. Opening the Dojo comes from every
  * visit (656 in the first 8 hours, on 2026-12-20), the rest only from those who play (111 began a grid that day): each
- * cap stays well above its real count, and all 20 together under 24,000 writes even in a loop. With the page funnel
+ * cap stays well above its real count, and all 26 together under 28,000 writes even in a loop. With the page funnel
  * and the reminders (server/push.ts) the requests without an identity stay near half of the database's daily writes.
  */
 const SUDOKU_VISIT_CAP = 3_000;
 const SUDOKU_PLAY_CAP = 1_000;
-export const sudokuDayCap = (metric: SudokuMetric) => (metric === 'opened' || metric === 'from_site' ? SUDOKU_VISIT_CAP : SUDOKU_PLAY_CAP);
+/** The answers to the reminder's offer: each device gives one or two in all. */
+const REMINDER_CAP = 500;
+export const sudokuDayCap = (metric: SudokuMetric) =>
+  metric === 'opened' || metric === 'from_site' ? SUDOKU_VISIT_CAP : metric.startsWith('rm_') && metric !== 'rm_seen' ? REMINDER_CAP : SUDOKU_PLAY_CAP;
 
 /** The steps of a visit from a game's page to its first finished round (functions/api/funnel.ts). */
 export const FUNNEL_STEPS = ['arrived', 'started', 'done'] as const;

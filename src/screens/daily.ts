@@ -8,6 +8,7 @@ import { crackTheCode, attemptsFor } from '../exercises/crackTheCode';
 import { XP, addXp } from '../rewards';
 import { dailyLevel, dailyNumber, dailySeed, dailyShareText, dailySquares, clock, untilNext } from '../daily';
 import { burstConfetti, runExercise } from './play';
+import { remindAsk } from './remind';
 
 /** Today's result, if the challenge was already played today. */
 export const dailyDoneToday = () => (store.data.daily?.date === todayKey() ? store.data.daily : null);
@@ -78,6 +79,7 @@ function showDailyResult(onBack: () => void, fresh: boolean, gainedXp = 0) {
     h('p', { class: 'daily-line' }, `${r.solved ? r.used : 'X'}/${r.max} · ⏱️ ${clock(r.secs)}`),
     h('p', {}, r.solved ? t('daily.solved', { time: clock(r.secs) }) : t('daily.failed', { code: r.code.split('').join(' ') })),
     gainedXp ? h('div', { class: 'xp-gain' }, h('span', { class: 'xp-chip' }, `+${gainedXp} XP`)) : null,
+    fresh ? remindAsk() : null,
     h('button', { class: 'btn primary big', onClick: share }, `📤 ${t('daily.share')}`),
     status,
     h('p', { class: 'muted small' }, t('daily.next', { time: untilNext() })),

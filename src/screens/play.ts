@@ -12,6 +12,7 @@ import { XP, addXp, playerLevel, checkBadges, streakMultiplier, rollSurprise, ty
 import { shareOffer } from '../share';
 import { syncBoard, countFunnel } from '../board';
 import { DETRAIN_DAYS } from '../adaptive';
+import { remindAsk, tomorrowLine } from './remind';
 import { showHome } from './home';
 import { showTraining } from './training';
 
@@ -434,6 +435,8 @@ async function practiceRound(ex: Exercise, step: { i: number; n: number } | null
               : null,
           )
         : null,
+      // Above the rewards, which on a first game fill two screens; inside the daily plan the offer waits for the end.
+      step ? null : (remindAsk() ?? (firstToday ? tomorrowLine() : null)),
       surprise ? surpriseCard(surprise) : null,
       xpLine(xp.gained, xp.levelUp, { streak: { mult, xp: streakXp }, welcome: welcomeXp }),
       badgeList(badges),
@@ -495,8 +498,8 @@ export async function playPlan() {
         h('h2', {}, t('plan.done')),
         h('p', { class: 'muted' }, t('plan.doneSub')),
         reward,
-        // Zeigarnik / loss aversion: name tomorrow's open goal so the session ends with a reason to come back.
-        h('p', { class: 'tomorrow-hook' }, t('plan.tomorrow', { n: store.streak() + 1 })),
+        tomorrowLine(),
+        remindAsk(),
         badgeList(badges),
         h(
           'div',

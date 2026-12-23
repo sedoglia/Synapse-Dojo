@@ -1,5 +1,6 @@
 // Optional reminders through Web Push (migrations/0017_sudoku.sql push_subs, docs/basi-scientifiche.md §2.12): at
-// most one a day, at the hour and on the days the person chose, for today's sudoku or for a challenge someone played.
+// most one a day, at the hour and on the days the person chose, for today's sudoku, the daily challenge or a challenge
+// someone played.
 //
 // Standard Web Push with no outside service: the message is encrypted for the browser (RFC 8291, aes128gcm) and
 // signed with the site's VAPID key (RFC 8292), then sent to the push address the browser gave. The keys are secrets
@@ -103,6 +104,11 @@ async function signVapid(publicKey: string, privateKey: string, origin: string):
   return `vapid t=${unsigned}.${b64u.encode(sig)}, k=${publicKey}`;
 }
 
+/** push_subs.daily: no daily reminder, one about today's sudoku, or one about the daily challenge. */
+export const DAILY = { off: 0, sudoku: 1, mind: 2 } as const;
+
+const PUSH_URL: Record<PushKind, string> = { daily: '/?sudoku=daily&from=push', mind: '/?daily&from=push', duel: '/?sudoku&from=push' };
+
 export interface PushSub {
   id: string;
   endpoint: string;
@@ -187,7 +193,7 @@ export async function sendReminder(env: PushEnv, sub: PushSub, kind: PushKind, v
   const text = pushText(sub.lang, kind, vars);
   let body: Awaited<ReturnType<typeof encryptPayload>>;
   try {
-    body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify({ ...text, kind, url: kind === 'daily' ? '/?sudoku=daily&from=push' : '/?sudoku&from=push' }));
+    body = await encryptPayload(sub.p256dh, sub.auth, JSON.stringify({ ...text, kind, url: PUSH_URL[kind] }));
   } catch (e) {
     // A key that cannot be used counts as a failure too, or the address would be tried every day for ever.
     await env.DB.prepare('UPDATE push_subs SET fails = fails + 1 WHERE id = ?').bind(sub.id).run();
@@ -271,8 +277,8 @@ export async function dailyReminders(env: PushEnv, now = Date.now()): Promise<nu
   const late = '((?2 - minute + 1440) % 1440)';
   const local = `(?3 / 1000 - ${late} * 60 + tz * 60)`;
   const { results } = await env.DB.prepare(
-    `SELECT id, endpoint, p256dh, auth, lang, tz, days, last_sent, fails, ${late} AS late FROM push_subs
-      WHERE daily = 1 AND fails < 5
+    `SELECT id, endpoint, p256dh, auth, lang, tz, days, daily, last_sent, fails, ${late} AS late FROM push_subs
+      WHERE daily > 0 AND fails < 5
         AND ((minute > ?1 AND minute <= ?2) OR (?1 < 0 AND minute > ?1 + 1440))
         AND (last_sent IS NULL OR last_sent < date(${local}, 'unixepoch'))
         AND (days >> ((CAST(strftime('%w', ${local}, 'unixepoch') AS INTEGER) + 6) % 7)) & 1 = 1
@@ -280,15 +286,15 @@ export async function dailyReminders(env: PushEnv, now = Date.now()): Promise<nu
       LIMIT ?4`,
   )
     .bind(from, minute, now, PER_RUN)
-    .all<PushSub & { days: number; late: number }>();
-  if (results.length === PER_RUN) console.log('Sudoku reminders: a full run, the rest go in the next ones');
+    .all<PushSub & { days: number; daily: number; late: number }>();
+  if (results.length === PER_RUN) console.log('Reminders: a full run, the rest go in the next ones');
   let sent = 0;
   for (const sub of results) {
     const due = now - sub.late * 60_000;
     const { weekday } = localDay(sub.tz, due);
     if (!(sub.days & (1 << weekday))) continue;
     // One failure (a broken address, the network) never stops the others; the cause goes to the Worker's logs.
-    if (await sendReminder(env, sub, 'daily', {}, due).catch((e) => (console.error('Sudoku daily reminder failed:', e), false))) sent++;
+    if (await sendReminder(env, sub, sub.daily === DAILY.mind ? 'mind' : 'daily', {}, due).catch((e) => (console.error('Daily reminder failed:', e), false))) sent++;
   }
   // One write for the whole run, for the Dojo's numbers (server/duelStats.ts).
   if (sent) await addStat(env.DB, 'sudoku', 'push_sent', sent, now).run();
