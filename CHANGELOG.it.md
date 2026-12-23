@@ -6,6 +6,21 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.50.0] - 2026-12-23
+
+### Aggiunto
+
+- **Promemoria per tutti i giochi**: dopo una partita, dopo la sfida del giorno e a piano completato l'app propone un promemoria facoltativo per la sfida del giorno, all'ora scelta e a partire dal giorno dopo. L'invito compare al massimo una volta al giorno e non torna dopo due «No, grazie» o cinque giorni; nelle Impostazioni si sceglie tra sfida del giorno e sudoku (d4663a3).
+- **Cosa c'è domani**: la frase sulla serie di domani compare anche dopo la prima partita del giorno, non solo a piano completato (d4663a3).
+
+### Modificato
+
+- **Conteggio anonimo**: comprende gli inviti al promemoria mostrati, accettati e rifiutati e le aperture dal promemoria della sfida del giorno; informativa sulla privacy aggiornata (d4663a3).
+
+### Corretto
+
+- **Promemoria**: scegliendo un'ora appena passata arrivava dopo pochi minuti; ora arriva il giorno dopo (d4663a3).
+
 ## [0.49.0] - 2026-12-22
 
 ### Aggiunto
