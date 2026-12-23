@@ -1,9 +1,10 @@
 /**
- * The optional reminders of the Synapse Sudoku Dojo (server/push.ts): off unless the person turns them on, at most one a
+ * The optional reminders, for the daily challenge or the Synapse Sudoku Dojo (server/push.ts): off unless the person turns them on, at most one a
  * day, at the time and on the days they choose (an implementation intention, Gollwitzer 1999), switched off with a
  * tap. Only the browser's push address and these choices go to the server.
  */
 import { store } from './storage';
+import { newSudoku } from './sudoku/save';
 import { boardAvailable } from './board';
 import type { Reminder } from './sudoku/save';
 
@@ -25,8 +26,9 @@ export type ReminderError = 'unsupported' | 'denied' | 'not_configured' | 'offli
 /**
  * Turns the reminders on (asking the browser's permission the first time) or saves new choices. `at` is a minute of
  * the person's own day; the server gets it in UTC with the time zone, so it is sent at the right local time.
+ * With `tomorrow`, or when a new time has already gone by today, the first one goes tomorrow.
  */
-export async function saveReminder(choice: Pick<Reminder, 'at' | 'days' | 'daily' | 'duels'>): Promise<Reminder> {
+export async function saveReminder(choice: Pick<Reminder, 'at' | 'days' | 'daily' | 'duels' | 'mind'>, tomorrow = false): Promise<Reminder> {
   if (!pushSupported()) throw new Error('unsupported' satisfies ReminderError);
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('denied' satisfies ReminderError);
@@ -41,6 +43,8 @@ export async function saveReminder(choice: Pick<Reminder, 'at' | 'days' | 'daily
   const { tz, zone } = clockHere();
   const old = store.data.sudoku?.reminder;
   const me = identity();
+  const clock = new Date();
+  const gone = old?.at !== choice.at && choice.at <= clock.getHours() * 60 + clock.getMinutes();
   const res = await fetch('api/push', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(me ? { Authorization: `Bearer ${me.id}.${me.secret}` } : {}) },
@@ -52,15 +56,17 @@ export async function saveReminder(choice: Pick<Reminder, 'at' | 'days' | 'daily
       tz,
       zone,
       lang: store.data.settings.lang,
-      daily: choice.daily,
+      daily: choice.daily && choice.mind ? 'mind' : choice.daily,
       duels: choice.duels,
+      ...(tomorrow || gone ? { tomorrow: true } : {}),
       ...(old ? { id: old.id, secret: old.secret } : {}),
     }),
   }).catch(() => null);
   if (!res?.ok) throw new Error(res ? 'server' : 'offline');
   const ids = (await res.json()) as { id: string; secret: string };
   const saved: Reminder = { ...choice, id: ids.id, secret: ids.secret, tz, zone };
-  if (store.data.sudoku) store.data.sudoku.reminder = saved;
+  // Someone who never opened the Dojo can have a reminder too.
+  (store.data.sudoku ??= newSudoku()).reminder = saved;
   store.save();
   return saved;
 }
@@ -75,7 +81,7 @@ export async function refreshReminder(): Promise<void> {
   const r = store.data.sudoku?.reminder;
   const here = clockHere();
   if (!r || (r.tz === here.tz && r.zone === here.zone) || !pushSupported() || Notification.permission !== 'granted') return;
-  await saveReminder({ at: r.at, days: r.days, daily: r.daily, duels: r.duels }).catch(() => {});
+  await saveReminder({ at: r.at, days: r.days, daily: r.daily, duels: r.duels, mind: r.mind }).catch(() => {});
 }
 
 /** Turns the reminders off: the server deletes the push address, the browser forgets it. */

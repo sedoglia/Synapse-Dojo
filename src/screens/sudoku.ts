@@ -480,18 +480,22 @@ function showReminders() {
     const box = h('input', { type: 'checkbox', checked: !r || !!(r.days & (1 << d)) }) as HTMLInputElement;
     return { box, el: h('label', { class: 'sdk-day' }, box, h('span', {}, fmt.format(new Date(Date.UTC(2024, 0, 1 + d, 12))))) };
   });
-  const daily = h('input', { type: 'checkbox', checked: r?.daily ?? true }) as HTMLInputElement;
+  const daily = h('input', { type: 'checkbox', checked: r ? r.daily && !r.mind : true }) as HTMLInputElement;
+  const mind = h('input', { type: 'checkbox', checked: !!r?.daily && !!r.mind }) as HTMLInputElement;
+  // One reminder a day, about one thing: choosing the sudoku leaves the daily challenge, and the other way round.
+  daily.addEventListener('change', () => void (daily.checked && (mind.checked = false)));
+  mind.addEventListener('change', () => void (mind.checked && (daily.checked = false)));
   const duels = h('input', { type: 'checkbox', checked: r?.duels ?? true }) as HTMLInputElement;
   const status = h('p', { class: 'small', role: 'status' });
   const save = h('button', { class: 'btn primary big' }, r ? t('sudoku.rm.save') : `🔔 ${t('sudoku.rm.turnOn')}`);
   save.addEventListener('click', async () => {
     const [hh, mm] = time.value.split(':').map(Number);
     const days = dayBoxes.reduce((m, d, i) => (d.box.checked ? m | (1 << i) : m), 0);
-    if (!days || (!daily.checked && !duels.checked)) return void (status.textContent = t('sudoku.rm.pickSome'));
+    if (!days || (!daily.checked && !mind.checked && !duels.checked)) return void (status.textContent = t('sudoku.rm.pickSome'));
     save.disabled = true;
     status.textContent = '…';
     try {
-      await saveReminder({ at: (hh || 0) * 60 + (mm || 0), days, daily: daily.checked, duels: duels.checked });
+      await saveReminder({ at: (hh || 0) * 60 + (mm || 0), days, daily: daily.checked || mind.checked, mind: mind.checked, duels: duels.checked });
       showReminders();
     } catch (e) {
       const code = e instanceof Error ? e.message : 'server';
@@ -515,6 +519,7 @@ function showReminders() {
             h('label', { class: 'field' }, h('b', {}, t('sudoku.rm.time')), time),
             h('p', { class: 'small' }, h('b', {}, t('sudoku.rm.days'))),
             h('div', { class: 'sdk-days' }, ...dayBoxes.map((d) => d.el)),
+            h('label', { class: 'sdk-toggle small' }, mind, h('span', {}, t('sudoku.rm.mind'))),
             h('label', { class: 'sdk-toggle small' }, daily, h('span', {}, t('sudoku.rm.daily'))),
             h('label', { class: 'sdk-toggle small' }, duels, h('span', {}, t('sudoku.rm.duels'))),
             save,
@@ -1166,6 +1171,7 @@ function reminderAsk(): HTMLElement | null {
   // Tomorrow is one of the holidays' 14 days (23/12 to 5/1): tomorrow's ornament.
   const tomorrow = festeSeason()?.days.includes(todayKey(new Date(Date.now() + 864e5)));
   const title = tomorrow ? t('sudoku.rmAsk.titleFe') : t('sudoku.rmAsk.title');
+  countSudoku('rm_seen_sdk');
   const box: HTMLElement = h(
     'div',
     { class: 'sdk-rm-ask' },

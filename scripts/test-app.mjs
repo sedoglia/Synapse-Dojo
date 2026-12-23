@@ -412,6 +412,41 @@ test('reminder: opening the app where the clock has changed saves it again, at t
   assert.strictEqual(posts.length, 1);
 });
 
+test('reminder: offered after a game, once a day, and turned on for the daily challenge with a tap', async () => {
+  const posts = [];
+  const { load, store } = await app();
+  pushBrowser();
+  const { remindAsk, proposedTime } = await load('/src/screens/remind.ts');
+  globalThis.fetch = async (url, init = {}) => {
+    if (init.method !== 'POST') return reply(200, { key: 'AAAA' });
+    posts.push([String(url).replace(/^.*?api\//, ''), JSON.parse(init.body)]);
+    return reply(200, { id: 'i', secret: 's' });
+  };
+  assert.strictEqual(store.data.sudoku, null, 'the Dojo was never opened');
+  const box = remindAsk();
+  document.getElementById('app').replaceChildren(box);
+  assert.strictEqual(remindAsk(), null, 'once a day');
+  button('Turn on').click();
+  await until(() => store.data.sudoku.reminder, 'the reminder');
+  const sent = posts.find(([path]) => path === 'push')[1];
+  assert.deepStrictEqual([sent.daily, sent.tomorrow, sent.days], ['mind', true, 127]);
+  assert.ok(store.data.sudoku.reminder.mind);
+  const steps = posts.filter(([path]) => path === 'funnel').map(([, b]) => b.step);
+  assert.deepStrictEqual(steps, ['rm_seen', 'rm_yes']);
+  // After a reload it is still about the daily challenge, and a save goes on saying so.
+  const { cleanSudoku } = await load('/src/sudoku/save.ts');
+  assert.ok(cleanSudoku(JSON.parse(JSON.stringify(store.data.sudoku))).reminder.mind);
+  // Two refusals, or five days ignored, and it is never shown again.
+  Object.assign(store.data.sudoku, { reminder: null, rmDays: [], rmAsk: 1 });
+  document.getElementById('app').replaceChildren(remindAsk());
+  button('No, thanks').click();
+  store.data.sudoku.rmDays = [];
+  assert.strictEqual(remindAsk(), null, 'refused twice');
+  Object.assign(store.data.sudoku, { rmAsk: 0, rmDays: ['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04', '2026-01-05'] });
+  assert.strictEqual(remindAsk(), null, 'ignored five days');
+  assert.deepStrictEqual([[17, 40], [3, 0], [23, 50], [21, 50]].map(([hh, mm]) => proposedTime(new Date(2026, 11, 23, hh, mm))), ['17:30', '19:00', '19:00', '22:00']);
+});
+
 test('another grid: always one that uses the technique practised, the ones seen longest ago first', async () => {
   const { load, store } = await app();
   const { dealFromBank, loadBelt } = await load('/src/sudoku/bank.ts');

@@ -6,6 +6,21 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.50.0] - 2026-12-23
+
+### Added
+
+- **Reminders for every game**: after a game, after the daily challenge and when the plan is complete, the app offers an optional reminder for the daily challenge, at the time you choose and from the next day. The offer appears at most once a day and never again after two "No, thanks" or five days; in Settings you choose between the daily challenge and the sudoku (d4663a3).
+- **What is new tomorrow**: the line about tomorrow's streak also appears after the first game of the day, not only when the plan is complete (d4663a3).
+
+### Changed
+
+- **Anonymous count**: it includes the reminder offers shown, accepted and declined, and the times the app is opened from a daily challenge reminder; privacy notice updated (d4663a3).
+
+### Fixed
+
+- **Reminders**: choosing a time that had just gone by sent one within minutes; now it comes the next day (d4663a3).
+
 ## [0.49.0] - 2026-12-22
 
 ### Added

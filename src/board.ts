@@ -489,7 +489,14 @@ export type SudokuMetric =
   | 'm_couch'
   | `belt${1 | 2 | 3 | 4 | 5 | 6 | 7}`
   | 'from_push'
-  | 'from_site';
+  | 'from_site'
+  // The reminder's offer and the app opened from a daily challenge reminder: counted with the same rules.
+  | 'rm_seen'
+  | 'rm_yes'
+  | 'rm_no'
+  | 'rm_denied'
+  | 'rm_seen_sdk'
+  | 'from_mind';
 
 /** The Dojo metrics this device already sent today: kept apart from the save, because they belong to the device. */
 const SUDOKU_SENT_KEY = 'synapse_sudoku_counted';

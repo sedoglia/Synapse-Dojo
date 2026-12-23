@@ -242,7 +242,7 @@ export function showSettings(focus?: unknown, back: () => void = showHome) {
             h('label', { class: 'inline' }, t('settings.reminderTime'), time),
             h('button', { class: 'btn', onClick: () => downloadReminder(time.value || '18:00') }, `📅 ${t('settings.reminderBtn')}`),
           ),
-          h('b', { class: 'settings-sub' }, `🔢 ${t('settings.rmSudoku')}`),
+          h('b', { class: 'settings-sub' }, `🔔 ${t('settings.rmPush')}`),
           h('p', { class: 'muted small' }, sudokuReminderLine()),
           h('div', { class: 'row left' }, h('button', { class: 'btn', onClick: () => openSudokuReminders(reopen) }, `🔔 ${t('settings.manage')}`)),
         );

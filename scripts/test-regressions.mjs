@@ -342,6 +342,32 @@ test('push: the time zone is kept with the reminder, only if it is a real one', 
   for (const bad of [undefined, 7, 'Nowhere/Land', 'x'.repeat(200)]) assert.strictEqual((await send(bad, ids))[1], null);
 });
 
+test('push: a reminder for the daily challenge, from the day after it is turned on', async () => {
+  const { onRequestPost } = await import('../functions/api/push.ts');
+  const p = await pushServer();
+  const env = { DB: p.db };
+  p.subscribe(9, 0);
+  const keys = p.db.q('SELECT p256dh, auth FROM push_subs')[0];
+  p.db.q('DELETE FROM push_subs');
+  clock = RealDate.UTC(2026, 11, 23, 17, 40); // 18:40 in Italy
+  const send = async (more) => {
+    const body = { endpoint: 'https://fcm.googleapis.com/fcm/send/me', keys, minute: 17 * 60 + 30, days: 127, tz: 60, lang: 'it', duels: true, ...more };
+    return (await onRequestPost({ request: request('POST', '/api/push', null, body), env })).json();
+  };
+  const ids = await send({ daily: 'mind', tomorrow: true });
+  assert.deepStrictEqual({ ...p.db.q('SELECT daily, last_sent FROM push_subs')[0] }, { daily: 2, last_sent: '2026-12-23' });
+  await p.run(clock, clock + 2 * DAY);
+  assert.deepStrictEqual(p.sent, ['2026-12-24T18:30', '2026-12-25T18:30']);
+  // Another choice keeps what was already sent; the choices of the versions before are read as they were.
+  await send({ daily: true, ...ids });
+  assert.deepStrictEqual({ ...p.db.q('SELECT daily, last_sent FROM push_subs')[0] }, { daily: 1, last_sent: '2026-12-25' });
+  await send({ daily: false, ...ids });
+  assert.strictEqual(p.db.q('SELECT daily FROM push_subs')[0].daily, 0);
+  const { pushText } = await import('../server/pushTexts.ts');
+  assert.strictEqual(pushText('it', 'mind').title, 'La sfida del giorno è pronta');
+  assert.notStrictEqual(pushText('zh-TW', 'mind').title, pushText('zh', 'mind').title);
+});
+
 test('push: saves are limited per network by the hour and the day, and in all; a refusal writes nothing', async () => {
   const { onRequestPost, onRequestDelete } = await import('../functions/api/push.ts');
   const { PUSH_HOUR_LIMIT, PUSH_DAY_LIMIT, PUSH_TOTAL_LIMIT } = await import('../server/push.ts');
