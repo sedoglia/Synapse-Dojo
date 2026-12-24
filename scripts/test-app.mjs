@@ -447,6 +447,33 @@ test('reminder: offered after a game, once a day, and turned on for the daily ch
   assert.deepStrictEqual([[17, 40], [3, 0], [23, 50], [21, 50]].map(([hh, mm]) => proposedTime(new Date(2026, 11, 23, hh, mm))), ['17:30', '19:00', '19:00', '22:00']);
 });
 
+test('Dojo count: «back» only when a grid was begun on an earlier day, once a day', async () => {
+  const steps = [];
+  const { load } = await app();
+  const { countSudoku, forgetSudokuCount } = await load('/src/board.ts');
+  const { todayKey } = await load('/src/dom.ts');
+  globalThis.fetch = async (_url, init = {}) => (steps.push(JSON.parse(init.body).step), reply(204, null));
+  const KEY = 'synapse_sudoku_counted';
+  const day = (kept, ...metrics) => {
+    if (kept) localStorage.setItem(KEY, JSON.stringify(kept));
+    else localStorage.removeItem(KEY);
+    steps.length = 0;
+    for (const m of metrics) countSudoku(m);
+    return [...steps];
+  };
+  assert.deepStrictEqual(day(null, 'opened', 'started', 'started'), ['opened', 'started'], 'first day');
+  assert.deepStrictEqual(day({ day: '2026-01-01', m: ['opened'] }, 'opened', 'started'), ['opened', 'started'], 'only opened before');
+  // What the version before this one left behind is enough.
+  assert.deepStrictEqual(day({ day: '2026-01-01', m: ['opened', 'started'] }, 'opened', 'started', 'started'), ['opened', 'started', 'back']);
+  // A day in between without a grid does not forget it.
+  const kept = JSON.parse(localStorage.getItem(KEY));
+  assert.deepStrictEqual([kept.day, kept.before], [todayKey(), true]);
+  assert.deepStrictEqual(day({ day: '2026-01-02', m: ['opened'], before: true }, 'started'), ['started', 'back']);
+  // «Delete all data» forgets it.
+  forgetSudokuCount();
+  assert.strictEqual(localStorage.getItem(KEY), null);
+});
+
 test('another grid: always one that uses the technique practised, the ones seen longest ago first', async () => {
   const { load, store } = await app();
   const { dealFromBank, loadBelt } = await load('/src/sudoku/bank.ts');

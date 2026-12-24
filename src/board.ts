@@ -480,6 +480,8 @@ export type SudokuMetric =
   | 'started'
   | 'solved'
   | 'first'
+  // A grid begun by a device that had already begun one on an earlier day: who comes back to the Dojo.
+  | 'back'
   | 'm_daily'
   | 'm_free'
   | 'm_learn'
@@ -509,10 +511,14 @@ const SUDOKU_SENT_KEY = 'synapse_sudoku_counted';
 export function countSudoku(metric: SudokuMetric) {
   if (!store.data.settings.community || !boardAvailable()) return;
   const today = todayKey();
-  let sent: { day: string; m: string[] } = { day: today, m: [] };
+  // `before`: a grid was begun here on an earlier day. It stays on the device, like the rest of this entry.
+  let sent: { day: string; m: string[]; before?: boolean } = { day: today, m: [] };
   try {
     const kept = JSON.parse(localStorage.getItem(SUDOKU_SENT_KEY) ?? 'null') as typeof sent | null;
-    if (kept?.day === today && Array.isArray(kept.m)) sent = kept;
+    if (Array.isArray(kept?.m)) {
+      if (kept.day === today) sent = kept;
+      else if (kept.before || kept.m.includes('started')) sent.before = true;
+    }
   } catch {
     /* a broken entry starts the day again */
   }
@@ -531,6 +537,16 @@ export function countSudoku(metric: SudokuMetric) {
   }).catch(() => {
     /* offline: this one is simply not counted */
   });
+  if (metric === 'started' && sent.before) countSudoku('back');
+}
+
+/** Forgets what this device counted, with «Delete all data»: whether a grid was begun before goes with the rest. */
+export function forgetSudokuCount() {
+  try {
+    localStorage.removeItem(SUDOKU_SENT_KEY);
+  } catch {
+    /* storage not available: nothing was kept */
+  }
 }
 
 /** A grid solved: counted once a day as the Dojo's day and once as its kind. */
