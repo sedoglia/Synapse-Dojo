@@ -108,6 +108,8 @@ if (sdk.length) {
           solved: at(d, 'solved'),
           'solved %': pct(at(d, 'solved'), at(d, 'opened')),
           new: at(d, 'first'),
+          back: at(d, 'back'),
+          'back %': pct(at(d, 'back'), at(d, 'started')),
           'of trained': pct(at(d, 'solved'), trained[d] ?? 0),
           push: at(d, 'from_push'),
           site: at(d, 'from_site'),
@@ -115,6 +117,7 @@ if (sdk.length) {
       ]),
     ),
   );
+  console.log('(back: began a grid after beginning one on an earlier day, share of started; counted from version 0.50.1)');
   const MODES = ['daily', 'free', 'learn', 'exam', 'variant', 'challenge', 'couch'];
   console.log(`What they finished (device-days): ${MODES.map((m) => `${m} ${of(`m_${m}`)}`).join(' · ')}`);
   console.log(`Belts reached:        ${[1, 2, 3, 4, 5, 6, 7].map((b) => `${b}:${of(`belt${b}`)}`).join(' ')}`);

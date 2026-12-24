@@ -6,6 +6,16 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.50.1] - 2026-12-24
+
+### Modificato
+
+- **Conteggio anonimo**: nel Synapse Dojo del Sudoku comprende anche quanti iniziano una griglia dopo averne già iniziata una in un giorno precedente, senza dire quale giorno; informativa sulla privacy aggiornata (17cc443).
+
+### Corretto
+
+- **Cancella tutti i dati**: elimina anche i segni del conteggio anonimo del Sudoku salvati sul dispositivo (17cc443).
+
 ## [0.50.0] - 2026-12-23
 
 ### Aggiunto

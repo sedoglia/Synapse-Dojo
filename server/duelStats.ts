@@ -22,7 +22,8 @@
 //   arrived (the app opened), started (the first round begun), done (the first round finished).
 // - kind 'sudoku', the Synapse Sudoku Dojo:
 //   - sent by the app, at most once a day per device and metric (functions/api/funnel.ts, SUDOKU_METRICS): opened,
-//     started, solved (the Dojo's day), first (someone entered it for the first time), m_* (what they finished: daily,
+//     started, solved (the Dojo's day), first (someone entered it for the first time), back (a grid begun
+//     by a device that had begun one on an earlier day), m_* (what they finished: daily,
 //     free, learn, exam, variant, challenge, couch), belt1…belt7 (a belt reached), from_push / from_site (the Dojo
 //     opened from a reminder or from the site's sudoku pages); and, for the reminders of the whole app: rm_seen (the
 //     offer shown after a game, screens/remind.ts), rm_yes, rm_no, rm_denied (yes, then no to the browser's question),
@@ -61,6 +62,7 @@ export const SUDOKU_METRICS = [
   'started',
   'solved',
   'first',
+  'back',
   'm_daily',
   'm_free',
   'm_learn',
@@ -88,7 +90,7 @@ export type SudokuMetric = (typeof SUDOKU_METRICS)[number];
 /**
  * At most this many a day for each Dojo metric: one device sends each once a day. Opening the Dojo comes from every
  * visit (656 in the first 8 hours, on 2026-12-20), the rest only from those who play (111 began a grid that day): each
- * cap stays well above its real count, and all 26 together under 28,000 writes even in a loop. With the page funnel
+ * cap stays well above its real count, and all 27 together under 29,000 writes even in a loop. With the page funnel
  * and the reminders (server/push.ts) the requests without an identity stay near half of the database's daily writes.
  */
 const SUDOKU_VISIT_CAP = 3_000;

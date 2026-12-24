@@ -9,7 +9,7 @@ import { showPrivacy } from './privacy';
 import { showGuide } from './guide';
 import { showLicense } from './license';
 import { isMinor } from '../ageSignal';
-import { boardAvailable, boardErrorText, leaveBoard, nickname, socialAvailable, updateBoardProfile, syncBoard } from '../board';
+import { boardAvailable, boardErrorText, forgetSudokuCount, leaveBoard, nickname, socialAvailable, updateBoardProfile, syncBoard } from '../board';
 import { deleteDuelGuest } from '../duel';
 import { stopReminder } from '../push';
 import { showBoard } from './board';
@@ -304,6 +304,7 @@ export function showSettings(focus?: unknown, back: () => void = showHome) {
                 deleteDuelGuest().catch(() => {});
                 // And the reminders: they would go on arriving with nothing left here to turn them off.
                 stopReminder().catch(() => {});
+                forgetSudokuCount();
                 store.reset();
                 applySettings();
                 showOnboarding();

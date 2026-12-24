@@ -362,6 +362,7 @@ console.log('✓ free-plan limits: nothing written past the cap, dates checked, 
   const stat = (metric, kind = 'sudoku') => db.q('SELECT COALESCE(SUM(n), 0) AS n FROM duel_stats WHERE kind = ? AND metric = ?', kind, metric)[0].n;
   // Sent by the app: only the known metrics, a number per day and nothing else, up to the cap.
   assert.strictEqual((await call(funnel, 'funnel', null, { flow: 'sudoku', step: 'solved' })).status, 204);
+  assert.strictEqual((await call(funnel, 'funnel', null, { flow: 'sudoku', step: 'back' })).status, 204);
   assert.strictEqual((await call(funnel, 'funnel', null, { flow: 'sudoku', step: 'grid:123' })).status, 400, 'unknown metrics refused');
   assert.strictEqual((await call(funnel, 'funnel', null, { step: 'arrived' })).status, 204, 'the page funnel still works');
   assert.strictEqual(stat('solved'), 1);
