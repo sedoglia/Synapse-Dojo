@@ -6,6 +6,16 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.50.1] - 2026-12-24
+
+### Changed
+
+- **Anonymous count**: in the Synapse Sudoku Dojo it also includes how many people begin a grid after beginning one on an earlier day, without saying which day; privacy notice updated (17cc443).
+
+### Fixed
+
+- **Delete all data**: it also removes the marks of the Sudoku anonymous count kept on the device (17cc443).
+
 ## [0.50.0] - 2026-12-23
 
 ### Added
