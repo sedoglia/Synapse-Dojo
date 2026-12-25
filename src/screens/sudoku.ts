@@ -119,7 +119,7 @@ export function sudokuHomeCard(onBack: () => void): HTMLElement {
     h('span', { class: 'sdk-home-belt' }, beltLabel(b)),
     h('div', { class: 'sdk-progress' }, h('div', { style: { width: `${Math.round(beltProgress() * 100)}%` } })),
     h('p', { class: 'sdk-home-line' }, `${progress} · ${today}`),
-    h('div', { class: 'sdk-home-actions' }, main, h('button', { class: 'btn sdk-home-open', onClick: open() }, t('home.sdkOpen'))),
+    h('div', { class: 'sdk-home-actions' }, main, g ? binButton(stopOf(g), onBack, 'btn sdk-home-bin') : null, h('button', { class: 'btn sdk-home-open', onClick: open() }, t('home.sdkOpen'))),
   );
 }
 
@@ -160,13 +160,16 @@ function hub() {
       h('span', { class: 'chev' }, '›'),
     );
 
+  /** Something in progress, with its bin. */
+  const going = (what: Stop, card: HTMLElement) => h('div', { class: 'duel-row' }, card, binButton(what, hub));
+
   render(
     page(
       t('sudoku.title'),
       exitTo,
-      g ? menu('▶️', t('sudoku.resume'), `${titleOf(g)} · ${t('sudoku.resumeSub', { n: cellsLeft(g.values) })}`, () => resume(), 'featured') : null,
-      s.exam ? menu('📝', t('sudoku.examGoing', { n: s.exam.results.length + 1 }), beltLabel(s.exam.belt), () => void examNext(), 'featured') : null,
-      s.placement ? menu('🎯', t('sudoku.placementGoing', { n: s.placement.length + 1 }), t('sudoku.startGoodSub'), () => void placementNext(), 'featured') : null,
+      g ? going(stopOf(g), menu('▶️', t('sudoku.resume'), `${titleOf(g)} · ${t('sudoku.resumeSub', { n: cellsLeft(g.values) })}`, () => resume(), 'featured')) : null,
+      s.exam ? going('exam', menu('📝', t('sudoku.examGoing', { n: s.exam.results.length + 1 }), beltLabel(s.exam.belt), () => void examNext(), 'featured')) : null,
+      s.placement ? going('placement', menu('🎯', t('sudoku.placementGoing', { n: s.placement.length + 1 }), t('sudoku.startGoodSub'), () => void placementNext(), 'featured')) : null,
       // The holiday tree (24/12 → 6/1, announced a few days before): above the belt while it runs.
       festeCard(s.dailyDays, showDailySudoku),
       beltCard,
@@ -266,6 +269,33 @@ function okToReplace(): boolean {
   return confirm(t('sudoku.replaceConfirm'));
 }
 
+/** What giving up the grid in progress means: in an exam or in the placement test, the whole test stops with it. */
+type Stop = 'grid' | 'exam' | 'placement';
+const stopOf = (g: SudokuGameSave): Stop => {
+  const s = sd();
+  return g.kind === 'exam' && s.exam ? 'exam' : g.kind === 'placement' && s.placement ? 'placement' : 'grid';
+};
+const stopLabel = (what: Stop) => t(what === 'exam' ? 'sudoku.examStop' : what === 'placement' ? 'sudoku.placementStop' : 'sudoku.discard');
+
+/**
+ * Gives up what is in progress, after asking, then shows `after`. Belt, lessons, solved grids and the bank's level are
+ * never touched. An exam stops as a whole, or a grid gone wrong could be swapped for another one; the placement test
+ * ends as with "stop here", because it is what gives the starting belt.
+ */
+function discard(what: Stop, after: () => void) {
+  const s = sd();
+  if (!confirm(t(what === 'exam' ? 'sudoku.examStopConfirm' : what === 'placement' ? 'sudoku.placementStopConfirm' : 'sudoku.discardConfirm'))) return;
+  if (what === 'placement') return placementEnd(undefined, 0, after);
+  if (what === 'exam') s.exam = null;
+  if (what === 'grid' || s.game?.kind === 'exam') s.game = null;
+  store.save();
+  after();
+}
+
+/** The bin beside what is in progress, on the home screen and in the Dojo. */
+const binButton = (what: Stop, after: () => void, cls = 'duel-hide') =>
+  h('button', { class: cls, type: 'button', title: stopLabel(what), 'aria-label': stopLabel(what), onClick: (e: Event) => (e.stopPropagation(), discard(what, after)) }, '🗑️');
+
 /** Aids in a variant, by level: the gentle level shows mistakes at once, the hard one allows a single hint. */
 const variantAids = (level: number) => ({ instantErrors: level === 1, autoNotes: level === 1, fillNotes: true, check: level === 2, hints: 4 - level });
 
@@ -320,6 +350,8 @@ function launch(game: SudokuGameSave, back: () => void = hub) {
     note: noteOf(game),
     aids: aidsOf(game),
     onQuit: back,
+    // The lesson's little grid is never kept: leaving it is enough.
+    discard: game.kind === 'lesson' ? undefined : { label: stopLabel(stopOf(game)), run: () => discard(stopOf(game), back) },
     onDone: (r) => finish(game, r),
   });
 }
@@ -1014,7 +1046,7 @@ function placementGridDone(ok: boolean, r: SudokuResult, gained: number) {
 }
 
 /** Ends the placement test: the belt after the hardest grid solved (the lessons below stay open to review). */
-function placementEnd(r?: SudokuResult, gained = 0) {
+function placementEnd(r?: SudokuResult, gained = 0, after: () => void = hub) {
   const s = sd();
   const solved = (s.placement ?? []).filter(Boolean).length;
   const belt = [1, 2, 4, 5][solved];
@@ -1026,7 +1058,7 @@ function placementEnd(r?: SudokuResult, gained = 0) {
   s.lessons.rules = 2;
   store.save();
   void sendBelts();
-  if (!r) return hub();
+  if (!r) return after();
   resultScreen({ title: t('sudoku.placementResult', { belt: beltInline(belt) }), r, gained, text: t('sudoku.placementText') });
 }
 
