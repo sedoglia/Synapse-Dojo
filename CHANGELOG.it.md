@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.51.2] - 2026-12-26
+
+### Modificato
+
+- **Guida e documenti**: la guida in app, in 25 lingue, i README e le basi scientifiche spiegano come riprendere o eliminare un sudoku lasciato a metà, e cosa succede a esame, prova di collocamento e sudoku del giorno (a27828f).
+
 ## [0.51.1] - 2026-12-25
 
 ### Corretto
