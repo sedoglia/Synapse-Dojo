@@ -1,5 +1,5 @@
-// Network-first service worker: always fresh online, still playable offline. The hashed files under assets/ come from
-// the cache first, and those of older versions are deleted (prune).
+// Network-first service worker: always fresh online, still playable offline or when the network gives no answer.
+// The hashed files under assets/ come from the cache first, and those of older versions are deleted (prune).
 // Only this site's own files are cached; requests to other origins (e.g. analytics) pass through untouched.
 // Leaderboard API calls (api/…) are never cached: they must always be live.
 // v2: drops copies of the home page that older versions could store under the name of a missing file.
@@ -7,6 +7,8 @@ const CACHE = 'synapse-dojo-v2';
 const API = new URL('api/', self.registration.scope).href;
 const DUELS = new URL('d/', self.registration.scope).href;
 const FILES = new URL('assets/', self.registration.scope).href;
+// How long a page waits for a network that says nothing before its kept copy opens (ms).
+const PATIENCE = 4000;
 // The hashed files of this version, written here by scripts/build-sw.mjs at each build.
 const ASSETS = [];
 
@@ -46,6 +48,19 @@ async function prune(cache, home) {
   }
 }
 
+/** The kept copy of a page. One opened with parameters (a notification, a shared link) is the one kept without them. */
+const keptPage = async (cache, request) =>
+  (await cache.match(pageOf(request.url))) || (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }));
+
+/** The kept copy of a page once PATIENCE is over; without a copy it never answers, and the network is waited for. */
+function keptIfSlow(cache, request) {
+  let timer;
+  const copy = new Promise((resolve) => {
+    timer = setTimeout(() => keptPage(cache, request).then((hit) => hit && resolve({ copy: hit }), () => {}), PATIENCE);
+  });
+  return { copy, stop: () => clearTimeout(timer) };
+}
+
 self.addEventListener('fetch', (e) => {
   const { url, method, mode, destination } = e.request;
   // Duel links (/d/CODE) are private to two people and useless offline: never kept.
@@ -58,8 +73,12 @@ self.addEventListener('fetch', (e) => {
       // A hashed file never changes: the copy kept is as good as the network's, and nothing is written again.
       const kept = hashed && (await cache.match(e.request));
       if (kept) return kept;
+      const slow = page ? keptIfSlow(cache, e.request) : null;
       try {
-        const res = await fetch(e.request);
+        const load = fetch(e.request);
+        const res = await (slow ? Promise.race([load, slow.copy]) : load);
+        // The late answer is dropped: storing its page without its files would spoil the copy for offline use.
+        if (res.copy) return res.copy;
         // Only real files are cached: never an error page, nor HTML returned for a script or style.
         const html = (res.headers.get('content-type') ?? '').includes('text/html');
         if (res.ok && !(html && (hashed || ['script', 'style'].includes(destination)))) {
@@ -75,10 +94,11 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       } catch {
-        // A page opened with parameters (a notification, a shared link) is the one kept without them.
-        const hit = (page && (await cache.match(pageOf(url)))) || (await cache.match(e.request)) || (page && (await cache.match(e.request, { ignoreSearch: true })));
+        const hit = await (page ? keptPage(cache, e.request) : cache.match(e.request));
         if (hit) return hit;
         throw new Error('offline and not cached');
+      } finally {
+        slow?.stop();
       }
     })(),
   );

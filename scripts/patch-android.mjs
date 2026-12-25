@@ -62,6 +62,10 @@ if (!readFileSync(join(source, 'AgeSignal.java'), 'utf8').includes(`package ${tw
   fail(`AgeSignal.java is not in the package ${twa.packageId} of twa-manifest.json.`);
 }
 copy(join(source, 'AgeSignal.java'), join(javaDir, 'AgeSignal.java'));
+if (!readFileSync(join(source, 'LaunchWatchdog.java'), 'utf8').includes(`package ${twa.packageId};`)) {
+  fail(`LaunchWatchdog.java is not in the package ${twa.packageId} of twa-manifest.json.`);
+}
+copy(join(source, 'LaunchWatchdog.java'), join(javaDir, 'LaunchWatchdog.java'));
 copy(join(source, 'webview-bridge.js'), join(main, 'assets', 'webview-bridge.js'));
 copy(join(source, 'proguard-webview.pro'), join(app, 'proguard-webview.pro'));
 for (const dir of readdirSync(join(source, 'res'))) {
@@ -106,6 +110,49 @@ insertBefore(
   'AgeSignal.addTo',
   '        return uri;\n    }',
   '        uri = AgeSignal.addTo(uri);\n\n',
+);
+
+// 2c. A launch that gets no answer from the browser is tried again, then opened in an ordinary tab (docs/android.md §12.7).
+insertBefore(
+  join(javaDir, 'LauncherActivity.java'),
+  'LaunchWatchdog',
+  '    @Override\n    protected Uri getLaunchingUrl()',
+  `    private final LaunchWatchdog mWatchdog = new LaunchWatchdog(this, this::launchTwa);
+
+    @Override
+    protected com.google.androidbrowserhelper.trusted.TwaLauncher createTwaLauncher() {
+        com.google.androidbrowserhelper.trusted.TwaLauncher launcher = super.createTwaLauncher();
+        mWatchdog.watch(launcher);
+        return launcher;
+    }
+
+    @Override
+    protected void launchTwa() {
+        // Play's answer can arrive after the screen was drawn again (a rotation): the new one launches by itself.
+        if (isDestroyed()) return;
+        super.launchTwa();
+        mWatchdog.started(getLaunchingUrl());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        mWatchdog.setVisible(true);
+    }
+
+    @Override
+    protected void onStop() {
+        mWatchdog.setVisible(false);
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        mWatchdog.stop();
+        super.onDestroy();
+    }
+
+`,
 );
 
 // 3. The manifest declares it, with the permissions a WebView needs: the network, and vibration for the haptic

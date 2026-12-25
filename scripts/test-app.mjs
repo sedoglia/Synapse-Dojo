@@ -206,6 +206,8 @@ test('offline: a link with parameters opens the page kept without them, and noth
     fetch: async () => {
       throw new TypeError('offline');
     },
+    setTimeout,
+    clearTimeout,
     URL,
     Error,
   });
@@ -644,7 +646,10 @@ function worker(assets, files, network) {
   runInNewContext(source, {
     self: { registration: { scope: root }, location: new URL(root), addEventListener: (type, fn) => (handlers[type] = fn) },
     caches: { open: async () => cache },
-    fetch: async (r) => (asked.push(r.url.slice(root.length)), page(network[r.url.slice(root.length).split('?')[0]])),
+    fetch: async (r) => (asked.push(r.url.slice(root.length)), page(await network[r.url.slice(root.length).split('?')[0]])),
+    // The wait for a silent network, shortened.
+    setTimeout: (fn, ms) => setTimeout(fn, ms / 100),
+    clearTimeout,
     URL,
     Error,
   });
@@ -672,6 +677,24 @@ test('service worker: a Home that is not of its version deletes nothing', async 
   const sw = worker(['main-new.js'], { '': OLD_HOME, 'assets/main-old.js': 'old' }, { '': OLD_HOME });
   await sw.open('');
   assert.deepStrictEqual(sw.kept(), ['', 'assets/main-old.js']);
+});
+
+test('service worker: a page whose network says nothing opens from the kept copy, which stays whole', async () => {
+  let answer;
+  const network = { '': new Promise((resolve) => (answer = resolve)) };
+  const sw = worker(['main-new.js'], { '': OLD_HOME, 'assets/main-old.js': 'old' }, network);
+  assert.strictEqual(await sw.open('?sudoku=daily'), OLD_HOME);
+  answer(NEW_HOME);
+  await wait(20);
+  assert.strictEqual(await sw.open('assets/main-old.js', 'cors'), 'old');
+  assert.deepStrictEqual(sw.kept(), ['', 'assets/main-old.js'], 'the late answer changes nothing');
+  assert.strictEqual(await sw.open(''), NEW_HOME, 'a network that answers comes first again');
+});
+
+test('service worker: without a kept copy a slow page is waited for', async () => {
+  const sw = worker(['main-new.js'], {}, { '': wait(120).then(() => NEW_HOME) });
+  assert.strictEqual(await sw.open(''), NEW_HOME);
+  assert.deepStrictEqual(sw.kept(), ['']);
 });
 
 test('service worker: hashed files come from the cache, duel links are never kept', async () => {
