@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.51.0] - 2026-12-25
+
+### Aggiunto
+
+- **Eliminare il sudoku in corso**: un cestino nella Home e nel Synapse Dojo del Sudoku, e un pulsante sotto la griglia, eliminano la partita lasciata a metà dopo una conferma. Cintura, lezioni e griglie risolte restano. Un esame si interrompe per intero e riparte dalla prima griglia; la prova di collocamento finisce con le griglie già risolte (cab5956).
+
 ## [0.50.3] - 2026-12-25
 
 ### Aggiunto
