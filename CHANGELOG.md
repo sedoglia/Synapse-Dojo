@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.50.2] - 2026-12-25
+
+### Fixed
+
+- **Android app stuck on its logo**: if the browser gives no answer within 5 seconds of the start, the app tries again; if there is still none after 7 more, it opens the site in an ordinary tab of the same browser, with the same progress. It needs the Android package with code 8 (264d746).
+- **A network that gives no answer**: a page already kept for offline use opens after a wait of 4 seconds, instead of waiting for the network without a limit (264d746).
+
 ## [0.50.1] - 2026-12-24
 
 ### Changed

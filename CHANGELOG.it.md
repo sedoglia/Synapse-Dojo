@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.50.2] - 2026-12-25
+
+### Corretto
+
+- **App Android ferma sul logo**: se all'avvio il browser non risponde entro 5 secondi, l'app riprova; se dopo altri 7 non risponde ancora, apre il sito in una scheda normale dello stesso browser, con gli stessi progressi. Serve il pacchetto Android con codice 8 (264d746).
+- **Rete che non risponde**: una pagina già salvata per l'uso offline si apre dopo 4 secondi di attesa, invece di aspettare la rete senza limite (264d746).
+
 ## [0.50.1] - 2026-12-24
 
 ### Modificato
