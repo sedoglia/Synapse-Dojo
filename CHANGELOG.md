@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.51.2] - 2026-12-26
+
+### Changed
+
+- **Guide and documents**: the guide in the app, in 25 languages, the READMEs and the scientific foundations explain how to resume or delete a sudoku left halfway, and what happens to an exam, the placement test and the daily sudoku (a27828f).
+
 ## [0.51.1] - 2026-12-25
 
 ### Fixed
