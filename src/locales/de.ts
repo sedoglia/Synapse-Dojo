@@ -1706,6 +1706,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "Ein neues Rätsel beginnen? Das laufende geht verloren.",
   'sudoku.discard': "Rätsel löschen",
   'sudoku.discardConfirm': "Das laufende Rätsel löschen? Dein Gürtel, deine Lektionen und gelösten Rätsel bleiben erhalten.",
+  'sudoku.discardDailyConfirm': "Das Sudoku des Tages löschen? Wenn du es noch einmal spielst, läuft die Uhr ab der bereits verbrauchten Zeit weiter. Dein Gürtel, deine Lektionen und gelösten Rätsel bleiben erhalten.",
   'sudoku.examStop': "Prüfung abbrechen",
   'sudoku.examStopConfirm': "Die Prüfung abbrechen? Beim nächsten Mal beginnt sie wieder mit dem ersten Rätsel. Dein Gürtel, deine Lektionen und gelösten Rätsel bleiben erhalten.",
   'sudoku.placementStopConfirm': "Den Test hier beenden? Die bereits gelösten Rätsel bestimmen deinen Gürtel.",

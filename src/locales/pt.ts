@@ -1706,6 +1706,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "Começar uma grade nova? A que está em andamento será perdida.",
   'sudoku.discard': "Excluir a grade",
   'sudoku.discardConfirm': "Excluir a grade em andamento? Sua faixa, as lições e as grades resolvidas continuam salvas.",
+  'sudoku.discardDailyConfirm': "Excluir o sudoku do dia? Se você jogar de novo, o relógio continua do tempo já gasto. Sua faixa, as lições e as grades resolvidas continuam salvas.",
   'sudoku.examStop': "Interromper o exame",
   'sudoku.examStopConfirm': "Interromper o exame? Da próxima vez ele recomeça da primeira grade. Sua faixa, as lições e as grades resolvidas continuam salvas.",
   'sudoku.placementStopConfirm': "Parar o teste aqui? As grades já resolvidas definem a sua faixa.",

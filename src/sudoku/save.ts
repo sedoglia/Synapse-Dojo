@@ -71,6 +71,8 @@ export interface SudokuSave {
   placement: boolean[] | null;
   game: SudokuGameSave | null;
   daily: SudokuDaily | null;
+  /** Time already spent on a daily sudoku given up: played again, its clock starts from there (its time is on a board). */
+  dailySpent: { date: string; belt: number; ms: number } | null;
   /** Days the daily sudoku was solved, newest last (a streak of its own). */
   dailyDays: string[];
   /** All aids on at every belt (accessibility): grids then count for XP, not for exams. */
@@ -126,6 +128,7 @@ export function newSudoku(): SudokuSave {
     placement: null,
     game: null,
     daily: null,
+    dailySpent: null,
     dailyDays: [],
     aidsAlways: false,
     big: false,
@@ -198,6 +201,10 @@ export function cleanSudoku(v: unknown): SudokuSave | null {
     daily: daily
       ? { date: daily.date as string, belt: int(daily.belt, 0, BELTS - 1, 0), secs: int(daily.secs, 0, 360000, 0), hints: int(daily.hints, 0, 999, 0), errors: int(daily.errors, 0, 999, 0) }
       : null,
+    dailySpent:
+      isObj(v.dailySpent) && isDate(v.dailySpent.date)
+        ? { date: v.dailySpent.date, belt: int(v.dailySpent.belt, 0, BELTS - 1, 0), ms: int(Math.round(Number(v.dailySpent.ms)), 0, 360_000_000, 0) }
+        : null,
     dailyDays: Array.isArray(v.dailyDays) ? v.dailyDays.filter(isDate).slice(-DAILY_DAYS) : [],
     aidsAlways: v.aidsAlways === true || base.aidsAlways,
     big: v.big === true,

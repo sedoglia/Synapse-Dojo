@@ -821,6 +821,44 @@ test('sudoku: the grid in progress can be deleted from the home card', async () 
   assert.ok(!text().includes('Resume'));
 });
 
+test('daily: given up and played again, its clock starts from the time already spent', async () => {
+  const daily = (today) => ({ game: almostDone({ kind: 'daily', date: today, ref: `daily:${today}`, errors: 3, hints: 2 }) });
+  const again = async (store) => {
+    button('Daily sudoku').click();
+    button('Play').click();
+    await until(() => store.data.sudoku.game?.kind === 'daily', 'the daily sudoku');
+    const { ms, secs, errors, hints, values, puzzle } = store.data.sudoku.game;
+    assert.ok(ms >= 100_000 && ms < 110_000, `its clock: ${ms}`);
+    assert.ok(secs >= 100, 'in seconds too');
+    assert.deepStrictEqual([errors, hints, values], [0, 0, puzzle]);
+  };
+  // Deleted, also through a reload of the save.
+  const store = await dojo(daily);
+  buttons().find((b) => b.getAttribute('aria-label') === 'Delete this grid').click();
+  assert.strictEqual(store.data.sudoku.game, null);
+  const { cleanSudoku } = await vite.ssrLoadModule('/src/sudoku/save.ts');
+  assert.strictEqual(cleanSudoku(JSON.parse(JSON.stringify(store.data.sudoku))).dailySpent.ms, 100_000);
+  await again(store);
+
+  // Replaced by a free grid, then given up in its turn.
+  const other = await dojo(daily);
+  button('Free play').click();
+  buttons().find((b) => b.textContent.includes('Orange')).click();
+  await until(() => other.data.sudoku.game?.kind === 'free', 'the free grid');
+  assert.ok(other.data.sudoku.game.secs < 5, 'a free grid starts from zero');
+  button('Delete this grid').click();
+  await again(other);
+
+  // Another day, or another belt: another grid, from zero.
+  for (const change of [{ date: '2026-12-20' }, { belt: 1 }]) {
+    const s = await dojo((today) => ({ dailySpent: { date: today, belt: 2, ms: 100_000, ...change } }));
+    button('Daily sudoku').click();
+    button('Play').click();
+    await until(() => s.data.sudoku.game, 'the daily sudoku');
+    assert.ok(s.data.sudoku.game.ms < 5000);
+  }
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

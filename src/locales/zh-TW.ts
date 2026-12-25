@@ -1706,6 +1706,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "開始新題？目前這題會遺失。",
   'sudoku.discard': "刪除這道題",
   'sudoku.discardConfirm': "刪除進行中的這道題？你的腰帶、課程和已解出的題目都會保留。",
+  'sudoku.discardDailyConfirm': "刪除今日數獨？如果重新玩，計時將從已用時間繼續。你的腰帶、課程和已解出的題目都會保留。",
   'sudoku.examStop': "中止考試",
   'sudoku.examStopConfirm': "中止考試？下次將從第一題重新開始。你的腰帶、課程和已解出的題目都會保留。",
   'sudoku.placementStopConfirm': "測驗到此結束？已解出的題目將決定你的腰帶。",

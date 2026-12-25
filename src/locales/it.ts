@@ -1744,6 +1744,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "Iniziare una nuova griglia? Quella in corso andrà persa.",
   'sudoku.discard': "Elimina la griglia",
   'sudoku.discardConfirm': "Eliminare la griglia in corso? Cintura, lezioni e griglie risolte restano.",
+  'sudoku.discardDailyConfirm': "Eliminare il sudoku del giorno? Se lo rifai, il cronometro riparte dal tempo già speso. Cintura, lezioni e griglie risolte restano.",
   'sudoku.examStop': "Interrompi l'esame",
   'sudoku.examStopConfirm': "Interrompere l'esame? La prossima volta ripartirà dalla prima griglia. Cintura, lezioni e griglie risolte restano.",
   'sudoku.placementStopConfirm': "Fermare qui la prova? Le griglie già risolte decidono la tua cintura.",

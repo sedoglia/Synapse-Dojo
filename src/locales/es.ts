@@ -1706,6 +1706,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "¿Empezar una cuadrícula nueva? Se perderá la que está en curso.",
   'sudoku.discard': "Eliminar la cuadrícula",
   'sudoku.discardConfirm': "¿Eliminar la cuadrícula en curso? Tu cinturón, las lecciones y las cuadrículas resueltas se conservan.",
+  'sudoku.discardDailyConfirm': "¿Eliminar el sudoku del día? Si lo vuelves a jugar, el reloj sigue desde el tiempo ya empleado. Tu cinturón, las lecciones y las cuadrículas resueltas se conservan.",
   'sudoku.examStop': "Interrumpir el examen",
   'sudoku.examStopConfirm': "¿Interrumpir el examen? La próxima vez empezará de nuevo desde la primera cuadrícula. Tu cinturón, las lecciones y las cuadrículas resueltas se conservan.",
   'sudoku.placementStopConfirm': "¿Parar aquí la prueba? Las cuadrículas ya resueltas deciden tu cinturón.",

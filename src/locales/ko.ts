@@ -1739,6 +1739,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "새 문제를 시작할까요? 진행 중인 문제는 사라집니다.",
   'sudoku.discard': "이 문제 삭제",
   'sudoku.discardConfirm': "진행 중인 문제를 삭제할까요? 띠, 레슨, 푼 문제 기록은 그대로 남아요.",
+  'sudoku.discardDailyConfirm': "오늘의 스도쿠를 삭제할까요? 다시 플레이하면 이미 쓴 시간부터 시계가 이어져요. 띠, 레슨, 푼 문제 기록은 그대로 남아요.",
   'sudoku.examStop': "시험 중단",
   'sudoku.examStopConfirm': "시험을 중단할까요? 다음에는 첫 문제부터 다시 시작해요. 띠, 레슨, 푼 문제 기록은 그대로 남아요.",
   'sudoku.placementStopConfirm': "여기서 테스트를 끝낼까요? 지금까지 푼 문제로 띠가 정해져요.",

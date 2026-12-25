@@ -1706,6 +1706,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "新しい問題を始めますか？プレイ中の問題は失われます。",
   'sudoku.discard': "この問題を削除",
   'sudoku.discardConfirm': "プレイ中の問題を削除しますか？帯、レッスン、クリアした問題の記録は残ります。",
+  'sudoku.discardDailyConfirm': "今日の数独を削除しますか？もう一度プレイすると、タイマーはこれまでに使った時間から続きます。帯、レッスン、クリアした問題の記録は残ります。",
   'sudoku.examStop': "試験を中止",
   'sudoku.examStopConfirm': "試験を中止しますか？次回は1問目からやり直しです。帯、レッスン、クリアした問題の記録は残ります。",
   'sudoku.placementStopConfirm': "ここで判定を終えますか？これまでに解いた問題で帯が決まります。",
