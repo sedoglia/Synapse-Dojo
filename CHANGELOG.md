@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.51.1] - 2026-12-25
+
+### Fixed
+
+- **Daily sudoku played again**: after deleting it or replacing it with another grid, its clock starts from the time already spent instead of zero, because that time counts for today's board. Mistakes and hints start from zero. The question before deleting says that the time stays (ba23cd3).
+
 ## [0.51.0] - 2026-12-25
 
 ### Added

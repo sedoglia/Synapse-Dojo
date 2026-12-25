@@ -1739,6 +1739,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "Zacząć nową planszę? Bieżąca przepadnie.",
   'sudoku.discard': "Usuń planszę",
   'sudoku.discardConfirm': "Usunąć bieżącą planszę? Twój pas, lekcje i rozwiązane plansze zostają.",
+  'sudoku.discardDailyConfirm': "Usunąć sudoku dnia? Jeśli zagrasz ponownie, zegar ruszy od czasu już zużytego. Twój pas, lekcje i rozwiązane plansze zostają.",
   'sudoku.examStop': "Przerwij egzamin",
   'sudoku.examStopConfirm': "Przerwać egzamin? Następnym razem zacznie się od pierwszej planszy. Twój pas, lekcje i rozwiązane plansze zostają.",
   'sudoku.placementStopConfirm': "Zakończyć test w tym miejscu? O Twoim pasie zdecydują już rozwiązane plansze.",

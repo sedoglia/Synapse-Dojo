@@ -1739,6 +1739,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "Yeni bir bulmaca başlatılsın mı? Devam eden kaybolacak.",
   'sudoku.discard': "Bulmacayı sil",
   'sudoku.discardConfirm': "Devam eden bulmaca silinsin mi? Kuşağın, derslerin ve çözdüğün bulmacalar kalır.",
+  'sudoku.discardDailyConfirm': "Günün sudokusu silinsin mi? Yeniden oynarsan süre, şimdiye kadar harcadığın zamandan devam eder. Kuşağın, derslerin ve çözdüğün bulmacalar kalır.",
   'sudoku.examStop': "Sınavı bırak",
   'sudoku.examStopConfirm': "Sınav bırakılsın mı? Bir dahaki sefere ilk bulmacadan başlar. Kuşağın, derslerin ve çözdüğün bulmacalar kalır.",
   'sudoku.placementStopConfirm': "Test burada bitirilsin mi? Kuşağını şimdiye kadar çözdüğün bulmacalar belirler.",

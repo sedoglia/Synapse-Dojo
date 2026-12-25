@@ -1739,6 +1739,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "Bắt đầu bảng mới? Bảng đang chơi sẽ mất.",
   'sudoku.discard': "Xóa bảng này",
   'sudoku.discardConfirm': "Xóa bảng đang chơi? Đai, bài học và các bảng đã giải vẫn được giữ.",
+  'sudoku.discardDailyConfirm': "Xóa sudoku hôm nay? Nếu chơi lại, đồng hồ sẽ chạy tiếp từ thời gian đã dùng. Đai, bài học và các bảng đã giải vẫn được giữ.",
   'sudoku.examStop': "Dừng bài thi",
   'sudoku.examStopConfirm': "Dừng bài thi? Lần sau bài thi sẽ bắt đầu lại từ bảng đầu tiên. Đai, bài học và các bảng đã giải vẫn được giữ.",
   'sudoku.placementStopConfirm': "Dừng kiểm tra ở đây? Các bảng đã giải sẽ quyết định đai của bạn.",

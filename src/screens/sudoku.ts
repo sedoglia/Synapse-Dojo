@@ -269,6 +269,20 @@ function okToReplace(): boolean {
   return confirm(t('sudoku.replaceConfirm'));
 }
 
+/** The grid in progress is about to go, deleted or replaced: a daily sudoku leaves the time spent on it. */
+function noteDailySpent() {
+  const s = sd();
+  const g = s.game;
+  if (g?.kind === 'daily' && g.date) s.dailySpent = { date: g.date, belt: g.belt, ms: Math.round(g.ms ?? g.secs * 1000) };
+}
+
+/** The daily sudoku from an empty grid, its clock from the time already spent on it, if it was given up before. */
+function newDaily(date: string, deal: Deal): SudokuGameSave {
+  const s = sd();
+  const ms = s.dailySpent?.date === date && s.dailySpent.belt === s.belt ? s.dailySpent.ms : 0;
+  return newGame('daily', s.belt, deal, { date, ms, secs: Math.floor(ms / 1000) });
+}
+
 /** What giving up the grid in progress means: in an exam or in the placement test, the whole test stops with it. */
 type Stop = 'grid' | 'exam' | 'placement';
 const stopOf = (g: SudokuGameSave): Stop => {
@@ -284,9 +298,10 @@ const stopLabel = (what: Stop) => t(what === 'exam' ? 'sudoku.examStop' : what =
  */
 function discard(what: Stop, after: () => void) {
   const s = sd();
-  if (!confirm(t(what === 'exam' ? 'sudoku.examStopConfirm' : what === 'placement' ? 'sudoku.placementStopConfirm' : 'sudoku.discardConfirm'))) return;
+  if (!confirm(t(what === 'exam' ? 'sudoku.examStopConfirm' : what === 'placement' ? 'sudoku.placementStopConfirm' : s.game?.kind === 'daily' ? 'sudoku.discardDailyConfirm' : 'sudoku.discardConfirm'))) return;
   if (what === 'placement') return placementEnd(undefined, 0, after);
   if (what === 'exam') s.exam = null;
+  if (what === 'grid') noteDailySpent();
   if (what === 'grid' || s.game?.kind === 'exam') s.game = null;
   store.save();
   after();
@@ -342,6 +357,7 @@ const countBelt = (belt: number) => {
 function launch(game: SudokuGameSave, back: () => void = hub) {
   countSudoku('started');
   if (game.kind !== 'lesson') {
+    if (sd().game !== game) noteDailySpent();
     sd().game = game;
     store.save();
   }
@@ -1093,7 +1109,7 @@ function showDailySudoku(fresh = false, gained = 0, played?: { game: SudokuGameS
               onClick: async () => {
                 if (g) return launch(g);
                 if (!okToReplace()) return;
-                launch(newGame('daily', s.belt, await dealDaily(s.belt, date), { date }));
+                launch(newDaily(date, await dealDaily(s.belt, date)));
               },
             },
             g ? `▶ ${t('sudoku.resume')}` : `▶ ${t('sudoku.play')}`,

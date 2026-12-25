@@ -1706,6 +1706,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "Mulai teka-teki baru? Yang sedang berjalan akan hilang.",
   'sudoku.discard': "Hapus teka-teki",
   'sudoku.discardConfirm': "Hapus teka-teki yang sedang berjalan? Sabuk, pelajaran, dan teka-teki yang sudah selesai tetap tersimpan.",
+  'sudoku.discardDailyConfirm': "Hapus sudoku hari ini? Jika kamu memainkannya lagi, waktu dilanjutkan dari yang sudah terpakai. Sabuk, pelajaran, dan teka-teki yang sudah selesai tetap tersimpan.",
   'sudoku.examStop': "Hentikan ujian",
   'sudoku.examStopConfirm': "Hentikan ujian? Lain kali ujian dimulai lagi dari teka-teki pertama. Sabuk, pelajaran, dan teka-teki yang sudah selesai tetap tersimpan.",
   'sudoku.placementStopConfirm': "Hentikan tes di sini? Teka-teki yang sudah selesai menentukan sabukmu.",

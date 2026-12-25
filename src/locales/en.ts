@@ -1746,6 +1746,7 @@ export const ui = {
   'sudoku.replaceConfirm': "Start a new grid? The one in progress will be lost.",
   'sudoku.discard': "Delete this grid",
   'sudoku.discardConfirm': "Delete the grid in progress? Your belt, lessons and solved grids stay.",
+  'sudoku.discardDailyConfirm': "Delete today's sudoku? If you play it again, the clock starts from the time already spent. Your belt, lessons and solved grids stay.",
   'sudoku.examStop': "Stop the exam",
   'sudoku.examStopConfirm': "Stop the exam? Next time it starts again from the first grid. Your belt, lessons and solved grids stay.",
   'sudoku.placementStopConfirm': "Stop the test here? The grids already solved decide your belt.",

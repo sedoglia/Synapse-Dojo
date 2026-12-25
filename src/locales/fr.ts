@@ -1706,6 +1706,7 @@ const ui: Locale['ui'] = {
   'sudoku.replaceConfirm': "Commencer une nouvelle grille ? Celle en cours sera perdue.",
   'sudoku.discard': "Supprimer la grille",
   'sudoku.discardConfirm': "Supprimer la grille en cours ? Votre ceinture, vos leçons et vos grilles résolues sont conservées.",
+  'sudoku.discardDailyConfirm': "Supprimer le sudoku du jour ? Si vous le refaites, le chrono repart du temps déjà passé. Votre ceinture, vos leçons et vos grilles résolues sont conservées.",
   'sudoku.examStop': "Interrompre l'examen",
   'sudoku.examStopConfirm': "Interrompre l'examen ? La prochaine fois, il reprendra à la première grille. Votre ceinture, vos leçons et vos grilles résolues sont conservées.",
   'sudoku.placementStopConfirm': "Arrêter le test ici ? Les grilles déjà résolues décident de votre ceinture.",

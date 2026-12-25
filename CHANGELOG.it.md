@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.51.1] - 2026-12-25
+
+### Corretto
+
+- **Sudoku del giorno rifatto**: dopo averlo eliminato o sostituito con un'altra griglia, il cronometro riparte dal tempo già speso invece che da zero, perché quel tempo vale per la classifica di oggi. Errori e aiuti ripartono da zero. La conferma avvisa del tempo che resta (ba23cd3).
+
 ## [0.51.0] - 2026-12-25
 
 ### Aggiunto
