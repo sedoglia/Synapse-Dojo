@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.50.3] - 2026-12-25
+
+### Added
+
+- **Unexpected API errors**: the server keeps the text of its 500 errors for 30 days, with nothing about who was asking, at most 100 a day; `scripts/api-errors.mjs` lists them (fe19a7f).
+
 ## [0.50.2] - 2026-12-25
 
 ### Fixed
