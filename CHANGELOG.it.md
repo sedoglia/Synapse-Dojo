@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.50.3] - 2026-12-25
+
+### Aggiunto
+
+- **Errori imprevisti delle API**: il server conserva per 30 giorni il testo dei propri errori 500, senza nulla su chi ha fatto la richiesta e al massimo 100 al giorno; si leggono con `scripts/api-errors.mjs` (fe19a7f).
+
 ## [0.50.2] - 2026-12-25
 
 ### Corretto
