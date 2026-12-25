@@ -79,6 +79,7 @@ synapse-dojo/
 ├── server/duels.ts         Duel API code: codes, guests, result checks, deadlines, open challenges, ghosts, what each player may see
 ├── server/teams.ts         Team and group challenges: seats, status, what each player and group member may see
 ├── server/duelStats.ts     Anonymous daily counts of the challenges, the game pages' funnel and the Synapse Sudoku Dojo (funnel, modes, belts, K factor; read by scripts/duel-stats.mjs)
+├── server/apiErrors.ts    Keeps the text of the API's unexpected errors for 30 days, with nothing about who was asking (read by scripts/api-errors.mjs)
 ├── server/duelPoints.ts   Challenges leaderboard points and private rivalries, settled when a duel closes
 ├── server/rematch.ts      direct rematch from a rivalry: neutral game picked by the server, limits, delivery and muting
 ├── server/verify.ts        Recomputes a duel game's result from its answers and the trials rebuilt from the seed

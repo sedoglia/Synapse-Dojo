@@ -484,6 +484,61 @@ test('cleanup: a failure in the first part does not stop the second, and the run
   assert.strictEqual(db.q('SELECT * FROM player_limits').length, 0, 'the second part ran');
 });
 
+test('errors: the text of a 500 is kept, with nothing about who was asking', async () => {
+  const { onRequest } = await import('../functions/api/_middleware.ts');
+  const { ERROR_DAY_LIMIT, ROUTE_NAMES, errorText, recordError } = await import('../server/apiErrors.ts');
+  const { sudokuCleanup } = await import('../server/sudoku.ts');
+  console.error = () => {};
+  const db = newDb();
+  clock = RealDate.UTC(2026, 11, 24, 17, 1);
+  const ask = async (path, next, DB = db) => {
+    const later = [];
+    const res = await onRequest({ request: new Request(`https://x${path}`, { method: 'POST' }), env: { DB }, next, waitUntil: (p) => later.push(p) });
+    await Promise.all(later);
+    return res;
+  };
+  const rows = () => db.q('SELECT day, method, route, message FROM api_errors ORDER BY message').map((r) => ({ ...r }));
+
+  const good = Response.json({ ok: 1 });
+  assert.strictEqual(await ask('/api/stats', async () => good), good, 'a good answer passes untouched');
+  assert.strictEqual((await ask('/api/push', async () => Response.json({ error: 'busy' }, { status: 503 }))).status, 503);
+  assert.strictEqual(rows().length, 0);
+
+  const res = await ask('/api/duels/K7P2QX8M/finish?secret=abc', async () => {
+    throw new Error('D1_ERROR: Network connection lost.');
+  });
+  assert.strictEqual(res.status, 500);
+  assert.deepStrictEqual(await res.json(), { error: 'server_error' });
+  const own = await ask('/api/duels', async () => Response.json({ error: 'code_generation_failed' }, { status: 500 }));
+  assert.deepStrictEqual(await own.json(), { error: 'code_generation_failed' });
+  assert.deepStrictEqual(rows(), [
+    { day: '2026-12-24', method: 'POST', route: '/api/duels/*/finish', message: 'Error: D1_ERROR: Network connection lost.' },
+    { day: '2026-12-24', method: 'POST', route: '/api/duels', message: 'error:code_generation_failed' },
+  ]);
+
+  assert.strictEqual(errorText(new Error('bad "mario@example.com" for 0f8fad5b-d9cb-469f-a165-70867728950e', { cause: new Error('why') })), 'Error: bad "…" for # (cause: Error: why)');
+  assert.ok(errorText(new Error('x '.repeat(5000))).length <= 300);
+
+  // The database out of reach for the first two tries: written once at the third.
+  let calls = 0;
+  const shaky = { prepare: (sql) => (++calls <= 2 ? (() => { throw new Error('down'); })() : db.prepare(sql)) };
+  await recordError(shaky, new Request('https://x/api/submit'), new Error('zz'), clock, [0, 1, 1, 1]);
+  assert.strictEqual(calls, 3);
+  assert.strictEqual(rows().filter((r) => r.message === 'Error: zz').length, 1);
+
+  for (let i = 0; i < ERROR_DAY_LIMIT + 5; i++) await recordError(db, new Request('https://x/api/me'), 'loop', clock);
+  assert.strictEqual(rows().length, ERROR_DAY_LIMIT);
+
+  await db.batch(sudokuCleanup(db, clock + 30 * DAY));
+  assert.strictEqual(rows().length, ERROR_DAY_LIMIT);
+  await db.batch(sudokuCleanup(db, clock + 31 * DAY));
+  assert.strictEqual(rows().length, 0);
+
+  // Every name of a route is known, or it would be written as '*'.
+  const names = readdirSync(new URL('../functions/api/', import.meta.url), { recursive: true }).flatMap((f) => f.replace(/\.ts$/, '').split(/[\\/]/));
+  for (const n of names) if (!/^\[|^_|^index$/.test(n)) assert.ok(ROUTE_NAMES.has(n), n);
+});
+
 test('reminders: a push service has ten seconds, and its unread answer is closed', async () => {
   const p = await pushServer();
   p.subscribe(20, 0, 127);
