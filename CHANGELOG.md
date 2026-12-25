@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.51.0] - 2026-12-25
+
+### Added
+
+- **Delete the sudoku in progress**: a bin on the Home screen and in the Synapse Sudoku Dojo, and a button under the grid, delete the game left halfway, after asking. Belt, lessons and solved grids stay. An exam stops as a whole and starts again from the first grid; the placement test ends with the grids already solved (cab5956).
+
 ## [0.50.3] - 2026-12-25
 
 ### Added

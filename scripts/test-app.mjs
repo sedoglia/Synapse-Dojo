@@ -750,6 +750,77 @@ test('sudoku: the keyboard listener goes when the grid is left or solved', async
   }
 });
 
+test('sudoku: what is in progress can be deleted, and the path of the belts stays as it was', async () => {
+  const path = { belt: 2, earned: { 0: '2026-12-19', 1: '2026-12-20' }, lessons: { rules: 2 }, practice: { nakedSingle: 1 }, solved: [1, 6, 5, 0, 0, 0, 0, 0], pos: [0, 0.2, 0.4, 0, 0, 0, 0, 0] };
+  const kept = (s) => Object.fromEntries(Object.keys(path).map((k) => [k, s[k]]));
+  const bins = (label) => buttons().filter((b) => b.getAttribute('aria-label') === label);
+  const asked = [];
+  let answer = false;
+  const open = async (sudoku) => {
+    const store = await dojo(sudoku);
+    globalThis.confirm = (q) => (asked.push(q), answer);
+    return store;
+  };
+  const real = globalThis.confirm;
+  try {
+    // A free grid, from the Dojo: refused first, then accepted.
+    let store = await open(() => ({ ...structuredClone(path), game: almostDone({ kind: 'free' }) }));
+    bins('Delete this grid')[0].click();
+    assert.ok(store.data.sudoku.game, 'kept when the answer is no');
+    answer = true;
+    bins('Delete this grid')[0].click();
+    assert.strictEqual(store.data.sudoku.game, null);
+    assert.ok(!text().includes('Resume'), 'no longer offered');
+    assert.deepStrictEqual(kept(store.data.sudoku), path);
+
+    // From inside the grid; it does not come back when the clock ticks.
+    store = await open(() => ({ ...structuredClone(path), game: almostDone({ kind: 'free' }) }));
+    button('Resume').click();
+    button('Delete this grid').click();
+    await wait(400);
+    assert.strictEqual(store.data.sudoku.game, null);
+    assert.strictEqual(JSON.parse(JSON.stringify(store.data)).sudoku.game, null);
+
+    // An exam stops as a whole, so a grid gone wrong cannot be swapped for another; the belt stays.
+    store = await open(() => ({ ...structuredClone(path), exam: { belt: 2, results: [true] }, game: almostDone({ kind: 'exam' }) }));
+    button('Resume').click();
+    button('Stop the exam').click();
+    assert.deepStrictEqual([store.data.sudoku.exam, store.data.sudoku.game], [null, null]);
+    assert.deepStrictEqual(kept(store.data.sudoku), path);
+
+    // A free grid deleted while an exam waits between two grids: the exam stays, and the other way round.
+    store = await open(() => ({ ...structuredClone(path), exam: { belt: 2, results: [true] }, game: almostDone({ kind: 'free' }) }));
+    bins('Delete this grid')[0].click();
+    assert.deepStrictEqual([store.data.sudoku.exam, store.data.sudoku.game], [{ belt: 2, results: [true] }, null]);
+    store = await open(() => ({ ...structuredClone(path), exam: { belt: 2, results: [true] }, game: almostDone({ kind: 'free' }) }));
+    bins('Stop the exam')[0].click();
+    assert.strictEqual(store.data.sudoku.exam, null);
+    assert.ok(store.data.sudoku.game, 'the free grid stays');
+
+    // The placement test ends with the grids solved so far: a belt is always given.
+    store = await open(() => ({ belt: 0, placement: [true], game: almostDone({ kind: 'placement' }) }));
+    bins('Stop here')[0].click();
+    assert.deepStrictEqual([store.data.sudoku.placement, store.data.sudoku.game, store.data.sudoku.belt], [null, null, 2]);
+    assert.strictEqual(asked.length, 7);
+  } finally {
+    globalThis.confirm = real;
+  }
+});
+
+test('sudoku: the grid in progress can be deleted from the home card', async () => {
+  const { load, store } = await app();
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, game: almostDone({ kind: 'free' }) };
+  const { sudokuHomeCard } = await load('/src/screens/sudoku.ts');
+  let homes = 0;
+  const show = () => (homes++, document.querySelector('#app').replaceChildren(sudokuHomeCard(show)));
+  show();
+  buttons().find((b) => b.getAttribute('aria-label') === 'Delete this grid').click();
+  assert.strictEqual(homes, 2, 'the home screen again, not the Dojo');
+  assert.deepStrictEqual([store.data.sudoku.game, store.data.sudoku.belt], [null, 2]);
+  assert.ok(!text().includes('Resume'));
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

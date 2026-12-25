@@ -8322,6 +8322,7 @@ html {
 }
 .sdk-hint p { margin: 0 0 6px; }
 .sdk-status { margin: 0; text-align: center; font-weight: 700; }
+.sdk-discard { align-self: center; }
 .sdk-note-line { margin: 0; text-align: center; }
 .sdk-belt-card { position: relative; overflow: hidden; padding-top: 22px; }
 .sdk-belt-band {
@@ -8526,6 +8527,13 @@ html {
   background: var(--wood);
   border-color: transparent;
   color: #fff;
+}
+.sdk-home-bin {
+  flex: none;
+  min-width: 48px;
+  padding-inline: 10px;
+  background: transparent;
+  border-color: var(--wood);
 }
 .sdk-home-open {
   flex: 1 1 auto;

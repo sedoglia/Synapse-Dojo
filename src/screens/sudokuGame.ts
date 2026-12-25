@@ -44,6 +44,8 @@ export interface PlayOpts {
   aids: Aids;
   onDone: (r: SudokuResult) => void;
   onQuit: () => void;
+  /** Gives the grid up for good (asked first there): a small button under the number pad. */
+  discard?: { label: string; run: () => void };
   /** A line above the grid (the technique being practised, the exam's grid number…). */
   note?: string;
   /** Challenges: mistakes and hints cost time, said on the hint button. */
@@ -306,6 +308,7 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
         hintBox,
         tools,
         pad,
+        opts.discard ? h('button', { class: 'btn ghost small-btn sdk-discard', type: 'button', onClick: () => !finished && opts.discard!.run() }, `🗑️ ${opts.discard.label}`) : null,
       ),
     ),
     quit,
