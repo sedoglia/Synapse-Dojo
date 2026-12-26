@@ -1700,6 +1700,7 @@ const ui: Locale['ui'] = {
   'home.arena': "Sudoku Arenası",
   'home.chAll': "Tüm meydan okumalar",
   'home.chOther': 'Başka oyunlar',
+  'home.chSudoku': "Sudoku",
   'sudoku.belt.0': "Beyaz kuşak",
   'sudoku.belt.1': "Sarı kuşak",
   'sudoku.belt.2': "Turuncu kuşak",

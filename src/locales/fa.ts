@@ -1700,6 +1700,7 @@ const ui: Locale['ui'] = {
   'home.arena': "میدان سودوکو",
   'home.chAll': "همهٔ چالش‌ها",
   'home.chOther': 'بازی‌های دیگر',
+  'home.chSudoku': "سودوکو",
   'sudoku.belt.0': "کمربند سفید",
   'sudoku.belt.1': "کمربند زرد",
   'sudoku.belt.2': "کمربند نارنجی",

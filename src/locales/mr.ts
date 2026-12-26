@@ -1663,6 +1663,7 @@ const ui: Locale['ui'] = {
   'home.arena': "सुडोकू अरीना",
   'home.chAll': "सर्व आव्हाने",
   'home.chOther': 'इतर खेळ',
+  'home.chSudoku': "सुडोकू",
   'sudoku.belt.0': "पांढरा पट्टा",
   'sudoku.belt.1': "पिवळा पट्टा",
   'sudoku.belt.2': "नारंगी पट्टा",

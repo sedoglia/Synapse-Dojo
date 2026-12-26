@@ -22,7 +22,10 @@ import { BELT_LIST, dealChallenge, dealFromBank, type Deal } from '../sudoku/ban
 import { LIGHTNING } from '../sudoku/deal';
 import {
   BoardError,
+  challengeUntil,
   createChallenge,
+  currentChallenge,
+  dropChallenge,
   finishChallenge,
   levelLabel,
   myChallenges,
@@ -80,7 +83,6 @@ function rewardGrid(game: SudokuGameSave, r: SudokuResult): number {
 // ---------- the challenges' hub ----------
 
 export function showChallenges(back: () => void) {
-  const s = sd();
   if (!onlineAvailable()) {
     return render(
       page(
@@ -94,11 +96,19 @@ export function showChallenges(back: () => void) {
   const list = h('div', { class: 'sdk-ch-list' }, h('p', { class: 'muted small' }, '…'));
   const board = h('div', { class: 'sdk-ch-board' });
   const self = () => showChallenges(back);
+  const going = currentChallenge();
   render(
     page(
       t('sudoku.ch.title'),
       back,
-      s.duel ? menu('▶️', t('sudoku.ch.resume'), levelLabel(s.duel.level), () => resumeDuel(self), 'featured') : null,
+      going
+        ? h(
+            'div',
+            { class: 'duel-row' },
+            menu('▶️', t('sudoku.ch.resume'), levelLabel(going.level), () => resumeDuel(self), 'featured'),
+            h('button', { class: 'duel-hide', type: 'button', title: t('sudoku.discard'), 'aria-label': t('sudoku.discard'), onClick: () => giveUp(self) }, '🗑️'),
+          )
+        : null,
       h('section', { class: 'card intro' }, h('p', { class: 'small' }, t('sudoku.ch.rules'))),
       menu('🤝', t('sudoku.ch.friend'), t('sudoku.ch.friendSub'), () => pickLevel('duel', self)),
       menu('📋', t('sudoku.ch.open'), t('sudoku.ch.openSub'), () => pickLevel('open', self)),
@@ -123,7 +133,9 @@ export function showChallenges(back: () => void) {
     .catch(() => board.replaceChildren(h('p', { class: 'muted small' }, t('sudoku.ch.boardEmpty'))));
   myChallenges()
     .then((mine) => {
-      const shown = mine.filter((d) => !store.data.duels.find((x) => x.code === d.code)?.hidden).slice(0, 12);
+      // One this player never played has nothing to show: the one being played is at the top of the page.
+      const played = (d: DuelInfo) => d.status === 'waiting' || d.status === 'done' || !!d.results[d.role === 'b' ? 'b' : 'a'];
+      const shown = mine.filter((d) => played(d) && !store.data.duels.find((x) => x.code === d.code)?.hidden).slice(0, 12);
       list.replaceChildren(...(shown.length ? shown.map((d) => challengeRow(d, self)) : [h('p', { class: 'muted small' }, t('sudoku.ch.none'))]));
     })
     .catch(() => list.replaceChildren(h('p', { class: 'muted small' }, t('sudoku.ch.none'))));
@@ -200,7 +212,7 @@ function pickLevel(kind: 'duel' | 'open' | 'couch', back: () => void) {
 }
 
 /** One challenge is kept at a time, and a started one cannot be taken again: another one is confirmed first. */
-const okToReplace = () => !sd().duel || confirm(t('sudoku.replaceConfirm'));
+const okToReplace = () => !currentChallenge() || confirm(t('sudoku.replaceConfirm'));
 
 /** The challenger posts a duel or an open challenge and plays it at once. */
 async function startOwn(kind: 'duel' | 'open', level: number, back: () => void, rematch = false) {
@@ -219,8 +231,18 @@ async function startOwn(kind: 'duel' | 'open', level: number, back: () => void, 
   playDuel(made.code, level, blankGame(deal, level), back, kind);
 }
 
-function resumeDuel(back: () => void) {
+/** Gives up the challenge being played, after asking; someone waiting for this answer gets it at once. */
+function giveUp(back: () => void) {
   const d = sd().duel;
+  if (!d) return back();
+  if (!confirm(t('sudoku.discardConfirm'))) return;
+  if (store.data.duels.find((x) => x.code === d.code)?.role === 'b') finishChallenge(d.code, null).catch(() => {});
+  dropChallenge();
+  back();
+}
+
+function resumeDuel(back: () => void) {
+  const d = currentChallenge();
   if (!d) return back();
   const g = d.game;
   if (g.values === g.solution) {
@@ -228,13 +250,13 @@ function resumeDuel(back: () => void) {
     const r = { secs: g.secs, hints: g.hints, errors: g.errors, filled: g.filled, ms: g.ms ?? g.secs * 1000, grid: g.values, seq: g.seq ?? [] };
     return void sendResult(d.code, d.level, g, r, back, null);
   }
-  playDuel(d.code, d.level, d.game, back, null);
+  playDuel(d.code, d.level, d.game, back, null, d.until);
 }
 
 /** Plays a challenge's grid (kept in the save, so leaving and coming back finds it), then sends the result. */
-function playDuel(code: string, level: number, game: SudokuGameSave, back: () => void, posted: 'duel' | 'open' | 'answer' | null) {
+function playDuel(code: string, level: number, game: SudokuGameSave, back: () => void, posted: 'duel' | 'open' | 'answer' | null, until = challengeUntil()) {
   const s = sd();
-  s.duel = { code, level, game };
+  s.duel = { code, level, game, until };
   store.save();
   countSudoku('started');
   playSudoku(game, {
@@ -243,7 +265,8 @@ function playDuel(code: string, level: number, game: SudokuGameSave, back: () =>
     aids: CHALLENGE_AIDS,
     penalties: true,
     onQuit: () => {
-      // Leaving keeps the grid: the challenge waits in the Dojo until its time runs out.
+      // Leaving keeps the grid, if begun: the challenge waits in the Dojo until its time runs out.
+      currentChallenge();
       back();
     },
     onDone: (r) => void sendResult(code, level, game, r, back, posted),
@@ -388,7 +411,7 @@ export async function showSudokuDuelLink(info: DuelInfo, next: () => void) {
     try {
       const seed = await asDueler(box, () => takeChallenge(info.code));
       const deal = await dealChallenge(level, seed);
-      playDuel(info.code, level, blankGame(deal, level), next, 'answer');
+      playDuel(info.code, level, blankGame(deal, level), next, 'answer', challengeUntil(info.expires));
     } catch (e) {
       error.textContent = errorText(e);
       accept.disabled = e instanceof BoardError && (e.code === 'taken' || e.code === 'expired');

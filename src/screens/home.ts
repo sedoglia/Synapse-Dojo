@@ -320,15 +320,12 @@ export function showHome() {
         inviteCard(),
         challenges.card,
         rate,
-        // The Synapse Sudoku Dojo on top as a path of its own, then the challenges of both, the brain training in a box of
-        // its own and the rest (the leaderboard, the next goal) plain.
+        // The Synapse Sudoku Dojo on top as a path of its own, then the challenges of both and the brain training, each in
+        // a box of its own.
         sudokuHomeCard(showHome),
         // Playing with others, right under the Dojo and with a colour of its own: open challenges nobody sees are
         // never answered.
         challenges.box,
-        // Below the challenges, so it doesn't push them off the first screen. One request at a time: the leaderboard
-        // suggestion waits while the rating one is on screen.
-        rate ? null : promptCard(),
         // The brain training as a path of its own, like the Dojo above it: its streak, weekly goal and level (earned
         // only here, the Dojo has belts) head the box, then what to play.
         h(
@@ -369,9 +366,9 @@ export function showHome() {
           homeTile(check ? '✅' : '📏', t('home.check'), check ? `${check.score} · ${rankName(check.score)}` : '⏱️ 10-15 min', playDailyCheck, check ? 'done' : ''),
           homeTile('📈', t('home.progress'), '', () => showProgress('overview')),
         ),
-        ),
-        // The parts shared by both paths, plain: only the two paths (amber, violet) and the challenges (red) have a box.
-        board,
+        // The week's leaderboard and the next achievement come from this training (the Dojo has its own leagues and belts).
+        // One request at a time: the suggestion to join the leaderboard waits while the rating one is on screen.
+        board ?? (rate ? null : promptCard()),
         goal
           ? h(
               'button',
@@ -387,6 +384,7 @@ export function showHome() {
               h('div', { class: 'goal-bar' }, h('div', { style: { width: `${Math.round(goal.progress() * 100)}%` } })),
             )
           : null,
+        ),
         tipLine(),
       ),
     ),

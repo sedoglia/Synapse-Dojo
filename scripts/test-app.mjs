@@ -60,7 +60,7 @@ async function challenges(duel, api) {
   const { load, store } = await app(api);
   const { newSudoku } = await load('/src/sudoku/save.ts');
   store.data.duelGuest = { id: '00000000-0000-4000-8000-000000000001', secret: 's'.repeat(43), nameCode: 7 };
-  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, duel };
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, duel: { until: Date.now() + 3_600_000, ...duel } };
   const { showChallenges } = await load('/src/screens/sudokuChallenge.ts');
   showChallenges(() => document.getElementById('app').replaceChildren('the Dojo'));
   return store;
@@ -150,8 +150,9 @@ test('home: a Sudoku challenge waiting is announced, and the others are listed i
   const { asked } = await home([waitingOn('AAAAAAAA', 'flanker', 1), waitingOn('BBBBBBBB', 'sudoku', 2), waitingOn('CCCCCCCC', 'sudoku', 7)]);
   const card = document.querySelector('.board-prompt');
   assert.ok(card.textContent.includes('Sudoku challenge'), card.textContent);
-  const rows = document.querySelector('.home-waiting').querySelectorAll('.menu-card');
+  const rows = document.querySelectorAll('.home-tile').filter((x) => x.className.includes('waiting'));
   assert.strictEqual(rows.length, 1, 'the flanker one; the green-to-black belts are not for an orange belt');
+  assert.ok(document.querySelector('.ch-games').textContent.includes('Flanker'), 'in the other games’ half');
   assert.strictEqual(asked.filter((a) => a.includes('duels/open')).length <= 2, true);
   button('Accept').click();
   await wait(50);
@@ -161,10 +162,29 @@ test('home: a Sudoku challenge waiting is announced, and the others are listed i
 test('home: with nobody waiting, the box still leads to every challenge and to the Arena', async () => {
   await home([]);
   const box = document.querySelector('.challenge-home');
-  for (const label of ['Sudoku challenge', 'Other games', 'Sudoku challenges', 'Sudoku Arena', 'All challenges']) assert.ok(box.textContent.includes(label), label);
-  assert.strictEqual(document.querySelector('.home-waiting').hidden, true);
+  for (const label of ['Challenge someone', 'Other games', 'Sudoku challenges', 'Sudoku Arena', 'All challenges']) assert.ok(box.textContent.includes(label), label);
+  assert.ok(!box.textContent.includes('🙋'));
   button('Sudoku Arena').click();
   await until(() => text().includes('Join the leaderboard'), 'the way into the Arena');
+});
+
+test('home: a challenge only looked at, or out of time, does not ask to be finished', async () => {
+  const mine = (role, added) => [{ code: 'DDDDDDDD', role, seen: true, added }];
+  const asks = async (role, added, duel) => {
+    const { store } = await home([], (st) => {
+      st.data.duels = mine(role, added);
+      st.data.sudoku.duel = { code: 'DDDDDDDD', level: 2, game: almostDone(), ...duel };
+    });
+    assert.strictEqual(!!store.data.sudoku.duel, text().includes('Finish your challenge'));
+    return !!store.data.sudoku.duel;
+  };
+  const today = new Date().toLocaleDateString('sv');
+  const later = Date.now() + 3_600_000;
+  assert.strictEqual(await asks('a', today, { game: almostDone({ values: PUZZLE }) }), false, 'the level chosen, then back');
+  assert.strictEqual(await asks('a', today, { until: later }), true, 'really begun');
+  assert.strictEqual(await asks('a', today, { until: Date.now() - 1 }), false, 'out of time');
+  assert.strictEqual(await asks('a', '2026-01-01', {}), false, 'an old save, long over');
+  assert.strictEqual(await asks('b', today, { until: later, game: almostDone({ values: PUZZLE }) }), true, 'accepted: someone is waiting');
 });
 
 test('home: the result of a Sudoku challenge waits on its own tile', async () => {
