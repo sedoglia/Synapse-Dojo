@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.55.1] - 2026-12-26
+
+### Corretto
+
+- **«Tutte le sfide» nella Home**: portava solo a quelle degli altri giochi; ora ce n'è una per tipo, arancione per il Sudoku e viola per gli altri giochi, ciascuna con il risultato da scoprire o la sfida da finire del proprio tipo (5bc7810).
+- **Testi lunghi o molto grandi**: i due tipi di sfida vanno uno sotto l'altro quando affiancati non ci stanno (5bc7810).
+
 ## [0.55.0] - 2026-12-26
 
 ### Modificato
