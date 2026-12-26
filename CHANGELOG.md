@@ -6,6 +6,15 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.52.1] - 2026-12-26
+
+### Fixed
+
+- **Tangram on short screens**: the outline adapts to the height of the screen and the pieces sit four to a row, so they all stay in sight while being dragged (1bec174).
+- **Crack the Code**: on short screens the padlock takes less room and both rows of notes can be seen (1bec174).
+- **"Very large" text**: in Color clash, Word Sprint, Nonogram, 2048, Cross Movements, Rule switch, Memory Match and Story Memory long words and buttons no longer leave the screen; the same on the home screen, in the Gym, in Progress and in the Guide (1bec174).
+- **Guide tabs**: their names are no longer cut in Thai, Tamil and Korean (1bec174).
+
 ## [0.52.0] - 2026-12-26
 
 ### Added
