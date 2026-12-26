@@ -18,7 +18,7 @@ const ui: Locale['ui'] = {
   'landing.pillar1Desc': 'Mỗi ngày 4 bài tập được chọn riêng cho bạn, tự điều chỉnh ngay theo kết quả của bạn. Mất khoảng 10–15 phút.',
   'landing.pillar2Title': 'Neuro Score hằng ngày',
   'landing.pillar2Desc': 'Một bài đo khoảng 10–15 phút trên cả 9 lĩnh vực để bạn theo dõi xu hướng của chính mình qua nhiều tuần. Đây không phải là xét nghiệm lâm sàng.',
-  'landing.pillar3Title': 'Phòng tập tự do (40 trò chơi)',
+  'landing.pillar3Title': 'Tất cả trò chơi (40)',
   'landing.pillar3Desc': 'Tập tự do trên cả 9 lĩnh vực nhận thức và vận động hai bên bất cứ khi nào bạn muốn để phá kỷ lục của chính mình.',
   'landing.pillar4Title': 'Bảng xếp hạng tuần (tùy chọn)',
   'landing.pillar4Desc': 'Nếu muốn, bạn có thể so sự đều đặn và tiến bộ của mình với người chơi khác hoặc bạn bè, dưới một biệt danh ngẫu nhiên. Tính năng này tắt cho đến khi bạn tham gia, và bạn có thể rời đi bất cứ lúc nào.',
@@ -33,8 +33,8 @@ const ui: Locale['ui'] = {
   'guide.planP': 'Mỗi ngày, Synapse Dojo soạn một buổi tập cân bằng gồm 4 bài tập thuộc các lĩnh vực nhận thức khác nhau (ví dụ tốc độ, trí nhớ, chú ý và kiểm soát). Trò chơi tự điều chỉnh: làm đúng thì độ khó tăng lên, làm sai thì giảm xuống, để không quá dễ cũng không quá khó với bạn. Hoàn thành buổi tập hằng ngày giúp kéo dài chuỗi ngày tập và nhận XP để lên cấp.',
   'guide.checkH': '📏 Đo Neuro Score của bạn (bài đo hằng ngày)',
   'guide.checkP': 'Neuro Score là một bài đo ngắn hằng ngày trên cả 9 lĩnh vực, mỗi lĩnh vực một bài tập được chọn luân phiên theo ngày. Điểm của bạn (0–1000) giúp bạn theo dõi xu hướng của chính mình trong các bài tập này: hãy xem qua nhiều tuần, đừng xem từng ngày, vì bài tập thay đổi luân phiên và mỗi lần đo đều ngắn. Điểm này chưa được kiểm chứng trên người chơi thật, không phải xét nghiệm lâm sàng và không có giá trị chẩn đoán.',
-  'guide.trainingH': '🥋 Phòng tập tự do (40 bài tập)',
-  'guide.trainingP': 'Trong Phòng tập, bạn được chơi không giới hạn cả 40 bài tập, chia theo lĩnh vực. Hãy dùng nó để tập trung vào kỹ năng bạn muốn củng cố, khám phá các kiểu bài tập khác nhau hoặc phá kỷ lục của chính mình.',
+  'guide.trainingH': '🥋 Tất cả trò chơi (40)',
+  'guide.trainingP': 'Trong mục “Tất cả trò chơi”, bạn được chơi không giới hạn cả 40 bài tập, chia theo lĩnh vực. Hãy dùng nó để tập trung vào kỹ năng bạn muốn củng cố, khám phá các kiểu bài tập khác nhau hoặc phá kỷ lục của chính mình.',
   'guide.progressH': '📈 Tiến trình và thống kê',
   'guide.progressP': 'Theo dõi sự thay đổi nhận thức của bạn theo thời gian. Xem biểu đồ hồ sơ kỹ năng trên cả 9 lĩnh vực, xem lại đường Neuro Score qua các lần đo, mở khóa huy hiệu thành tích (như chuỗi ngày tập liên tiếp và cấp độ bậc thầy) và xem lịch tập hằng tháng.',
   'guide.boardH': '🏆 Bảng xếp hạng tuần và nhóm bạn bè',
@@ -57,7 +57,6 @@ const ui: Locale['ui'] = {
   'home.check': 'Đo Neuro Score',
   'home.checkSub': 'Cả 9 lĩnh vực · khoảng 10–15 phút · theo dõi xu hướng qua nhiều tuần',
   'home.checkDone': 'Hôm nay đã đo: {score}',
-  'home.training': 'Phòng tập',
   'home.progress': 'Tiến trình',
   'home.settings': 'Cài đặt',
 
@@ -277,7 +276,6 @@ const ui: Locale['ui'] = {
   'rank.3': 'Mạng nơ-ron',
   'rank.4': 'Bậc thầy xi-náp',
 
-  'training.title': 'Phòng tập',
   'training.today': 'Hôm nay đã tập',
 
   'progress.title': 'Tiến trình',

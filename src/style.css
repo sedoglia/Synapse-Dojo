@@ -8882,6 +8882,8 @@ html[data-theme='contrast'] :is(.home-box, .sdk-home) { border: 2px solid var(--
 .sdk-home-main,
 .home-train { min-height: 52px; border-color: transparent; background: var(--violet-fill); color: #fff; font-weight: 800; }
 .home-train { width: 100%; }
+.home-all { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 52px; padding-block: 10px; border: 2px solid var(--violet-ink); background: color-mix(in srgb, var(--violet-ink) 8%, var(--surface)); color: var(--violet-ink); font-weight: 800; }
+.home-all-icons { display: flex; gap: 16px; font-size: 1.25rem; line-height: 1.2; }
 .sdk-home-main { flex: 1 1 0; min-width: min-content; overflow-wrap: break-word; background: var(--amber-fill); }
 
 /* The Dojo's card */

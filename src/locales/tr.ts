@@ -18,7 +18,7 @@ const ui: Locale['ui'] = {
   'landing.pillar1Desc': 'Her gün seçilen ve performansına anında uyum sağlayan 4 kişisel egzersiz. Yaklaşık 10–15 dakika sürer.',
   'landing.pillar2Title': 'Günlük Neuro Score',
   'landing.pillar2Desc': 'Haftalar boyunca kendi eğilimini izlemen için 9 alanın hepsini kapsayan, yaklaşık 10–15 dakikalık bir test. Klinik bir test değildir.',
-  'landing.pillar3Title': 'Serbest Salon (40 Oyun)',
+  'landing.pillar3Title': 'Tüm oyunlar (40)',
   'landing.pillar3Desc': 'Kişisel rekorlarını geçmek için 9 bilişsel ve çift taraflı alanın hepsinde istediğin zaman serbestçe çalış.',
   'landing.pillar4Title': 'Haftalık Sıralama (isteğe bağlı)',
   'landing.pillar4Desc': 'İstersen düzenliliğini ve gelişimini rastgele bir takma adla diğer oyuncularla ya da arkadaşlarınla karşılaştır. Sen katılmadıkça kapalıdır ve istediğin zaman ayrılabilirsin.',
@@ -33,8 +33,8 @@ const ui: Locale['ui'] = {
   'guide.planP': 'Synapse Dojo her gün farklı bilişsel alanlardan (ör. hız, bellek, dikkat ve yürütücü kontrol) dengeli, 4 egzersizlik bir program hazırlar. Oyunlar kendiliğinden uyum sağlar: başardıkça zorluk artar, hata yaptıkça azalır; böylece senin için ne çok kolay ne de çok zor olur. Günlük antrenmanını bitirmek serini uzatır ve seviye atlamana yardım eden XP kazandırır.',
   'guide.checkH': '📏 Neuro Score’unu ölç (Günlük Ölçüm)',
   'guide.checkP': 'Neuro Score, 9 alanın hepsini kapsayan kısa bir günlük testtir; her alan için günlük sırayla seçilen bir egzersiz vardır. Puanın (0–1000) bu egzersizlerdeki kendi eğilimini izlemene yardım eder: onu günden güne değil, birkaç hafta boyunca değerlendir, çünkü egzersizler dönüşümlüdür ve her test kısadır. Henüz gerçek oyuncular üzerinde doğrulanmamıştır, klinik bir test değildir ve tanı değeri yoktur.',
-  'guide.trainingH': '🥋 Serbest Salon (40 Egzersiz)',
-  'guide.trainingP': 'Salon bölümünde, alanlara göre gruplanmış 40 egzersizin hepsine sınırsız erişimin var. Güçlendirmek istediğin belirli becerilere odaklanmak, farklı oyun mekaniklerini keşfetmek ya da kişisel rekorlarını zorlamak için kullan.',
+  'guide.trainingH': '🥋 Tüm oyunlar (40)',
+  'guide.trainingP': '“Tüm oyunlar” bölümünde, alanlara göre gruplanmış 40 egzersizin hepsine sınırsız erişimin var. Güçlendirmek istediğin belirli becerilere odaklanmak, farklı oyun mekaniklerini keşfetmek ya da kişisel rekorlarını zorlamak için kullan.',
   'guide.progressH': '📈 İlerleme ve İstatistikler',
   'guide.progressP': 'Zaman içindeki bilişsel gelişimini takip et. 9 beceri alanındaki radar profilini gör, Neuro Score geçmişinin eğrisini incele, başarı rozetlerinin kilidini aç (ör. art arda günler ve ustalık seviyeleri) ve aylık antrenman takvimine göz at.',
   'guide.boardH': '🏆 Haftalık Sıralama ve Arkadaş Grupları',
@@ -57,7 +57,6 @@ const ui: Locale['ui'] = {
   'home.check': 'Neuro Score’unu ölç',
   'home.checkSub': '9 alanın hepsi · yaklaşık 10–15 dk · eğilimini haftalar boyunca izle',
   'home.checkDone': 'Bugün yapıldı: {score}',
-  'home.training': 'Salon',
   'home.progress': 'İlerleme',
   'home.settings': 'Ayarlar',
 
@@ -277,7 +276,6 @@ const ui: Locale['ui'] = {
   'rank.3': 'Sinir ağı',
   'rank.4': 'Sinaps ustası',
 
-  'training.title': 'Salon',
   'training.today': 'Bugün yapıldı',
 
   'progress.title': 'İlerleme',

@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.56.0] - 2026-12-26
+
+### Modificato
+
+- **«Tutti i giochi» in evidenza nella Home**: i 40 giochi erano dietro la riga «Palestra», poco visibile; ora c'è un pulsante con alcune icone subito sotto l'Allenamento (5e5b490).
+- **Un nome più chiaro**: la Palestra si chiama «Tutti i giochi» anche nella sua pagina, nella guida e nella presentazione iniziale, in 25 lingue (5e5b490).
+
 ## [0.55.1] - 2026-12-26
 
 ### Corretto

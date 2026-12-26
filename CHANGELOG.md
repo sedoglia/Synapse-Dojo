@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.56.0] - 2026-12-26
+
+### Changed
+
+- **"All games" in plain sight on the Home**: the 40 games were behind the "Gym" line, easy to miss; now there is a button with a few icons right under the Workout (5e5b490).
+- **A clearer name**: the Gym is called "All games" on its page, in the guide and in the first presentation too, in 25 languages (5e5b490).
+
 ## [0.55.1] - 2026-12-26
 
 ### Fixed

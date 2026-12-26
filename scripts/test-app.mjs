@@ -187,6 +187,16 @@ test('home: with nobody waiting, the box still leads to every challenge and to t
   await until(() => text().includes('Join the leaderboard'), 'the way into the Arena');
 });
 
+test('home: one button under the workout leads to every game', async () => {
+  await home([]);
+  const all = document.querySelector('.home-all');
+  assert.ok(all.textContent.startsWith('All games (40)'));
+  assert.strictEqual(all.querySelector('.home-all-icons').getAttribute('aria-hidden'), 'true');
+  all.click();
+  await until(() => document.querySelectorAll('.ex-card').length === 40, 'the forty games');
+  assert.ok(text().includes('All games'));
+});
+
 test('home: a challenge only looked at, or out of time, does not ask to be finished', async () => {
   const mine = (role, added) => [{ code: 'DDDDDDDD', role, seen: true, added }];
   const asks = async (role, added, duel) => {

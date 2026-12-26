@@ -131,7 +131,7 @@ const ui: Locale['ui'] = {
   'landing.pillar1Desc': '4 exercícios selecionados diariamente que se adaptam ao seu nível. Cerca de 10-15 minutos.',
   'landing.pillar2Title': 'Neuro Score diário',
   'landing.pillar2Desc': 'Um teste de cerca de 10-15 minutos nas 9 áreas para acompanhar sua tendência ao longo das semanas. Não é um teste clínico.',
-  'landing.pillar3Title': 'Academia livre (40 jogos)',
+  'landing.pillar3Title': 'Todos os jogos (40)',
   'landing.pillar3Desc': 'Pratique livremente nas 9 áreas cognitivas quando quiser para bater seus recordes pessoais.',
   'landing.pillar4Title': 'Ranking semanal (opcional)',
   'landing.pillar4Desc': 'Se quiser, compare sua constância e sua evolução com outros jogadores ou com amigos, usando um apelido aleatório. Fica desativado até você entrar, e você pode sair quando quiser.',
@@ -146,8 +146,8 @@ const ui: Locale['ui'] = {
   'guide.planP': 'Todos os dias, o Synapse Dojo monta uma sequência de 4 exercícios em áreas diferentes (por exemplo, velocidade, memória, atenção e controle executivo). Os jogos se adaptam automaticamente: se você acerta, a dificuldade sobe; se erra, ela desce, para não ser nem fácil nem difícil demais para você. Ao terminar o treino, você aumenta sua sequência e ganha XP para subir de nível.',
   'guide.checkH': '📏 Meça seu Neuro Score (Daily Check)',
   'guide.checkP': 'O Neuro Score é um breve teste diário nas 9 áreas, com um exercício por área escolhido em rodízio a cada dia. A pontuação (de 0 a 1000) ajuda você a acompanhar sua tendência nesses exercícios: leia-a ao longo de várias semanas, não dia a dia, porque os exercícios mudam e cada teste é curto. Ainda não foi validado com jogadores reais, não é um teste clínico e não tem valor diagnóstico.',
-  'guide.trainingH': '🥋 Academia livre (40 exercícios)',
-  'guide.trainingP': 'Na seção Academia, você tem acesso livre a todos os 40 exercícios organizados por domínio cognitivo. Ideal para fortalecer habilidades específicas ou quebrar seus próprios recordes.',
+  'guide.trainingH': '🥋 Todos os jogos (40)',
+  'guide.trainingP': 'Em “Todos os jogos”, você tem acesso livre a todos os 40 exercícios organizados por domínio cognitivo. Ideal para fortalecer habilidades específicas ou quebrar seus próprios recordes.',
   'guide.progressH': '📈 Progresso e estatísticas',
   'guide.progressP': 'Acompanhe seu perfil cognitivo em radar nas 9 habilidades, o gráfico de evolução do Neuro Score, medalhas desbloqueadas (como sequências de dias consecutivos) e o calendário mensal de treinos.',
   'guide.boardH': '🏆 Ranking Semanal e Grupos de Amigos',
@@ -170,7 +170,6 @@ const ui: Locale['ui'] = {
   'home.check': 'Meça seu Neuro Score',
   'home.checkSub': 'As 9 áreas · cerca de 10-15 min · acompanhe sua tendência ao longo das semanas',
   'home.checkDone': 'Feito hoje: {score}',
-  'home.training': 'Academia',
   'home.progress': 'Progresso',
   'home.settings': 'Configurações',
 
@@ -390,7 +389,6 @@ const ui: Locale['ui'] = {
   'rank.3': 'Rede neural',
   'rank.4': 'Mestre da sinapse',
 
-  'training.title': 'Academia',
   'training.today': 'Feito hoje',
 
   'progress.title': 'Progresso',
