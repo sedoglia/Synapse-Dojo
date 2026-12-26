@@ -6,6 +6,24 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.52.0] - 2026-12-26
+
+### Aggiunto
+
+- **Aspetto a scelta**: temi Automatico, Chiaro, Seppia, Scuro e Alto contrasto, testo normale, grande o molto grande, in tutta l'app. Si scelgono nelle Impostazioni o con il pulsante «Aa» dentro il sudoku, proposto una volta sola sopra la prima griglia; dove il browser lo comunica, il testo segue la dimensione scelta in Android (ed64805).
+- **Vibrazione separata dai suoni**, con un interruttore suo; chi aveva spento i suoni la trova spenta (ed64805).
+- **Lettori di schermo**: ogni casella del sudoku dice dove si trova, che cosa contiene e se è sbagliata, la cifra inserita viene annunciata, e nei giochi anche l'esito di ogni risposta (ed64805).
+- **Conteggio anonimo** di chi apre Aspetto, cambia tema o dimensioni e torna a giocare con un aspetto scelto, mai quale; l'informativa lo spiega (ed64805).
+
+### Modificato
+
+- **Sudoku più leggibile**: cifre e candidati più grandi, tastierino su due righe con «Cancella» grande quanto un numero, linee della griglia più visibili, errori anche sottolineati (ed64805).
+- **Tutti i giochi rivisti**: contrasti, scritte minuscole e pulsanti stretti; in Riflesso a scelta un segno accompagna il verde e il rosso (ed64805).
+
+### Corretto
+
+- **Numeri grandi** non deforma più le righe della griglia, non taglia i candidati e ingrandisce anche il tastierino (ed64805).
+
 ## [0.51.2] - 2026-12-26
 
 ### Modificato

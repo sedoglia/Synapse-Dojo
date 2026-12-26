@@ -6,6 +6,24 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.52.0] - 2026-12-26
+
+### Added
+
+- **A choice of appearance**: Automatic, Light, Sepia, Dark and High contrast themes, and normal, large or very large text, across the whole app. Chosen in Settings or with the "Aa" button within the sudoku, offered once over the first grid; where the browser reports it, the text follows the size set in Android (ed64805).
+- **Vibration separate from sounds**, with a switch of its own; it starts off for those who had turned the sounds off (ed64805).
+- **Screen readers**: each sudoku cell says where it is, what it holds and whether it is wrong, a placed digit is announced, and so is the outcome of each answer in the games (ed64805).
+- **Anonymous count** of who opens Appearance, changes the theme or a size and comes back to play with a look of their own, never which one; the privacy notice explains it (ed64805).
+
+### Changed
+
+- **A more readable sudoku**: larger digits and candidates, a keypad on two rows with "Erase" as big as a digit, clearer grid lines, mistakes underlined too (ed64805).
+- **Every game reviewed**: contrast, tiny text and narrow buttons; in Choice reflex a sign goes with green and red (ed64805).
+
+### Fixed
+
+- **Big digits** no longer distorts the rows of the grid or cuts the candidates, and it enlarges the keypad too (ed64805).
+
 ## [0.51.2] - 2026-12-26
 
 ### Changed
