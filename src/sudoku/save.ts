@@ -79,6 +79,8 @@ export interface SudokuSave {
   aidsAlways: boolean;
   /** Big digits on the grid (accessibility). */
   big: boolean;
+  /** The offer to choose theme and sizes, over the first grid, was already shown. */
+  lookOffered: boolean;
   /** Variant grids solved: "x1", "k2"… → count. */
   variants: Record<string, number>;
   /** Belts already sent to the roll of belts (the server's counts). */
@@ -132,6 +134,7 @@ export function newSudoku(): SudokuSave {
     dailyDays: [],
     aidsAlways: false,
     big: false,
+    lookOffered: false,
     variants: {},
     beltsSent: 0,
     duel: null,
@@ -208,6 +211,7 @@ export function cleanSudoku(v: unknown): SudokuSave | null {
     dailyDays: Array.isArray(v.dailyDays) ? v.dailyDays.filter(isDate).slice(-DAILY_DAYS) : [],
     aidsAlways: v.aidsAlways === true || base.aidsAlways,
     big: v.big === true,
+    lookOffered: v.lookOffered === true,
     variants: counts(v.variants, 1e6),
     beltsSent: int(v.beltsSent, 0, 8, 0),
     rmAsk: int(v.rmAsk, 0, 9, 0),

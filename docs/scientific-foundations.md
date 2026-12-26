@@ -217,7 +217,8 @@ The program must be usable by people with slower reaction times, reduced sight o
 * **Untimed tasks** where speed is not the point (memory, narrative or open-ended reasoning tasks): answer calmly. The Neuro Score also removes the time limit from the Stroop, Rule switch and Card Sorting, and measures response speed instead.
 * **Guided practice** the first time, with hints after each mistake and no score.
 * **Multisensory feedback**: big ✓/✗ in the center, colors and sound; color names are always written, for people who confuse red and green.
-* **Large text** option in Settings and large buttons.
+* **A choice of appearance**, in Settings and within the sudoku: light, sepia, dark and high-contrast themes, large and very large text, big sudoku digits; large buttons and text contrast of at least 4.5:1.
+* **Vibration separate from sounds**, for those who cannot hear them or keep them off, and a sudoku grid that screen readers read cell by cell.
 * **N-Back letters** both spoken and written, for people who are hard of hearing.
 
 People with diagnosed cognitive disorders should use the app only as an enjoyable activity and talk to their doctor; scores are no substitute for a clinical assessment.

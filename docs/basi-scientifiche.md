@@ -217,7 +217,8 @@ Il programma deve essere fruibile anche da chi ha tempi di reazione più lenti, 
 * **Compiti senza tempo** dove la velocità non è lo scopo (memoria, compiti narrativi o logici non vincolati): si risponde con calma. Il Neuro Score toglie anche il limite di tempo da Stroop, Doppia regola e Ordinamento carte, e misura la velocità di risposta.
 * **Prova guidata** obbligatoria la prima volta, con suggerimenti dopo ogni errore e senza punteggio.
 * **Feedback multisensoriale**: ✓/✗ grandi al centro, colori e suono; il nome dei colori è sempre scritto, per chi distingue male rosso e verde.
-* **Testo grande** attivabile nelle Impostazioni e pulsanti ampi.
+* **Aspetto a scelta**, nelle Impostazioni e dentro il sudoku: temi chiaro, seppia, scuro e ad alto contrasto, testo grande e molto grande, cifre grandi nel sudoku; pulsanti ampi e contrasti di almeno 4,5:1 per i testi.
+* **Vibrazione separata dai suoni**, per chi non li sente o li tiene spenti, e griglia del sudoku letta casella per casella dai lettori di schermo.
 * **Lettere dell'N-Back** sia pronunciate sia scritte, per chi sente poco.
 
 Chi ha disturbi cognitivi diagnosticati dovrebbe usare l'app solo come attività piacevole e confrontarsi con il proprio medico; i punteggi non sostituiscono una valutazione clinica.

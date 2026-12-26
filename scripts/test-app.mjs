@@ -859,6 +859,69 @@ test('daily: given up and played again, its clock starts from the time already s
   }
 });
 
+test('look: an older save keeps its large text, and its silence', async () => {
+  const { load } = await app();
+  const { parseSave } = await load('/src/storage.ts');
+  const { store } = await load('/src/storage.ts');
+  const save = (settings) => parseSave({ ...JSON.parse(JSON.stringify(store.data)), settings }).settings;
+  assert.deepStrictEqual([save({ bigText: true, sound: true }).textSize, save({ bigText: false }).textSize], ['large', 'auto']);
+  // The vibration used to go with the sounds: who had turned them off does not get it back.
+  assert.deepStrictEqual([save({ sound: false }).haptics, save({ sound: true }).haptics, save({ sound: false, haptics: true }).haptics], [false, true, true]);
+  assert.deepStrictEqual([save({ theme: 'sepia' }).theme, save({ theme: 'pink' }).theme, save({ textSize: 9 }).textSize], ['sepia', 'auto', 'auto']);
+});
+
+test('look: the vibration works with the sounds off, and the other way round', async () => {
+  const { load, store } = await app();
+  let shakes = 0;
+  Object.assign(navigator, { vibrate: () => (shakes++, true) });
+  const { sfx } = await load('/src/audio.ts');
+  store.data.settings.sound = false;
+  store.data.settings.haptics = true;
+  sfx.ok(1);
+  assert.strictEqual(shakes, 1);
+  store.data.settings.haptics = false;
+  sfx.ok(1);
+  assert.strictEqual(shakes, 1);
+});
+
+test('look: offered once, over the first grid, and applied as soon as it is chosen', async () => {
+  const s = await dojo((today) => ({ game: almostDone({ kind: 'free' }), dailyDays: [today] }));
+  const { load } = { load: (p) => vite.ssrLoadModule(p) };
+  const { playSudoku } = await load('/src/screens/sudokuGame.ts');
+  const play = () => playSudoku(s.data.sudoku.game, { title: 'x', aids: {}, penalties: false, onDone() {}, onQuit() {} });
+  play();
+  document.querySelector('.sdk-look-open').click();
+  const pick = (value) => {
+    const input = document.querySelectorAll('input').find((i) => i.getAttribute('value') === value);
+    input.dispatchEvent({ type: 'change', target: input });
+  };
+  pick('sepia');
+  assert.deepStrictEqual([s.data.settings.theme, document.documentElement.getAttribute('data-theme')], ['sepia', 'sepia']);
+  pick('xlarge');
+  assert.strictEqual(document.documentElement.getAttribute('data-text'), 'xlarge');
+  play();
+  assert.strictEqual(document.querySelector('.sdk-look-open'), null, 'not offered again');
+  assert.ok(document.querySelector('.sdk-look'), 'but always within reach');
+});
+
+test('screen reader: each cell says what it holds, and a placed digit is said', async () => {
+  const s = await dojo(() => ({ lookOffered: true }));
+  const { playSudoku } = await vite.ssrLoadModule('/src/screens/sudokuGame.ts');
+  playSudoku(almostDone({ kind: 'free', manual: true }), { title: 'x', aids: { instantErrors: true }, penalties: false, onDone() {}, onQuit() {} });
+  const cells = document.querySelectorAll('.sdk-cell');
+  const says = (i) => cells[i].getAttribute('aria-label');
+  assert.strictEqual(says(1), 'row 1, column 2, 6, given');
+  assert.strictEqual(says(80), 'row 9, column 9, empty');
+  cells[80].click();
+  pressKey('5');
+  assert.strictEqual(says(80), 'row 9, column 9, 5, wrong');
+  assert.ok(document.querySelectorAll('.sr-only').some((e) => e.textContent === says(80)), 'announced');
+  document.querySelector('.sdk-erase').click();
+  assert.strictEqual(says(80), 'row 9, column 9, empty');
+  assert.strictEqual(document.querySelectorAll('.sdk-key')[3].getAttribute('aria-label'), '4, 1 left');
+  assert.ok(s);
+});
+
 // ---------- run ----------
 
 const only = process.argv[2] ?? '';

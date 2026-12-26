@@ -10,7 +10,7 @@ function getAudioContext(): AudioContext | null {
 }
 
 export function haptic(type: 'tap' | 'good' | 'bad' | 'combo' = 'tap') {
-  if (typeof navigator === 'undefined' || !navigator.vibrate || !store.data.settings.sound) return;
+  if (typeof navigator === 'undefined' || !navigator.vibrate || !store.data.settings.haptics) return;
   try {
     if (type === 'tap') navigator.vibrate(10);
     else if (type === 'good') navigator.vibrate([12, 40, 18]);

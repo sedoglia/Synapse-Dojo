@@ -5,6 +5,7 @@ import { EXERCISES, type Exercise } from './exercises';
 import { t, nicknames } from './i18n';
 import { isMinor } from './ageSignal';
 import { communityDue } from './community';
+import { ownLook } from './look';
 
 /**
  * Opt-in weekly leaderboard (API in functions/api/). It ranks showing up and getting better, not raw ability:
@@ -498,7 +499,13 @@ export type SudokuMetric =
   | 'rm_no'
   | 'rm_denied'
   | 'rm_seen_sdk'
-  | 'from_mind';
+  | 'from_mind'
+  // The look of the app (theme, sizes): the dialog opened, a choice made, a grid begun with a look of one's own, and
+  // the same by a device back from an earlier day. Never which look.
+  | 'look_open'
+  | 'look_set'
+  | 'look_on'
+  | 'look_back';
 
 /** The Dojo metrics this device already sent today: kept apart from the save, because they belong to the device. */
 const SUDOKU_SENT_KEY = 'synapse_sudoku_counted';
@@ -537,7 +544,10 @@ export function countSudoku(metric: SudokuMetric) {
   }).catch(() => {
     /* offline: this one is simply not counted */
   });
-  if (metric === 'started' && sent.before) countSudoku('back');
+  if (metric === 'started') {
+    if (sent.before) countSudoku('back');
+    if (ownLook()) countSudoku(sent.before ? 'look_back' : 'look_on');
+  }
 }
 
 /** Forgets what this device counted, with «Delete all data»: whether a grid was begun before goes with the rest. */

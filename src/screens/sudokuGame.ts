@@ -16,6 +16,7 @@ import { lessonText, lessonsLoaded } from '../sudoku/lessons';
 import { loadLessons } from '../sudoku/lessonsLoad';
 import type { Aids } from '../sudoku/bank';
 import type { SudokuGameSave } from '../sudoku/save';
+import { showLookDialog } from './look';
 
 export interface SudokuResult {
   secs: number;
@@ -104,7 +105,9 @@ export interface Paint {
 
 export function gridView(g: Geometry, onTap?: (i: number) => void, variant: Variant | null = null): GridView {
   const cells: HTMLButtonElement[] = [];
-  const el = h('div', { class: `sdk-grid sdk-${g.n}${variant ? ` sdk-v-${variant.kind}` : ''}`, role: 'grid', style: { gridTemplateColumns: `repeat(${g.n}, 1fr)` } });
+  const place = (i: number) => `${t('sudoku.unitRow', { n: Math.floor(i / g.n) + 1 })}, ${t('sudoku.unitCol', { n: (i % g.n) + 1 })}`;
+  let row: HTMLElement | null = null;
+  const el = h('div', { class: `sdk-grid sdk-${g.n}${variant ? ` sdk-v-${variant.kind}` : ''}`, role: 'grid', 'aria-label': t('sudoku.title'), style: { gridTemplateColumns: `repeat(${g.n}, 1fr)` } });
   const sees = variant ? variantPeers(g, variant).map((ps) => new Set(ps)) : null;
   const cage = cageOf(variant);
   const diag = new Set(variant?.kind === 'x' ? DIAGONALS.flat() : []);
@@ -114,7 +117,7 @@ export function gridView(g: Geometry, onTap?: (i: number) => void, variant: Vari
     const cls = ['sdk-cell'];
     if ((c + 1) % g.bc === 0 && c < g.n - 1) cls.push('bx-r');
     if ((r + 1) % g.br === 0 && r < g.n - 1) cls.push('bx-b');
-    const b = h('button', { class: cls.join(' '), type: 'button', role: 'gridcell', 'aria-label': `${t('sudoku.unitRow', { n: r + 1 })}, ${t('sudoku.unitCol', { n: c + 1 })}` });
+    const b = h('button', { class: cls.join(' '), type: 'button', role: 'gridcell', 'aria-label': place(i) });
     if (onTap) b.addEventListener('click', () => onTap(i));
     if (diag.has(i)) b.classList.add('diag');
     if (variant?.kind === 'killer') {
@@ -131,7 +134,9 @@ export function gridView(g: Geometry, onTap?: (i: number) => void, variant: Vari
       if (cg && cg.cells[0] === i) b.dataset.sum = String(cg.sum);
     }
     cells.push(b);
-    el.append(b);
+    // Rows only for screen readers: the layout does not see them (display: contents).
+    if (c === 0) el.append((row = h('div', { class: 'sdk-row', role: 'row' })));
+    row!.append(b);
   }
   // The cage outline lives in a span of its own: redrawing a cell keeps it.
   const keep = (b: HTMLElement) => [...b.querySelectorAll(':scope > .cage')];
@@ -154,11 +159,16 @@ export function gridView(g: Geometry, onTap?: (i: number) => void, variant: Vari
       cl.toggle('wrong', !!p.wrong?.has(i));
       cl.toggle('unit', unitCells.has(i));
       cl.toggle('pattern', pattern.has(i));
+      // What a screen reader says of the cell: where it is, what it holds, and whether it is wrong.
+      const said = v ? [String(v), p.givens[i] ? t('sudoku.cellGiven') : '', p.wrong?.has(i) ? t('sudoku.cellWrong') : ''] : [t('sudoku.cellEmpty'), p.notes[i] ? `${t('sudoku.notes')}: ${digitsOf(p.notes[i]).join(' ')}` : ''];
+      b.setAttribute('aria-label', [place(i), ...said].filter(Boolean).join(', '));
+      b.setAttribute('aria-selected', String(p.sel === i));
+      // One stop for the Tab key, then the arrows: not 81 stops before the keypad.
+      if (p.sel !== undefined && p.sel >= 0) b.setAttribute('tabindex', p.sel === i ? '0' : '-1');
       const placeHere = p.place?.find((x) => x.cell === i);
       cl.toggle('placing', !!placeHere);
       if (v) {
         b.replaceChildren(...keep(b), h('span', { class: 'sdk-val' }, String(v)));
-        b.setAttribute('aria-label', `${b.getAttribute('aria-label')?.split(' · ')[0]} · ${v}`);
         continue;
       }
       if (placeHere) {
@@ -267,7 +277,8 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
     pad.append(b);
   }
   const notesBtn = h('button', { class: 'sdk-tool', type: 'button', 'aria-pressed': 'false', onClick: () => ((notesMode = !notesMode), paint()) }, '✏️', h('small', {}, t('sudoku.notes')));
-  const eraseBtn = h('button', { class: 'sdk-tool', type: 'button', onClick: () => erase() }, '⌫', h('small', {}, t('sudoku.erase')));
+  // In the free place of the keypad, as big as a digit: it is used nearly as often.
+  const eraseBtn = h('button', { class: 'sdk-key sdk-erase', type: 'button', onClick: () => erase() }, h('b', { 'aria-hidden': 'true' }, '⌫'), h('small', {}, t('sudoku.erase')));
   const undoBtn = h('button', { class: 'sdk-tool', type: 'button', onClick: () => doUndo() }, '↶', h('small', {}, t('sudoku.undo')));
   const redoBtn = h('button', { class: 'sdk-tool', type: 'button', onClick: () => doRedo() }, '↷', h('small', {}, t('sudoku.redo')));
   const hintBtn = h('button', { class: 'sdk-tool', type: 'button', onClick: () => askHint() }, '💡', h('small', {}, opts.penalties ? t('sudoku.hintCost') : t('sudoku.hint')));
@@ -282,7 +293,28 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
   const checkBtn = opts.aids.check && !opts.aids.instantErrors
     ? h('button', { class: 'sdk-tool', type: 'button', onClick: () => check() }, '✔', h('small', {}, t('sudoku.check')))
     : null;
-  const tools = h('div', { class: 'sdk-tools' }, undoBtn, redoBtn, eraseBtn, notesBtn, colorBtn, autoBtn, checkBtn, hintBtn);
+  const tools = h('div', { class: 'sdk-tools' }, undoBtn, redoBtn, notesBtn, colorBtn, autoBtn, checkBtn, hintBtn);
+  // Their name alone: a screen reader would also read the picture («pencil, Notes»).
+  for (const b of [...tools.children, eraseBtn]) b.setAttribute('aria-label', b.querySelector('small')!.textContent!);
+
+  pad.append(eraseBtn);
+  /** What just happened, for who cannot see the grid change. */
+  const spoken = h('p', { class: 'sr-only', role: 'status' });
+  const say = (text: string) => (spoken.textContent = text);
+  const repaintSize = () => view.classList.toggle('sdk-big', !!store.data.sudoku?.big);
+  const openLook = () => showLookDialog(repaintSize);
+  const lookBtn = h('button', { class: 'icon-btn sdk-look', type: 'button', 'aria-label': t('look.title'), title: t('look.title'), onClick: openLook }, 'Aa');
+  // Over the first grid, once: who needs bigger numbers or a darker screen should not have to look for them.
+  const offered = store.data.sudoku?.lookOffered ?? true;
+  if (store.data.sudoku) store.data.sudoku.lookOffered = true;
+  const offer = offered
+    ? null
+    : h(
+        'div',
+        { class: 'sdk-look-offer' },
+        h('button', { class: 'sdk-look-open', type: 'button', onClick: () => (offer!.remove(), openLook()) }, h('b', { 'aria-hidden': 'true' }, 'Aa'), h('span', {}, t('look.offer'))),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('share.close'), onClick: () => offer!.remove() }, '✕'),
+      );
 
   const quit = () => {
     save();
@@ -297,14 +329,16 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
         { class: 'topbar' },
         h('button', { class: 'icon-btn', 'aria-label': t('common.back'), onClick: quit }, '←'),
         h('h1', {}, opts.title),
-        h('span', { class: 'sdk-top-right' }, errorsChip, timer),
+        h('span', { class: 'sdk-top-right' }, errorsChip, timer, lookBtn),
       ),
       h(
         'main',
         { class: 'content sdk-main' },
         opts.note ? h('p', { class: 'sdk-note-line muted small' }, opts.note) : null,
+        offer,
         grid.el,
         status,
+        spoken,
         hintBox,
         tools,
         pad,
@@ -339,6 +373,7 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
       const left = g.n - values.filter((v, i) => v === d && (givens[i] || v === sol[i] || !opts.aids.instantErrors)).length;
       padBtns[d - 1].classList.toggle('done', left <= 0);
       padBtns[d - 1].querySelector('small')!.textContent = left > 0 ? String(left) : '✓';
+      padBtns[d - 1].setAttribute('aria-label', colorMode ? `${t('sudoku.colors')} ${d}` : `${d}, ${t('sudoku.keyLeft', { n: Math.max(0, left) })}`);
     }
     notesBtn.classList.toggle('on', notesMode);
     notesBtn.setAttribute('aria-pressed', String(notesMode));
@@ -377,6 +412,7 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
       haptic('tap');
       save();
       paint();
+      say(grid.cells[i].getAttribute('aria-label') ?? '');
       return;
     }
     snapshot();
@@ -400,6 +436,7 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
     }
     save();
     paint();
+    say(grid.cells[i].getAttribute('aria-label') ?? '');
     afterMove();
   }
 
@@ -411,6 +448,7 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
     hint = null;
     save();
     paint();
+    say(grid.cells[sel].getAttribute('aria-label') ?? '');
   }
 
   function doRedo() {
@@ -480,6 +518,7 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
       game.values = values.join('');
       store.save();
       grid.el.classList.add('solved');
+      say(t('sudoku.solved'));
       const result = { secs: game.secs, hints: game.hints, errors: game.errors, filled: game.filled, ms: game.ms!, grid: game.values, seq: game.seq! };
       setTimeout(() => opts.onDone(result), 900);
       return;
@@ -626,6 +665,8 @@ export function playSudoku(game: SudokuGameSave, opts: PlayOpts) {
       const to = s + moves[e.key];
       if (to >= 0 && to < g.cells) sel = to;
       paint();
+      // With the focus on the grid it follows the selection, and a screen reader says the new cell.
+      if (sel !== undefined && document.activeElement?.classList.contains('sdk-cell')) grid.cells[sel]?.focus();
     }
   };
   document.addEventListener('keydown', onKey);

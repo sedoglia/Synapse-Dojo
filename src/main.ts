@@ -8,6 +8,7 @@ import { byId, type Exercise } from './exercises';
 import { playPractice } from './screens/play';
 import { showDaily } from './screens/daily';
 import { applySettings } from './ui';
+import { watchLook } from './look';
 import { showAfterGame, showStart } from './screens/onboarding';
 import { clearInvite, countFunnel, countSudoku, leaveBoard, resumeBoardSync, takeInviteFromUrl } from './board';
 import { refreshReminder } from './push';
@@ -82,6 +83,7 @@ loadLang(store.fresh && isLang(incomingPlay.lang) ? incomingPlay.lang : startLan
   // A first visit already starts in the device's language: nothing to offer later.
   if (store.fresh) store.data.langOffer = deviceLang();
   applySettings();
+  watchLook();
   // From a game page: that exercise first, then the usual first screen (a newcomer who finished it can pick a name).
   if (incomingDuel && !incomingTransfer) void showDuelLink(incomingDuel, showAfterGame);
   else if (incomingPlay.ex && !incomingTransfer) {

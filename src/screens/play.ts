@@ -118,9 +118,9 @@ export async function runExercise(
   rival: Rival | null = null,
 ): Promise<{ res: ExerciseResult; ctx: Ctx; ms: number } | null> {
   const bar = h('div', { class: 'progress-fill' });
-  const label = h('span', { class: 'progress-label' });
+  const label = h('span', { class: 'progress-label', role: 'status' });
   const combo = h('span', { class: 'combo' });
-  const toasts = h('div', { class: 'toasts' });
+  const toasts = h('div', { class: 'toasts', role: 'status' });
   const stage = h('div', { class: `stage stage-${ex.id}` });
   const rivalLine = rival ? h('div', { class: 'rival-line' }) : null;
   const showRival = (done: number) => {
@@ -183,7 +183,7 @@ export async function runExercise(
   });
   ctx.fresh = mode === 'train' && !store.hasLevel(ex.id);
   ctx.daily = daily;
-  const verdict = h('div', { class: 'verdict' });
+  const verdict = h('div', { class: 'verdict', role: 'status', 'aria-live': 'assertive' });
   let hideVerdict: ReturnType<typeof setTimeout> | undefined;
 
   // Quitting takes a second tap within a few seconds, so a stray touch on ✕ does not throw away the round.

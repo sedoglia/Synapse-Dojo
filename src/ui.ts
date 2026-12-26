@@ -1,6 +1,7 @@
 ﻿import { h } from './dom';
 import { t, LANGS, loadLang, meta, type Lang, type I18nKey } from './i18n';
 import { store } from './storage';
+import { applyLook } from './look';
 import { setBack, inApp } from './nav';
 import { SOCIAL, TIP_URL } from './config';
 
@@ -9,7 +10,7 @@ export function applySettings() {
   const root = document.documentElement;
   root.lang = store.data.settings.lang;
   root.dir = meta().rtl ? 'rtl' : 'ltr';
-  root.classList.toggle('big-text', store.data.settings.bigText);
+  applyLook();
 }
 
 /** Switches language (downloading its texts if needed), saves the choice and applies it. */

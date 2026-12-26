@@ -23,11 +23,18 @@ export const NEURO_SCALE = 3;
 /** Current meaning of the exercise levels; a save with a lower number is converted when loaded. */
 const BALANCE = 2;
 
+/** 'auto' follows the phone. */
+export type Theme = 'auto' | 'light' | 'sepia' | 'dark' | 'contrast';
+export type TextSize = 'auto' | 'normal' | 'large' | 'xlarge';
+
 export interface Settings {
   lang: Lang;
   sound: boolean;
   relaxed: boolean;
-  bigText: boolean;
+  theme: Theme;
+  textSize: TextSize;
+  /** Vibration, on its own: with the sounds off it is what is left to who cannot hear them. */
+  haptics: boolean;
   /** Offer to share a milestone when one is earned (sharing from Progress always stays available). */
   shareOffer: boolean;
   /** Count this device, anonymously, in the weekly total of people who trained (shown on the home screen). */
@@ -166,7 +173,7 @@ function defaults(): SaveData {
     badges: {},
     bestStreak: 0,
     counters: {},
-    settings: { lang, sound: true, relaxed: false, bigText: false, shareOffer: true, community: true, rivals: true },
+    settings: { lang, sound: true, relaxed: false, theme: 'auto', textSize: 'auto', haptics: true, shareOffer: true, community: true, rivals: true },
     board: null,
     boardInvite: null,
     boardPrompt: {},
@@ -262,7 +269,12 @@ function cleanSettings(saved: unknown): Partial<Settings> {
   const s = saved as Record<string, unknown>;
   const out: Partial<Settings> = {};
   if (typeof s.lang === 'string') out.lang = s.lang as Lang;
-  for (const k of ['sound', 'relaxed', 'bigText', 'shareOffer', 'community', 'rivals'] as const) if (typeof s[k] === 'boolean') out[k] = s[k];
+  for (const k of ['sound', 'relaxed', 'haptics', 'shareOffer', 'community', 'rivals'] as const) if (typeof s[k] === 'boolean') out[k] = s[k];
+  if (['auto', 'light', 'sepia', 'dark', 'contrast'].includes(s.theme as string)) out.theme = s.theme as Theme;
+  if (['auto', 'normal', 'large', 'xlarge'].includes(s.textSize as string)) out.textSize = s.textSize as TextSize;
+  // Before 0.52.0: large text was a yes or no, and the vibration went with the sounds.
+  else if (s.bigText === true) out.textSize = 'large';
+  if (out.haptics === undefined && s.sound === false) out.haptics = false;
   return out;
 }
 

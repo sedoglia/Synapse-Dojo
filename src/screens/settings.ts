@@ -16,6 +16,7 @@ import { showBoard } from './board';
 import { ageSelect, joinCard } from './boardJoin';
 import { showGroups } from './groups';
 import { showTransferExportDialog, showTransferImportDialog } from '../transfer';
+import { lookChoices } from './look';
 import { openSudokuReminders, sudokuOptions, sudokuReminderLine } from './sudoku';
 
 /** Escapes a text value for an iCalendar property (RFC 5545 §3.3.11). */
@@ -80,7 +81,7 @@ async function importSave(file: File) {
   else showStart();
 }
 
-function toggle(key: 'sound' | 'relaxed' | 'bigText' | 'shareOffer' | 'community' | 'rivals', label: string): HTMLElement {
+function toggle(key: 'sound' | 'haptics' | 'relaxed' | 'shareOffer' | 'community' | 'rivals', label: string): HTMLElement {
   const box = h('input', {
     type: 'checkbox',
     checked: store.data.settings[key],
@@ -223,9 +224,10 @@ export function showSettings(focus?: unknown, back: () => void = showHome) {
         { class: 'card form' },
         h('h3', {}, `🎛️ ${t('settings.secGeneral')}`),
         toggle('sound', t('settings.sound')),
-        toggle('bigText', t('settings.bigText')),
+        toggle('haptics', t('settings.haptics')),
         toggle('shareOffer', t('settings.shareOffer')),
       ),
+      h('section', { class: 'card form' }, h('h3', {}, `🎨 ${t('look.title')}`), ...lookChoices()),
       h('section', { class: 'card form' }, h('h3', {}, `🧠 ${t('home.secMind')}`), toggle('relaxed', t('settings.relaxed'))),
       sudokuCard,
       (() => {
