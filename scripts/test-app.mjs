@@ -159,6 +159,17 @@ test('home: a Sudoku challenge waiting is announced, and the others are listed i
   assert.ok(asked.includes('GET duels/BBBBBBBB'), asked.join());
 });
 
+test('home: a Sudoku challenge two belts away shows only after 8 hours of waiting', async () => {
+  const shown = async (level, waited) => {
+    await home([{ ...waitingOn('BBBBBBBB', 'sudoku', level), expires: Date.now() + (24 - waited) * 3_600_000 }]);
+    return text().includes('is waiting for you');
+  };
+  assert.strictEqual(await shown(3, 1), true, 'one belt away, at once');
+  assert.strictEqual(await shown(4, 7.9), false, 'two belts away, too early');
+  assert.strictEqual(await shown(4, 8.1), true, 'two belts away, after 8 hours');
+  assert.strictEqual(await shown(5, 20), false, 'three belts away, never');
+});
+
 test('home: with nobody waiting, the box still leads to every challenge and to the Arena', async () => {
   await home([]);
   const box = document.querySelector('.challenge-home');

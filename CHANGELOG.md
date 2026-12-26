@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.53.2] - 2026-12-26
+
+### Changed
+
+- **Open Sudoku challenges seen by more people**: after 8 hours of waiting they show up to two belts away, as in the other games; before, they stayed within one belt until they expired (3a048e7).
+
 ## [0.53.1] - 2026-12-26
 
 ### Changed
