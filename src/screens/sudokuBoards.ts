@@ -11,6 +11,7 @@ import { page, render } from '../ui';
 import { clock } from '../daily';
 import { fetchBoard, nickname, boardErrorText, type BoardRow } from '../board';
 import { asDueler } from '../duel';
+import { showBoardJoin } from './boardJoin';
 import { newSudoku, type SudokuSave } from '../sudoku/save';
 import { BELT_LIST } from '../sudoku/bank';
 import { fetchBeltCounts, fetchDaily, fetchLeague, hasIdentity, onlineAvailable, sendBelts, type DailyBoard } from '../sudoku/online';
@@ -35,9 +36,10 @@ export function showBoards(back: () => void, tab: Tab = 'league') {
   render(page(t('sudoku.lg.title'), back, tabs, body));
   if (!onlineAvailable()) return body.replaceChildren(h('p', { class: 'muted' }, t('sudoku.ch.offline')));
   if (tab === 'roll') return void roll(body);
+  // The Arena belongs to the weekly leaderboard: it asks for that identity itself, not for a duel guest first.
+  if (tab === 'arena') return void arena(body, back);
   if (!hasIdentity()) return joinFirst(body, () => showBoards(back, tab));
   if (tab === 'league') void league(body, back);
-  else if (tab === 'arena') void arena(body);
   else void today(body);
 }
 
@@ -94,9 +96,20 @@ async function league(body: HTMLElement, back: () => void) {
   }
 }
 
-async function arena(body: HTMLElement) {
+async function arena(body: HTMLElement, back: () => void) {
+  const here = () => showBoards(back, 'arena');
+  // The points come from challenges: the way to play one is always on the page.
+  const play = (cls = '') => h('button', { class: `btn ${cls}`, onClick: () => void import('./sudokuChallenge').then((m) => m.showChallenges(here)) }, `⚔️ ${t('sudoku.ch.title')}`);
   if (!store.data.board) {
-    body.replaceChildren(h('section', { class: 'card' }, h('p', {}, t('board.explain.arena')), h('p', { class: 'small muted' }, t('sudoku.lg.arenaMembers'))));
+    body.replaceChildren(
+      h(
+        'section',
+        { class: 'card' },
+        h('p', {}, t('board.explain.arena')),
+        h('p', { class: 'small muted' }, t('sudoku.lg.arenaMembers')),
+        h('div', { class: 'row left' }, h('button', { class: 'btn primary', onClick: () => showBoardJoin(here, here) }, `🏆 ${t('settings.boardJoin')}`), play()),
+      ),
+    );
     return;
   }
   try {
@@ -104,7 +117,7 @@ async function arena(body: HTMLElement) {
     const row = (r: BoardRow) => h('li', { class: r.me ? 'me' : '' }, h('span', {}, `${r.rank}. ${r.me ? t('sudoku.ch.you') : nickname(r.nameCode)}`), h('b', {}, t('sudoku.lg.pts', { n: r.value })));
     const list = [...res.top, ...(res.me && !res.top.some((r) => r.me) ? [...res.above, res.me, ...res.below] : [])];
     body.replaceChildren(
-      h('section', { class: 'card' }, h('p', { class: 'small' }, t('board.explain.arena'))),
+      h('section', { class: 'card' }, h('p', { class: 'small' }, t('board.explain.arena')), h('div', { class: 'row left' }, play('primary'))),
       list.length ? h('ol', { class: 'sdk-league card' }, ...list.map(row)) : h('p', { class: 'muted' }, t('sudoku.lg.arenaEmpty')),
     );
   } catch (e) {

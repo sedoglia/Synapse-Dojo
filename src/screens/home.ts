@@ -14,7 +14,7 @@ import { showSettings } from './settings';
 import { showGuide } from './guide';
 import { showBoard } from './board';
 import { showBoardJoin } from './boardJoin';
-import { showDuels, duelsHomeSub, waitingCard } from './duels';
+import { homeChallenges, homeTile } from './duels';
 import { sudokuHomeCard } from './sudoku';
 import { homeShown } from '../update';
 import { inApp } from '../nav';
@@ -50,9 +50,9 @@ function promptCard(): HTMLElement | null {
     h(
       'div',
       { class: 'row left' },
-      h('button', { class: 'btn primary', onClick: () => showBoardJoin(showHome, () => showBoard(showHome)) }, t('prompt.join')),
-      h('button', { class: 'btn', onClick: () => hide({ snoozed: snoozeDate() }) }, t('prompt.later')),
-      h('button', { class: 'btn ghost', onClick: () => hide({ never: true }) }, t('prompt.never')),
+      h('button', { class: 'btn small-btn primary', onClick: () => showBoardJoin(showHome, () => showBoard(showHome)) }, t('prompt.join')),
+      h('button', { class: 'btn small-btn', onClick: () => hide({ snoozed: snoozeDate() }) }, t('prompt.later')),
+      h('button', { class: 'btn small-btn ghost', onClick: () => hide({ never: true }) }, t('prompt.never')),
     ),
   );
 }
@@ -266,6 +266,9 @@ export function showHome() {
   // Kivetz et al. 2006; one about to lapse is something to protect, Kahneman & Tversky 1979).
   const trainedToday = store.activeDays().has(todayKey());
   const daily = dailyDoneToday();
+  const challenges = homeChallenges(showHome);
+  const board = boardCard();
+  const rate = rateCard();
   const streakText = streak === 0 ? t('home.streak0') : streak === 1 ? t('home.streak1') : t('home.streak', { n: streak });
 
   const planSub = h(
@@ -306,7 +309,8 @@ export function showHome() {
 
         h('div', { class: 'logo' }, h('img', { src: './icon.svg', alt: '' }), h('span', {}, APP_NAME)),
         h('h1', {}, name ? t('home.hello', { name }) : t('onboard.title')),
-        h('p', { class: 'muted' }, t('home.how')),
+        // What the app is for, until the first exercise: afterwards the space goes to what to do today.
+        store.data.runs.length ? null : h('p', { class: 'muted' }, t('home.how')),
         communityLine(),
       ),
       h(
@@ -314,12 +318,17 @@ export function showHome() {
         { class: 'content menu' },
         langOfferCard(),
         inviteCard(),
-        waitingCard(showHome),
-        // One request at a time: the leaderboard suggestion waits while the rating one is on screen.
-        rateCard() ?? promptCard(),
-        // The Synapse Sudoku Dojo on top as a path of its own, then the brain training in a box of its own and the rest
-        // (together, you) as plain sections shared by both.
+        challenges.card,
+        rate,
+        // The Synapse Sudoku Dojo on top as a path of its own, then the challenges of both, the brain training in a box of
+        // its own and the rest (the leaderboard, the next goal) plain.
         sudokuHomeCard(showHome),
+        // Playing with others, right under the Dojo and with a colour of its own: open challenges nobody sees are
+        // never answered.
+        challenges.box,
+        // Below the challenges, so it doesn't push them off the first screen. One request at a time: the leaderboard
+        // suggestion waits while the rating one is on screen.
+        rate ? null : promptCard(),
         // The brain training as a path of its own, like the Dojo above it: its streak, weekly goal and level (earned
         // only here, the Dojo has belts) head the box, then what to play.
         h(
@@ -352,30 +361,17 @@ export function showHome() {
           playPlan,
           plan.complete ? 'done' : 'featured',
         ),
-        menuCard(
-          daily ? '✅' : '🔓',
-          t('daily.number', { n: dailyNumber() }),
-          daily ? `${dailySquares(daily)} · ${t('daily.share')}` : t('daily.sub'),
-          () => showDaily(showHome),
-          daily ? 'done' : '',
-        ),
-        menuCard(
-          '📏',
-          t('home.check'),
-          check ? `${t('home.checkDone', { score: check.score })} · ${rankName(check.score)}` : t('home.checkSub'),
-          playDailyCheck,
-          check ? 'done' : '',
-        ),
-        menuCard('🥋', t('home.training'), t('home.trainingSub'), showTraining),
-        ),
-        // The parts shared by both paths, framed the same way but without a colour of their own: only the two paths
-        // (amber, violet) stand out.
-        h('section', { class: 'home-box' }, boxHead('👥', t('home.secTogether')), menuCard('⚔️', t('duel.title'), duelsHomeSub(), () => showDuels(showHome)), boardCard()),
         h(
-          'section',
-          { class: 'home-box' },
-          boxHead('⭐', t('home.secYou')),
-          menuCard('📈', t('home.progress'), t('home.progressSub'), () => showProgress('overview')),
+          'div',
+          { class: 'home-tiles' },
+          homeTile(daily ? '✅' : '🔓', t('daily.number', { n: dailyNumber() }), daily ? dailySquares(daily) : '', () => showDaily(showHome), daily ? 'done' : ''),
+          homeTile('🥋', t('home.training'), '', showTraining),
+          homeTile(check ? '✅' : '📏', t('home.check'), check ? `${check.score} · ${rankName(check.score)}` : '⏱️ 10-15 min', playDailyCheck, check ? 'done' : ''),
+          homeTile('📈', t('home.progress'), '', () => showProgress('overview')),
+        ),
+        ),
+        // The parts shared by both paths, plain: only the two paths (amber, violet) and the challenges (red) have a box.
+        board,
         goal
           ? h(
               'button',
@@ -391,7 +387,6 @@ export function showHome() {
               h('div', { class: 'goal-bar' }, h('div', { style: { width: `${Math.round(goal.progress() * 100)}%` } })),
             )
           : null,
-        ),
         tipLine(),
       ),
     ),

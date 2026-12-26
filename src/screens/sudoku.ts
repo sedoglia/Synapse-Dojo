@@ -87,7 +87,7 @@ export function sudokuHomeCard(onBack: () => void): HTMLElement {
     e.stopPropagation();
     showSudoku(onBack, start);
   };
-  const head = () => h('div', { class: 'sdk-home-head' }, h('span', { class: 'sdk-home-icon', 'aria-hidden': 'true' }, '🔢'), h('b', {}, t('sudoku.title')));
+  const head = () => h('div', { class: 'sdk-home-head' }, h('span', { class: 'sdk-home-icon', 'aria-hidden': 'true' }, '🔢'), h('b', {}, t('sudoku.title')), s && s.start !== null ? h('button', { class: 'sdk-home-open', 'aria-label': t('home.sdkOpen'), title: t('home.sdkOpen'), onClick: open() }, h('span', { 'aria-hidden': 'true' }, '›')) : null);
   if (!s || s.start === null) {
     return h(
       'section',
@@ -120,7 +120,7 @@ export function sudokuHomeCard(onBack: () => void): HTMLElement {
     h('span', { class: 'sdk-home-belt' }, beltLabel(b)),
     h('div', { class: 'sdk-progress' }, h('div', { style: { width: `${Math.round(beltProgress() * 100)}%` } })),
     h('p', { class: 'sdk-home-line' }, `${progress} · ${today}`),
-    h('div', { class: 'sdk-home-actions' }, main, g ? binButton(stopOf(g), onBack, 'btn sdk-home-bin') : null, h('button', { class: 'btn sdk-home-open', onClick: open() }, t('home.sdkOpen'))),
+    h('div', { class: 'sdk-home-actions' }, main, g ? binButton(stopOf(g), onBack, 'btn sdk-home-bin') : null),
   );
 }
 

@@ -24,6 +24,7 @@ import {
   BoardError,
   createChallenge,
   finishChallenge,
+  levelLabel,
   myChallenges,
   onlineAvailable,
   openChallenges,
@@ -37,8 +38,6 @@ import { gridView, playSudoku, type SudokuResult } from './sudokuGame';
 import { burstConfetti } from './play';
 
 const sd = (): SudokuSave => (store.data.sudoku ??= newSudoku());
-const beltName = (b: number) => t(`sudoku.belt.${b}` as 'sudoku.belt.0');
-export const levelLabel = (level: number) => (level === LIGHTNING ? `⚡ ${t('sudoku.ch.lightning')}` : `${BELT_LIST[level].emoji} ${beltName(level)}`);
 
 /** The same aids for both players, said before playing: mistakes shown at once (each costs 20 s), all candidates. */
 const CHALLENGE_AIDS = { instantErrors: true, autoNotes: true, fillNotes: true, check: false, hints: 99 };
@@ -112,8 +111,7 @@ export function showChallenges(back: () => void) {
   );
   openChallenges()
     .then((open) => {
-      const own = s.belt;
-      const fits = open.filter((c) => c.games[0].level === LIGHTNING || Math.abs(c.games[0].level - Math.max(1, own)) <= 1).slice(0, 5);
+      const fits = open.slice(0, 5);
       board.replaceChildren(
         ...(fits.length
           ? fits.map((c) =>
@@ -175,6 +173,9 @@ export function outcome(a: SudokuScore | null, b: SudokuScore | null): number {
 }
 
 // ---------- picking a level and playing ----------
+
+/** Straight to posting an open challenge, from the Home. */
+export const postOpen = (back: () => void) => pickLevel('open', back);
 
 function pickLevel(kind: 'duel' | 'open' | 'couch', back: () => void) {
   const s = sd();

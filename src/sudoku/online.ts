@@ -5,6 +5,9 @@
  */
 import { store } from '../storage';
 import { BoardError } from '../board';
+import { t } from '../i18n';
+import { BELT_LIST } from './belts';
+import { LIGHTNING } from './deal';
 import {
   createDuel,
   failure,
@@ -154,8 +157,13 @@ export async function myChallenges(): Promise<DuelInfo[]> {
   return (await myDuels()).filter(isSudokuDuel);
 }
 
+/** A challenge's level as the player reads it: the lightning grid or a belt. */
+export const levelLabel = (level: number) => (level === LIGHTNING ? `⚡ ${t('sudoku.ch.lightning')}` : `${BELT_LIST[level].emoji} ${t(`sudoku.belt.${level}` as 'sudoku.belt.0')}`);
+
+/** The open challenges suited to this player: the lightning grids and those within one belt of one's own. */
 export async function openChallenges(): Promise<OpenChallenge[]> {
-  return sudokuOpen();
+  const own = Math.max(1, store.data.sudoku?.belt ?? 0);
+  return (await sudokuOpen()).filter((c) => c.games[0].level === LIGHTNING || Math.abs(c.games[0].level - own) <= 1);
 }
 
 export const scoreOf = (d: DuelInfo, side: 'a' | 'b') => (d.results[side]?.[0] as unknown as SudokuScore | undefined) ?? null;
