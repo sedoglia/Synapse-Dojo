@@ -74,7 +74,8 @@ function fold(cls: string, summary: (Node | string)[], ...body: (Node | null)[])
   );
 }
 
-function hero(): HTMLElement {
+/** `onSudoku` opens the card of the Sudoku Dojo, which is not one of the counted games. */
+function hero(onSudoku: () => void): HTMLElement {
   const stat = (value: string | number, label: string) =>
     h('div', { class: 'guide-stat' }, h('b', {}, value), h('span', {}, label));
   return h(
@@ -89,6 +90,12 @@ function hero(): HTMLElement {
       stat(EXERCISES.length, t('guide.statGames')),
       stat(DOMAINS.length, t('guide.statSkills')),
       stat(10, t('guide.statMinutes')),
+    ),
+    h(
+      'button',
+      { class: 'guide-hero-sudoku', onClick: onSudoku },
+      h('span', { class: 'guide-sum-text' }, h('b', {}, t('guide.sudokuH')), h('span', {}, t('sudoku.homeSub'))),
+      h('span', { class: 'guide-chevron', 'aria-hidden': 'true' }, '›'),
     ),
   );
 }
@@ -318,17 +325,27 @@ export function guideContent(opts: GuideOptions): HTMLElement[] {
     if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
   }
 
+  function openSudoku() {
+    select('app', true);
+    const card = panels.app[0] as HTMLDetailsElement; // the Sudoku Dojo is the first card, at the top of the panels
+    card.open = true;
+    card.querySelector('summary')?.focus({ preventScroll: true });
+    const top = body.getBoundingClientRect().top + window.scrollY - sticky.offsetHeight - 8;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+
   for (const id of visited) tabButtons.get(id)!.classList.add('seen');
   select(lastTab, false);
 
+  const sticky = h('div', { class: 'guide-sticky' }, tabbar, meter);
   const cta =
     typeof opts.start === 'string'
       ? h('a', { class: 'btn primary', href: opts.start }, `🚀 ${t('guide.ctaBtn')}`)
       : h('button', { class: 'btn primary', onClick: opts.start }, `🚀 ${t('guide.ctaBtn')}`);
 
   return [
-    hero(),
-    h('div', { class: 'guide-sticky' }, tabbar, meter),
+    hero(openSudoku),
+    sticky,
     body,
     h('section', { class: 'guide-cta' }, h('h3', {}, t('guide.ctaH')), cta),
   ];

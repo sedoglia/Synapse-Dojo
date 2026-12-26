@@ -2978,6 +2978,29 @@ html[data-theme='dark'] .level-up {
   font-size: 0.75rem;
   font-weight: 700;
 }
+.guide-hero-sudoku {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.16);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.guide-hero-sudoku .guide-sum-text span {
+  font-size: 0.85rem;
+}
+.guide-hero-sudoku .guide-chevron {
+  color: inherit;
+}
 
 /* sticky tabs + exploration meter */
 .guide-sticky {
