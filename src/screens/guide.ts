@@ -89,7 +89,7 @@ function hero(onSudoku: () => void): HTMLElement {
       { class: 'guide-stats' },
       stat(EXERCISES.length, t('guide.statGames')),
       stat(DOMAINS.length, t('guide.statSkills')),
-      stat(10, t('guide.statMinutes')),
+      stat('10+', t('guide.statMinutes')),
     ),
     h(
       'button',
