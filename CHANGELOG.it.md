@@ -6,6 +6,19 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.53.4] - 2026-12-26
+
+### Modificato
+
+- **Guida in 25 lingue**: cita la vibrazione, il testo molto grande, il promemoria come notifica e il pulsante Aa del sudoku, con tema, dimensione del testo e «Numeri grandi» (8f645a1).
+- **README e basi scientifiche**: aggiornati promemoria, numero di griglie del sudoku (4.460), temi, elenco dei file e dimensioni dell'app (8f645a1).
+
+### Corretto
+
+- **Guida e informativa sulla classifica**: non dicono più che si aderisce solo dalle Impostazioni (8f645a1).
+- **Guida sui dati inviati**: oltre alla data per contare chi si allena cita i conteggi anonimi delle parti dell'app usate, come già faceva l'informativa (8f645a1).
+- **Durata dell'allenamento nella guida**: 10-15 minuti, come nel resto dell'app (8f645a1).
+
 ## [0.53.3] - 2026-12-26
 
 ### Modificato

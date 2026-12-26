@@ -6,6 +6,19 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.53.4] - 2026-12-26
+
+### Changed
+
+- **Guide in 25 languages**: it mentions vibration, very large text, the reminder as a notification and the Aa button of the sudoku, with theme, text size and "Big digits" (8f645a1).
+- **README and scientific foundations**: updated reminders, number of sudoku grids (4,460), themes, file list and app size (8f645a1).
+
+### Fixed
+
+- **Guide and privacy notice on the leaderboard**: they no longer say that you can join only in Settings (8f645a1).
+- **Guide on the data sent**: besides the date that counts who trains, it mentions the anonymous counts of the parts of the app used, as the privacy notice already did (8f645a1).
+- **Workout length in the guide**: 10-15 minutes, as in the rest of the app (8f645a1).
+
 ## [0.53.3] - 2026-12-26
 
 ### Changed
