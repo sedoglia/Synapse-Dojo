@@ -6,6 +6,15 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.52.1] - 2026-12-26
+
+### Corretto
+
+- **Tangram su schermi bassi**: la sagoma si adatta all'altezza dello schermo e i pezzi stanno in quattro per riga, così restano tutti in vista mentre si trascinano (1bec174).
+- **Decifra il codice**: su schermi bassi il lucchetto occupa meno spazio e si vedono entrambe le file degli appunti (1bec174).
+- **Testo «Molto grande»**: in Scontro di colori, Sprint di parole, Nonogram, 2048, Movimenti incrociati, Doppia regola, Memoria di carte e Memoria delle storie parole lunghe e pulsanti non escono più dallo schermo; lo stesso nella Home, nella Palestra, nei Progressi e nella Guida (1bec174).
+- **Schede della guida**: i nomi non sono più tagliati in tailandese, tamil e coreano (1bec174).
+
 ## [0.52.0] - 2026-12-26
 
 ### Aggiunto

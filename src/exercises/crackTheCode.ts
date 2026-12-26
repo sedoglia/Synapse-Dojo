@@ -240,7 +240,7 @@ export const crackTheCode: Exercise = {
           'div',
           { class: 'ctc-scratch-header' },
           h('span', { class: 'ctc-scratch-label' }, `📝 ${t('ex.crackTheCode.scratchpad')}`),
-          h('span', { class: 'ctc-scratch-hint' }, `· ${t('ex.crackTheCode.scratchpadHint')}`),
+          h('span', { class: 'ctc-scratch-hint' }, t('ex.crackTheCode.scratchpadHint')),
         ),
         h('div', { class: 'ctc-scratch-bar' }, ...scratchChips),
       );

@@ -98,6 +98,7 @@ export const fluency: Exercise = {
       const isActualMatch = initial(wordToTest) === targetLetter;
 
       card.textContent = wordToTest;
+      card.style.setProperty('--len', String([...wordToTest].length));
       flash(card, 'pop', 150);
 
       const limit = (ctx.mode === 'practice' ? 60_000 : limitFor(st.level)) * ctx.pace;
@@ -119,6 +120,7 @@ export const fluency: Exercise = {
         await ctx.wait(300);
       }
       card.classList.remove('swipe-right', 'swipe-left');
+      card.style.removeProperty('--len');
       card.replaceChildren(choice !== null ? '' : h('span', { class: 'timeout-text' }, `⏱ ${t('common.timeout')}`));
       await ctx.wait(ok ? 250 : 650);
     }
