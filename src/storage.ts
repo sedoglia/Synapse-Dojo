@@ -25,6 +25,8 @@ const BALANCE = 2;
 
 /** 'auto' follows the phone. */
 export type Theme = 'auto' | 'light' | 'sepia' | 'dark' | 'contrast';
+/** Below this not even black on white keeps enough contrast. */
+export const MIN_BRIGHTNESS = 50;
 export type TextSize = 'auto' | 'normal' | 'large' | 'xlarge';
 
 export interface Settings {
@@ -33,6 +35,8 @@ export interface Settings {
   relaxed: boolean;
   theme: Theme;
   textSize: TextSize;
+  /** Light of the app's own colours, 50-100%: a page cannot turn down the phone's screen, but it can be darker itself. */
+  brightness: number;
   /** Vibration, on its own: with the sounds off it is what is left to who cannot hear them. */
   haptics: boolean;
   /** Offer to share a milestone when one is earned (sharing from Progress always stays available). */
@@ -173,7 +177,7 @@ function defaults(): SaveData {
     badges: {},
     bestStreak: 0,
     counters: {},
-    settings: { lang, sound: true, relaxed: false, theme: 'auto', textSize: 'auto', haptics: true, shareOffer: true, community: true, rivals: true },
+    settings: { lang, sound: true, relaxed: false, theme: 'auto', textSize: 'auto', brightness: 100, haptics: true, shareOffer: true, community: true, rivals: true },
     board: null,
     boardInvite: null,
     boardPrompt: {},
@@ -274,6 +278,7 @@ function cleanSettings(saved: unknown): Partial<Settings> {
   if (['auto', 'normal', 'large', 'xlarge'].includes(s.textSize as string)) out.textSize = s.textSize as TextSize;
   // Before 0.52.0: large text was a yes or no, and the vibration went with the sounds.
   else if (s.bigText === true) out.textSize = 'large';
+  if (typeof s.brightness === 'number' && s.brightness >= MIN_BRIGHTNESS && s.brightness <= 100) out.brightness = Math.round(s.brightness);
   if (out.haptics === undefined && s.sound === false) out.haptics = false;
   return out;
 }

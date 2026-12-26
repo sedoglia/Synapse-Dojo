@@ -218,6 +218,83 @@ html[data-theme='contrast'] {
   --shadow: none;
 }
 
+/*
+ * The brightness chosen in the app (src/look.ts): black over the whole page, as cheap to draw as one flat layer.
+ * A dialog lies above every layer of the page, so it is darkened by itself, by the same amount.
+ */
+html[data-dim]::after {
+  content: '';
+  position: fixed;
+  /* Past the edges: the browser's own bar slides away and uncovers more page. */
+  inset: -120px 0;
+  z-index: 2147483647;
+  background: #000;
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+html[data-dim] dialog:not(.no-modal) { filter: brightness(calc(1 - var(--dim, 0))); }
+/* With less light, texts and buttons need deeper inks: 4.5:1 is kept down to 60%. */
+html[data-theme='light'][data-dim] {
+  --text: #08080c;
+  --muted: #3b3e4d;
+  --accent: #323292;
+  --gold-ink: #5f3506;
+  --pink-ink: #7f103e;
+  --good-ink: #0a4922;
+  --bad-ink: #7d1a1e;
+  --line: #686c7c;
+  --accent-fill: #4444b4;
+  --accent-end: #5841aa;
+  --good-fill: #10602e;
+  --bad-fill: #a12529;
+  --accent-fill-2: #0c5e58;
+}
+html[data-theme='sepia'][data-dim] {
+  --text: #000000;
+  --muted: #3b3123;
+  --accent: #512909;
+  --gold-ink: #4d2b05;
+  --pink-ink: #6a0d34;
+  --good-ink: #0f3b1d;
+  --bad-ink: #661611;
+  --line: #6f6246;
+  --accent-fill: #84420f;
+  --accent-end: #804415;
+  --good-fill: #10602e;
+  --bad-fill: #a12529;
+  --accent-fill-2: #0c5e58;
+}
+html[data-theme='contrast'][data-dim] {
+  --text: #000000;
+  --muted: #2f3242;
+  --accent: #1c1cab;
+  --gold-ink: #522d06;
+  --pink-ink: #6e0e36;
+  --good-ink: #07401a;
+  --bad-ink: #750b0f;
+  --line: #3a3e50;
+  --accent-fill: #1d1db4;
+  --accent-end: #3c1fa6;
+  --good-fill: #0a6128;
+  --bad-fill: #ab1319;
+  --accent-fill-2: #00594f;
+}
+html[data-theme='dark'][data-dim] {
+  --text: #eceef8;
+  --muted: #c2c5d7;
+  --accent: #c0c0ff;
+  --gold-ink: #fbbf24;
+  --pink-ink: #f9b0d6;
+  --good-ink: #4edf83;
+  --bad-ink: #ffb1b3;
+  --line: #969bb0;
+  --accent-fill: #5252c9;
+  --accent-end: #664bc5;
+  --good-fill: #126f35;
+  --bad-fill: #ba2a30;
+  --accent-fill-2: #0e6d65;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -9167,6 +9244,16 @@ html[data-theme='dark'] .sdk-home {
 .look-swatch.look-sepia { background: #faf2e0; color: #8a4510; }
 .look-swatch.look-dark { background: #1b1d29; color: #9a9aff; }
 .look-swatch.look-contrast { background: #ffffff; color: #000000; border: 2px solid #000000; }
+/* Brightness: a thumb and a track large enough for unsteady fingers. */
+.look-bright { display: block; }
+.look-bright-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; }
+.look-bright-row { display: flex; align-items: center; gap: 10px; }
+.look-bright-row input { flex: 1; min-width: 0; height: 48px; margin: 0; padding: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
+.look-bright-row input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--line); }
+.look-bright-row input::-moz-range-track { height: 12px; border-radius: 6px; background: var(--line); }
+.look-bright-row input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -11px; border: 3px solid var(--surface); border-radius: 50%; background: var(--accent-fill); box-shadow: 0 0 0 1px var(--line); }
+.look-bright-row input::-moz-range-thumb { width: 28px; height: 28px; border: 3px solid var(--surface); border-radius: 50%; background: var(--accent-fill); }
+
 /* Low on the screen, so that the grid stays in sight and shows each choice. */
 .look-dialog { width: min(560px, 100vw - 12px); max-width: none; padding: 14px 16px; margin-top: auto; margin-bottom: 8px; max-height: 70vh; overflow-y: auto; }
 .look-dialog::backdrop { background: rgba(0, 0, 0, 0.15); }
