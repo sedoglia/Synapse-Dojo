@@ -475,22 +475,6 @@ a.btn {
 .hero p {
   margin: 0 0 14px;
 }
-.streak {
-  display: inline-block;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-.streak.on {
-  background: #fff1e0;
-  color: #92400e;
-}
-html[data-theme='dark'] .streak.on {
-  background: #3b2a12;
-  color: #fbbf24;
-}
 .menu-card {
   display: flex;
   align-items: center;
@@ -1188,23 +1172,6 @@ html[data-theme='dark'] .streak.on {
   letter-spacing: 0.06em;
   color: var(--dc);
   margin: 6px 4px 0;
-}
-.plan-sub {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.plan-icons {
-  display: flex;
-  gap: 6px;
-  font-size: 1.2rem;
-}
-.plan-icons span {
-  opacity: 0.55;
-}
-.plan-icons span.done {
-  opacity: 1;
-  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
 }
 .level-tag {
   display: block;
@@ -2340,29 +2307,6 @@ html[data-text='xlarge'] {
   background: var(--accent-soft);
   font-weight: 800;
   animation: pop 0.5s;
-}
-.hero-chips {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.next-goal {
-  display: grid;
-  grid-template-columns: 52px 1fr;
-  gap: 4px 14px;
-  align-items: center;
-  text-align: left;
-  width: 100%;
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  border: 1px dashed var(--border);
-  background: transparent;
-}
-.goal-icon {
-  font-size: 2rem;
-  grid-row: span 2;
-  text-align: center;
 }
 .goal-bar {
   height: 6px;
@@ -7835,7 +7779,6 @@ html {
   font-weight: 800;
 }
 .xp-num,
-.streak,
 /* Community total under the chips: quiet, and taking no space until it has something to say. */
 .community {
   margin: 8px 0 0;
@@ -7847,8 +7790,7 @@ html {
 }
 
 .today-hook,
-.community,
-.plan-sub {
+.community {
   font-variant-numeric: tabular-nums;
 }
 
@@ -7884,7 +7826,7 @@ html {
 }
 
 /* Cards and buttons answer the pointer (desktop only, never inside a game). */
-:is(.menu-card, .ex-card, .next-goal, .pillar-card, .btn, .icon-btn):not(.stage *) {
+:is(.menu-card, .ex-card, .pillar-card, .btn, .icon-btn):not(.stage *) {
   transition:
     transform 0.18s var(--ease-out),
     box-shadow 0.18s var(--ease-out),
@@ -7897,11 +7839,11 @@ html {
   transition: transform 0.18s var(--ease-out), opacity 0.18s;
 }
 @media (hover: hover) and (pointer: fine) {
-  :is(.menu-card, .ex-card, .next-goal):not(.stage *):hover {
+  :is(.menu-card, .ex-card):not(.stage *):hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-lift);
   }
-  :is(.menu-card, .ex-card, .next-goal):not(.stage *):hover:active {
+  :is(.menu-card, .ex-card):not(.stage *):hover:active {
     transform: translateY(0) scale(0.98);
   }
   .menu-card:not(.featured):hover {
@@ -7971,7 +7913,7 @@ html {
   .landing-start-card {
     animation: none;
   }
-  :is(.menu-card, .ex-card, .next-goal, .pillar-card, .btn, .icon-btn, .chev):not(.stage *) {
+  :is(.menu-card, .ex-card, .pillar-card, .btn, .icon-btn, .chev):not(.stage *) {
     transition: none;
   }
 }
@@ -8900,116 +8842,77 @@ html {
 .sdk-days { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .sdk-day { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.3rem 0.55rem; border-radius: 999px; background: var(--surface-2); font-size: 0.85rem; }
 
-/* ---------- home: sections and the Synapse Sudoku Dojo card ---------- */
+/* ---------- Home: three plain cards, amber for the sudoku and violet for the brain training ---------- */
+:root {
+  --amber-fill: #b45309;
+  --amber-ink: #92400e;
+  --violet-fill: #4f46e5;
+  --violet-ink: #4338ca;
+}
+html[data-theme='dark'] { --amber-ink: #fdba74; --violet-ink: #a5a6ff; }
+html[data-theme='contrast'] { --amber-fill: #8a3d05; --amber-ink: #6f3104; --violet-fill: #1d1db4; --violet-ink: #1d1db4; }
+html[data-dim] { --amber-fill: #8f4207; --amber-ink: #5f3506; --violet-fill: #4038b8; --violet-ink: #2c2a80; }
+html[data-theme='dark'][data-dim] { --amber-ink: #fcd9a8; --violet-ink: #c0c0ff; }
+
+.home .hero h1 { margin: 4px 0; }
+/* Very large text on a narrow phone: the language gives way, guide and settings stay on the screen. */
+.home .hero-topbar .lang-picker { flex: 0 1 auto; min-width: 0; }
+.home .hero-topbar .lang-picker select { min-width: 0; max-width: 100%; }
+.home .hero-actions { flex: none; }
+.home-state { margin: 0 auto; font-weight: 700; text-wrap: balance; }
+.home-box,
 .sdk-home {
-  --wood: #b45309;
-  --wood-bg: #fdf3e2;
-  --wood-text: #6b3a07;
-  position: relative;
-  overflow: hidden;
-  padding: 16px 18px 18px;
-  border-radius: var(--radius);
-  border: 2px solid var(--wood);
-  background: var(--wood-bg);
-  color: var(--wood-text);
-  box-shadow: var(--shadow);
-  cursor: pointer;
-}
-html[data-theme='dark'] .sdk-home {
-  --wood: #d97706;
-  --wood-bg: #2a1f10;
-  --wood-text: #fcd9a8;
-}
-.sdk-home-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 2px solid var(--wood);
-  border-radius: 16px;
-  background: var(--surface);
-  color: inherit;
-  text-align: start;
-  font-size: 1.15rem;
-  line-height: 1.2;
-  box-shadow: 0 3px 0 var(--wood);
-}
-.sdk-home-head:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--wood);
-}
-.sdk-home-name {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 12px;
+  padding: 18px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
-.sdk-home-name small {
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.sdk-home-go {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #b45309;
-  color: #fff;
-  font-size: 26px;
-  line-height: 1;
-}
-[dir='rtl'] .sdk-home-go {
-  transform: scaleX(-1);
-}
-.sdk-home-icon {
-  font-size: 1.7rem;
-}
-.sdk-home-belt {
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: rgba(180, 83, 9, 0.14);
-  white-space: nowrap;
-  display: inline-block;
-  margin-top: 10px;
-}
-.sdk-home .sdk-progress {
-  margin: 12px 0 8px;
-  background: rgba(180, 83, 9, 0.18);
-}
-.sdk-home .sdk-progress div {
-  background: var(--wood);
-}
-.sdk-home-line {
-  margin: 2px 0;
-  font-size: 0.92rem;
-}
-.sdk-home-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.sdk-home-main {
-  flex: 1 1 auto;
-  background: #b45309;
-  border-color: transparent;
-  color: #fff;
-}
-.sdk-home-bin {
-  flex: none;
-  min-width: 48px;
-  padding-inline: 10px;
-  background: transparent;
-  border-color: var(--wood);
-}
+html[data-theme='contrast'] :is(.home-box, .sdk-home) { border: 2px solid var(--line); }
+.sdk-home { cursor: pointer; }
+.home-box h2,
+.sdk-home-name b { margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.25; }
+.home-lead { margin: 0; color: var(--muted); }
+.home-lead[hidden] { display: none; }
+.home .home-lead.today-hook { display: block; color: var(--text); font-weight: 700; text-align: start; }
+
+/* The one strong button of a card. */
+.sdk-home-main,
+.home-train { min-height: 52px; border-color: transparent; background: var(--violet-fill); color: #fff; font-weight: 800; }
+.home-train { width: 100%; }
+.sdk-home-main { flex: 1 1 0; min-width: min-content; overflow-wrap: break-word; background: var(--amber-fill); }
+
+/* The Dojo's card */
+.sdk-home-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; text-align: start; }
+.sdk-home-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sdk-home-name small { color: var(--amber-ink); font-size: 0.95rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.sdk-home-belt { align-self: flex-start; font-weight: 700; }
+.sdk-home .sdk-progress { margin: 0; }
+.sdk-home .sdk-progress div { background: var(--amber-fill); }
+.sdk-home-line { margin: 0; color: var(--muted); }
+.sdk-home-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sdk-home-bin { flex: none; min-width: 52px; padding-inline: 10px; background: transparent; }
+
+/* The challenges: a button to post one of each kind, in its own colour. */
+/* Side by side while the longest word of each fits, otherwise one under the other. */
+.home-launches { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-launch { --side: var(--violet-ink); flex: 1 1 0; min-width: min-content; min-height: 52px; padding-inline: 8px; border: 2px solid var(--side); background: color-mix(in srgb, var(--side) 8%, var(--surface)); color: var(--side); font-weight: 800; overflow-wrap: break-word; }
+.ch-sudoku { --side: var(--amber-ink); }
+.ch-games { --side: var(--violet-ink); }
+
+/* What is only a way in: one line each. */
+.home-rows { display: flex; flex-direction: column; margin-block-end: -8px; }
+.home-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; position: relative; width: 100%; min-height: 50px; padding: 8px 0; padding-inline-end: 22px; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; color: var(--text); text-align: start; line-height: 1.25; }
+.home-row[hidden] { display: none; }
+.home-row b { overflow-wrap: anywhere; }
+.home-row small { color: var(--muted); font-size: 0.92rem; font-weight: 600; }
+.home-row small[hidden] { display: none; }
+.home-row .chev { position: absolute; inset-inline-end: 2px; top: 50%; translate: 0 -50%; }
+.home-row.news small { color: var(--pink-ink); font-weight: 800; }
+.home-row.waiting { padding-inline-start: 12px; border: 2px solid var(--side); border-radius: 14px; }
+.home-row.waiting .chev { inset-inline-end: 8px; }
 
 /* Settings: a second group inside the same card (the reminders: calendar, then sudoku notifications). */
 .settings-sub {
@@ -9022,172 +8925,6 @@ html[data-theme='dark'] .sdk-home {
 .form label.sdk-toggle { flex-direction: row; align-items: flex-start; font-weight: 400; }
 .form label.sdk-toggle input { flex: 0 0 auto; margin-top: 2px; }
 .form label.inline input[type='checkbox'] { flex: 0 0 auto; }
-
-/* ---------- Home: the brain training as a path of its own, in the brand's violet (as the Dojo is in amber) ---------- */
-.home-box {
-  --box-line: var(--border);
-  --box-bg: color-mix(in srgb, var(--text) 3%, var(--bg));
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px 14px 14px;
-  border-radius: var(--radius);
-  border: 2px solid var(--box-line);
-  background: var(--box-bg);
-}
-.mind-home {
-  --box-line: color-mix(in srgb, var(--accent) 55%, transparent);
-  --box-bg: color-mix(in srgb, var(--accent) 10%, var(--bg));
-  box-shadow: var(--shadow);
-}
-/* The challenges, Sudoku and brain games together: the third box with a colour of its own. */
-.challenge-home {
-  --box-line: color-mix(in srgb, #e11d48 60%, transparent);
-  --box-bg: color-mix(in srgb, #e11d48 9%, var(--bg));
-  box-shadow: var(--shadow);
-}
-/* Two on a line: what is only a way in takes little of the Home. */
-.home-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.home-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  min-height: 72px;
-  padding: 8px;
-  border: 2px solid transparent;
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: center;
-  line-height: 1.2;
-}
-.home-tile:active {
-  transform: scale(0.98);
-}
-.home-tile {
-  text-wrap: balance;
-}
-.home-tile b,
-.home-tile small {
-  max-width: 100%;
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
-.home-tile b {
-  font-size: 0.95rem;
-}
-.home-tile small {
-  font-size: 0.82rem;
-}
-.home-tile-icon {
-  font-size: 1.6rem;
-  line-height: 1.1;
-}
-.home-tile.done {
-  border-color: var(--accent-2);
-}
-.home-tile.news {
-  border-color: #e11d48;
-}
-/* The two kinds of challenge side by side, each in the colour of its own path: amber as the Dojo, violet as the training. */
-.home-lead {
-  margin: 0 4px;
-  font-size: 0.95rem;
-}
-.home-lead[hidden] {
-  display: none;
-}
-.ch-sides {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.ch-side {
-  --side: #b45309;
-  --side-line: #b45309;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 0 6px 6px;
-  overflow: hidden;
-  border: 2px solid var(--side-line);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--side) 14%, var(--bg));
-}
-.ch-games {
-  --side: #4f46e5;
-  --side-line: #6366f1;
-}
-.ch-side h3 {
-  margin: 0 -6px;
-  padding: 5px 8px;
-  background: var(--side);
-  color: #fff;
-  font-size: 1rem;
-  text-align: center;
-  hyphens: auto;
-}
-.ch-side .home-tile {
-  flex: 1 0 auto;
-  min-height: 60px;
-  padding: 6px;
-}
-.ch-side .home-tile-icon {
-  font-size: 1.3rem;
-}
-.ch-side .home-tile.launch {
-  background: var(--side);
-  color: #fff;
-}
-.ch-side .home-tile.waiting {
-  border-color: #e11d48;
-}
-.home-box-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 4px;
-}
-.home-box-head h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-.home-box-icon {
-  font-size: 1.7rem;
-}
-.mind-home-stats {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 0 4px 4px;
-  text-align: center;
-}
-.mind-home-stats .today-hook {
-  margin: 2px 0 0;
-}
-.mind-home-stats .xp {
-  max-width: 360px;
-  margin-top: 4px;
-}
-/* Inside the box the cards are lighter: the box gives the frame, the featured workout stays the one strong colour. */
-.home-box .menu-card:not(.featured),
-.home-box .next-goal {
-  border-color: transparent;
-  box-shadow: none;
-  padding: 14px 16px;
-}
-.home-box .next-goal {
-  background: var(--surface);
-}
 
 /* Holiday Sudoku (24/12 → 6/1): a little tree whose places fill with one ornament per daily sudoku solved. */
 .fe-card { text-align: center; background: linear-gradient(160deg, rgba(34, 139, 84, 0.18), rgba(200, 40, 60, 0.12)); }

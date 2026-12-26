@@ -1,10 +1,10 @@
 import { h, todayKey } from '../dom';
 import { store } from '../storage';
 import { num, t, tIn, deviceLang, LANGS, type Lang } from '../i18n';
-import { ANDROID_PACKAGE, APP_NAME } from '../config';
-import { render, rankName, xpBar, langPicker, setLang, tipLine } from '../ui';
+import { ANDROID_PACKAGE } from '../config';
+import { render, rankName, langPicker, setLang, tipLine } from '../ui';
 import { currentPlan } from '../stats';
-import { playerLevel, nextBadge, XP } from '../rewards';
+import { XP } from '../rewards';
 import { playDailyCheck, playPlan } from './play';
 import { showTraining } from './training';
 import { showDaily, dailyDoneToday } from './daily';
@@ -14,48 +14,11 @@ import { showSettings } from './settings';
 import { showGuide } from './guide';
 import { showBoard } from './board';
 import { showBoardJoin } from './boardJoin';
-import { homeChallenges, homeTile } from './duels';
+import { homeChallenges, homeRow } from './duels';
 import { sudokuHomeCard } from './sudoku';
 import { homeShown } from '../update';
 import { inApp } from '../nav';
 import { boardErrorText, BoardError, clearInvite, fetchBoard, fetchCommunity, joinGroup, previewGroup, socialAvailable } from '../board';
-
-/** The suggestion to join appears from the very first visit and comes back a week after "Not now". */
-const PROMPT_SNOOZE_DAYS = 7;
-
-function snoozeDate(): string {
-  const d = new Date();
-  d.setDate(d.getDate() + PROMPT_SNOOZE_DAYS);
-  return todayKey(d);
-}
-
-/**
- * A gentle, dismissible reminder that the leaderboard exists, for players who never joined: it says plainly that
- * it is optional, and "Don't ask again" really means never.
- */
-function promptCard(): HTMLElement | null {
-  const p = store.data.boardPrompt;
-  if (store.data.board || store.data.boardInvite || !socialAvailable() || p.never) return null;
-  if (p.snoozed && p.snoozed > todayKey()) return null;
-  const hide = (prompt: typeof p) => {
-    store.data.boardPrompt = prompt;
-    store.save();
-    showHome();
-  };
-  return h(
-    'section',
-    { class: 'card board-prompt' },
-    h('h3', {}, `🏆 ${t('prompt.title')}`),
-    h('p', { class: 'small' }, t('prompt.text')),
-    h(
-      'div',
-      { class: 'row left' },
-      h('button', { class: 'btn small-btn primary', onClick: () => showBoardJoin(showHome, () => showBoard(showHome)) }, t('prompt.join')),
-      h('button', { class: 'btn small-btn', onClick: () => hide({ snoozed: snoozeDate() }) }, t('prompt.later')),
-      h('button', { class: 'btn small-btn ghost', onClick: () => hide({ never: true }) }, t('prompt.never')),
-    ),
-  );
-}
 
 /** Asked only of regulars: 3 days with some training and 5 finished exercises. */
 const RATE_DAYS = 3;
@@ -190,31 +153,38 @@ function inviteCard(): HTMLElement | null {
 }
 
 /**
- * Leaderboard shortcut, only for players who joined; the line fills in when the server answers.
- * It is seen at every visit, so it must inform rather than judge: the rank is shown in the top half,
- * otherwise how many points would move the player up (a reachable next step, never "18th of 18").
+ * The way to the leaderboard, on a line like the others. For who joined, it fills in when the server answers: seen at
+ * every visit, it must inform rather than judge, so the rank is shown in the top half, otherwise how many points would
+ * move the player up (a reachable next step, never "18th of 18"). For who did not, it leads to the page that explains
+ * it and asks; who once answered "Don't ask again" does not see it.
  */
-function boardCard(): HTMLElement | null {
-  if (!store.data.board || !socialAvailable()) return null;
-  const sub = h('small', {}, t('home.boardSub'));
+function boardRow(): HTMLElement | null {
+  if (!socialAvailable()) return null;
+  if (!store.data.board) {
+    if (store.data.boardPrompt.never) return null;
+    return homeRow(t('home.board'), '', () => showBoardJoin(showHome, () => showBoard(showHome)));
+  }
+  const row = homeRow(t('home.board'), '', () => showBoard(showHome));
+  const sub = row.querySelector('small')!;
+  const say = (text: string) => {
+    sub.textContent = text;
+    sub.hidden = false;
+  };
   fetchBoard({ metric: 'days' })
     .then((res) => {
       const me = res.me;
       if (!me) return;
-      if (me.rank <= Math.ceil(res.total / 2)) {
-        sub.textContent = t('home.boardRank', { rank: me.rank, n: res.total });
-        return;
-      }
+      if (me.rank <= Math.ceil(res.total / 2)) return say(t('home.boardRank', { rank: me.rank, n: res.total }));
       // The nearest player with more points: reaching their score means sharing their (higher) rank.
       const ahead = [...res.above].reverse().find((r) => r.value > me.value);
       if (!ahead) return;
       const gap = Math.round(ahead.value - me.value);
-      sub.textContent = gap === 1 ? t('home.boardGap1') : t('home.boardGap', { n: gap });
+      say(gap === 1 ? t('home.boardGap1') : t('home.boardGap', { n: gap }));
     })
     .catch(() => {
-      /* offline: keep the generic line */
+      /* offline: only the name */
     });
-  return menuCard('🏆', t('home.board'), sub, () => showBoard(showHome));
+  return row;
 }
 
 /**
@@ -238,20 +208,6 @@ export function communityLine(): HTMLElement {
   return line;
 }
 
-/** The heading inside a Home box: an icon and the section's name. */
-const boxHead = (icon: string, title: string) =>
-  h('div', { class: 'home-box-head' }, h('span', { class: 'home-box-icon', 'aria-hidden': 'true' }, icon), h('h2', {}, title));
-
-function menuCard(icon: string, title: string, sub: string | HTMLElement, onClick: () => void, cls = '') {
-  return h(
-    'button',
-    { class: `menu-card ${cls}`, onClick },
-    h('span', { class: 'menu-icon' }, icon),
-    h('span', { class: 'menu-text' }, h('b', {}, title), typeof sub === 'string' ? h('small', {}, sub) : sub),
-    h('span', { class: 'chev' }, '›'),
-  );
-}
-
 export function showHome() {
   const { name } = store.data;
   const streak = store.streak();
@@ -260,33 +216,17 @@ export function showHome() {
   const planDone = plan.done.size;
   const planTitle = plan.round > 1 ? t('plan.titleN', { n: plan.round }) : t('plan.title');
   const week = store.daysThisWeek();
-  const lvl = playerLevel();
-  const goal = nextBadge();
   // Before the first exercise of the day: what training now is worth (a streak about to grow is a goal within reach,
   // Kivetz et al. 2006; one about to lapse is something to protect, Kahneman & Tversky 1979).
   const trainedToday = store.activeDays().has(todayKey());
   const daily = dailyDoneToday();
   const challenges = homeChallenges(showHome);
-  const board = boardCard();
   const rate = rateCard();
   const streakText = streak === 0 ? t('home.streak0') : streak === 1 ? t('home.streak1') : t('home.streak', { n: streak });
 
-  const planSub = h(
-    'small',
-    { class: 'plan-sub' },
-    h(
-      'span',
-      {},
-      plan.complete
-        ? t('plan.againSub')
-        : `${t('plan.sub', { n: plan.exercises.length })} · ${t('plan.progress', { done: planDone, n: plan.exercises.length })}`,
-    ),
-    h(
-      'span',
-      { class: 'plan-icons' },
-      ...plan.exercises.map((e) => h('span', { class: plan.done.has(e.id) ? 'done' : '', title: t(e.name) }, e.icon)),
-    ),
-  );
+  const planSub = plan.complete
+    ? t('plan.againSub')
+    : `${t('plan.sub', { n: plan.exercises.length })} · ${t('plan.progress', { done: planDone, n: plan.exercises.length })}`;
 
   render(
     h(
@@ -307,10 +247,10 @@ export function showHome() {
           ),
         ),
 
-        h('div', { class: 'logo' }, h('img', { src: './icon.svg', alt: '' }), h('span', {}, APP_NAME)),
         h('h1', {}, name ? t('home.hello', { name }) : t('onboard.title')),
         // What the app is for, until the first exercise: afterwards the space goes to what to do today.
         store.data.runs.length ? null : h('p', { class: 'muted' }, t('home.how')),
+        h('p', { class: 'home-state' }, `${streakText} · ${t('home.week', { n: Math.min(4, week) })}`),
         communityLine(),
       ),
       h(
@@ -320,70 +260,27 @@ export function showHome() {
         inviteCard(),
         challenges.card,
         rate,
-        // The Synapse Sudoku Dojo on top as a path of its own, then the challenges of both and the brain training, each in
-        // a box of its own.
+        // Three plain cards: the Synapse Sudoku Dojo as a path of its own, the challenges of both (open ones nobody
+        // sees are never answered) and the brain training. One strong button each, amber for the sudoku and violet for
+        // the training; the rest are lines. Level and next achievement are in Progress.
         sudokuHomeCard(showHome),
-        // Playing with others, right under the Dojo and with a colour of its own: open challenges nobody sees are
-        // never answered.
         challenges.box,
-        // The brain training as a path of its own, like the Dojo above it: its streak, weekly goal and level (earned
-        // only here, the Dojo has belts) head the box, then what to play.
         h(
           'section',
           { class: 'home-box mind-home' },
-          boxHead('🧠', t('home.secMind')),
+          h('h2', {}, t('home.secMind')),
+          h('p', { class: 'home-lead' }, planSub),
+          trainedToday ? null : h('p', { class: 'home-lead today-hook' }, streak >= 1 ? t('home.keepStreak', { n: streak + 1 }) : t('reward.welcome', { xp: XP.welcome })),
+          h('button', { class: 'btn home-train', onClick: playPlan }, plan.complete ? `${planTitle} ✓ · ${t('plan.again')}` : planTitle),
           h(
             'div',
-            { class: 'mind-home-stats' },
-            h(
-              'div',
-              { class: 'hero-chips' },
-              h('div', { class: `streak ${streak ? 'on' : ''}` }, `🔥 ${streakText}`),
-              h('div', { class: `streak ${week >= 4 ? 'on' : ''}` }, `🎯 ${t('home.week', { n: Math.min(4, week) })}`),
-            ),
-            trainedToday
-              ? null
-              : h(
-                  'div',
-                  { class: 'today-hook' },
-                  streak >= 1 ? h('span', {}, t('home.keepStreak', { n: streak + 1 })) : null,
-                  h('span', {}, t('reward.welcome', { xp: XP.welcome })),
-                ),
-            xpBar(lvl.level, store.data.xp, lvl.from, lvl.to),
+            { class: 'home-rows' },
+            homeRow(t('daily.number', { n: dailyNumber() }), daily ? dailySquares(daily) : '', () => showDaily(showHome)),
+            homeRow(t('home.training'), '', showTraining),
+            homeRow(t('home.check'), check ? `✓ ${check.score} · ${rankName(check.score)}` : '10-15 min', playDailyCheck),
+            homeRow(t('home.progress'), '', () => showProgress('overview')),
+            boardRow(),
           ),
-        menuCard(
-          plan.complete ? '✅' : '🏋️',
-          plan.complete ? `${planTitle} ✓ · ${t('plan.again')}` : planTitle,
-          planSub,
-          playPlan,
-          plan.complete ? 'done' : 'featured',
-        ),
-        h(
-          'div',
-          { class: 'home-tiles' },
-          homeTile(daily ? '✅' : '🔓', t('daily.number', { n: dailyNumber() }), daily ? dailySquares(daily) : '', () => showDaily(showHome), daily ? 'done' : ''),
-          homeTile('🥋', t('home.training'), '', showTraining),
-          homeTile(check ? '✅' : '📏', t('home.check'), check ? `${check.score} · ${rankName(check.score)}` : '⏱️ 10-15 min', playDailyCheck, check ? 'done' : ''),
-          homeTile('📈', t('home.progress'), '', () => showProgress('overview')),
-        ),
-        // The week's leaderboard and the next achievement come from this training (the Dojo has its own leagues and belts).
-        // One request at a time: the suggestion to join the leaderboard waits while the rating one is on screen.
-        board ?? (rate ? null : promptCard()),
-        goal
-          ? h(
-              'button',
-              { class: 'next-goal', onClick: () => showProgress('badges') },
-              h('span', { class: 'goal-icon' }, goal.icon),
-              h(
-                'span',
-                { class: 'menu-text' },
-                h('small', {}, t('home.next')),
-                h('b', {}, t(goal.name)),
-                h('small', { class: 'muted' }, t(goal.desc)),
-              ),
-              h('div', { class: 'goal-bar' }, h('div', { style: { width: `${Math.round(goal.progress() * 100)}%` } })),
-            )
-          : null,
         ),
         tipLine(),
       ),

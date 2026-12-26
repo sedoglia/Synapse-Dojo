@@ -194,14 +194,6 @@ export function checkBadges(): Badge[] {
   return fresh;
 }
 
-/** The unearned badge closest to completion: a concrete reason to come back. */
-export function nextBadge(): Badge | undefined {
-  return shownBadges()
-    .filter((b) => !earned(b))
-    .map((b) => ({ b, p: b.progress() }))
-    .sort((x, y) => y.p - x.p)[0]?.b;
-}
-
 /** The unearned badges closest to completion: triggers the Goal-Gradient effect (Hull 1932; Kivetz 2006). */
 export function nearBadges(limit = 3): { badge: Badge; progress: number }[] {
   const unearned = shownBadges().filter((b) => !earned(b)).map((b) => ({ badge: b, progress: b.progress() }));

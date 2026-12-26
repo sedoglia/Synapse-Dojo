@@ -163,6 +163,15 @@ export function showDuels(onBack: () => void = showHome) {
           h('span', { class: 'menu-text' }, h('b', {}, t('sudoku.ch.title')), h('small', {}, t('sudoku.chSub'))),
           h('span', { class: 'chev' }, '›'),
         ),
+        openAvailable()
+          ? h(
+              'button',
+              { class: 'menu-card', onClick: () => void import('./sudokuBoards').then((m) => m.showBoards(() => showDuels(onBack), 'arena')) },
+              h('span', { class: 'menu-icon' }, '🏟️'),
+              h('span', { class: 'menu-text' }, h('b', {}, t('home.arena'))),
+              h('span', { class: 'chev' }, '›'),
+            )
+          : null,
         openAvailable() ? dailyDuelCard(() => showDuels(onBack)) : null,
         openAvailable()
           ? h(
@@ -709,14 +718,14 @@ export function showDailyDuel(back: () => void) {
 /** Challenges set aside with «Not now» on the Home, until the app is closed. */
 const notNow = new Set<string>();
 
-/** A small tile of the Home, two on a line: an icon, a name and, only when there is something to say, a short status. */
-export function homeTile(icon: string, title: string, status: string, onClick: () => void, cls = ''): HTMLElement {
+/** One line of a Home card: a name and, only when there is something to say, a short status. */
+export function homeRow(title: string, status: string, onClick: () => void, cls = ''): HTMLElement {
   return h(
     'button',
-    { class: `home-tile ${cls}`, onClick },
-    h('span', { class: 'home-tile-icon', 'aria-hidden': 'true' }, icon),
+    { class: `home-row ${cls}`, onClick },
     h('b', {}, title),
     h('small', { hidden: !status }, status),
+    h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'),
   );
 }
 
@@ -740,71 +749,52 @@ const openFromHome = (code: string, back: () => void) => (fromHome.add(code), vo
 /**
  * The challenges on the Home, Sudoku and brain games together. `card`, at the very top: someone waiting for an
  * answer (a direct rematch first, it is for this player only), who, which game, until when, and Accept; shown only
- * when the app is opened, never as a notification, and only while such a challenge exists. `box`, always there: two
- * halves side by side, the Sudoku in the Dojo's amber and the other games in the brain training's violet, each with
- * the next one waiting, the button to post one and the places where they are played, the Arena included.
+ * when the app is opened, never as a notification, and only while such a challenge exists. `box`, always there: a
+ * button to post one of each kind, the Sudoku in the Dojo's amber and the other games in the brain training's violet,
+ * and the way to all of them. A line of its own appears only when there is something to do: the next one waiting of
+ * each kind, a Sudoku challenge to finish, a result to reveal.
  */
 export function homeChallenges(back: () => void): { card: HTMLElement | null; box: HTMLElement } {
   const online = openAvailable();
-  const sudoku = homeTile('🔢📋', t('sudoku.ch.title'), currentChallenge() ? `▶️ ${t('sudoku.ch.resume')}` : '', () => void import('./sudokuChallenge').then((m) => m.showChallenges(back)));
-  const all = homeTile('🧠📋', t('home.chAll'), '', () => showDuels(back));
-  const dailyEx = online ? dailyDuelEx() : undefined;
-  const dailyDone = dailyDuelDone();
-  // What an open challenge is; someone waiting says it better and takes its place.
+  const sudokuPage = () => void import('./sudokuChallenge').then((m) => m.showChallenges(back));
+  const sudoku = homeRow(t('sudoku.ch.title'), currentChallenge() ? t('sudoku.ch.resume') : '', sudokuPage, 'ch-sudoku');
+  sudoku.hidden = !currentChallenge();
+  const all = homeRow(t('home.chAll'), '', () => showDuels(back));
+  // What the two buttons under it do.
   const lead = h('p', { class: 'home-lead', hidden: !online }, t('home.chLead'));
   const waiting = { sudoku: h('div', { hidden: true }), games: h('div', { hidden: true }) };
-  /** One kind of challenge, with the colour of its own path and its icon on everything it holds. */
-  const side = (cls: string, icon: string, title: string, slot: HTMLElement, launch: () => void, ...tiles: (HTMLElement | null)[]) =>
-    h(
-      'section',
-      { class: `ch-side ${cls}` },
-      h('h3', {}, h('span', { 'aria-hidden': 'true' }, icon), ` ${title}`),
-      slot,
-      online ? homeTile(`${icon}⚔️`, t('duel.challenge'), '', launch, 'launch') : null,
-      ...tiles,
-    );
+  const launch = (cls: string, title: string, onClick: () => void) =>
+    h('button', { class: `btn home-launch ${cls}`, 'aria-label': `${title}: ${t('duel.challenge')}`, onClick }, title);
   const box = h(
     'section',
     { class: 'home-box challenge-home' },
-    h('div', { class: 'home-box-head' }, h('span', { class: 'home-box-icon', 'aria-hidden': 'true' }, '⚔️'), h('h2', {}, t('duel.title'))),
+    h('h2', {}, t('duel.title')),
+    waiting.sudoku,
+    waiting.games,
     lead,
-    h(
-      'div',
-      { class: 'ch-sides' },
-      side(
-        'ch-sudoku',
-        '🔢',
-        t('home.chSudoku'),
-        waiting.sudoku,
-        () => void import('./sudokuChallenge').then((m) => m.postOpen(back)),
-        sudoku,
-        online ? homeTile('🔢🏟️', t('home.arena'), '', () => void import('./sudokuBoards').then((m) => m.showBoards(back, 'arena'))) : null,
-      ),
-      side(
-        'ch-games',
-        '🧠',
-        t('home.chOther'),
-        waiting.games,
-        () => pickOpenGame(back),
-        dailyEx
-          ? homeTile(dailyDone ? '🧠✅' : '🧠📅', t('duel.daily'), dailyDone ? '' : `${dailyEx.icon} ${t(dailyEx.name)}`, () => (dailyDone ? message(t('duel.dailyDone'), back) : showDailyDuel(back)))
-          : null,
-        all,
-      ),
-    ),
+    online
+      ? h(
+          'div',
+          { class: 'home-launches' },
+          launch('ch-sudoku', t('home.chSudoku'), () => void import('./sudokuChallenge').then((m) => m.postOpen(back))),
+          launch('ch-games', t('home.chOther'), () => pickOpenGame(back)),
+        )
+      : null,
+    h('div', { class: 'home-rows' }, sudoku, all),
   );
   if (!online) return { card: null, box };
 
-  // Results waiting to be revealed, each on the tile that leads to them.
+  // Results waiting to be revealed, each on the line that leads to them.
   if (store.data.duels.some((d) => !d.seen)) {
     myDuels()
       .then((list) => {
-        const reveal = (tile: HTMLElement, n: number) => {
-          const status = tile.querySelector('small');
+        const reveal = (row: HTMLElement, n: number) => {
+          const status = row.querySelector('small');
           if (!n || !status) return;
           status.textContent = `🎁 ${t('duel.toReveal', { n })}`;
           status.hidden = false;
-          tile.classList.add('news');
+          row.hidden = false;
+          row.classList.add('news');
         };
         reveal(sudoku, unseenCount(list, true));
         reveal(all, unseenCount(list));
@@ -833,13 +823,12 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
     const c = r ? undefined : open.shift();
     if (r) fill(`🎲 ${t('duel.rematchFrom', { name: nickname(r.a) })}`, t('duel.rematchFromSub', { game: `${icons(r.games)} ${names(r.games)}`, time: timeLeft(r.expires) }), r.code);
     if (c) fill(`⚔️ ${t('duel.waitingTitle', { name: nickname(c.a) })}`, t('duel.waitingText', { game: gameOf(c), time: timeLeft(c.expires) }), c.code);
-    // The next one waiting of each kind, in its own half.
+    // The next one waiting of each kind, on a line in its colour.
     for (const kind of ['sudoku', 'games'] as const) {
       const x = open.find((o) => (o.games[0].ex === 'sudoku') === (kind === 'sudoku'));
       if (!x) continue;
       const what = kind === 'sudoku' ? levelLabel(x.games[0].level) : `${icons(x.games)} ${names(x.games)}`;
-      waiting[kind].replaceWith(homeTile(kind === 'sudoku' ? '🔢🙋' : '🧠🙋', t('duel.waitingTitle', { name: nickname(x.a) }), what, () => openFromHome(x.code, back), 'waiting'));
-      lead.hidden = true;
+      waiting[kind].replaceWith(homeRow(t('duel.waitingTitle', { name: nickname(x.a) }), what, () => openFromHome(x.code, back), `waiting ch-${kind}`));
     }
   });
   return { card, box };
