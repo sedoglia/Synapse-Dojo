@@ -8897,8 +8897,9 @@ html[data-theme='contrast'] :is(.home-box, .sdk-home) { border: 2px solid var(--
 
 /* The challenges: a button to post one of each kind, in its own colour. */
 /* Side by side while the longest word of each fits, otherwise one under the other. */
-.home-launches { display: flex; flex-wrap: wrap; gap: 10px; }
-.home-launch { --side: var(--violet-ink); flex: 1 1 0; min-width: min-content; min-height: 52px; padding-inline: 8px; border: 2px solid var(--side); background: color-mix(in srgb, var(--side) 8%, var(--surface)); color: var(--side); font-weight: 800; overflow-wrap: break-word; }
+.home-sides { display: flex; flex-wrap: wrap; gap: 10px; margin-block-end: -8px; }
+.home-side { display: flex; flex-direction: column; flex: 1 1 8.2em; min-width: min-content; }
+.home-launch { width: 100%; min-height: 52px; padding-inline: 8px; border: 2px solid var(--side); background: color-mix(in srgb, var(--side) 8%, var(--surface)); color: var(--side); font-weight: 800; overflow-wrap: break-word; }
 .ch-sudoku { --side: var(--amber-ink); }
 .ch-games { --side: var(--violet-ink); }
 
@@ -8910,6 +8911,9 @@ html[data-theme='contrast'] :is(.home-box, .sdk-home) { border: 2px solid var(--
 .home-row small { color: var(--muted); font-size: 0.92rem; font-weight: 600; }
 .home-row small[hidden] { display: none; }
 .home-row .chev { position: absolute; inset-inline-end: 2px; top: 50%; translate: 0 -50%; }
+.home-side .home-row { border-top: 0; color: var(--side); }
+.home-side .home-row b { overflow-wrap: break-word; }
+.home-side .chev { color: inherit; }
 .home-row.news small { color: var(--pink-ink); font-weight: 800; }
 .home-row.waiting { padding-inline-start: 12px; border: 2px solid var(--side); border-radius: 14px; }
 .home-row.waiting .chev { inset-inline-end: 8px; }

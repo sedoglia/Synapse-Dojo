@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.55.1] - 2026-12-26
+
+### Fixed
+
+- **"All challenges" on the Home**: it led only to those of the other games; now there is one per kind, amber for the Sudoku and violet for the other games, each with the result to reveal or the challenge to finish of its own kind (5bc7810).
+- **Long or very large text**: the two kinds of challenge go one under the other when they do not fit side by side (5bc7810).
+
 ## [0.55.0] - 2026-12-26
 
 ### Changed
