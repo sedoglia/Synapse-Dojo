@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.57.1] - 2026-12-26
+
+### Corretto
+
+- **Sfide di Allena la mente**: nella Home si leggeva «Memoria · Attenzione», ora «9 abilità» (945d3cf).
+- **Guida**: le sfide della Home sono divise tra Sudoku e «Allena la mente», e tra le Impostazioni c'è anche la luminosità, in 25 lingue (04aca36).
+
 ## [0.57.0] - 2026-12-26
 
 ### Modificato
