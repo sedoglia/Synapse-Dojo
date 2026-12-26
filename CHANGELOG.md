@@ -6,6 +6,21 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.53.0] - 2026-12-26
+
+### Added
+
+- **"Challenges" box on the Home screen**: right under the Synapse Sudoku Dojo, with whoever is waiting for an answer, two buttons to post an open challenge (Sudoku or other games), the Sudoku challenges, the Arena, the duel of the day and all the other challenges (37f04c0).
+- **A way into the Arena**: its page now has the buttons to join the leaderboard and to play a Sudoku challenge (37f04c0).
+
+### Changed
+
+- **Shorter Home screen**: secondary entries sit two on a line and "Open the Dojo" becomes an arrow on the Sudoku card; the suggestion to join the leaderboard is below the challenges (37f04c0).
+
+### Fixed
+
+- **Sudoku challenges never announced**: the "is waiting for you" card at the top of the Home screen only showed those of the other games, and Sudoku challenge results waiting to be revealed were not signalled (37f04c0).
+
 ## [0.52.4] - 2026-12-26
 
 ### Changed
