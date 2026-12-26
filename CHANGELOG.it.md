@@ -6,6 +6,20 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.58.0] - 2026-12-27
+
+### Aggiunto
+
+- **Link non ancora aperto**: l'elenco delle sfide dice quando nessuno ha aperto il link, con «Manda il link» subito sotto; vale anche per le squadre e il Sudoku (c710a92).
+- **In bacheca**: chi non sa a chi mandare il link può mettere la sfida in bacheca; il link resta valido e la prende chi arriva per primo. Per le sfide a un gioco e per il Sudoku (c710a92).
+- **Conteggio anonimo** delle sfide con link messe in bacheca, in `scripts/duel-stats.mjs` (c710a92).
+
+### Modificato
+
+- **Sfida un amico**: la sfida con link si chiama così, per non confonderla con «Sfida qualcuno» della Home, che cerca un avversario del tuo livello (c710a92).
+- **Sfide Sudoku**: dopo la partita il link è sempre visibile, da copiare a mano (c710a92).
+- **Guida, informativa e documenti**: le novità sui link e la bacheca, in 25 lingue (c710a92, a2c38de).
+
 ## [0.57.1] - 2026-12-26
 
 ### Corretto
