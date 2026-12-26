@@ -6035,6 +6035,8 @@ html[data-theme='dark'] .game2048-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* Never over the top bar, even when the game is taller than the screen. */
+  justify-content: safe center;
   gap: 12px;
   width: 100%;
   max-width: 480px;
@@ -6146,6 +6148,14 @@ html[data-theme='dark'] .game2048-cell {
   padding: 2px 0;
   text-align: center;
   min-width: 30px;
+}
+
+.ctc-lock-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
 }
 
 .ctc-tries-badge {
@@ -6396,34 +6406,98 @@ html[data-theme='dark'] .game2048-cell {
   }
 }
 
-/* On a short screen the padlock gives up its empty space, so that both rows of notes stay in sight. */
+/* On a short screen the padlock opens sideways and the clues close up, so that the whole game is in sight. */
 @media (max-height: 820px) {
+  .stage-crack-the-code {
+    gap: 8px;
+  }
   .ctc-lock-wrap {
-    margin-top: 2px;
+    margin-top: 0;
   }
   .ctc-shackle {
-    height: 30px;
+    height: 26px;
   }
   .ctc-lock-body {
-    padding: 8px 12px;
+    flex-flow: row wrap;
+    justify-content: center;
+    padding: 8px;
+    gap: 6px 10px;
+  }
+  .ctc-dials-row {
+    width: auto;
     gap: 6px;
   }
+  .ctc-dial-col {
+    padding: 2px;
+  }
+  .ctc-dial-btn {
+    min-width: 46px;
+  }
+  /* Beside the dials, or in one line below them when the code is long. */
+  .ctc-lock-side {
+    flex: 1 1 104px;
+    width: auto;
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 6px 10px;
+  }
+  .ctc-tries-badge {
+    text-align: center;
+  }
   .btn.ctc-unlock-btn {
+    flex: 1 1 104px;
+    width: auto;
     min-height: 48px;
-    padding-block: 8px;
+    padding: 6px 8px;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
   }
   .ctc-rule-banner {
-    padding: 5px 10px;
+    padding: 4px 10px;
   }
   .ctc-clues-list {
     gap: 5px;
   }
+  .ctc-clue-card {
+    padding: 3px 6px;
+    gap: 6px;
+  }
+  .ctc-clue-digits {
+    gap: 3px;
+  }
+  .ctc-clue-badge {
+    padding: 2px 6px;
+    line-height: 1.25;
+  }
+  .ctc-clue-check {
+    padding: 0;
+  }
   .ctc-scratch-wrap {
-    padding: 6px 10px;
+    padding: 5px 10px;
   }
   .ctc-scratch-label {
     display: none;
   }
+}
+.fit-1 .ctc-shackle,
+.fit-1 .ctc-scratch-header,
+.fit-3 .ctc-rule-banner {
+  display: none;
+}
+.stage-crack-the-code.fit-2 {
+  gap: 6px;
+}
+.fit-2 .ctc-lock-body {
+  padding-block: 5px;
+}
+.fit-2 .ctc-dial-btn {
+  min-height: 34px;
+}
+.fit-2 .ctc-clues-list {
+  gap: 3px;
+}
+.fit-2 .ctc-scratch-chip {
+  height: 36px;
 }
 
 /* ---------- Modular progress page ---------- */
