@@ -7,6 +7,7 @@ import { store } from '../storage';
 import { BoardError } from '../board';
 import { t } from '../i18n';
 import { todayKey } from '../dom';
+import { suitsLevel } from '../duelMatch';
 import { BELT_LIST } from './belts';
 import { LIGHTNING } from './deal';
 import {
@@ -162,10 +163,10 @@ export async function myChallenges(): Promise<DuelInfo[]> {
 /** A challenge's level as the player reads it: the lightning grid or a belt. */
 export const levelLabel = (level: number) => (level === LIGHTNING ? `⚡ ${t('sudoku.ch.lightning')}` : `${BELT_LIST[level].emoji} ${t(`sudoku.belt.${level}` as 'sudoku.belt.0')}`);
 
-/** The open challenges suited to this player: the lightning grids and those within one belt of one's own. */
+/** The open challenges suited to this player: the lightning grids and those within one belt, two after 8 hours of waiting (src/duelMatch.ts). */
 export async function openChallenges(): Promise<OpenChallenge[]> {
   const own = Math.max(1, store.data.sudoku?.belt ?? 0);
-  return (await sudokuOpen()).filter((c) => c.games[0].level === LIGHTNING || Math.abs(c.games[0].level - own) <= 1);
+  return (await sudokuOpen()).filter((c) => c.games[0].level === LIGHTNING || suitsLevel(c.games[0].level, own, c.expires));
 }
 
 /** How long the server accepts a result (server/duels.ts): the challenger's hour and its grace, and two hours of play. */
