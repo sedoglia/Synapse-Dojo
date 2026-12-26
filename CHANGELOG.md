@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.57.1] - 2026-12-26
+
+### Fixed
+
+- **Challenges of Train your mind**: the Home said "Memory · Attention", now "9 skills" (945d3cf).
+- **Guide**: the challenges on the Home are split between Sudoku and "Train your mind", and the brightness is among the Settings, in 25 languages (04aca36).
+
 ## [0.57.0] - 2026-12-26
 
 ### Changed
