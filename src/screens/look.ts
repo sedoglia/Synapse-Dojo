@@ -1,0 +1,92 @@
+/** The choices of theme and text size: in the Settings, and in a dialog over the sudoku. */
+import { h } from '../dom';
+import { store, type TextSize, type Theme } from '../storage';
+import { t, type I18nKey } from '../i18n';
+import { newSudoku } from '../sudoku/save';
+import { countSudoku } from '../board';
+import { applyLook } from '../look';
+
+const THEMES: readonly Theme[] = ['auto', 'light', 'sepia', 'dark', 'contrast'];
+const SIZES: readonly TextSize[] = ['auto', 'normal', 'large', 'xlarge'];
+
+function choice<T extends Theme | TextSize>(name: string, title: string, options: readonly T[], value: T, set: (o: T) => void): HTMLElement {
+  return h(
+    'fieldset',
+    { class: 'look-group' },
+    h('legend', {}, title),
+    h(
+      'div',
+      { class: 'look-options' },
+      ...options.map((o) =>
+        h(
+          'label',
+          { class: 'look-option' },
+          h('input', {
+            type: 'radio',
+            name,
+            value: o,
+            checked: value === o,
+            onChange: () => {
+              set(o);
+              store.save();
+              applyLook();
+              countSudoku('look_set');
+            },
+          }),
+          name === 'look-theme' ? h('span', { class: `look-swatch look-${o}`, 'aria-hidden': 'true' }, o === 'auto' ? '' : '5') : null,
+          h('span', {}, t(`look.${o}` as I18nKey)),
+        ),
+      ),
+    ),
+  );
+}
+
+/** Theme and text size, applied as soon as they are chosen. */
+export function lookChoices(): HTMLElement[] {
+  const s = store.data.settings;
+  return [
+    choice('look-theme', t('look.theme'), THEMES, s.theme, (o) => (store.data.settings.theme = o)),
+    choice('look-text', t('look.textSize'), SIZES, s.textSize, (o) => (store.data.settings.textSize = o)),
+  ];
+}
+
+/** «Big digits» of the sudoku; `changed` redraws the grid on screen. */
+export function bigDigitsToggle(changed: () => void = () => {}): HTMLElement {
+  return h(
+    'label',
+    { class: 'sdk-toggle small' },
+    h('input', {
+      type: 'checkbox',
+      checked: !!store.data.sudoku?.big,
+      onChange: (e: Event) => {
+        (store.data.sudoku ??= newSudoku()).big = (e.target as HTMLInputElement).checked;
+        store.save();
+        countSudoku('look_set');
+        changed();
+      },
+    }),
+    h('span', {}, h('b', {}, t('sudoku.bigDigits')), h('br'), h('small', { class: 'muted' }, t('sudoku.bigDigitsSub'))),
+  );
+}
+
+/** The «Appearance» dialog over the sudoku, which changes behind it while choosing. */
+export function showLookDialog(changed: () => void) {
+  countSudoku('look_open');
+  const close = () => {
+    dialog.close?.();
+    dialog.remove();
+  };
+  const dialog = h(
+    'dialog',
+    { class: 'share-dialog look-dialog', 'aria-label': t('look.title'), onClose: () => dialog.remove() },
+    h('div', { class: 'share-head' }, h('b', {}, `Aa ${t('look.title')}`), h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('share.close'), onClick: close }, '✕')),
+    ...lookChoices(),
+    bigDigitsToggle(changed),
+  ) as HTMLDialogElement;
+  document.body.append(dialog);
+  if (dialog.showModal) dialog.showModal();
+  else {
+    dialog.classList.add('no-modal');
+    dialog.setAttribute('open', '');
+  }
+}

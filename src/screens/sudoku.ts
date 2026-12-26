@@ -43,6 +43,7 @@ import { pushDenied, pushSupported, saveReminder, stopReminder } from '../push';
 import { showSettings } from './settings';
 import { festeCard, festeHomeChip, festeHungLine, festeSeason } from './sudokuFeste';
 import { hasIdentity, onlineAvailable, reportSolved, sendBelts, fetchDaily, type DailyBoard } from '../sudoku/online';
+import { bigDigitsToggle } from './look';
 
 const sd = (): SudokuSave => (store.data.sudoku ??= newSudoku());
 export const beltName = (b: number) => t(`sudoku.belt.${b}` as 'sudoku.belt.0');
@@ -483,21 +484,22 @@ function resultScreen(o: {
 
 /** The Dojo's own options, as Settings shows them: grids with every aid, and big digits. */
 export function sudokuOptions(): HTMLElement[] {
-  const opt = (key: 'aidsAlways' | 'big', title: string, sub: string) =>
+  return [
     h(
       'label',
       { class: 'sdk-toggle small' },
       h('input', {
         type: 'checkbox',
-        checked: store.data.sudoku?.[key] ?? newSudoku()[key],
+        checked: store.data.sudoku?.aidsAlways ?? newSudoku().aidsAlways,
         onChange: (e: Event) => {
-          sd()[key] = (e.target as HTMLInputElement).checked;
+          sd().aidsAlways = (e.target as HTMLInputElement).checked;
           store.save();
         },
       }),
-      h('span', {}, h('b', {}, title), h('br'), h('small', { class: 'muted' }, sub)),
-    );
-  return [opt('aidsAlways', t('sudoku.aidsAlways'), t('sudoku.aidsAlwaysSub')), opt('big', t('sudoku.bigDigits'), t('sudoku.bigDigitsSub'))];
+      h('span', {}, h('b', {}, t('sudoku.aidsAlways')), h('br'), h('small', { class: 'muted' }, t('sudoku.aidsAlwaysSub'))),
+    ),
+    bigDigitsToggle(),
+  ];
 }
 
 /** The reminders' state in one line ("On · 19:00" or off), for Settings. */

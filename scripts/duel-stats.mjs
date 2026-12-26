@@ -136,4 +136,9 @@ if (sdk.length) {
   console.log(
     `  offered after a game to ${of('rm_seen')} device-days: ${of('rm_yes')} yes (${pct(of('rm_yes'), of('rm_seen'))}), ${of('rm_no')} no, ${of('rm_denied')} permission refused; after the daily sudoku to ${of('rm_seen_sdk')}`,
   );
+  // From version 0.52.0. A share of returning devices among those with a look of their own, against all the others.
+  const own = of('look_on') + of('look_back');
+  console.log(
+    `Appearance:           opened ${of('look_open')}, changed ${of('look_set')}; grids begun with a look of one's own by ${own} device-days, ${pct(of('look_back'), own)} of them back from an earlier day (all the others: ${pct(of('back') - of('look_back'), of('started') - own)})`,
+  );
 }

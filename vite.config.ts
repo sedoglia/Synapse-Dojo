@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, loadEnv, type Connect } from 'vite';
 
 const CLEAN_PAGE = /^\/(guide|privacy|license)\/?(?=$|[?#])/;
@@ -21,6 +22,17 @@ export default defineConfig(({ mode }) => {
     server: { proxy: { '/api': 'http://127.0.0.1:8788' } },
     build: { rolldownOptions: { input: { main: 'index.html', privacy: 'privacy.html', guide: 'guide.html', license: 'license.html', game: 'game.html' } } },
     plugins: [
+      {
+        // The theme before the first paint, inside each page (see scripts/early-theme.js).
+        name: 'early-theme',
+        transformIndexHtml: {
+          order: 'post',
+          handler: (html) => {
+            const code = readFileSync(new URL('./scripts/early-theme.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n').replace(/^\s*\/[/*].*\n/gm, '');
+            return html.replace(/(<meta charset="UTF-8" \/>)/i, (m) => `${m}\n    <script>\n${code}</script>`);
+          },
+        },
+      },
       {
         // Cloudflare Pages serves /guide for guide.html (and redirects the .html form), so links use clean URLs;
         // map them back to the files in `npm run dev` and `npm run preview`.
