@@ -128,7 +128,8 @@ export function showDuels(onBack: () => void = showHome) {
       h(
         'section',
         { class: 'card duel-hero' },
-        h('div', { class: 'intro-icon' }, '⚔️'),
+        // Only the brain training's games here: the Sudoku challenges are all on a page of their own, in the Dojo.
+        h('h2', { class: 'duel-kind ch-games' }, `🧠 ${t('home.secMind')}`),
         h('p', { class: 'muted' }, t('duel.note')),
         online
           ? h(
@@ -155,23 +156,6 @@ export function showDuels(onBack: () => void = showHome) {
           h('span', { class: 'menu-text' }, h('b', {}, t('duel.couch')), h('small', {}, t('duel.couchSub'))),
           h('span', { class: 'chev' }, '›'),
         ),
-        // The Sudoku challenges have a page of their own, in the Dojo: this tab leads there too.
-        h(
-          'button',
-          { class: 'menu-card', onClick: () => void import('./sudokuChallenge').then((m) => m.showChallenges(() => showDuels(onBack))) },
-          h('span', { class: 'menu-icon' }, '🔢'),
-          h('span', { class: 'menu-text' }, h('b', {}, t('sudoku.ch.title')), h('small', {}, t('sudoku.chSub'))),
-          h('span', { class: 'chev' }, '›'),
-        ),
-        openAvailable()
-          ? h(
-              'button',
-              { class: 'menu-card', onClick: () => void import('./sudokuBoards').then((m) => m.showBoards(() => showDuels(onBack), 'arena')) },
-              h('span', { class: 'menu-icon' }, '🏟️'),
-              h('span', { class: 'menu-text' }, h('b', {}, t('home.arena'))),
-              h('span', { class: 'chev' }, '›'),
-            )
-          : null,
         openAvailable() ? dailyDuelCard(() => showDuels(onBack)) : null,
         openAvailable()
           ? h(
@@ -764,30 +748,41 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
     return row;
   };
   const sudoku = every(t('home.chSudoku'), t('sudoku.ch.title'), currentChallenge() ? t('sudoku.ch.resume') : '', () => void import('./sudokuChallenge').then((m) => m.showChallenges(back)));
-  const games = every(t('home.chOther'), t('home.chOther'), '', () => showDuels(back));
+  const games = every(t('home.secMind'), t('home.secMind'), '', () => showDuels(back));
   // What the two buttons under it do.
   const lead = h('p', { class: 'home-lead', hidden: !online }, t('home.chLead'));
   const waiting = { sudoku: h('div', { hidden: true }), games: h('div', { hidden: true }) };
-  /** One kind of challenge in its colour: the button to post one and, under it, all of them. */
-  const side = (cls: string, title: string, launch: () => void, all: HTMLElement) =>
+  /** One kind of challenge, apart from the other and in its colour: what it is, who waits, a new one, all of them. */
+  const side = (cls: string, icon: string, title: string, sub: string, next: HTMLElement, launch: () => void, all: HTMLElement) =>
     h(
-      'div',
+      'section',
       { class: `home-side ${cls}` },
-      online ? h('button', { class: 'btn home-launch', 'aria-label': `${title}: ${t('duel.challenge')}`, onClick: launch }, title) : null,
+      h('span', { class: 'home-side-icon', 'aria-hidden': 'true' }, icon),
+      h('h3', {}, title),
+      h('p', { class: 'home-side-sub' }, sub),
+      next,
+      online ? h('button', { class: 'btn home-launch', 'aria-label': `${title}: ${t('duel.challenge')}`, onClick: launch }, t('duel.challenge')) : null,
       all,
     );
+  const save = store.data.sudoku;
   const box = h(
     'section',
     { class: 'home-box challenge-home' },
     h('h2', {}, t('duel.title')),
-    waiting.sudoku,
-    waiting.games,
     lead,
     h(
       'div',
       { class: 'home-sides' },
-      side('ch-sudoku', t('home.chSudoku'), () => void import('./sudokuChallenge').then((m) => m.postOpen(back)), sudoku),
-      side('ch-games', t('home.chOther'), () => pickOpenGame(back), games),
+      side(
+        'ch-sudoku',
+        '🔢',
+        t('home.chSudoku'),
+        save && save.start !== null ? levelLabel(Math.max(1, save.belt)) : '6×6 · 9×9',
+        waiting.sudoku,
+        () => void import('./sudokuChallenge').then((m) => m.postOpen(back)),
+        sudoku,
+      ),
+      side('ch-games', '🧠', t('home.secMind'), `${t('domain.memory')} · ${t('domain.attention')}`, waiting.games, () => pickOpenGame(back), games),
     ),
   );
   if (!online) return { card: null, box };

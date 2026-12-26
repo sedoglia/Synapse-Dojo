@@ -6,6 +6,18 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.57.0] - 2026-12-26
+
+### Modificato
+
+- **Sfide separate**: il riquadro della Home ha due schede, Sudoku in arancione e Allena la mente in viola (prima «Altri giochi»), ognuna con chi ti aspetta, «Sfida qualcuno» e «Tutte le sfide» (d23dfe7).
+- **«Tutte le sfide» senza mescolanze**: la pagina di Allena la mente non contiene più il Sudoku, e l'Arena è in quella del Sudoku (d23dfe7).
+- **Quattro riquadri in Allena la mente**: Sfida del giorno, Neuro Score, Progressi e Classifica hanno un'icona e dicono a che punto sei (d23dfe7).
+
+### Corretto
+
+- **Testo delle sfide**: citava solo le sfide aperte; ora anche quelle con un link e sullo stesso telefono, in 25 lingue (d23dfe7).
+
 ## [0.56.0] - 2026-12-26
 
 ### Modificato
