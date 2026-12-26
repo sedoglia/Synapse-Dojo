@@ -1700,6 +1700,7 @@ const ui: Locale['ui'] = {
   'home.arena': "อารีนาซูโดกุ",
   'home.chAll': "คำท้าทั้งหมด",
   'home.chOther': 'เกมอื่น',
+  'home.chSudoku': "ซูโดกุ",
   'sudoku.belt.0': "สายขาว",
   'sudoku.belt.1': "สายเหลือง",
   'sudoku.belt.2': "สายส้ม",

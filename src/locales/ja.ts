@@ -1667,6 +1667,7 @@ const ui: Locale['ui'] = {
   'home.arena': "数独アリーナ",
   'home.chAll': "すべてのチャレンジ",
   'home.chOther': '別のゲーム',
+  'home.chSudoku': "数独",
   'sudoku.belt.0': "白帯",
   'sudoku.belt.1': "黄帯",
   'sudoku.belt.2': "橙帯",

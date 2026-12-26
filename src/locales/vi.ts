@@ -1700,6 +1700,7 @@ const ui: Locale['ui'] = {
   'home.arena': "Đấu trường Sudoku",
   'home.chAll': "Tất cả thử thách",
   'home.chOther': 'Trò chơi khác',
+  'home.chSudoku': "Sudoku",
   'sudoku.belt.0': "Đai trắng",
   'sudoku.belt.1': "Đai vàng",
   'sudoku.belt.2': "Đai cam",

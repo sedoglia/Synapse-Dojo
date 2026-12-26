@@ -1705,6 +1705,7 @@ const ui: Locale['ui'] = {
   'home.arena': "Arena del Sudoku",
   'home.chAll': "Tutte le sfide",
   'home.chOther': 'Altri giochi',
+  'home.chSudoku': "Sudoku",
   'sudoku.belt.0': "Cintura bianca",
   'sudoku.belt.1': "Cintura gialla",
   'sudoku.belt.2': "Cintura arancione",

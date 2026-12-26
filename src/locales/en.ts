@@ -1707,6 +1707,7 @@ export const ui = {
   'home.arena': "Sudoku Arena",
   'home.chAll': "All challenges",
   'home.chOther': 'Other games',
+  'home.chSudoku': "Sudoku",
   'sudoku.belt.0': "White belt",
   'sudoku.belt.1': "Yellow belt",
   'sudoku.belt.2': "Orange belt",

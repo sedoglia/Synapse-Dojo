@@ -6,6 +6,19 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.53.1] - 2026-12-26
+
+### Changed
+
+- **"Challenges" box in two columns**: Sudoku in amber and the other games in violet, each with its own icon on every button (ddae590).
+- **Way into the Synapse Sudoku Dojo**: on the Home screen it now looks like a button, not a title (ddae590).
+- **Weekly leaderboard and next achievement**: they sit in the "Train your mind" box, which they depend on (ddae590).
+
+### Fixed
+
+- **"Finish your challenge" with no challenge begun**: it no longer appears for a grid only looked at or out of time; a bin gives up the one in progress (ddae590).
+- **"Daily sudoku" button in the dark theme**: its text is easier to read (ddae590).
+
 ## [0.53.0] - 2026-12-26
 
 ### Added

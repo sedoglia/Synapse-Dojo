@@ -6,6 +6,19 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.53.1] - 2026-12-26
+
+### Modificato
+
+- **Riquadro «Sfide» in due colonne**: il Sudoku in arancione e gli altri giochi in viola, ognuno con la propria icona su ogni pulsante (ddae590).
+- **Ingresso nel Synapse Dojo del Sudoku**: nella Home ha ora l'aspetto di un pulsante e non di un titolo (ddae590).
+- **Classifica settimanale e prossimo traguardo**: stanno nel riquadro «Allena la mente», da cui dipendono (ddae590).
+
+### Corretto
+
+- **«Finisci la tua sfida» senza una sfida iniziata**: non compare più per una griglia solo guardata o scaduta; un cestino permette di rinunciare a quella in corso (ddae590).
+- **Pulsante «Sudoku del giorno» nel tema scuro**: il testo è più leggibile (ddae590).
+
 ## [0.53.0] - 2026-12-26
 
 ### Aggiunto

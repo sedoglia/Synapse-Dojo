@@ -1667,6 +1667,7 @@ const ui: Locale['ui'] = {
   'home.arena': "ساحة السودوكو",
   'home.chAll': "كل التحديات",
   'home.chOther': 'ألعاب أخرى',
+  'home.chSudoku': "سودوكو",
   'sudoku.belt.0': "الحزام الأبيض",
   'sudoku.belt.1': "الحزام الأصفر",
   'sudoku.belt.2': "الحزام البرتقالي",

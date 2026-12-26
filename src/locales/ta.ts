@@ -1700,6 +1700,7 @@ const ui: Locale['ui'] = {
   'home.arena': "சுடோகு அரீனா",
   'home.chAll': "எல்லா சவால்களும்",
   'home.chOther': 'வேறு விளையாட்டுகள்',
+  'home.chSudoku': "சுடோகு",
   'sudoku.belt.0': "வெள்ளைப் பட்டை",
   'sudoku.belt.1': "மஞ்சள் பட்டை",
   'sudoku.belt.2': "ஆரஞ்சுப் பட்டை",

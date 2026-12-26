@@ -8847,13 +8847,51 @@ html[data-theme='dark'] .sdk-home {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--wood);
+  border-radius: 16px;
+  background: var(--surface);
+  color: inherit;
+  text-align: start;
   font-size: 1.15rem;
+  line-height: 1.2;
+  box-shadow: 0 3px 0 var(--wood);
+}
+.sdk-home-head:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--wood);
+}
+.sdk-home-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sdk-home-name small {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sdk-home-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #b45309;
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+}
+[dir='rtl'] .sdk-home-go {
+  transform: scaleX(-1);
 }
 .sdk-home-icon {
   font-size: 1.7rem;
-}
-.sdk-home-head b {
-  flex: 1;
 }
 .sdk-home-belt {
   font-size: 0.85rem;
@@ -8884,7 +8922,7 @@ html[data-theme='dark'] .sdk-home {
 }
 .sdk-home-main {
   flex: 1 1 auto;
-  background: var(--wood);
+  background: #b45309;
   border-color: transparent;
   color: #fff;
 }
@@ -8894,22 +8932,6 @@ html[data-theme='dark'] .sdk-home {
   padding-inline: 10px;
   background: transparent;
   border-color: var(--wood);
-}
-.sdk-home-open {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  margin: -6px -6px -6px 0;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--wood-text);
-  font-size: min(1.8rem, 30px);
-  line-height: 1;
-}
-[dir='rtl'] .sdk-home-open span {
-  display: inline-block;
-  transform: scaleX(-1);
 }
 
 /* Settings: a second group inside the same card (the reminders: calendar, then sudoku notifications). */
@@ -8947,14 +8969,6 @@ html[data-theme='dark'] .sdk-home {
   --box-bg: color-mix(in srgb, #e11d48 9%, var(--bg));
   box-shadow: var(--shadow);
 }
-.home-waiting {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.home-waiting[hidden] {
-  display: none;
-}
 /* Two on a line: what is only a way in takes little of the Home. */
 .home-tiles {
   display: grid;
@@ -8979,8 +8993,7 @@ html[data-theme='dark'] .sdk-home {
 .home-tile:active {
   transform: scale(0.98);
 }
-.home-tile,
-.home-launch-actions .btn {
+.home-tile {
   text-wrap: balance;
 }
 .home-tile b,
@@ -9005,27 +9018,59 @@ html[data-theme='dark'] .sdk-home {
 .home-tile.news {
   border-color: #e11d48;
 }
-.home-launch {
-  padding: 0 4px 4px;
-}
-.home-launch p[hidden] {
-  display: none;
-}
-.home-launch p {
-  margin: 0 0 10px;
+/* The two kinds of challenge side by side, each in the colour of its own path: amber as the Dojo, violet as the training. */
+.home-lead {
+  margin: 0 4px;
   font-size: 0.95rem;
 }
-.home-launch-actions {
-  display: flex;
-  flex-wrap: wrap;
+.home-lead[hidden] {
+  display: none;
+}
+.ch-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.home-launch-actions .btn {
-  flex: 1 1 40%;
-  padding-inline: 8px;
-  background: #be123c;
-  border-color: transparent;
+.ch-side {
+  --side: #b45309;
+  --side-line: #b45309;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 6px 6px;
+  overflow: hidden;
+  border: 2px solid var(--side-line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--side) 14%, var(--bg));
+}
+.ch-games {
+  --side: #4f46e5;
+  --side-line: #6366f1;
+}
+.ch-side h3 {
+  margin: 0 -6px;
+  padding: 5px 8px;
+  background: var(--side);
   color: #fff;
+  font-size: 1rem;
+  text-align: center;
+  hyphens: auto;
+}
+.ch-side .home-tile {
+  flex: 1 0 auto;
+  min-height: 60px;
+  padding: 6px;
+}
+.ch-side .home-tile-icon {
+  font-size: 1.3rem;
+}
+.ch-side .home-tile.launch {
+  background: var(--side);
+  color: #fff;
+}
+.ch-side .home-tile.waiting {
+  border-color: #e11d48;
 }
 .home-box-head {
   display: flex;

@@ -6,12 +6,14 @@
 import { store } from '../storage';
 import { BoardError } from '../board';
 import { t } from '../i18n';
+import { todayKey } from '../dom';
 import { BELT_LIST } from './belts';
 import { LIGHTNING } from './deal';
 import {
   createDuel,
   failure,
   finishDuel,
+  hideDuel,
   myDuels,
   onlineDuelsAvailable,
   previewDuel,
@@ -22,7 +24,7 @@ import {
   type DuelScore,
   type OpenChallenge,
 } from '../duel';
-import type { SudokuGameSave } from './save';
+import type { SudokuGameSave, SudokuSave } from './save';
 import type { SudokuResult } from '../screens/sudokuGame';
 
 export const onlineAvailable = onlineDuelsAvailable;
@@ -164,6 +166,43 @@ export const levelLabel = (level: number) => (level === LIGHTNING ? `⚡ ${t('su
 export async function openChallenges(): Promise<OpenChallenge[]> {
   const own = Math.max(1, store.data.sudoku?.belt ?? 0);
   return (await sudokuOpen()).filter((c) => c.games[0].level === LIGHTNING || Math.abs(c.games[0].level - own) <= 1);
+}
+
+/** How long the server accepts a result (server/duels.ts): the challenger's hour and its grace, and two hours of play. */
+const CHALLENGER_MS = 90 * 60_000;
+const PLAY_MS = 2 * 3_600_000;
+export const challengeUntil = (expires?: number, now = Date.now()) => (expires === undefined ? now + CHALLENGER_MS : Math.min(now + PLAY_MS, expires + 30 * 60_000));
+
+/**
+ * The challenge being played on this device, if there is really one to finish. A grid only looked at (the level chosen,
+ * then back without a digit) was never begun, and one whose time ran out is refused by the server: both are forgotten,
+ * instead of asking for ever to finish them. One accepted from someone else stays also untouched: they are waiting.
+ */
+export function currentChallenge(now = Date.now()): SudokuSave['duel'] {
+  const s = store.data.sudoku;
+  const d = s?.duel;
+  if (!s || !d) return null;
+  const entry = store.data.duels.find((x) => x.code === d.code);
+  const answering = entry?.role === 'b';
+  const g = d.game;
+  const begun = g.values !== g.puzzle || g.errors > 0 || g.hints > 0;
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  // A save from before 0.53.1 has no `until`: the day the challenge was added tells.
+  const over = d.until !== undefined ? now >= d.until : !entry || entry.added < todayKey(yesterday);
+  // Solved but not paid yet: its XP is still due, whatever the server answers.
+  if ((g.values === g.solution && d.gained === undefined) || (!over && (begun || answering))) return d;
+  dropChallenge();
+  return null;
+}
+
+/** Forgets the challenge being played; one's own, which nobody else has seen, also leaves the list. */
+export function dropChallenge() {
+  const s = store.data.sudoku;
+  if (!s?.duel) return;
+  if (store.data.duels.find((x) => x.code === s.duel!.code)?.role === 'a') hideDuel(s.duel.code);
+  s.duel = null;
+  store.save();
 }
 
 export const scoreOf = (d: DuelInfo, side: 'a' | 'b') => (d.results[side]?.[0] as unknown as SudokuScore | undefined) ?? null;

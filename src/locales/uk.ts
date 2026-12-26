@@ -1663,6 +1663,7 @@ const ui: Locale['ui'] = {
   'home.arena': "Арена судоку",
   'home.chAll': "Усі виклики",
   'home.chOther': 'Інші ігри',
+  'home.chSudoku': "Судоку",
   'sudoku.belt.0': "Білий пояс",
   'sudoku.belt.1': "Жовтий пояс",
   'sudoku.belt.2': "Помаранчевий пояс",

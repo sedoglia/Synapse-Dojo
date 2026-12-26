@@ -42,7 +42,7 @@ import { nickname } from '../board';
 import { pushDenied, pushSupported, saveReminder, stopReminder } from '../push';
 import { showSettings } from './settings';
 import { festeCard, festeHomeChip, festeHungLine, festeSeason } from './sudokuFeste';
-import { hasIdentity, onlineAvailable, reportSolved, sendBelts, fetchDaily, type DailyBoard } from '../sudoku/online';
+import { currentChallenge, hasIdentity, onlineAvailable, reportSolved, sendBelts, fetchDaily, type DailyBoard } from '../sudoku/online';
 import { bigDigitsToggle } from './look';
 
 const sd = (): SudokuSave => (store.data.sudoku ??= newSudoku());
@@ -87,7 +87,15 @@ export function sudokuHomeCard(onBack: () => void): HTMLElement {
     e.stopPropagation();
     showSudoku(onBack, start);
   };
-  const head = () => h('div', { class: 'sdk-home-head' }, h('span', { class: 'sdk-home-icon', 'aria-hidden': 'true' }, '🔢'), h('b', {}, t('sudoku.title')), s && s.start !== null ? h('button', { class: 'sdk-home-open', 'aria-label': t('home.sdkOpen'), title: t('home.sdkOpen'), onClick: open() }, h('span', { 'aria-hidden': 'true' }, '›')) : null);
+  // The way into the Dojo looks like the button it is: a raised bar that says what it does, not a title with an arrow.
+  const head = () =>
+    h(
+      'button',
+      { class: 'sdk-home-head', onClick: open() },
+      h('span', { class: 'sdk-home-icon', 'aria-hidden': 'true' }, '🔢'),
+      h('span', { class: 'sdk-home-name' }, h('b', {}, t('sudoku.title')), h('small', {}, t('home.sdkOpen'))),
+      h('span', { class: 'sdk-home-go', 'aria-hidden': 'true' }, '›'),
+    );
   if (!s || s.start === null) {
     return h(
       'section',
@@ -177,7 +185,7 @@ function hub() {
       menu(daily ? '✅' : '📅', t('sudoku.daily', { n: sudokuNumber() }), daily ? t('sudoku.dailyDone', { time: clock(daily.secs) }) : t('sudoku.dailySub'), () => showDailySudoku(), daily ? 'done' : ''),
       menu('🥋', t('sudoku.path'), t('sudoku.pathSub'), showPath),
       menu('🎲', t('sudoku.free'), t('sudoku.freeSub'), showFree),
-      menu('⚔️', t('sudoku.ch.title'), t('sudoku.chSub'), () => void import('./sudokuChallenge').then((m) => m.showChallenges(hub)), s.duel ? 'featured' : ''),
+      menu('⚔️', t('sudoku.ch.title'), t('sudoku.chSub'), () => void import('./sudokuChallenge').then((m) => m.showChallenges(hub)), currentChallenge() ? 'featured' : ''),
       menu('🏆', t('sudoku.lg.title'), t('sudoku.lgSub'), () => void import('./sudokuBoards').then((m) => m.showBoards(hub))),
       menu('🧩', t('sudoku.vr.title'), t('sudoku.vrSub'), () => showVariants()),
       menu('🔔', t('sudoku.rm.title'), s.reminder ? t('sudoku.rm.on', { time: hhmm(s.reminder.at) }) : t('sudoku.rm.off'), () => openSudokuReminders(hub)),

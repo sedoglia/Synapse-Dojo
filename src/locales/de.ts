@@ -1667,6 +1667,7 @@ const ui: Locale['ui'] = {
   'home.arena': "Sudoku-Arena",
   'home.chAll': "Alle Herausforderungen",
   'home.chOther': 'Andere Spiele',
+  'home.chSudoku': "Sudoku",
   'sudoku.belt.0': "Weißer Gürtel",
   'sudoku.belt.1': "Gelber Gürtel",
   'sudoku.belt.2': "Orangefarbener Gürtel",
