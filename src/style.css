@@ -6433,7 +6433,7 @@ html[data-theme='dark'] .game2048-cell {
   .ctc-dial-btn {
     min-width: 46px;
   }
-  /* Beside the dials, or in one line below them when the code is long. */
+  /* Beside the dials, or below them when the code is long or the button's word would not fit whole. */
   .ctc-lock-side {
     flex: 1 1 104px;
     width: auto;
@@ -6450,7 +6450,6 @@ html[data-theme='dark'] .game2048-cell {
     min-height: 48px;
     padding: 6px 8px;
     font-size: 1rem;
-    overflow-wrap: anywhere;
   }
   .ctc-rule-banner {
     padding: 4px 10px;
@@ -6498,6 +6497,36 @@ html[data-theme='dark'] .game2048-cell {
 }
 .fit-2 .ctc-scratch-chip {
   height: 36px;
+}
+.ctc-tries-short,
+.fit-4 .ctc-clue-check {
+  display: none;
+}
+.fit-4 .ctc-tries-short {
+  display: inline;
+  font-size: 1rem;
+}
+/* Out of sight, still read aloud. */
+.fit-4 .ctc-tries-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fit-4 .ctc-lock-side {
+  flex-wrap: nowrap;
+}
+.fit-4 .ctc-clue-card {
+  padding: 2px 4px;
+}
+.fit-4 .ctc-clue-digits {
+  gap: 2px;
+}
+.fit-4 .ctc-clue-badge {
+  padding: 1px 5px;
+  line-height: 1.18;
 }
 
 /* ---------- Modular progress page ---------- */

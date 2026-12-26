@@ -6,6 +6,13 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.52.3] - 2026-12-26
+
+### Fixed
+
+- **Crack the Code with "Very large" text**: the game fits the screen without shrinking the text; when needed, the attempts left are cut down to a symbol and a number. Only with 6 or 7 very long clues a short scroll may be needed (774dd96).
+- **"Unlock" button**: its word is no longer split in two, and the wrong code message no longer pushes the keys below the edge of the screen (774dd96).
+
 ## [0.52.2] - 2026-12-26
 
 ### Fixed
