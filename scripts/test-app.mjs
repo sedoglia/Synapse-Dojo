@@ -127,6 +127,52 @@ test('challenge: a grid already complete is sent as soon as the challenge is ope
   assert.strictEqual(store.data.xp, paid, 'and paid once');
 });
 
+/** The Home with these open challenges waiting on the server. */
+async function home(open, setup = () => {}) {
+  const asked = [];
+  const { load, store } = await app((method, path) => {
+    asked.push(`${method} ${path}`);
+    if (path.startsWith('duels/open')) return { open };
+    if (path.startsWith('duels/mine')) return { duels: store.data.duels.map((d) => ({ code: d.code, kind: 'open', status: 'done', role: 'a', a: 7, b: 8, games: [{ ex: 'sudoku', level: 2 }], results: {}, expires: 0 })) };
+    return null;
+  });
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  store.data.duelGuest = { id: '00000000-0000-4000-8000-000000000001', secret: 's'.repeat(43), nameCode: 7 };
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2 };
+  setup(store);
+  (await load('/src/screens/home.ts')).showHome();
+  await wait(200);
+  return { store, asked, load };
+}
+const waitingOn = (code, ex, level) => ({ code, games: [{ ex, level }], expires: Date.now() + 5 * 3_600_000, a: 3, lang: 'en' });
+
+test('home: a Sudoku challenge waiting is announced, and the others are listed in the box', async () => {
+  const { asked } = await home([waitingOn('AAAAAAAA', 'flanker', 1), waitingOn('BBBBBBBB', 'sudoku', 2), waitingOn('CCCCCCCC', 'sudoku', 7)]);
+  const card = document.querySelector('.board-prompt');
+  assert.ok(card.textContent.includes('Sudoku challenge'), card.textContent);
+  const rows = document.querySelector('.home-waiting').querySelectorAll('.menu-card');
+  assert.strictEqual(rows.length, 1, 'the flanker one; the green-to-black belts are not for an orange belt');
+  assert.strictEqual(asked.filter((a) => a.includes('duels/open')).length <= 2, true);
+  button('Accept').click();
+  await wait(50);
+  assert.ok(asked.includes('GET duels/BBBBBBBB'), asked.join());
+});
+
+test('home: with nobody waiting, the box still leads to every challenge and to the Arena', async () => {
+  await home([]);
+  const box = document.querySelector('.challenge-home');
+  for (const label of ['Sudoku challenge', 'Other games', 'Sudoku challenges', 'Sudoku Arena', 'All challenges']) assert.ok(box.textContent.includes(label), label);
+  assert.strictEqual(document.querySelector('.home-waiting').hidden, true);
+  button('Sudoku Arena').click();
+  await until(() => text().includes('Join the leaderboard'), 'the way into the Arena');
+});
+
+test('home: the result of a Sudoku challenge waits on its own tile', async () => {
+  await home([], (store) => (store.data.duels = [{ code: 'DDDDDDDD', role: 'a', seen: false, added: '2026-12-26' }]));
+  await until(() => button('Sudoku challenges').textContent.includes('🎁'), 'the result to reveal');
+  assert.ok(!button('All challenges').textContent.includes('🎁'));
+});
+
 /** The Dojo with today's or an earlier daily sudoku in its save. */
 async function dojo(sudoku) {
   const { load, store } = await app();

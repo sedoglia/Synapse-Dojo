@@ -330,9 +330,7 @@ export async function sudokuCall(method: string, path: string, body?: unknown): 
 /** The open Sudoku challenges waiting for someone (the same board as the other games, which leaves them out). */
 export async function sudokuOpen(): Promise<OpenChallenge[]> {
   if (!openAvailable()) return [];
-  const res = await call('GET', `/open?lang=${encodeURIComponent(duelLang())}`);
-  if (!res.ok) throw await failure(res);
-  const list = ((await res.json()) as { open: OpenChallenge[] }).open;
+  const list = await boardList();
   const mine = new Set(store.data.duels.map((d) => d.code));
   return list.filter((c) => c.games[0]?.ex === 'sudoku' && !mine.has(c.code) && c.expires > Date.now());
 }
@@ -574,6 +572,17 @@ const BOARD_SIZE = 3;
 const BOARD_CACHE_MS = 3 * 60_000;
 let boardCache: { at: number; lang: string; list: OpenChallenge[] } | null = null;
 
+/** Every open challenge waiting, Sudoku included, as the server last said (functions/api/duels/open.ts). */
+async function boardList(): Promise<OpenChallenge[]> {
+  const lang = duelLang();
+  if (boardCache && boardCache.lang === lang && Date.now() - boardCache.at < BOARD_CACHE_MS) return boardCache.list;
+  const res = await call('GET', `/open?lang=${encodeURIComponent(lang)}`);
+  if (!res.ok) throw await failure(res);
+  const list = ((await res.json()) as { open: OpenChallenge[] }).open;
+  boardCache = { at: Date.now(), lang, list };
+  return list;
+}
+
 /**
  * The challenge board: up to 3 open challenges suited to this player, oldest first. The server sends the challenges
  * waiting for someone and learns nothing about the player; the app keeps those within one level of its own training
@@ -583,13 +592,7 @@ let boardCache: { at: number; lang: string; list: OpenChallenge[] } | null = nul
 export async function openBoard(limit = BOARD_SIZE): Promise<OpenChallenge[]> {
   if (!openAvailable()) return [];
   const lang = duelLang();
-  let list = boardCache && boardCache.lang === lang && Date.now() - boardCache.at < BOARD_CACHE_MS ? boardCache.list : null;
-  if (!list) {
-    const res = await call('GET', `/open?lang=${encodeURIComponent(lang)}`);
-    if (!res.ok) throw await failure(res);
-    list = ((await res.json()) as { open: OpenChallenge[] }).open;
-    boardCache = { at: Date.now(), lang, list };
-  }
+  const list = await boardList();
   const mine = new Set(store.data.duels.map((d) => d.code));
   const now = Date.now();
   return list
@@ -761,9 +764,12 @@ export async function myDuels(): Promise<DuelInfo[]> {
   return list;
 }
 
-/** Results waiting to be revealed on this device (the challenger's side, once the other has played). */
-export const unseenCount = (list: DuelInfo[]) =>
-  list.filter((d) => d.status === 'done' && d.games[0]?.ex !== 'sudoku' && store.data.duels.some((x) => x.code === d.code && !x.seen)).length;
+/**
+ * Results waiting to be revealed on this device (the challenger's side, once the other has played): those of the
+ * brain games, or with `sudoku` those of the Dojo's challenges, which have a list of their own.
+ */
+export const unseenCount = (list: DuelInfo[], sudoku = false) =>
+  list.filter((d) => d.status === 'done' && (d.games[0]?.ex === 'sudoku') === sudoku && store.data.duels.some((x) => x.code === d.code && !x.seen)).length;
 
 /** "Delete all data": the server forgets this guest and its duels. */
 export async function deleteDuelGuest(): Promise<void> {

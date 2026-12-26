@@ -8896,10 +8896,20 @@ html[data-theme='dark'] .sdk-home {
   border-color: var(--wood);
 }
 .sdk-home-open {
-  flex: 1 1 auto;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin: -6px -6px -6px 0;
+  border: 0;
+  border-radius: 14px;
   background: transparent;
-  border-color: var(--wood);
   color: var(--wood-text);
+  font-size: min(1.8rem, 30px);
+  line-height: 1;
+}
+[dir='rtl'] .sdk-home-open span {
+  display: inline-block;
+  transform: scaleX(-1);
 }
 
 /* Settings: a second group inside the same card (the reminders: calendar, then sudoku notifications). */
@@ -8930,6 +8940,92 @@ html[data-theme='dark'] .sdk-home {
   --box-line: color-mix(in srgb, var(--accent) 55%, transparent);
   --box-bg: color-mix(in srgb, var(--accent) 10%, var(--bg));
   box-shadow: var(--shadow);
+}
+/* The challenges, Sudoku and brain games together: the third box with a colour of its own. */
+.challenge-home {
+  --box-line: color-mix(in srgb, #e11d48 60%, transparent);
+  --box-bg: color-mix(in srgb, #e11d48 9%, var(--bg));
+  box-shadow: var(--shadow);
+}
+.home-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.home-waiting[hidden] {
+  display: none;
+}
+/* Two on a line: what is only a way in takes little of the Home. */
+.home-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.home-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 8px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  line-height: 1.2;
+}
+.home-tile:active {
+  transform: scale(0.98);
+}
+.home-tile,
+.home-launch-actions .btn {
+  text-wrap: balance;
+}
+.home-tile b,
+.home-tile small {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.home-tile b {
+  font-size: 0.95rem;
+}
+.home-tile small {
+  font-size: 0.82rem;
+}
+.home-tile-icon {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.home-tile.done {
+  border-color: var(--accent-2);
+}
+.home-tile.news {
+  border-color: #e11d48;
+}
+.home-launch {
+  padding: 0 4px 4px;
+}
+.home-launch p[hidden] {
+  display: none;
+}
+.home-launch p {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+.home-launch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.home-launch-actions .btn {
+  flex: 1 1 40%;
+  padding-inline: 8px;
+  background: #be123c;
+  border-color: transparent;
+  color: #fff;
 }
 .home-box-head {
   display: flex;
