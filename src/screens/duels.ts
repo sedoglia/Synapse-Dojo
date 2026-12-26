@@ -8,7 +8,7 @@ import { sfx } from '../audio';
 import { store } from '../storage';
 import { t } from '../i18n';
 import { render, page, howBox } from '../ui';
-import { byId, type Exercise } from '../exercises';
+import { DOMAINS, byId, type Exercise } from '../exercises';
 import { exampleCard } from '../examples';
 import { XP, addXp, checkBadges } from '../rewards';
 import { isMinor } from '../ageSignal';
@@ -782,7 +782,7 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
         () => void import('./sudokuChallenge').then((m) => m.postOpen(back)),
         sudoku,
       ),
-      side('ch-games', '🧠', t('home.secMind'), `${t('domain.memory')} · ${t('domain.attention')}`, waiting.games, () => pickOpenGame(back), games),
+      side('ch-games', '🧠', t('home.secMind'), `${DOMAINS.length} ${t('guide.statSkills')}`, waiting.games, () => pickOpenGame(back), games),
     ),
   );
   if (!online) return { card: null, box };

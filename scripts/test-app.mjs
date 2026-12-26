@@ -175,6 +175,7 @@ test('home: with nobody waiting, the box still leads to every challenge and to t
   const box = document.querySelector('.challenge-home');
   assert.deepStrictEqual(box.querySelectorAll('.home-launch').map((b) => b.getAttribute('aria-label')), ['Sudoku: Challenge someone', 'Train your mind: Challenge someone']);
   assert.strictEqual(box.querySelectorAll('.waiting').length, 0);
+  assert.strictEqual(box.querySelector('.ch-games').querySelector('.home-side-sub').textContent, '9 skills', 'all the areas, not a few');
   const all = (kind) => box.querySelector(`.${kind}`).querySelector('.home-row');
   assert.deepStrictEqual([all('ch-sudoku'), all('ch-games')].map((r) => r.textContent.replace('›', '')), ['Sudoku: All challenges', 'Train your mind: All challenges']);
   all('ch-sudoku').click();
