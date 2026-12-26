@@ -30,14 +30,28 @@ function sizeNow(): Exclude<TextSize, 'auto'> {
   return scale >= 1.45 ? 'xlarge' : scale >= 1.12 ? 'large' : 'normal';
 }
 
-/** Puts the chosen theme and text size on the page (scripts/early-theme.js does it first, before the app is loaded). */
+/**
+ * How much black covers the page for the chosen brightness (style.css, --dim). The dark theme has little light to give
+ * up before its texts fade, so there the same choice takes less away. scripts/early-theme.js does the same sum.
+ */
+const dimOf = (brightness: number, theme: string) => ((100 - brightness) / 100) * (theme === 'dark' ? 0.8 : 1);
+
+/** The theme's bar colour under the same black as the page. */
+const dimmed = (hex: string, dim: number) =>
+  `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - dim)).toString(16).padStart(2, '0')).join('')}`;
+
+/** Puts the chosen theme, brightness and text size on the page (scripts/early-theme.js does it first, before the app is loaded). */
 export function applyLook() {
   const root = document.documentElement;
   const chosen = store.data.settings.theme;
   const theme = chosen === 'auto' ? (darkPhone()?.matches ? 'dark' : 'light') : chosen;
   root.setAttribute('data-theme', theme);
   root.setAttribute('data-text', sizeNow());
-  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', BAR[theme]);
+  const dim = dimOf(store.data.settings.brightness, theme);
+  root.style.setProperty('--dim', String(dim));
+  if (dim > 0) root.setAttribute('data-dim', '');
+  else root.removeAttribute('data-dim');
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', dimmed(BAR[theme], dim));
 }
 
 /** Follows the phone when it goes dark or light, or comes back from its settings with another text size. */
@@ -47,4 +61,4 @@ export function watchLook() {
 }
 
 /** Whether this player chose a look of their own: only a yes, never which one, reaches the anonymous counts. */
-export const ownLook = () => store.data.settings.theme !== 'auto' || store.data.settings.textSize !== 'auto' || !!store.data.sudoku?.big;
+export const ownLook = () => store.data.settings.theme !== 'auto' || store.data.settings.textSize !== 'auto' || store.data.settings.brightness < 100 || !!store.data.sudoku?.big;

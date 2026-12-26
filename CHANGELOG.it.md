@@ -6,6 +6,16 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.54.0] - 2026-12-26
+
+### Aggiunto
+
+- **Luminosità**: un cursore nel pannello Aa del sudoku e nelle Impostazioni scurisce tutta l'app fino al 50%, con testi e pulsanti più marcati quando la luce è bassa; lo schermo del telefono non cambia (815ff30).
+
+### Modificato
+
+- **Prova del trasferimento**: un test controlla che ogni dato salvato arrivi sul nuovo dispositivo, tranne i promemoria, legati a quello vecchio (e31c172).
+
 ## [0.53.4] - 2026-12-26
 
 ### Modificato

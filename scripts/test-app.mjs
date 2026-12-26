@@ -981,6 +981,29 @@ test('look: offered once, over the first grid, and applied as soon as it is chos
   assert.ok(document.querySelector('.sdk-look'), 'but always within reach');
 });
 
+test('look: the brightness darkens the app within its limit, and is kept', async () => {
+  const { load, store } = await app();
+  const { lookChoices } = await load('/src/screens/look.ts');
+  const { applyLook } = await load('/src/look.ts');
+  const { parseSave } = await load('/src/storage.ts');
+  const root = document.documentElement;
+  const settings = (s) => parseSave({ ...JSON.parse(JSON.stringify(store.data)), settings: s }).settings.brightness;
+  assert.deepStrictEqual([settings({}), settings({ brightness: 70 }), settings({ brightness: 5 }), settings({ brightness: 'x' })], [100, 70, 100, 100]);
+  store.data.settings.theme = 'sepia';
+  applyLook();
+  assert.strictEqual(root.getAttribute('data-dim'), null, 'nothing over the page at full light');
+  const box = document.createElement('div');
+  box.append(...lookChoices());
+  const slider = box.querySelectorAll('input').find((i) => i.getAttribute('type') === 'range');
+  slider.value = '50';
+  slider.dispatchEvent({ type: 'input', target: slider });
+  slider.dispatchEvent({ type: 'change', target: slider });
+  assert.deepStrictEqual([store.data.settings.brightness, root.getAttribute('data-dim'), root.style.getPropertyValue('--dim')], [50, '', '0.5']);
+  store.data.settings.theme = 'dark';
+  applyLook();
+  assert.strictEqual(root.style.getPropertyValue('--dim'), '0.4', 'the dark theme is darkened less');
+});
+
 test('screen reader: each cell says what it holds, and a placed digit is said', async () => {
   const s = await dojo(() => ({ lookOffered: true }));
   const { playSudoku } = await vite.ssrLoadModule('/src/screens/sudokuGame.ts');

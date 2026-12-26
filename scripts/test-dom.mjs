@@ -72,7 +72,7 @@ class El extends Target {
     super();
     this.tagName = tag.toUpperCase();
     this.classList = new Classes(this);
-    this.style = { setProperty() {}, removeProperty() {} };
+    this.style = { setProperty: (k, v) => void (this.style[k] = v), removeProperty: (k) => void delete this.style[k], getPropertyValue: (k) => this.style[k] ?? '' };
   }
   get children() {
     return this.childNodes.filter((c) => c instanceof El);

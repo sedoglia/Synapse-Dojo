@@ -1,6 +1,6 @@
-/** The choices of theme and text size: in the Settings, and in a dialog over the sudoku. */
+/** The choices of theme, brightness and text size: in the Settings, and in a dialog over the sudoku. */
 import { h } from '../dom';
-import { store, type TextSize, type Theme } from '../storage';
+import { MIN_BRIGHTNESS, store, type TextSize, type Theme } from '../storage';
 import { t, type I18nKey } from '../i18n';
 import { newSudoku } from '../sudoku/save';
 import { countSudoku } from '../board';
@@ -41,11 +41,46 @@ function choice<T extends Theme | TextSize>(name: string, title: string, options
   );
 }
 
-/** Theme and text size, applied as soon as they are chosen. */
+/** The light of the whole app, darker as the slider moves. */
+function brightness(): HTMLElement {
+  const shown = h('span', { 'aria-hidden': 'true' });
+  const show = () => (shown.textContent = `${store.data.settings.brightness}%`);
+  show();
+  return h(
+    'label',
+    { class: 'look-group look-bright' },
+    h('span', { class: 'look-bright-head' }, h('b', {}, t('look.brightness')), shown),
+    h(
+      'span',
+      { class: 'look-bright-row' },
+      h('span', { 'aria-hidden': 'true' }, '🌙'),
+      h('input', {
+        type: 'range',
+        name: 'look-brightness',
+        min: MIN_BRIGHTNESS,
+        max: 100,
+        step: 5,
+        value: store.data.settings.brightness,
+        'aria-label': t('look.brightness'),
+        onInput: (e: Event) => {
+          store.data.settings.brightness = Number((e.target as HTMLInputElement).value);
+          show();
+          applyLook();
+        },
+        onChange: () => store.save(),
+      }),
+      h('span', { 'aria-hidden': 'true' }, '☀️'),
+    ),
+    h('small', { class: 'muted' }, t('look.brightnessSub')),
+  );
+}
+
+/** Theme, brightness and text size, applied as soon as they are chosen. */
 export function lookChoices(): HTMLElement[] {
   const s = store.data.settings;
   return [
     choice('look-theme', t('look.theme'), THEMES, s.theme, (o) => (store.data.settings.theme = o)),
+    brightness(),
     choice('look-text', t('look.textSize'), SIZES, s.textSize, (o) => (store.data.settings.textSize = o)),
   ];
 }

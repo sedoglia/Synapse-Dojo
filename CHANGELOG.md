@@ -6,6 +6,16 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.54.0] - 2026-12-26
+
+### Added
+
+- **Brightness**: a slider in the Aa panel of the sudoku and in Settings darkens the whole app down to 50%, with deeper texts and buttons when the light is low; the phone's screen does not change (815ff30).
+
+### Changed
+
+- **Transfer check**: a test makes sure that every piece of saved data reaches the new device, except the reminders, which belong to the old one (e31c172).
+
 ## [0.53.4] - 2026-12-26
 
 ### Changed
