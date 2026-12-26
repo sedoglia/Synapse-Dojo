@@ -230,6 +230,20 @@ body {
   color: var(--text);
   font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+}
+/* With larger text a long word breaks instead of leaving the screen or widening its column. */
+p,
+li,
+.ex-card b,
+.menu-text,
+.stat-lbl,
+.guide-stat,
+.dualtask-hold-btn {
+  overflow-wrap: anywhere;
+}
+html:is([data-text='large'], [data-text='xlarge']) :is(.ex-card b, .menu-text b, .stat-lbl, .guide-stat) {
+  hyphens: auto;
 }
 
 #app {
@@ -439,6 +453,7 @@ html[data-theme='dark'] .streak.on {
 }
 .menu-text {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -635,7 +650,7 @@ html[data-theme='dark'] .streak.on {
 /* ---------- training ---------- */
 .ex-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .ex-card {
@@ -827,7 +842,7 @@ html[data-theme='dark'] .streak.on {
   color: #9a3412;
 }
 .clash-word {
-  font-size: 3.4rem;
+  font-size: min(3.4rem, 13vw);
   font-weight: 900;
   min-height: 4.4rem;
   letter-spacing: 0.04em;
@@ -978,8 +993,12 @@ html[data-theme='dark'] .streak.on {
 .vault-actions {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
+}
+.vault-actions .btn {
+  padding-inline: 8px;
+  font-size: min(1.1rem, 5.6vw);
 }
 .good-btn {
   background: var(--accent-fill);
@@ -1325,7 +1344,7 @@ html[data-theme='dark'] .streak.on {
 .switch-pad {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
 }
 .switch-btn {
@@ -1336,6 +1355,7 @@ html[data-theme='dark'] .streak.on {
   background: var(--surface);
 }
 .switch-btn span {
+  font-size: min(1em, 4.6vw);
   opacity: 0.75;
 }
 .switch-pad[data-rule='parity'] .l-parity,
@@ -1767,7 +1787,7 @@ html[data-theme='dark'] .streak.on {
 }
 .radar-label {
   fill: var(--muted);
-  font-size: 0.75rem;
+  font-size: min(0.75rem, 13px);
   font-weight: 700;
 }
 
@@ -2937,10 +2957,11 @@ html[data-theme='dark'] .level-up {
 }
 .guide-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .guide-stat {
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2969,9 +2990,10 @@ html[data-theme='dark'] .level-up {
   backdrop-filter: blur(10px);
 }
 .guide-tabs {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
+  /* Longer names take more room, and a second row when it is not enough: in equal columns Thai, Tamil and Korean were cut. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
   padding: 4px;
   border-radius: 16px;
   background: var(--surface-2);
@@ -2983,7 +3005,9 @@ html[data-theme='dark'] .level-up {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  min-width: 0;
+  flex: 1 0 auto;
+  max-width: 100%;
+  min-height: 48px;
   padding: 6px 2px;
   border: none;
   border-radius: 12px;
@@ -4263,7 +4287,8 @@ html[data-theme='dark'] .level-up {
   color: var(--accent);
 }
 .fluency-card {
-  font-size: 2.4rem;
+  /* --len is the length of the word: the longest ones fit the card at any text size. */
+  font-size: min(2.4rem, calc(min(100vw, 420px) / var(--len, 1)));
   font-weight: 900;
   letter-spacing: 0.08em;
   min-height: 90px;
@@ -4704,9 +4729,11 @@ html[data-theme='dark'] .level-up {
   margin: 0 auto;
 }
 .cross-btn {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 6px;
   min-height: 84px;
-  font-size: 1.4rem;
+  font-size: min(1.4rem, 6vw);
   font-weight: 700;
   display: flex;
   flex-direction: column;
@@ -5344,7 +5371,7 @@ html[data-theme='dark'] .level-up {
 
 .game2048-hud {
   display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr auto;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: center;
   width: 100%;
   gap: 8px;
@@ -5352,6 +5379,9 @@ html[data-theme='dark'] .level-up {
 }
 
 .game2048-pill {
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5708,6 +5738,7 @@ html[data-theme='dark'] .game2048-cell {
   max-width: 440px;
   margin: 0 auto 10px;
   gap: 8px;
+  flex-wrap: wrap;
 }
 .nonogram-badge {
   font-weight: 800;
@@ -5720,6 +5751,8 @@ html[data-theme='dark'] .game2048-cell {
 }
 .nonogram-actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 6px;
 }
@@ -6360,6 +6393,36 @@ html[data-theme='dark'] .game2048-cell {
   }
   .ctc-clue-badge {
     font-size: 0.78rem;
+  }
+}
+
+/* On a short screen the padlock gives up its empty space, so that both rows of notes stay in sight. */
+@media (max-height: 820px) {
+  .ctc-lock-wrap {
+    margin-top: 2px;
+  }
+  .ctc-shackle {
+    height: 30px;
+  }
+  .ctc-lock-body {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .btn.ctc-unlock-btn {
+    min-height: 48px;
+    padding-block: 8px;
+  }
+  .ctc-rule-banner {
+    padding: 5px 10px;
+  }
+  .ctc-clues-list {
+    gap: 5px;
+  }
+  .ctc-scratch-wrap {
+    padding: 6px 10px;
+  }
+  .ctc-scratch-label {
+    display: none;
   }
 }
 
@@ -7075,6 +7138,29 @@ html[data-theme='dark'] .game2048-cell {
   opacity: 0.95;
 }
 
+/* On a short screen the outline gives way, so that every piece stays in sight: dragging and scrolling do not mix. */
+@media (max-height: 820px) {
+  .tangram-wrap {
+    gap: 8px;
+  }
+  .tangram-board-container {
+    width: min(100%, max(200px, calc(100vh - 424px)));
+  }
+  .tangram-tray {
+    gap: 6px;
+    padding: 7px;
+  }
+}
+@media (max-height: 660px) {
+  .tangram-board-container {
+    width: min(100%, max(190px, calc(100vh - 388px)));
+  }
+  .tangram-tray-item {
+    width: 58px;
+    height: 58px;
+  }
+}
+
 .tangram-reveal-banner {
   display: flex;
   align-items: center;
@@ -7338,7 +7424,10 @@ html[data-theme='dark'] .game2048-cell {
   position: absolute;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  font-size: 1.35rem;
+  font-size: min(1.35rem, 5.4vw);
+  width: max-content;
+  max-width: 80vw;
+  text-align: center;
   font-weight: 900;
   color: var(--gold-ink);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
