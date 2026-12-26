@@ -552,7 +552,7 @@ function challengePage(lang) {
   const title = t(lang, 'challenge.pageTitle');
   const lead = t(lang, 'challenge.pageLead');
   const ways = [
-    ['🔗', t(lang, 'duel.challenge'), t(lang, 'duel.challengeSub').replace('{h}', String(DUEL_HOURS))],
+    ['🔗', t(lang, 'sudoku.ch.friend'), t(lang, 'duel.challengeSub').replace('{h}', String(DUEL_HOURS))],
     ['🛋️', t(lang, 'duel.couch'), t(lang, 'duel.couchSub')],
   ];
   const body = `<div id="app"><div class="page seo-page">

@@ -39,6 +39,7 @@ export type StatMetric =
   | 'created'
   | 'rematches'
   | 'opened'
+  | 'posted'
   | 'accepted'
   | 'newcomers'
   | 'done'

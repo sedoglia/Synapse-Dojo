@@ -388,6 +388,8 @@ export function view(duel: DuelRow, players: PlayerRow[], me: string | null, now
     /** A direct rematch from a rivalry: no link, for one person only, whose nickname is `to`. */
     direct: !!duel.target,
     to: duel.target_name ?? null,
+    /** For the challenger only: whether someone has opened the link, and whether a ghost answers if nobody does. */
+    ...(mine?.role === 'a' ? { opened: !!duel.opened, ghostReady: !!duel.ghost } : {}),
     results,
   };
 }

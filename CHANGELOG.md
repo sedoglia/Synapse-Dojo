@@ -6,6 +6,20 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.58.0] - 2026-12-27
+
+### Added
+
+- **Link not opened yet**: the list of challenges says when nobody has opened the link, with "Send the link" right below; for team matches and Sudoku too (c710a92).
+- **On the board**: with no one to send the link to, the challenge can go on the board; the link keeps working and whoever comes first takes it. For one-game challenges and Sudoku (c710a92).
+- **Anonymous count** of the link challenges put on the board, in `scripts/duel-stats.mjs` (c710a92).
+
+### Changed
+
+- **Challenge a friend**: the new name of the link challenge, not to be mistaken for "Challenge someone" on the Home, which looks for an opponent at your level (c710a92).
+- **Sudoku challenges**: after playing, the link is always visible, to copy by hand (c710a92).
+- **Guide, privacy notice and documents**: the news about links and the board, in 25 languages (c710a92, a2c38de).
+
 ## [0.57.1] - 2026-12-26
 
 ### Fixed

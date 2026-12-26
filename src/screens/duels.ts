@@ -8,6 +8,7 @@ import { sfx } from '../audio';
 import { store } from '../storage';
 import { t } from '../i18n';
 import { render, page, howBox } from '../ui';
+import { boardOffer, linkUnopened, withSend } from './linkSent';
 import { DOMAINS, byId, type Exercise } from '../exercises';
 import { exampleCard } from '../examples';
 import { XP, addXp, checkBadges } from '../rewards';
@@ -136,7 +137,7 @@ export function showDuels(onBack: () => void = showHome) {
               'button',
               { class: 'menu-card featured', onClick: () => pickKind('online', () => showDuels(onBack)) },
               h('span', { class: 'menu-icon' }, '🔗'),
-              h('span', { class: 'menu-text' }, h('b', {}, t('duel.challenge')), h('small', {}, t('duel.challengeSub', { h: DUEL_HOURS }))),
+              h('span', { class: 'menu-text' }, h('b', {}, t('sudoku.ch.friend')), h('small', {}, t('duel.challengeSub', { h: DUEL_HOURS }))),
               h('span', { class: 'chev' }, '›'),
             )
           : null,
@@ -443,19 +444,19 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
     open = () => showReveal(d, back);
   } else if (d.status === 'waiting' && me === 'a' && d.kind === 'open') {
     sub = d.b === null ? t('duel.onBoard', { time: timeLeft(d.expires) }) : t('duel.inProgress');
-    open = () => showPosted(d.games, mine ?? null, back, d.code);
+    open = () => showPosted(d.games, mine ?? null, back, d.code, d.ghostReady !== false);
   } else if (d.status === 'waiting' && me === 'a' && d.direct) {
     sub = d.b === null ? t('duel.waiting', { time: timeLeft(d.expires) }) : t('duel.inProgress');
     open = () => showRematchSent(d.to ?? null, d.games, mine ?? null, back);
   } else if (d.status === 'waiting' && me === 'a') {
-    sub = t('duel.waiting', { time: timeLeft(d.expires) });
+    sub = t(linkUnopened(d) ? 'duel.linkUnopened' : 'duel.waiting', { time: timeLeft(d.expires) });
     open = () => showSent(d.kind, d.games, d.code, mine ?? null, back);
   } else if (d.status === 'waiting') {
     sub = t('duel.inProgress');
   } else {
     sub = t('duel.expired');
   }
-  return h(
+  const row = h(
     'button',
     { class: `menu-card ${cls}`, onClick: open },
     d.games.length > 1
@@ -469,6 +470,7 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
     ),
     h('span', { class: 'chev' }, '›'),
   );
+  return linkUnopened(d) ? withSend(row, () => inviteText(d.kind, d.games, d.code)) : row;
 }
 
 /** A direct rematch waiting for this player: who asks, the game the app chose, until when. Opens the usual page. */
@@ -499,7 +501,7 @@ function pickKind(where: Where, back: () => void) {
       h('span', { class: 'menu-text' }, h('b', {}, t(`duel.kind.${kind}`)), h('small', {}, t(kind === 'duel' ? 'duel.kindDuelSub' : 'duel.kindSeriesSub'))),
       h('span', { class: 'chev' }, '›'),
     );
-  render(page(where === 'couch' ? t('duel.couch') : t('duel.challenge'), back, option('duel', '🎯'), option('series', '🏅')));
+  render(page(where === 'couch' ? t('duel.couch') : t('sudoku.ch.friend'), back, option('duel', '🎯'), option('series', '🏅')));
 }
 
 const pool = (where: Where) => (where === 'couch' ? couchGames() : onlineGames());
@@ -837,7 +839,7 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
 }
 
 /** After playing an open challenge: it is on the board now; a ghost answers it if nobody does in time. */
-function showPosted(games: DuelGame[], mine: DuelScore[] | null, back: () => void, code?: string) {
+function showPosted(games: DuelGame[], mine: DuelScore[] | null, back: () => void, code?: string, ghost = true) {
   sfx.fanfare();
   render(
     page(
@@ -849,7 +851,7 @@ function showPosted(games: DuelGame[], mine: DuelScore[] | null, back: () => voi
         h('div', { class: 'intro-icon' }, '📌'),
         h('h2', {}, t('duel.postedTitle')),
         mine ? h('div', { class: 'duel-mine' }, ...games.map((g, i) => h('p', {}, `${exOf(g)?.icon ?? ''} ${mine[i] ? scoreText(mine[i]) : ''}`))) : null,
-        h('p', {}, t('duel.posted', { h: DUEL_HOURS })),
+        h('p', {}, ghost ? t('duel.posted', { h: DUEL_HOURS }) : t('duel.postedPlain')),
         h('button', { class: 'btn', onClick: back }, t('duel.title')),
       ),
     ),
@@ -1126,6 +1128,8 @@ function showSent(kind: Kind, games: DuelGame[], code: string, mine: DuelScore[]
         status,
         // Always visible, to copy by hand where the phone can neither share nor copy (some WebViews and browsers).
         h('p', { class: 'duel-link' }, duelLink(code)),
+        // The board holds challenges of one game.
+        kind === 'duel' ? boardOffer(code, () => showPosted(games, mine, back, code, false)) : null,
         h('button', { class: 'btn', onClick: back }, t('duel.title')),
       ),
     ),
@@ -1759,7 +1763,7 @@ function teamRow(d: DuelInfo, back: () => void, inGroup = false): HTMLElement {
     cls = 'featured';
     open = () => showTeamLink(d, back);
   } else if (d.status === 'waiting') {
-    sub = t('duel.teamWaiting', { n: playedCount(d), total: 2 * (d.seats ?? 0), time: timeLeft(d.expires) });
+    sub = linkUnopened(d) ? t('duel.linkUnopened', { time: timeLeft(d.expires) }) : t('duel.teamWaiting', { n: playedCount(d), total: 2 * (d.seats ?? 0), time: timeLeft(d.expires) });
     open = () => showTeamStatus(d, back);
   } else if (d.status === 'done') {
     sub = t('duel.teamOver');
@@ -1769,13 +1773,14 @@ function teamRow(d: DuelInfo, back: () => void, inGroup = false): HTMLElement {
     open = () => showTeamStatus(d, back);
   }
   const where = d.group && !inGroup ? ` · ${t('duel.groupTag')}` : '';
-  return h(
+  const row = h(
     'button',
     { class: `menu-card ${cls}`, onClick: open },
     h('span', { class: 'menu-icon' }, icons(d.games)),
     h('span', { class: 'menu-text' }, h('b', {}, `${t('duel.teamVs', { n: d.seats ?? 0 })} · ${names(d.games)}${where}`), h('small', {}, sub)),
     h('span', { class: 'chev' }, '›'),
   );
+  return linkUnopened(d) ? withSend(row, () => teamInviteText(d.seats ?? 0, d.games, d.code)) : row;
 }
 
 /**

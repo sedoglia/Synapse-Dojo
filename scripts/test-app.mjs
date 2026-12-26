@@ -127,6 +127,38 @@ test('challenge: a grid already complete is sent as soon as the challenge is ope
   assert.strictEqual(store.data.xp, paid, 'and paid once');
 });
 
+test('link challenge never opened: the list says so, and it can go on the board', async () => {
+  const asked = [];
+  const duel = (code, ex, more = {}) => ({ code, kind: 'duel', status: 'waiting', role: 'a', a: 7, b: null, opened: false, results: {}, games: [{ ex, level: 2 }], expires: Date.now() + 3_600_000, ...more });
+  const all = [duel('AAAAAAAA', 'flanker'), duel('BBBBBBBB', 'flanker', { opened: true }), duel('CCCCCCCC', 'sudoku')];
+  const { load, store } = await app((method, path) => {
+    asked.push(`${method} ${path}`);
+    if (path.endsWith('/post')) return { ...all.find((d) => path.includes(d.code)), kind: 'open', ghostReady: false };
+    return path.startsWith('duels/mine') ? { duels: all } : { open: [], rivals: [], rematches: [], duels: [] };
+  });
+  store.data.duelGuest = { id: '00000000-0000-4000-8000-000000000001', secret: 's'.repeat(43), nameCode: 7 };
+  store.data.duels = all.map((d) => ({ code: d.code, role: 'a', seen: false, added: '2099-01-01' }));
+  await load('/src/screens/home.ts'); // first, as in the app
+  const { showDuels } = await load('/src/screens/duels.ts');
+  showDuels();
+  assert.ok(button('Challenge a friend'), 'the link challenge is named after the friend it goes to');
+  await until(() => text().includes('Link not opened yet'), 'the list');
+  assert.strictEqual(document.querySelectorAll('.duel-unsent').length, 1, 'only the one nobody has opened');
+  document.querySelector('.duel-unsent').querySelector('.menu-card').click();
+  assert.ok(text().includes('No one to send it to?'));
+  button('Put it on the board').click();
+  await until(() => text().includes('Your challenge is on the board'), 'the challenge posted');
+  assert.ok(asked.includes('POST duels/AAAAAAAA/post'));
+  assert.ok(!text().includes('ghost'), 'no ghost is promised: nobody else has played these trials');
+  assert.strictEqual(store.data.duels.find((d) => d.code === 'AAAAAAAA').open, true, 'counted among those waiting');
+  store.data.sudoku = { ...(await load('/src/sudoku/save.ts')).newSudoku(), start: 'good', belt: 2 };
+  (await load('/src/screens/sudokuChallenge.ts')).showChallenges(() => {});
+  await until(() => text().includes('Link not opened yet'), 'the Sudoku list');
+  document.querySelector('.duel-unsent').querySelector('.menu-card').click();
+  button('Put it on the board').click();
+  await until(() => asked.includes('POST duels/CCCCCCCC/post') && text().includes('on the board'), 'the Sudoku challenge posted');
+});
+
 /** The Home with these open challenges waiting on the server. */
 async function home(open, setup = () => {}) {
   const asked = [];
