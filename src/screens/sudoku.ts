@@ -87,14 +87,13 @@ export function sudokuHomeCard(onBack: () => void): HTMLElement {
     e.stopPropagation();
     showSudoku(onBack, start);
   };
-  // The way into the Dojo looks like the button it is: a raised bar that says what it does, not a title with an arrow.
+  // The way into the Dojo says what it does, under its name.
   const head = () =>
     h(
       'button',
       { class: 'sdk-home-head', onClick: open() },
-      h('span', { class: 'sdk-home-icon', 'aria-hidden': 'true' }, '🔢'),
       h('span', { class: 'sdk-home-name' }, h('b', {}, t('sudoku.title')), h('small', {}, t('home.sdkOpen'))),
-      h('span', { class: 'sdk-home-go', 'aria-hidden': 'true' }, '›'),
+      h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'),
     );
   if (!s || s.start === null) {
     return h(
@@ -102,7 +101,7 @@ export function sudokuHomeCard(onBack: () => void): HTMLElement {
       { class: 'sdk-home', onClick: open() },
       head(),
       h('p', { class: 'sdk-home-line' }, t('sudoku.homeSub')),
-      h('div', { class: 'sdk-home-actions' }, h('button', { class: 'btn sdk-home-main', onClick: open() }, `▶ ${t('home.sdkStart')}`)),
+      h('div', { class: 'sdk-home-actions' }, h('button', { class: 'btn sdk-home-main', onClick: open() }, t('home.sdkStart'))),
     );
   }
   const b = s.belt;
@@ -115,12 +114,12 @@ export function sudokuHomeCard(onBack: () => void): HTMLElement {
       ? `${t('sudoku.progressLessons', { done: doneLessons, n: belt.lessons.length })} · ${t('sudoku.progressGrids', { done: Math.min(EXAM_AFTER, s.solved[b]), n: EXAM_AFTER })}`
       : t('sudoku.danLine', { n: s.solved[7] });
   const chip = festeHomeChip(s.dailyDays);
-  const today = `${daily ? `✅ ${t('sudoku.dailyDone', { time: clock(daily.secs) })}` : `📅 ${t('sudoku.dailyWaiting')}`}${chip ? ` · ${chip}` : ''}`;
+  const today = `${daily ? t('sudoku.dailyDone', { time: clock(daily.secs) }) : t('sudoku.dailyWaiting')}${chip ? ` · ${chip}` : ''}`;
   const main = g
-    ? h('button', { class: 'btn sdk-home-main', onClick: open('resume') }, `▶ ${t('sudoku.resume')} · ${t('sudoku.resumeSub', { n: cellsLeft(g.values) })}`)
+    ? h('button', { class: 'btn sdk-home-main', onClick: open('resume') }, `${t('sudoku.resume')} · ${t('sudoku.resumeSub', { n: cellsLeft(g.values) })}`)
     : !daily
-      ? h('button', { class: 'btn sdk-home-main', onClick: open('daily') }, `📅 ${t('sudoku.daily', { n: sudokuNumber() })}`)
-      : h('button', { class: 'btn sdk-home-main', onClick: open('next') }, `▶ ${t('home.sdkNext')}`);
+      ? h('button', { class: 'btn sdk-home-main', onClick: open('daily') }, t('sudoku.daily', { n: sudokuNumber() }))
+      : h('button', { class: 'btn sdk-home-main', onClick: open('next') }, t('home.sdkNext'));
   return h(
     'section',
     { class: 'sdk-home', style: { '--belt': belt.color } as unknown as Record<string, string>, onClick: open() },
