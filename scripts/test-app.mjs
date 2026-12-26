@@ -171,12 +171,16 @@ test('home: a Sudoku challenge two belts away shows only after 8 hours of waitin
 });
 
 test('home: with nobody waiting, the box still leads to every challenge and to the Arena', async () => {
-  await home([]);
+  const { load } = await home([]);
   const box = document.querySelector('.challenge-home');
   assert.deepStrictEqual(box.querySelectorAll('.home-launch').map((b) => b.getAttribute('aria-label')), ['Sudoku: Challenge someone', 'Other games: Challenge someone']);
   assert.strictEqual(box.querySelectorAll('.waiting').length, 0);
-  assert.strictEqual(box.querySelector('.home-row.ch-sudoku').hidden, true, 'nothing to finish or reveal: no line for it');
-  button('All challenges').click();
+  const all = (kind) => box.querySelector(`.${kind}`).querySelector('.home-row');
+  assert.deepStrictEqual([all('ch-sudoku'), all('ch-games')].map((r) => r.textContent.replace('›', '')), ['Sudoku: All challenges', 'Other games: All challenges']);
+  all('ch-sudoku').click();
+  await until(() => !document.querySelector('.challenge-home') && text().includes('Sudoku challenges'), 'the Sudoku ones');
+  (await load('/src/screens/home.ts')).showHome();
+  document.querySelector('.ch-games').querySelector('.home-row').click();
   await until(() => text().includes('Sudoku Arena'), 'the page with all of them');
   for (const label of ['Sudoku challenges', 'Duel of the day']) assert.ok(text().includes(label), label);
   button('Sudoku Arena').click();
@@ -202,10 +206,11 @@ test('home: a challenge only looked at, or out of time, does not ask to be finis
   assert.strictEqual(await asks('b', today, { until: later, game: almostDone({ values: PUZZLE }) }), true, 'accepted: someone is waiting');
 });
 
-test('home: the result of a Sudoku challenge waits on a line of its own', async () => {
+test('home: the result of a Sudoku challenge waits on the Sudoku side', async () => {
   await home([], (store) => (store.data.duels = [{ code: 'DDDDDDDD', role: 'a', seen: false, added: '2026-12-26' }]));
-  await until(() => button('Sudoku challenges').textContent.includes('🎁'), 'the result to reveal');
-  assert.ok(!button('All challenges').textContent.includes('🎁'));
+  const line = (kind) => document.querySelector(`.${kind}`).querySelector('.home-row').textContent;
+  await until(() => line('ch-sudoku').includes('🎁'), 'the result to reveal');
+  assert.ok(!line('ch-games').includes('🎁'));
 });
 
 /** The Dojo with today's or an earlier daily sudoku in its save. */

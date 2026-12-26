@@ -750,21 +750,32 @@ const openFromHome = (code: string, back: () => void) => (fromHome.add(code), vo
  * The challenges on the Home, Sudoku and brain games together. `card`, at the very top: someone waiting for an
  * answer (a direct rematch first, it is for this player only), who, which game, until when, and Accept; shown only
  * when the app is opened, never as a notification, and only while such a challenge exists. `box`, always there: a
- * button to post one of each kind, the Sudoku in the Dojo's amber and the other games in the brain training's violet,
- * and the way to all of them. A line of its own appears only when there is something to do: the next one waiting of
- * each kind, a Sudoku challenge to finish, a result to reveal.
+ * button to post one of each kind and the way to all of that kind, the Sudoku in the Dojo's amber and the other games in
+ * the brain training's violet. The next one waiting of each kind has a line of its own; a Sudoku challenge to finish or
+ * a result to reveal is told where it leads.
  */
 export function homeChallenges(back: () => void): { card: HTMLElement | null; box: HTMLElement } {
   const online = openAvailable();
-  const sudokuPage = () => void import('./sudokuChallenge').then((m) => m.showChallenges(back));
-  const sudoku = homeRow(t('sudoku.ch.title'), currentChallenge() ? t('sudoku.ch.resume') : '', sudokuPage, 'ch-sudoku');
-  sudoku.hidden = !currentChallenge();
-  const all = homeRow(t('home.chAll'), '', () => showDuels(back));
+  // The way to all the challenges of a kind, with what is waiting there. Its kind is told by the colour and by the button
+  // above it, and in words to a screen reader; without the buttons (offline duels only) it is written.
+  const every = (kind: string, alone: string, status: string, open: () => void) => {
+    const row = homeRow(online ? t('home.chAll') : alone, status, open);
+    if (online) row.querySelector('b')?.replaceChildren(h('span', { class: 'sr-only' }, `${kind}: `), t('home.chAll'));
+    return row;
+  };
+  const sudoku = every(t('home.chSudoku'), t('sudoku.ch.title'), currentChallenge() ? t('sudoku.ch.resume') : '', () => void import('./sudokuChallenge').then((m) => m.showChallenges(back)));
+  const games = every(t('home.chOther'), t('home.chOther'), '', () => showDuels(back));
   // What the two buttons under it do.
   const lead = h('p', { class: 'home-lead', hidden: !online }, t('home.chLead'));
   const waiting = { sudoku: h('div', { hidden: true }), games: h('div', { hidden: true }) };
-  const launch = (cls: string, title: string, onClick: () => void) =>
-    h('button', { class: `btn home-launch ${cls}`, 'aria-label': `${title}: ${t('duel.challenge')}`, onClick }, title);
+  /** One kind of challenge in its colour: the button to post one and, under it, all of them. */
+  const side = (cls: string, title: string, launch: () => void, all: HTMLElement) =>
+    h(
+      'div',
+      { class: `home-side ${cls}` },
+      online ? h('button', { class: 'btn home-launch', 'aria-label': `${title}: ${t('duel.challenge')}`, onClick: launch }, title) : null,
+      all,
+    );
   const box = h(
     'section',
     { class: 'home-box challenge-home' },
@@ -772,15 +783,12 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
     waiting.sudoku,
     waiting.games,
     lead,
-    online
-      ? h(
-          'div',
-          { class: 'home-launches' },
-          launch('ch-sudoku', t('home.chSudoku'), () => void import('./sudokuChallenge').then((m) => m.postOpen(back))),
-          launch('ch-games', t('home.chOther'), () => pickOpenGame(back)),
-        )
-      : null,
-    h('div', { class: 'home-rows' }, sudoku, all),
+    h(
+      'div',
+      { class: 'home-sides' },
+      side('ch-sudoku', t('home.chSudoku'), () => void import('./sudokuChallenge').then((m) => m.postOpen(back)), sudoku),
+      side('ch-games', t('home.chOther'), () => pickOpenGame(back), games),
+    ),
   );
   if (!online) return { card: null, box };
 
@@ -793,11 +801,10 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
           if (!n || !status) return;
           status.textContent = `🎁 ${t('duel.toReveal', { n })}`;
           status.hidden = false;
-          row.hidden = false;
           row.classList.add('news');
         };
         reveal(sudoku, unseenCount(list, true));
-        reveal(all, unseenCount(list));
+        reveal(games, unseenCount(list));
       })
       .catch(() => {
         /* offline: no status */
