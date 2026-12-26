@@ -33,7 +33,7 @@ const all = sql(`SELECT day, kind, metric, n FROM duel_stats WHERE day BETWEEN '
 const rows = all.filter((r) => r.kind !== 'page' && r.kind !== 'sudoku');
 const sum = (metric, kinds) => rows.filter((r) => r.metric === metric && (!kinds || kinds.includes(r.kind))).reduce((s, r) => s + r.n, 0);
 const KINDS = ['duel', 'series', 'team', 'open', 'group', 'direct'];
-const METRICS = ['created', 'rematches', 'opened', 'accepted', 'home', 'newcomers', 'done', 'ghost', 'expired'];
+const METRICS = ['created', 'rematches', 'opened', 'posted', 'accepted', 'home', 'newcomers', 'done', 'ghost', 'expired'];
 
 console.log(`Challenges from ${from} to ${to} (${where === '--local' ? 'local' : 'production'} database)\n`);
 console.table(Object.fromEntries(KINDS.map((k) => [k, Object.fromEntries(METRICS.map((m) => [m, sum(m, [k])]))])));
@@ -47,6 +47,7 @@ const challengers = latest?.n ?? 0;
 const newcomers = sum('newcomers');
 console.log(`Links created:        ${sum('created', LINK)}`);
 console.log(`  opened by someone:  ${sum('opened', LINK)} (${pct(sum('opened', LINK), sum('created', LINK))})`);
+console.log(`  put on the board:   ${sum('posted', LINK)}`);
 console.log(`  accepted (seats):   ${sum('accepted', LINK)}`);
 console.log(`  played to the end:  ${sum('done', LINK)} (${pct(sum('done', LINK), sum('created', LINK))})`);
 console.log(`Rematches:            ${sum('rematches')} (${pct(sum('rematches'), sum('done'))} of the challenges finished)`);

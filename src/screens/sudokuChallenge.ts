@@ -17,6 +17,7 @@ import { XP, addXp, checkBadges } from '../rewards';
 import { countSolved, countSudoku, nickname, boardErrorText, syncBoard } from '../board';
 import { asDueler, duelLink, hideDuel, markSeen, shareText, type DuelInfo } from '../duel';
 import { geometry, parse } from '../sudoku/grid';
+import { boardOffer, linkUnopened, withSend } from './linkSent';
 import { newSudoku, type SudokuGameSave, type SudokuSave } from '../sudoku/save';
 import { BELT_LIST, dealChallenge, dealFromBank, type Deal } from '../sudoku/bank';
 import { LIGHTNING } from '../sudoku/deal';
@@ -171,8 +172,10 @@ function challengeRow(d: DuelInfo, back: () => void): HTMLElement {
     return menu(local && !local.seen ? '🎁' : v > 0 ? '🏆' : '⚔️', `${name} · ${levelLabel(level)}`, sub, () => showSudokuReveal(d, back), local && !local.seen ? 'featured' : '');
   }
   if (d.status === 'waiting' && me === 'a') {
-    const sub = d.b === null ? t('sudoku.ch.waiting', { time: timeLeft(d.expires) }) : t('sudoku.ch.playing');
-    return menu('⏳', `${name} · ${levelLabel(level)}`, sub, () => (d.kind === 'open' ? showPosted(back) : showSent(d.code, level, back)));
+    const unsent = linkUnopened(d);
+    const sub = d.b === null ? t(unsent ? 'duel.linkUnopened' : 'sudoku.ch.waiting', { time: timeLeft(d.expires) }) : t('sudoku.ch.playing');
+    const row = menu('⏳', `${name} · ${levelLabel(level)}`, sub, () => (d.kind === 'open' ? showPosted(back, undefined, 0, d.ghostReady !== false) : showSent(d.code, level, back)));
+    return unsent ? withSend(row, () => shareInvite(d.code, level)) : row;
   }
   return menu('⌛', `${name} · ${levelLabel(level)}`, d.status === 'waiting' ? t('sudoku.ch.playing') : t('sudoku.ch.expired'), () => (hideDuel(d.code), back()));
 }
@@ -343,6 +346,9 @@ function showSent(code: string, level: number, back: () => void, r?: SudokuResul
         h('p', {}, t('sudoku.ch.sentText')),
         share,
         status,
+        // Always visible, to copy by hand where the phone can neither share nor copy.
+        h('p', { class: 'duel-link' }, duelLink(code)),
+        boardOffer(code, () => showPosted(back, r, 0, false)),
         h('button', { class: 'btn', onClick: back }, t('sudoku.backHub')),
       ),
     ),
@@ -351,7 +357,7 @@ function showSent(code: string, level: number, back: () => void, r?: SudokuResul
 }
 
 /** After playing an open challenge: on the board of the belt now, a ghost answers it if nobody does in time. */
-function showPosted(back: () => void, r?: SudokuResult, gained = 0) {
+function showPosted(back: () => void, r?: SudokuResult, gained = 0, ghost = true) {
   render(
     page(
       t('sudoku.ch.title'),
@@ -363,7 +369,7 @@ function showPosted(back: () => void, r?: SudokuResult, gained = 0) {
         h('h2', {}, t('sudoku.ch.postedTitle')),
         r ? h('p', { class: 'daily-line' }, timeLine(r)) : null,
         gained ? h('div', { class: 'xp-gain' }, h('span', { class: 'xp-chip' }, `+${gained} XP`)) : null,
-        h('p', {}, t('sudoku.ch.postedText')),
+        h('p', {}, t(ghost ? 'sudoku.ch.postedText' : 'duel.postedPlain')),
         h('button', { class: 'btn primary', onClick: back }, t('sudoku.backHub')),
       ),
     ),

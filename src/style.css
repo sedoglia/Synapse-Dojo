@@ -8494,6 +8494,20 @@ html {
   flex: 1;
   min-width: 0;
 }
+/* A link challenge nobody has opened: the row, and the button to send the link under it. */
+.duel-unsent {
+  display: grid;
+  gap: 6px;
+}
+.duel-unsent > .btn {
+  justify-self: stretch;
+}
+/* The board, for whoever has nobody to send the link to. */
+.to-board {
+  margin: 16px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
 .duel-hide {
   flex: none;
   width: 40px;

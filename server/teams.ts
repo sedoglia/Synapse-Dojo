@@ -77,6 +77,8 @@ export function teamView(duel: DuelRow, players: PlayerRow[], me: string | null,
     lang: duelLang(games, duel.lang),
     /** For the challenger: someone on either team had never played before this link («Bridge»). */
     bNew: mine?.role === 'a1' && players.some((p) => p.fresh === 1),
+    /** For the challenger only: whether someone has opened the link. */
+    ...(mine?.role === 'a1' ? { opened: !!duel.opened } : {}),
     results: {},
     seats: duel.seats ?? 0,
     group: duel.grp,

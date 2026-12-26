@@ -287,6 +287,9 @@ export interface DuelInfo {
   /** A direct rematch from a rivalry (no link), for the player whose nickname code is `to`. */
   direct?: boolean;
   to?: number | null;
+  /** For the challenger: someone has opened the link; a ghost is ready to answer an open challenge nobody takes. */
+  opened?: boolean;
+  ghostReady?: boolean;
   /** Results: always one's own, the other's only once both have played. */
   results: { a?: DuelScore[]; b?: DuelScore[] };
   /** Team matches: people per team, the group it was posted in (a group challenge), and who sits on each team. */
@@ -684,6 +687,21 @@ export async function startDuel(code: string, team?: 'a' | 'b'): Promise<{ seed:
   const body = (await res.json()) as { seed: string; rival?: unknown };
   const rival = Array.isArray(body.rival) ? body.rival.map((m) => (Array.isArray(m) && m.every((x) => x === 0 || x === 1) ? (m as number[]) : null)) : [];
   return { seed: body.seed, rival };
+}
+
+/** Puts this player's link challenge, not yet taken, on the board (functions/api/duels/[code]/post.ts). */
+export async function postDuel(code: string): Promise<DuelInfo> {
+  const res = await call('POST', `/${encodeURIComponent(code)}/post`, {});
+  forgetGuest(res);
+  if (!res.ok) throw await failure(res);
+  const info = (await res.json()) as DuelInfo;
+  const entry = store.data.duels.find((d) => d.code === code);
+  if (entry) {
+    entry.open = true;
+    entry.until = info.expires;
+    store.save();
+  }
+  return info;
 }
 
 /** Sends this player's results (once). Returns the duel as it now stands. */

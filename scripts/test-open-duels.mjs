@@ -210,6 +210,50 @@ assert.strictEqual((await open(A, 'rotate', 3)).status, 201, 'an expired challen
 assert.strictEqual((await open(A, 'rotate', 3)).status, 429);
 console.log('✓ a place frees up when a challenge is taken, expires or is given up');
 
+// A link challenge nobody took goes on the board: the challenger sees whether the link was opened, and may post it.
+{
+  const [P, Q, R] = [await member(), await member(), await member()];
+  const post = (code, who) => api('POST', `/api/duels/${code}/post`, who, {});
+  const link = async (kind, games) => (await api('POST', '/api/duels', P, { kind, games, lang: 'it' })).data;
+  const l1 = await link('duel', [{ ex: 'flanker', level: 9 }]);
+  assert.strictEqual((await post(l1.code, P)).status, 409, 'not before playing it');
+  await play(l1.code, P, [answers('flanker', 9, l1.seed, 12)]);
+  const mine = async () => (await api('GET', `/api/duels/mine?codes=${l1.code}`, P)).data.duels[0];
+  assert.strictEqual((await mine()).opened, false, 'nobody has opened the link');
+  assert.strictEqual((await api('GET', `/api/duels/${l1.code}`, Q)).data.opened, undefined, 'only the challenger is told');
+  assert.strictEqual((await mine()).opened, true, 'someone has');
+  assert.strictEqual((await board(R, 'flanker.9')).data.open.length, 0);
+  assert.strictEqual((await post(l1.code, Q)).status, 403, 'only by the challenger');
+  sql(`UPDATE duels SET expires = ${Date.now() + 3600_000} WHERE code = '${l1.code}'`);
+  const posted1 = await post(l1.code, P);
+  assert.deepStrictEqual([posted1.status, posted1.data.kind, posted1.data.ghostReady], [200, 'open', false]);
+  assert.ok(posted1.data.expires > Date.now() + 23 * 3600_000, '24 new hours');
+  assert.strictEqual((await post(l1.code, P)).status, 200, 'sent twice: the same answer');
+  assert.strictEqual((await board(R, 'flanker.9')).data.open[0].code, l1.code, 'on the board');
+  assert.strictEqual(waitingOf(P), 1, 'and among the challenges waiting');
+  assert.strictEqual((await api('GET', `/api/duels/${l1.code}`, Q)).status, 200, 'the link still works');
+  const took = await api('POST', `/api/duels/${l1.code}/start`, R, { lang: 'it' });
+  assert.deepStrictEqual([took.status, took.data.seed], [200, l1.seed]);
+  assert.strictEqual((await play(l1.code, R, [answers('flanker', 9, l1.seed, 10)])).status, 'done');
+  assert.ok(sql(`SELECT SUM(n) AS n FROM duel_stats WHERE kind = 'duel' AND metric = 'posted'`)[0].n >= 1, 'counted');
+  // Taken from the link first: no longer to be posted. A series has no place on the board.
+  const l2 = await link('duel', [{ ex: 'rotate', level: 9 }]);
+  await play(l2.code, P, [trials(12, 16)]);
+  await api('POST', `/api/duels/${l2.code}/start`, Q, { lang: 'it' });
+  const late = await post(l2.code, P);
+  assert.deepStrictEqual([late.status, late.data.error], [409, 'taken']);
+  const l3 = await link('duel', [{ ex: 'rotate', level: 9 }]);
+  await play(l3.code, P, [trials(12, 16)]);
+  expire(l3.code);
+  assert.strictEqual((await post(l3.code, P)).data.error, 'expired');
+  // With 5 challenges waiting already there is no room.
+  const l4 = await link('duel', [{ ex: 'rotate', level: 9 }]);
+  await play(l4.code, P, [trials(12, 16)]);
+  while ((await open(P, 'rotate', 3)).status === 201);
+  assert.strictEqual((await post(l4.code, P)).data.error, 'open_limit');
+  console.log('✓ a link challenge nobody took can be put on the board');
+}
+
 // Word games: only between people with the same language, on the board and by link.
 const d1 = await open(D, 'anagrams', 2, 'it');
 await sleep(GAME_MS);
