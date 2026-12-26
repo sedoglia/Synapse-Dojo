@@ -9,7 +9,7 @@ import { showHome } from './home';
 export function showTraining() {
   render(
     page(
-      t('training.title'),
+      t('seo.all'),
       showHome,
       ...DOMAINS.map((d) =>
         h(

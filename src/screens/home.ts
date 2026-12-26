@@ -6,6 +6,7 @@ import { render, rankName, langPicker, setLang, tipLine } from '../ui';
 import { currentPlan } from '../stats';
 import { XP } from '../rewards';
 import { playDailyCheck, playPlan } from './play';
+import { byId, EXERCISES } from '../exercises';
 import { showTraining } from './training';
 import { showDaily, dailyDoneToday } from './daily';
 import { dailyNumber, dailySquares } from '../daily';
@@ -272,11 +273,17 @@ export function showHome() {
           h('p', { class: 'home-lead' }, planSub),
           trainedToday ? null : h('p', { class: 'home-lead today-hook' }, streak >= 1 ? t('home.keepStreak', { n: streak + 1 }) : t('reward.welcome', { xp: XP.welcome })),
           h('button', { class: 'btn home-train', onClick: playPlan }, plan.complete ? `${planTitle} ✓ · ${t('plan.again')}` : planTitle),
+          // Every game, one by one: with a few of their icons, or nobody would guess what is behind the button.
+          h(
+            'button',
+            { class: 'btn home-all', onClick: showTraining },
+            h('span', {}, `${t('seo.all')} (${EXERCISES.length})`),
+            h('span', { class: 'home-all-icons', 'aria-hidden': 'true' }, ...['tangram', 'memoria', 'reflex', 'flanker', 'span'].map((id) => h('span', {}, byId(id)!.icon))),
+          ),
           h(
             'div',
             { class: 'home-rows' },
             homeRow(t('daily.number', { n: dailyNumber() }), daily ? dailySquares(daily) : '', () => showDaily(showHome)),
-            homeRow(t('home.training'), '', showTraining),
             homeRow(t('home.check'), check ? `✓ ${check.score} · ${rankName(check.score)}` : '10-15 min', playDailyCheck),
             homeRow(t('home.progress'), '', () => showProgress('overview')),
             boardRow(),

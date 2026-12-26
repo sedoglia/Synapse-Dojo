@@ -41,7 +41,7 @@ The evidence above leads to the platform's building blocks:
    Central role for peripheral visual processing speed (UFOV), continuous multitasking, mental rotation and working memory, the paradigms with the most training studies behind them. This does not mean Synapse Dojo's exercises transfer to other abilities or to everyday life: that has not been shown.
 3. **Separating Measurement from Training:**  
    - The daily **Neuro Score** always uses the same starting point and its own version of each exercise, often shorter, to follow trends over time (0–1000 across all 9 domains).
-   - **Daily Training** and the **Gym** are fully adaptive, to keep each exercise at the right difficulty.
+   - **Daily Training** and the single exercises in **All games** are fully adaptive, to keep each exercise at the right difficulty.
 4. **Accessible to Everyone, Older Adults Included** (see §5).
 5. **Honesty Toward the User:**  
    Synapse Dojo is a tool for active leisure and personal stimulation. **It is not a medical device** (under EU Regulation 2017/745 or similar rules), is not intended to diagnose, prevent, treat or alleviate any disease, makes no diagnoses, does not promise to improve memory or intelligence in everyday life or to prevent or delay dementia or other neurodegenerative diseases, and is no substitute for medical advice. Instead it reminds users that overall lifestyle (exercise, sleep, social life, looking after hearing and sight) is essential.

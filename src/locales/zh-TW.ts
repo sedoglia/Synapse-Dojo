@@ -131,7 +131,7 @@ const ui: Locale['ui'] = {
   'landing.pillar1Desc': '每天精選 4 個練習，根據你的表現自適應調整難度。約需 10–15 分鐘。',
   'landing.pillar2Title': '每日 Neuro Score 測試',
   'landing.pillar2Desc': '約 10–15 分鐘覆蓋全部 9 個領域，用來追蹤你幾週內的變化趨勢。這不是臨床測試。',
-  'landing.pillar3Title': '自由訓練館（40 項練習）',
+  'landing.pillar3Title': '全部遊戲（40）',
   'landing.pillar3Desc': '隨時隨地自由探索 9 大認知領域的所有練習，不斷突破個人最佳紀錄。',
   'landing.pillar4Title': '每週排行榜（可選）',
   'landing.pillar4Desc': '如果你願意，可以用隨機暱稱和其他玩家或朋友比一比堅持和進步。加入之前不會啟用，並且可以隨時退出。',
@@ -146,8 +146,8 @@ const ui: Locale['ui'] = {
   'guide.planP': 'Synapse Dojo 每天為你安排 4 個覆蓋不同認知領域的練習（例如速度、記憶、注意力和執行控制）。遊戲會自動調整：答對時難度上升，出錯時難度下降，讓它對你來說既不太容易也不太難。完成每日訓練可以延長連續天數，並獲得 XP 來升級。',
   'guide.checkH': '📏 測量 Neuro Score（每日測試）',
   'guide.checkP': 'Neuro Score 是覆蓋全部 9 個領域的每日簡短測試，每個領域每天輪換一個練習。得分（0–1000）可以幫助你追蹤自己在這些練習中的變化趨勢：請以幾週為單位來看，不要逐日比較，因為練習會輪換，且每次測試都很短。它尚未在真實玩家中驗證，不是臨床測試，也沒有診斷價值。',
-  'guide.trainingH': '🥋 自由訓練館（40 項練習）',
-  'guide.trainingP': '在訓練館中，你可以無限制地體驗全部 40 項練習，自由專項強化薄弱能力或挑戰個人最高分。',
+  'guide.trainingH': '🥋 全部遊戲（40）',
+  'guide.trainingP': '在「全部遊戲」中，你可以無限制地體驗全部 40 項練習，自由專項強化薄弱能力或挑戰個人最高分。',
   'guide.progressH': '📈 進度與成長資料',
   'guide.progressP': '查看你在 9 大認知能力上的雷達圖譜、歷史 Neuro Score 走勢、已解鎖的里程碑徽章以及每月出勤月曆。',
   'guide.boardH': '🏆 每週排行榜和好友小組',
@@ -170,7 +170,6 @@ const ui: Locale['ui'] = {
   'home.check': '測量你的 Neuro Score',
   'home.checkSub': '全部 9 個領域 · 約 10–15 分鐘 · 追蹤幾週內的趨勢',
   'home.checkDone': '今天已完成：{score}',
-  'home.training': '訓練館',
   'home.progress': '進度',
   'home.settings': '設定',
 
@@ -390,7 +389,6 @@ const ui: Locale['ui'] = {
   'rank.3': '神經網路',
   'rank.4': '突觸大師',
 
-  'training.title': '訓練館',
   'training.today': '今天已完成',
 
   'progress.title': '進度',

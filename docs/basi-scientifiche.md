@@ -41,7 +41,7 @@ Dalle evidenze sopra descritte derivano i pilastri costruttivi della piattaforma
    Spazio centrale a velocità di elaborazione visiva periferica (UFOV), multitasking continuo, abilità spaziali di rotazione e memoria di lavoro, cioè ai paradigmi con più studi di allenamento alle spalle. Questo non significa che gli esercizi di Synapse Dojo producano un trasferimento ad altre abilità o alla vita quotidiana: non è stato dimostrato.
 3. **Separazione tra Misurazione e Allenamento:**  
    - Il **Neuro Score** quotidiano usa sempre lo stesso punto di partenza e una versione propria degli esercizi, spesso più breve, per seguire l'andamento nel tempo (punteggio 0–1000 su tutte le 9 aree).
-   - L'**Allenamento Giornaliero** e la **Palestra** operano invece in modalità interamente adattiva per mantenere ogni esercizio alla giusta difficoltà.
+   - L'**Allenamento Giornaliero** e gli esercizi singoli di **Tutti i giochi** operano invece in modalità interamente adattiva per mantenere ogni esercizio alla giusta difficoltà.
 4. **Accessibile a Tutti, Anziani Compresi** (vedi §5).
 5. **Onestà verso l'Utente:**  
    Synapse Dojo è uno strumento di svago attivo e stimolazione personale. **Non è un dispositivo medico** (ai sensi del Regolamento UE 2017/745 o di norme analoghe), non è destinato a diagnosticare, prevenire, curare o attenuare alcuna malattia, non formula diagnosi, non promette di migliorare la memoria o l'intelligenza nella vita quotidiana né di prevenire o ritardare demenza o altre patologie neurodegenerative, e non sostituisce il parere del medico. Ricorda invece che lo stile di vita globale (movimento, sonno, socialità, udito e vista curati) è imprescindibile.

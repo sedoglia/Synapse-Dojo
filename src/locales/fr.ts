@@ -131,7 +131,7 @@ const ui: Locale['ui'] = {
   'landing.pillar1Desc': '4 exercices choisis chaque jour qui s’adaptent à votre niveau. Environ 10 à 15 minutes suffisent.',
   'landing.pillar2Title': 'Neuro Score quotidien',
   'landing.pillar2Desc': 'Un test d’environ 10 à 15 minutes sur les 9 domaines pour suivre ta tendance au fil des semaines. Ce n’est pas un test clinique.',
-  'landing.pillar3Title': 'Salle libre (40 jeux)',
+  'landing.pillar3Title': 'Tous les jeux (40)',
   'landing.pillar3Desc': 'Pratiquez librement sur l’ensemble des 9 domaines cognitifs quand vous le souhaitez pour battre vos records.',
   'landing.pillar4Title': 'Classement de la semaine (facultatif)',
   'landing.pillar4Desc': 'Si tu en as envie, compare ta régularité et tes progrès avec d’autres joueurs ou des amis, sous un pseudo aléatoire. Il reste désactivé tant que tu ne le rejoins pas, et tu peux le quitter quand tu veux.',
@@ -146,8 +146,8 @@ const ui: Locale['ui'] = {
   'guide.planP': 'Chaque jour, Synapse Dojo compose une séquence de 4 exercices sur différents domaines (par exemple vitesse, mémoire, attention et contrôle exécutif). Les jeux s’adaptent automatiquement : si tu réussis, la difficulté augmente ; si tu te trompes, elle diminue, pour que ce ne soit ni trop facile ni trop difficile pour toi. Terminer l’entraînement prolonge ta série et te fait gagner des XP pour monter de niveau.',
   'guide.checkH': '📏 Mesurez votre Neuro Score (Daily Check)',
   'guide.checkP': 'Le Neuro Score est un court test quotidien sur les 9 domaines, avec un exercice par domaine choisi par rotation chaque jour. Le score (de 0 à 1000) t’aide à suivre ta tendance dans ces exercices : lis-le sur plusieurs semaines, pas jour après jour, car les exercices changent et chaque test est court. Il n’a pas encore été validé auprès de vrais joueurs, n’est pas un test clinique et n’a aucune valeur diagnostique.',
-  'guide.trainingH': '🥋 Salle libre (40 exercices)',
-  'guide.trainingP': 'Dans la section Salle de sport, accédez librement aux 40 exercices classés par domaine cognitif. Utilisez-la pour travailler des points précis, explorer de nouvelles mécaniques de jeu ou surpasser vos records personnels.',
+  'guide.trainingH': '🥋 Tous les jeux (40)',
+  'guide.trainingP': 'Dans « Tous les jeux », accédez librement aux 40 exercices classés par domaine cognitif. Utilisez-la pour travailler des points précis, explorer de nouvelles mécaniques de jeu ou surpasser vos records personnels.',
   'guide.progressH': '📈 Progrès & Statistiques',
   'guide.progressP': 'Visualisez votre profil cognitivo-radar sur les 9 compétences, l’historique de vos Neuro Scores, les badges et récompenses débloqués (comme les séries de jours consécutifs) et votre calendrier mensuel d’entraînement.',
   'guide.boardH': '🏆 Classement de la Semaine et Groupes d’Amis',
@@ -170,7 +170,6 @@ const ui: Locale['ui'] = {
   'home.check': 'Mesure ton Neuro Score',
   'home.checkSub': 'Les 9 domaines · environ 10-15 min · suis ta tendance au fil des semaines',
   'home.checkDone': 'Fait aujourd’hui : {score}',
-  'home.training': 'Salle de sport',
   'home.progress': 'Progrès',
   'home.settings': 'Réglages',
 
@@ -390,7 +389,6 @@ const ui: Locale['ui'] = {
   'rank.3': 'Réseau neuronal',
   'rank.4': 'Maître des synapses',
 
-  'training.title': 'Salle de sport',
   'training.today': 'Fait aujourd’hui',
 
   'progress.title': 'Progrès',

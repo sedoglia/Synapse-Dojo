@@ -18,7 +18,7 @@ export const ui = {
   'landing.pillar1Desc': '4 personalized exercises picked daily that adapt in real time to your performance. Takes about 10–15 minutes.',
   'landing.pillar2Title': 'Daily Neuro Score',
   'landing.pillar2Desc': 'A test of about 10–15 minutes across all 9 areas to follow your own trend over the weeks. It is not a clinical test.',
-  'landing.pillar3Title': 'Free Gym (40 Games)',
+  'landing.pillar3Title': 'All games (40)',
   'landing.pillar3Desc': 'Practice freely across all 9 cognitive and bilateral domains whenever you want to beat your personal bests.',
   'landing.pillar4Title': 'Weekly Leaderboard (optional)',
   'landing.pillar4Desc': 'If you like, compare your consistency and improvement with other players or friends, under a random nickname. It is off unless you join, and you can leave at any time.',
@@ -33,8 +33,8 @@ export const ui = {
   'guide.planP': 'Every day, Synapse Dojo composes a balanced 4-exercise routine across different cognitive domains (e.g., speed, memory, attention, and executive control). The games adapt automatically: succeed and the difficulty increases; make mistakes and it scales down, so it stays neither too easy nor too hard for you. Finishing your daily workout builds your streak and awards XP towards leveling up.',
   'guide.checkH': '📏 Measure your Neuro Score (Daily Check)',
   'guide.checkP': 'The Neuro Score is a short daily battery covering all 9 areas, with one exercise per area chosen in daily rotation. Your score (0–1000) helps you follow your own trend in these exercises: read it over several weeks, not day by day, because the exercises rotate and each test is short. It has not yet been validated on real players, is not a clinical test and has no diagnostic value.',
-  'guide.trainingH': '🥋 Free Gym (40 Exercises)',
-  'guide.trainingP': 'In the Gym section, you have unlimited access to all 40 exercises, categorized by domain. Use it to focus on specific skills you want to strengthen, explore different exercise mechanics, or challenge your personal high scores.',
+  'guide.trainingH': '🥋 All games (40)',
+  'guide.trainingP': 'Under “All games” you have unlimited access to all 40 exercises, categorized by domain. Use it to focus on specific skills you want to strengthen, explore different exercise mechanics, or challenge your personal high scores.',
   'guide.progressH': '📈 Progress & Statistics',
   'guide.progressP': 'Track your cognitive evolution over time. View your radar profile across all 9 skill domains, review your historical Neuro Score curve, unlock achievement badges (such as consecutive day streaks and master levels), and inspect your monthly training calendar.',
   'guide.boardH': '🏆 Weekly Leaderboard and Friend Groups',
@@ -57,7 +57,6 @@ export const ui = {
   'home.check': 'Measure your Neuro Score',
   'home.checkSub': 'All 9 areas · about 10–15 min · follow your trend over the weeks',
   'home.checkDone': 'Done today: {score}',
-  'home.training': 'Gym',
   'home.progress': 'Progress',
   'home.settings': 'Settings',
 
@@ -277,7 +276,6 @@ export const ui = {
   'rank.3': 'Neural net',
   'rank.4': 'Synapse master',
 
-  'training.title': 'Gym',
   'training.today': 'Done today',
 
   'progress.title': 'Progress',

@@ -131,7 +131,7 @@ const ui: Locale['ui'] = {
   'landing.pillar1Desc': '4 täglich ausgewählte Übungen, die sich an dein Niveau anpassen. Dauer: ca. 10–15 Minuten.',
   'landing.pillar2Title': 'Täglicher Neuro Score',
   'landing.pillar2Desc': 'Ein Test von etwa 10–15 Minuten in allen 9 Bereichen, um deinen Verlauf über die Wochen zu verfolgen. Er ist kein klinischer Test.',
-  'landing.pillar3Title': 'Freies Training (40 Spiele)',
+  'landing.pillar3Title': 'Alle Spiele (40)',
   'landing.pillar3Desc': 'Trainiere jederzeit frei in allen 9 kognitiven Bereichen, um deine Bestleistungen zu schlagen.',
   'landing.pillar4Title': 'Wochenrangliste (freiwillig)',
   'landing.pillar4Desc': 'Wenn du möchtest, vergleiche deine Beständigkeit und deinen Fortschritt mit anderen Spielern oder Freunden, unter einem zufälligen Spitznamen. Sie bleibt aus, bis du beitrittst, und du kannst jederzeit austreten.',
@@ -146,8 +146,8 @@ const ui: Locale['ui'] = {
   'guide.planP': 'Jeden Tag stellt Synapse Dojo eine Folge von 4 Übungen aus verschiedenen Bereichen zusammen (zum Beispiel Geschwindigkeit, Gedächtnis, Aufmerksamkeit und exekutive Kontrolle). Die Spiele passen sich automatisch an: Bei Erfolg steigt die Schwierigkeit, bei Fehlern sinkt sie, damit es für dich weder zu leicht noch zu schwer ist. Wenn du das Training abschließt, wächst deine Serie und du sammelst XP für den nächsten Level.',
   'guide.checkH': '📏 Miss deinen Neuro Score (Daily Check)',
   'guide.checkP': 'Der Neuro Score ist ein kurzer täglicher Test über alle 9 Bereiche, mit einer täglich wechselnden Übung pro Bereich. Der Wert (0–1000) hilft dir, deinen Verlauf in diesen Übungen zu verfolgen: Betrachte ihn über mehrere Wochen und nicht von Tag zu Tag, denn die Übungen wechseln und jeder Test ist kurz. Er wurde noch nicht an echten Spielern validiert, ist kein klinischer Test und hat keinen diagnostischen Wert.',
-  'guide.trainingH': '🥋 Freies Training (40 Übungen)',
-  'guide.trainingP': 'Im Bereich Fitnessstudio hast du unbegrenzten Zugriff auf alle 40 Übungen, gegliedert nach Fähigkeiten. Perfekt, um gezielt Schwächen zu trainieren oder neue Highscores aufzustellen.',
+  'guide.trainingH': '🥋 Alle Spiele (40)',
+  'guide.trainingP': 'Unter „Alle Spiele“ hast du unbegrenzten Zugriff auf alle 40 Übungen, gegliedert nach Fähigkeiten. Perfekt, um gezielt Schwächen zu trainieren oder neue Highscores aufzustellen.',
   'guide.progressH': '📈 Fortschritt & Statistiken',
   'guide.progressP': 'Überblicke dein kognitives Stärkenprofil im Netzdiagramm, den Verlauf deines Neuro Scores, freigeschaltete Abzeichen (z. B. für mehrtägige Serien) und deinen monatlichen Trainingskalender.',
   'guide.boardH': '🏆 Wochenrangliste und Freundesgruppen',
@@ -170,7 +170,6 @@ const ui: Locale['ui'] = {
   'home.check': 'Miss deinen Neuro Score',
   'home.checkSub': 'Alle 9 Bereiche · ca. 10–15 Min. · verfolge deinen Verlauf über die Wochen',
   'home.checkDone': 'Heute erledigt: {score}',
-  'home.training': 'Fitnessstudio',
   'home.progress': 'Fortschritt',
   'home.settings': 'Einstellungen',
 
@@ -390,7 +389,6 @@ const ui: Locale['ui'] = {
   'rank.3': 'Neuronales Netz',
   'rank.4': 'Synapsenmeister',
 
-  'training.title': 'Fitnessstudio',
   'training.today': 'Heute erledigt',
 
   'progress.title': 'Fortschritt',

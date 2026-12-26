@@ -18,7 +18,7 @@ const ui: Locale['ui'] = {
   'landing.pillar1Desc': '4 ćwiczenia dobierane codziennie, które na bieżąco dopasowują się do twoich wyników. Zajmują około 10–15 minut.',
   'landing.pillar2Title': 'Dzienny Neuro Score',
   'landing.pillar2Desc': 'Test trwający około 10–15 minut, obejmujący wszystkie 9 obszarów, by śledzić swój trend z tygodnia na tydzień. To nie jest test kliniczny.',
-  'landing.pillar3Title': 'Wolna siłownia (40 gier)',
+  'landing.pillar3Title': 'Wszystkie gry (40)',
   'landing.pillar3Desc': 'Ćwicz swobodnie we wszystkich 9 obszarach poznawczych i obustronnych, kiedy chcesz, i bij własne rekordy.',
   'landing.pillar4Title': 'Ranking tygodniowy (opcjonalny)',
   'landing.pillar4Desc': 'Jeśli chcesz, porównuj regularność i postępy z innymi graczami lub znajomymi pod losowym pseudonimem. Jest wyłączony, dopóki nie dołączysz, i możesz z niego wyjść w każdej chwili.',
@@ -33,8 +33,8 @@ const ui: Locale['ui'] = {
   'guide.planP': 'Każdego dnia Synapse Dojo układa zrównoważony zestaw 4 ćwiczeń z różnych obszarów poznawczych (np. szybkość, pamięć, uwaga i kontrola wykonawcza). Gry dopasowują się same: gdy ci idzie, trudność rośnie; gdy się mylisz, spada, więc nie jest ani za łatwo, ani za trudno. Ukończenie treningu dnia przedłuża twoją serię i daje XP potrzebne do awansu na kolejny poziom.',
   'guide.checkH': '📏 Zmierz swój Neuro Score (pomiar dnia)',
   'guide.checkP': 'Neuro Score to krótka codzienna bateria obejmująca wszystkie 9 obszarów, po jednym ćwiczeniu na obszar, wybieranym rotacyjnie każdego dnia. Wynik (0–1000) pomaga śledzić twój trend w tych ćwiczeniach: patrz na niego w ciągu kilku tygodni, a nie z dnia na dzień, bo ćwiczenia się zmieniają, a każdy test jest krótki. Nie został jeszcze zweryfikowany na prawdziwych graczach, nie jest testem klinicznym i nie ma wartości diagnostycznej.',
-  'guide.trainingH': '🥋 Wolna siłownia (40 ćwiczeń)',
-  'guide.trainingP': 'W Siłowni masz nieograniczony dostęp do wszystkich 40 ćwiczeń, pogrupowanych według obszarów. Skup się na umiejętnościach, które chcesz wzmocnić, poznaj różne mechaniki ćwiczeń albo pobij swoje rekordy.',
+  'guide.trainingH': '🥋 Wszystkie gry (40)',
+  'guide.trainingP': 'W sekcji „Wszystkie gry” masz nieograniczony dostęp do wszystkich 40 ćwiczeń, pogrupowanych według obszarów. Skup się na umiejętnościach, które chcesz wzmocnić, poznaj różne mechaniki ćwiczeń albo pobij swoje rekordy.',
   'guide.progressH': '📈 Postępy i statystyki',
   'guide.progressP': 'Śledź, jak z czasem rozwijają się twoje umiejętności. Zobacz profil radarowy we wszystkich 9 obszarach, krzywą Neuro Score, zdobywaj odznaki (np. za serie kolejnych dni i mistrzowskie poziomy) i przeglądaj miesięczny kalendarz treningów.',
   'guide.boardH': '🏆 Ranking tygodniowy i grupy znajomych',
@@ -57,7 +57,6 @@ const ui: Locale['ui'] = {
   'home.check': 'Zmierz swój Neuro Score',
   'home.checkSub': 'Wszystkie 9 obszarów · około 10–15 min · śledź trend z tygodnia na tydzień',
   'home.checkDone': 'Zrobione dziś: {score}',
-  'home.training': 'Siłownia',
   'home.progress': 'Postępy',
   'home.settings': 'Ustawienia',
 
@@ -277,7 +276,6 @@ const ui: Locale['ui'] = {
   'rank.3': 'Sieć neuronowa',
   'rank.4': 'Mistrz synaps',
 
-  'training.title': 'Siłownia',
   'training.today': 'Zrobione dziś',
 
   'progress.title': 'Postępy',

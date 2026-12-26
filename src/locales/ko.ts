@@ -18,7 +18,7 @@ const ui: Locale['ui'] = {
   'landing.pillar1Desc': '매일 골라 주는 맞춤 훈련 4개가 내 실력에 맞춰 실시간으로 조절돼요. 10~15분 정도 걸려요.',
   'landing.pillar2Title': '오늘의 Neuro Score',
   'landing.pillar2Desc': '9개 영역을 모두 보는 10~15분 정도의 테스트로, 몇 주에 걸친 나의 변화를 살펴볼 수 있어요. 임상 검사는 아니에요.',
-  'landing.pillar3Title': '자유 훈련장 (게임 40개)',
+  'landing.pillar3Title': '모든 게임 (40)',
   'landing.pillar3Desc': '9개 인지·양측 협응 영역 전체를 원할 때 자유롭게 연습하고 개인 최고 기록에 도전하세요.',
   'landing.pillar4Title': '주간 순위표 (선택)',
   'landing.pillar4Desc': '원하면 무작위 닉네임으로 다른 플레이어나 친구들과 꾸준함과 향상도를 비교할 수 있어요. 참여하지 않으면 꺼져 있고, 언제든 나갈 수 있어요.',
@@ -33,8 +33,8 @@ const ui: Locale['ui'] = {
   'guide.planP': 'Synapse Dojo는 매일 속도, 기억력, 주의력, 실행 통제 같은 서로 다른 인지 영역에 걸쳐 균형 잡힌 훈련 4개를 구성해요. 게임은 자동으로 조절돼요. 잘하면 난이도가 올라가고 실수하면 내려가서, 너무 쉽지도 너무 어렵지도 않게 유지돼요. 오늘의 트레이닝을 마치면 연속 기록이 이어지고 레벨 업을 위한 XP를 받아요.',
   'guide.checkH': '📏 Neuro Score 측정 (일일 체크)',
   'guide.checkP': 'Neuro Score는 9개 영역을 모두 다루는 짧은 일일 테스트로, 영역마다 날마다 바뀌는 훈련 하나씩으로 이루어져요. 점수(0~1000)는 이 훈련들에서 나의 변화를 살펴보는 데 도움이 돼요. 훈련이 날마다 바뀌고 테스트가 짧기 때문에 하루하루가 아니라 몇 주 단위로 보세요. 아직 실제 플레이어를 대상으로 검증되지 않았고, 임상 검사가 아니며 진단 가치도 없어요.',
-  'guide.trainingH': '🥋 자유 훈련장 (훈련 40개)',
-  'guide.trainingP': '훈련장에서는 영역별로 분류된 40개 훈련을 모두 제한 없이 이용할 수 있어요. 키우고 싶은 능력에 집중하거나, 여러 훈련 방식을 탐색하거나, 개인 최고 점수에 도전해 보세요.',
+  'guide.trainingH': '🥋 모든 게임 (40)',
+  'guide.trainingP': '‘모든 게임’에서는 영역별로 분류된 40개 훈련을 모두 제한 없이 이용할 수 있어요. 키우고 싶은 능력에 집중하거나, 여러 훈련 방식을 탐색하거나, 개인 최고 점수에 도전해 보세요.',
   'guide.progressH': '📈 진행 상황과 통계',
   'guide.progressP': '시간에 따른 인지 능력의 변화를 확인하세요. 9개 능력 영역의 레이더 프로필, 지난 Neuro Score 그래프, 연속 기록이나 마스터 레벨 같은 업적 배지, 월별 훈련 달력을 볼 수 있어요.',
   'guide.boardH': '🏆 주간 순위표와 친구 그룹',
@@ -57,7 +57,6 @@ const ui: Locale['ui'] = {
   'home.check': 'Neuro Score 측정',
   'home.checkSub': '9개 영역 전체 · 약 10~15분 · 몇 주에 걸친 변화 보기',
   'home.checkDone': '오늘 완료: {score}',
-  'home.training': '훈련장',
   'home.progress': '진행 상황',
   'home.settings': '설정',
 
@@ -277,7 +276,6 @@ const ui: Locale['ui'] = {
   'rank.3': '신경망',
   'rank.4': '시냅스 마스터',
 
-  'training.title': '훈련장',
   'training.today': '오늘 완료',
 
   'progress.title': '진행 상황',

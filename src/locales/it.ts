@@ -18,7 +18,7 @@ const ui: Locale['ui'] = {
   'landing.pillar1Desc': '4 esercizi selezionati ogni giorno che si adattano al tuo livello. Bastano circa 10-15 minuti.',
   'landing.pillar2Title': 'Neuro Score Quotidiano',
   'landing.pillar2Desc': 'Una prova di circa 10-15 minuti su tutte le 9 aree per seguire il tuo andamento nelle settimane. Non è un test clinico.',
-  'landing.pillar3Title': 'Palestra Libera (40 Giochi)',
+  'landing.pillar3Title': 'Tutti i giochi (40)',
   'landing.pillar3Desc': 'Tutti i giochi disponibili liberamente per allenare le 9 aree cognitive e bilaterali quando vuoi.',
   'landing.pillar4Title': 'Classifica settimanale (facoltativa)',
   'landing.pillar4Desc': 'Se ti va, confronta costanza e miglioramento con altri giocatori o con gli amici, con un nickname casuale. È disattivata finché non aderisci e puoi uscire quando vuoi.',
@@ -33,8 +33,8 @@ const ui: Locale['ui'] = {
   'guide.planP': 'Ogni giorno Synapse Dojo compone per te una sequenza di 4 esercizi su domini diversi (ad esempio velocità, memoria, controllo esecutivo e ragionamento). Gli esercizi sono adattivi: se rispondi correttamente la difficoltà sale, se commetti errori scende, così non è né troppo facile né troppo difficile per te. Completando l’allenamento aumenti la tua serie quotidiana (streak) e guadagni punti XP per salire di livello.',
   'guide.checkH': '📏 Misura il Neuro Score (Daily Check)',
   'guide.checkP': 'Il Neuro Score è una breve prova quotidiana su tutte le 9 aree, con un esercizio per area scelto a rotazione ogni giorno. Il punteggio (da 0 a 1000) ti aiuta a seguire il tuo andamento in questi esercizi: va letto su più settimane, non giorno per giorno, perché gli esercizi ruotano e ogni prova è breve. Non è ancora stato validato su giocatori reali, non è un test clinico e non ha valore diagnostico.',
-  'guide.trainingH': '🥋 Palestra Libera (40 Esercizi)',
-  'guide.trainingP': 'Nella sezione Palestra trovi l’intero catalogo dei 40 esercizi, suddivisi nelle 9 abilità cerebrali e di coordinazione bilaterale. Puoi allenarti liberamente su qualunque esercizio senza limiti di tempo, approfondire compiti specifici o superare i tuoi record personali.',
+  'guide.trainingH': '🥋 Tutti i giochi (40)',
+  'guide.trainingP': 'In «Tutti i giochi» trovi l’intero catalogo dei 40 esercizi, suddivisi nelle 9 abilità cerebrali e di coordinazione bilaterale. Puoi allenarti liberamente su qualunque esercizio senza limiti di tempo, approfondire compiti specifici o superare i tuoi record personali.',
   'guide.progressH': '📈 Progressi e Statistiche',
   'guide.progressP': 'Consulta il tuo profilo cognitivo con i livelli raggiunti in ciascuna abilità, lo storico dei tuoi Neuro Score, i badge e traguardi sbloccati (come serie di giorni consecutivi o livelli avanzati) e il calendario mensile delle tue sessioni di allenamento.',
   'guide.boardH': '🏆 Classifica Settimanale e Gruppi di Amici',
@@ -57,7 +57,6 @@ const ui: Locale['ui'] = {
   'home.check': 'Misura il Neuro Score',
   'home.checkSub': 'Tutte le 9 aree · circa 10-15 min · segui il tuo andamento nelle settimane',
   'home.checkDone': 'Fatto oggi: {score}',
-  'home.training': 'Palestra',
   'home.progress': 'Progressi',
   'home.settings': 'Impostazioni',
 
@@ -277,7 +276,6 @@ const ui: Locale['ui'] = {
   'rank.3': 'Rete neurale',
   'rank.4': 'Maestro delle sinapsi',
 
-  'training.title': 'Palestra',
   'training.today': 'Fatto oggi',
 
   'progress.title': 'Progressi',
