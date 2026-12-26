@@ -32,14 +32,23 @@ const benchmarkFor = (level: number): number => 14 + codeLengthFor(level) * 6 + 
 
 /**
  * A lock comes with four to seven clues, of one line or two depending on the language: when the game is taller than the
- * screen it gives up the hint, then the space around the keys, then the reminder of the rule (which the instructions have).
+ * screen it gives up the hint, then the space around the keys, then the reminder of the rule (which the instructions have),
+ * and last the words of the attempts left and the ticks, never the size of the text: it was chosen by who reads it.
  */
-function fitScreen(stage: HTMLElement) {
+function fitScreen(stage: HTMLElement, btn: HTMLElement, labels: string[]) {
   const page = document.documentElement;
-  for (const step of ['fit-1', 'fit-2', 'fit-3']) {
-    if (!(page.scrollHeight > window.innerHeight + 1)) return;
+  // With every label the button will show: a wrong code must not push the keys off the screen.
+  const tooTall = () =>
+    labels.some((label) => {
+      btn.textContent = label;
+      return page.scrollHeight > window.innerHeight + 1;
+    });
+  const now = btn.textContent;
+  for (const step of ['fit-1', 'fit-2', 'fit-3', 'fit-4']) {
+    if (!tooTall()) break;
     stage.classList.add(step);
   }
+  btn.textContent = now;
 }
 
 /** A uniquely solvable lock for the level, drawn from the game's source of chance (seeded in a duel). */
@@ -151,7 +160,14 @@ export const crackTheCode: Exercise = {
       const dialsRow = h('div', { class: 'ctc-dials-row' }, ...dialColumns);
 
       // Tries indicator
-      const triesEl = h('div', { class: 'ctc-tries-badge' }, t('ex.crackTheCode.attempts', { n: triesLeft }));
+      const triesText = h('span', { class: 'ctc-tries-text' });
+      const triesShort = h('span', { class: 'ctc-tries-short', 'aria-hidden': 'true' });
+      const triesEl = h('div', { class: 'ctc-tries-badge' }, triesText, triesShort);
+      const showTries = () => {
+        triesText.textContent = t('ex.crackTheCode.attempts', { n: triesLeft });
+        triesShort.textContent = `🛡️ ${triesLeft}`;
+      };
+      showTries();
 
       // Unlock button
       let onUnlockAttempt: (() => void) | null = null;
@@ -261,7 +277,11 @@ export const crackTheCode: Exercise = {
 
       // Append all sections into the stage
       ctx.stage.append(lockWrap, ruleBanner, cluesList, scratchBar);
-      fitScreen(ctx.stage);
+      fitScreen(ctx.stage, unlockBtn, [
+        `🔓 ${t('ex.crackTheCode.unlock')}`,
+        `❌ ${t('ex.crackTheCode.wrongCode')}`,
+        `🔓 ${t('ex.crackTheCode.unlocked')}`,
+      ]);
 
       // Helper UI functions
       function setDial(index: number, val: number) {
@@ -336,7 +356,7 @@ export const crackTheCode: Exercise = {
             done(true);
           } else {
             triesLeft--;
-            triesEl.textContent = t('ex.crackTheCode.attempts', { n: triesLeft });
+            showTries();
             unlockBtn.textContent = `❌ ${t('ex.crackTheCode.wrongCode')}`;
             flash(lockBody, 'bad', 400);
             sfx.bad();
