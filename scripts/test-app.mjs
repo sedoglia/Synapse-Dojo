@@ -173,16 +173,20 @@ test('home: a Sudoku challenge two belts away shows only after 8 hours of waitin
 test('home: with nobody waiting, the box still leads to every challenge and to the Arena', async () => {
   const { load } = await home([]);
   const box = document.querySelector('.challenge-home');
-  assert.deepStrictEqual(box.querySelectorAll('.home-launch').map((b) => b.getAttribute('aria-label')), ['Sudoku: Challenge someone', 'Other games: Challenge someone']);
+  assert.deepStrictEqual(box.querySelectorAll('.home-launch').map((b) => b.getAttribute('aria-label')), ['Sudoku: Challenge someone', 'Train your mind: Challenge someone']);
   assert.strictEqual(box.querySelectorAll('.waiting').length, 0);
   const all = (kind) => box.querySelector(`.${kind}`).querySelector('.home-row');
-  assert.deepStrictEqual([all('ch-sudoku'), all('ch-games')].map((r) => r.textContent.replace('›', '')), ['Sudoku: All challenges', 'Other games: All challenges']);
+  assert.deepStrictEqual([all('ch-sudoku'), all('ch-games')].map((r) => r.textContent.replace('›', '')), ['Sudoku: All challenges', 'Train your mind: All challenges']);
   all('ch-sudoku').click();
   await until(() => !document.querySelector('.challenge-home') && text().includes('Sudoku challenges'), 'the Sudoku ones');
+  assert.ok(text().includes('Sudoku Arena') && !text().includes('Duel of the day'), 'only the Sudoku there, the Arena too');
   (await load('/src/screens/home.ts')).showHome();
   document.querySelector('.ch-games').querySelector('.home-row').click();
-  await until(() => text().includes('Sudoku Arena'), 'the page with all of them');
-  for (const label of ['Sudoku challenges', 'Duel of the day']) assert.ok(text().includes(label), label);
+  await until(() => text().includes('Duel of the day'), 'the brain training ones');
+  assert.ok(text().includes('Train your mind') && !text().includes('Sudoku'), 'no Sudoku among them');
+  (await load('/src/screens/home.ts')).showHome();
+  document.querySelector('.ch-sudoku').querySelector('.home-row').click();
+  await until(() => text().includes('Sudoku Arena'), 'the Arena');
   button('Sudoku Arena').click();
   await until(() => text().includes('Join the leaderboard'), 'the way into the Arena');
 });
@@ -195,6 +199,16 @@ test('home: one button under the workout leads to every game', async () => {
   all.click();
   await until(() => document.querySelectorAll('.ex-card').length === 40, 'the forty games');
   assert.ok(text().includes('All games'));
+});
+
+test('home: the other ways in say where one stands', async () => {
+  await home([]);
+  const tiles = document.querySelectorAll('.home-tile').map((x) => x.textContent);
+  assert.strictEqual(tiles.length, 4);
+  assert.ok(tiles[0].includes('Crack today’s lock'), tiles[0]);
+  assert.ok(tiles[1].includes('10-15 min'), tiles[1]);
+  assert.ok(/Progress.*Level \d+/.test(tiles[2]), tiles[2]);
+  assert.ok(tiles[3].includes('Weekly leaderboard'), tiles[3]);
 });
 
 test('home: a challenge only looked at, or out of time, does not ask to be finished', async () => {

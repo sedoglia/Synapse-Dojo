@@ -4,7 +4,7 @@ import { num, t, tIn, deviceLang, LANGS, type Lang } from '../i18n';
 import { ANDROID_PACKAGE } from '../config';
 import { render, rankName, langPicker, setLang, tipLine } from '../ui';
 import { currentPlan } from '../stats';
-import { XP } from '../rewards';
+import { XP, playerLevel } from '../rewards';
 import { playDailyCheck, playPlan } from './play';
 import { byId, EXERCISES } from '../exercises';
 import { showTraining } from './training';
@@ -15,7 +15,7 @@ import { showSettings } from './settings';
 import { showGuide } from './guide';
 import { showBoard } from './board';
 import { showBoardJoin } from './boardJoin';
-import { homeChallenges, homeRow } from './duels';
+import { homeChallenges } from './duels';
 import { sudokuHomeCard } from './sudoku';
 import { homeShown } from '../update';
 import { inApp } from '../nav';
@@ -153,24 +153,32 @@ function inviteCard(): HTMLElement | null {
   return card;
 }
 
+/** One of the brain training's ways in: what it is and, under it, where one stands or what waits there. */
+function homeTile(icon: string, title: string, sub: string, onClick: () => void, bar: HTMLElement | null = null): HTMLElement {
+  return h(
+    'button',
+    { class: 'home-tile', onClick },
+    h('span', { class: 'home-tile-icon', 'aria-hidden': 'true' }, icon),
+    h('b', {}, title),
+    h('small', {}, sub),
+    bar,
+  );
+}
+
 /**
- * The way to the leaderboard, on a line like the others. For who joined, it fills in when the server answers: seen at
+ * The way to the leaderboard, on a tile like the others. For who joined, it fills in when the server answers: seen at
  * every visit, it must inform rather than judge, so the rank is shown in the top half, otherwise how many points would
  * move the player up (a reachable next step, never "18th of 18"). For who did not, it leads to the page that explains
  * it and asks; who once answered "Don't ask again" does not see it.
  */
-function boardRow(): HTMLElement | null {
+function boardTile(): HTMLElement | null {
   if (!socialAvailable()) return null;
   if (!store.data.board) {
     if (store.data.boardPrompt.never) return null;
-    return homeRow(t('home.board'), '', () => showBoardJoin(showHome, () => showBoard(showHome)));
+    return homeTile('🏆', t('home.board'), t('home.boardSub'), () => showBoardJoin(showHome, () => showBoard(showHome)));
   }
-  const row = homeRow(t('home.board'), '', () => showBoard(showHome));
-  const sub = row.querySelector('small')!;
-  const say = (text: string) => {
-    sub.textContent = text;
-    sub.hidden = false;
-  };
+  const tile = homeTile('🏆', t('home.board'), t('home.boardSub'), () => showBoard(showHome));
+  const say = (text: string) => void (tile.querySelector('small')!.textContent = text);
   fetchBoard({ metric: 'days' })
     .then((res) => {
       const me = res.me;
@@ -183,9 +191,9 @@ function boardRow(): HTMLElement | null {
       say(gap === 1 ? t('home.boardGap1') : t('home.boardGap', { n: gap }));
     })
     .catch(() => {
-      /* offline: only the name */
+      /* offline: what it is about stays */
     });
-  return row;
+  return tile;
 }
 
 /**
@@ -221,6 +229,7 @@ export function showHome() {
   // Kivetz et al. 2006; one about to lapse is something to protect, Kahneman & Tversky 1979).
   const trainedToday = store.activeDays().has(todayKey());
   const daily = dailyDoneToday();
+  const level = playerLevel();
   const challenges = homeChallenges(showHome);
   const rate = rateCard();
   const streakText = streak === 0 ? t('home.streak0') : streak === 1 ? t('home.streak1') : t('home.streak', { n: streak });
@@ -263,7 +272,7 @@ export function showHome() {
         rate,
         // Three plain cards: the Synapse Sudoku Dojo as a path of its own, the challenges of both (open ones nobody
         // sees are never answered) and the brain training. One strong button each, amber for the sudoku and violet for
-        // the training; the rest are lines. Level and next achievement are in Progress.
+        // the training; the rest are quiet tiles that say where one stands. The next achievement is in Progress.
         sudokuHomeCard(showHome),
         challenges.box,
         h(
@@ -282,11 +291,17 @@ export function showHome() {
           ),
           h(
             'div',
-            { class: 'home-rows' },
-            homeRow(t('daily.number', { n: dailyNumber() }), daily ? dailySquares(daily) : '', () => showDaily(showHome)),
-            homeRow(t('home.check'), check ? `✓ ${check.score} · ${rankName(check.score)}` : '10-15 min', playDailyCheck),
-            homeRow(t('home.progress'), '', () => showProgress('overview')),
-            boardRow(),
+            { class: 'home-tiles' },
+            homeTile('🔓', t('daily.number', { n: dailyNumber() }), daily ? dailySquares(daily) : t('daily.play'), () => showDaily(showHome)),
+            homeTile('📏', t('home.check'), check ? `✓ ${check.score} · ${rankName(check.score)}` : '10-15 min', playDailyCheck),
+            homeTile(
+              '📈',
+              t('home.progress'),
+              `${t('common.level')} ${level.level}`,
+              () => showProgress('overview'),
+              h('span', { class: 'home-tile-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${(100 * (store.data.xp - level.from)) / (level.to - level.from)}%` })),
+            ),
+            boardTile(),
           ),
         ),
         tipLine(),

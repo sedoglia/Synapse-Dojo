@@ -109,10 +109,11 @@ export function showChallenges(back: () => void) {
             h('button', { class: 'duel-hide', type: 'button', title: t('sudoku.discard'), 'aria-label': t('sudoku.discard'), onClick: () => giveUp(self) }, '🗑️'),
           )
         : null,
-      h('section', { class: 'card intro' }, h('p', { class: 'small' }, t('sudoku.ch.rules'))),
+      h('section', { class: 'card intro' }, h('h2', { class: 'duel-kind ch-sudoku' }, `🔢 ${t('home.chSudoku')}`), h('p', { class: 'small' }, t('sudoku.ch.rules'))),
       menu('🤝', t('sudoku.ch.friend'), t('sudoku.ch.friendSub'), () => pickLevel('duel', self)),
       menu('📋', t('sudoku.ch.open'), t('sudoku.ch.openSub'), () => pickLevel('open', self)),
       menu('🛋️', t('sudoku.ch.couch'), t('sudoku.ch.couchSub'), () => pickLevel('couch', self)),
+      menu('🏟️', t('home.arena'), '', () => void import('./sudokuBoards').then((m) => m.showBoards(self, 'arena'))),
       h('h3', { class: 'duel-sec' }, `📋 ${t('sudoku.ch.boardTitle')}`),
       board,
       h('h3', { class: 'duel-sec' }, `⚔️ ${t('sudoku.ch.mine')}`),
@@ -146,7 +147,7 @@ function menu(icon: string, title: string, sub: string, onClick: () => void, cls
     'button',
     { class: `menu-card ${cls}`, onClick },
     h('span', { class: 'menu-icon' }, icon),
-    h('span', { class: 'menu-text' }, h('b', {}, title), h('small', {}, sub)),
+    h('span', { class: 'menu-text' }, h('b', {}, title), sub ? h('small', {}, sub) : null),
     h('span', { class: 'chev' }, '›'),
   );
 }
