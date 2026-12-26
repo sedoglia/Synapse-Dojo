@@ -30,6 +30,18 @@ const MAX_LEVEL = 8;
  */
 const benchmarkFor = (level: number): number => 14 + codeLengthFor(level) * 6 + cluesCountFor(level) * 2;
 
+/**
+ * A lock comes with four to seven clues, of one line or two depending on the language: when the game is taller than the
+ * screen it gives up the hint, then the space around the keys, then the reminder of the rule (which the instructions have).
+ */
+function fitScreen(stage: HTMLElement) {
+  const page = document.documentElement;
+  for (const step of ['fit-1', 'fit-2', 'fit-3']) {
+    if (!(page.scrollHeight > window.innerHeight + 1)) return;
+    stage.classList.add(step);
+  }
+}
+
 /** A uniquely solvable lock for the level, drawn from the game's source of chance (seeded in a duel). */
 export const generatePuzzle = (level: number) => makePuzzle(level, gameRandom);
 
@@ -153,7 +165,7 @@ export const crackTheCode: Exercise = {
         `🔓 ${t('ex.crackTheCode.unlock')}`,
       );
 
-      lockBody.append(dialsRow, triesEl, unlockBtn);
+      lockBody.append(dialsRow, h('div', { class: 'ctc-lock-side' }, triesEl, unlockBtn));
 
       // 2. Clues List
       const clueRows: HTMLElement[] = [];
@@ -249,6 +261,7 @@ export const crackTheCode: Exercise = {
 
       // Append all sections into the stage
       ctx.stage.append(lockWrap, ruleBanner, cluesList, scratchBar);
+      fitScreen(ctx.stage);
 
       // Helper UI functions
       function setDial(index: number, val: number) {

@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.52.2] - 2026-12-26
+
+### Corretto
+
+- **Decifra il codice senza scorrere**: sugli schermi bassi tentativi e «Sblocca» stanno accanto alle ruote, gli indizi sono più compatti e, se serve, il gioco toglie il suggerimento e il promemoria della regola. Con il testo «Molto grande» può servire ancora un breve scorrimento (c3884c4).
+- **Pulsante per uscire**: in Decifra il codice il lucchetto non lo copre più quando il gioco è più alto dello schermo (c3884c4).
+
 ## [0.52.1] - 2026-12-26
 
 ### Corretto
