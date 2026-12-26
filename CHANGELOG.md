@@ -6,6 +6,18 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.57.0] - 2026-12-26
+
+### Changed
+
+- **Separate challenges**: the box on the Home has two panels, Sudoku in amber and Train your mind in violet (it was "Other games"), each with who is waiting for you, "Challenge someone" and "All challenges" (d23dfe7).
+- **"All challenges" without mixing**: the page of Train your mind no longer holds the Sudoku, and the Arena is on the Sudoku one (d23dfe7).
+- **Four tiles in Train your mind**: the challenge of the day, the Neuro Score, Progress and the leaderboard have an icon and say where you stand (d23dfe7).
+
+### Fixed
+
+- **Text of the challenges**: it mentioned open challenges only; now also those with a link and on the same phone, in 25 languages (d23dfe7).
+
 ## [0.56.0] - 2026-12-26
 
 ### Changed
