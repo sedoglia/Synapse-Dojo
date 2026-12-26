@@ -12,7 +12,7 @@ const fail = (why) => {
   process.exit(1);
 };
 // Browsers turn CRLF into LF while reading the page, before hashing.
-const inline = (html) => [...html.replace(/\r\n/g, '\n').matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const inline = (html) => [...html.replace(/\r\n/g, '\n').matchAll(/<script>([\s\S]*?)<\/script[^>]*>/gi)].map((m) => m[1]);
 const [script] = inline(readFileSync(join(DIST, 'index.html'), 'utf8'));
 if (!script) fail('no theme script in dist/index.html.');
 let pages = 0;
