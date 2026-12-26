@@ -6,6 +6,18 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.55.0] - 2026-12-26
+
+### Changed
+
+- **Simpler Home**: plain cards with one strong button each, amber for the Sudoku and violet for the training, lines instead of tiles and few emoji; the page is about a third shorter (865cbc6).
+- **Challenges on the Home**: one button for the Sudoku and one for the other games; challenges waiting, to finish or with a result to reveal appear only when there are any. The duel of the day, the Sudoku challenges and the Arena are in "All challenges" (865cbc6).
+- **Level, XP and next achievement**: they are in Progress; the suggestion to join the leaderboard is now one line (865cbc6).
+
+### Fixed
+
+- **Settings always within reach**: with very large text on narrow screens the button no longer leaves the screen (865cbc6).
+
 ## [0.54.0] - 2026-12-26
 
 ### Added

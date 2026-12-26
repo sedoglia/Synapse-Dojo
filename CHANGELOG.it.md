@@ -6,6 +6,18 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.55.0] - 2026-12-26
+
+### Modificato
+
+- **Home più semplice**: schede chiare con un solo pulsante forte, arancione per il Sudoku e viola per l'allenamento, righe al posto delle caselle e poche emoji; la pagina è più corta di circa un terzo (865cbc6).
+- **Sfide nella Home**: un pulsante per il Sudoku e uno per gli altri giochi; le sfide in attesa, da finire o con il risultato da scoprire compaiono solo quando ci sono. Duello del giorno, Sfide Sudoku e Arena sono in «Tutte le sfide» (865cbc6).
+- **Livello, XP e prossimo traguardo**: si vedono in Progressi; l'invito alla classifica è diventato una riga (865cbc6).
+
+### Corretto
+
+- **Impostazioni sempre raggiungibili**: con il testo molto grande su schermi stretti il pulsante non esce più dallo schermo (865cbc6).
+
 ## [0.54.0] - 2026-12-26
 
 ### Aggiunto
