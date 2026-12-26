@@ -6,6 +6,13 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.53.3] - 2026-12-26
+
+### Modificato
+
+- **Guida e testi delle sfide Sudoku**: dicono che le sfide aperte sono per chi ha una cintura vicina, non solo la stessa, e la guida indica il riquadro «Sfide» della Home (d29b970).
+- **README e basi scientifiche**: descrivono il riquadro in due colonne e la regola di una cintura, due dopo 8 ore (d29b970).
+
 ## [0.53.2] - 2026-12-26
 
 ### Modificato
