@@ -73,6 +73,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   }
   const created = await insertDuel(env, me, { kind: 'open', games, lang: cleanLang(body.lang), net }, now);
   if (!created) return fail(500, 'code_generation_failed');
+  if (created === 'open_limit') return fail(429, 'open_limit');
   await countStat(env.DB, 'daily', 'played', now).run();
   return json({ role: 'a', code: created.code, seed: created.seed, games }, 201);
 };

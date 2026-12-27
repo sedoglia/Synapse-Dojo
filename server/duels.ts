@@ -454,19 +454,23 @@ const GIVEN_UP_MS = 60 * 60_000;
  * taken. The app counts the same way (openLeft in src/duel.ts), so what it says is left and the server's limit agree.
  */
 export async function openWaiting(env: Env, playerId: string, now = Date.now()): Promise<number> {
-  const row = await env.DB.prepare(
-    `SELECT COUNT(*) AS n FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
-      WHERE d.kind = 'open' AND p.player_id = ? AND d.expires > ? AND (p.finished IS NOT NULL OR d.created > ?)
-        AND NOT EXISTS (SELECT 1 FROM duel_players q WHERE q.duel_id = d.id AND q.role = 'b')`,
-  )
-    .bind(playerId, now, now - GIVEN_UP_MS)
-    .first<{ n: number }>();
+  const row = await env.DB.prepare(OPEN_WAITING_SQL).bind(...openWaitingArgs(playerId, now)).first<{ n: number }>();
   return row?.n ?? 0;
 }
 
 /**
+ * The same count as a subquery, for the statements that put a challenge on the board: counted while writing, requests
+ * sent all at once cannot pass OPEN_WAITING together.
+ */
+export const OPEN_WAITING_SQL = `SELECT COUNT(*) AS n FROM duels d JOIN duel_players p ON p.duel_id = d.id AND p.role = 'a'
+      WHERE d.kind = 'open' AND p.player_id = ? AND d.expires > ? AND (p.finished IS NOT NULL OR d.created > ?)
+        AND NOT EXISTS (SELECT 1 FROM duel_players q WHERE q.duel_id = d.id AND q.role = 'b')`;
+export const openWaitingArgs = (playerId: string, now: number) => [playerId, now, now - GIVEN_UP_MS] as const;
+
+/**
  * Creates a duel with the challenger in its first seat and their clock started; an open challenge reuses, when there
- * is one, the seed of a ghost (see pickGhost). Returns the code and the seed, or null if no free code was found.
+ * is one, the seed of a ghost (see pickGhost). Returns the code and the seed, null if no free code was found, or
+ * 'open_limit' if the player already has OPEN_WAITING open challenges waiting.
  */
 export async function insertDuel(
   env: Env,
@@ -483,7 +487,7 @@ export async function insertDuel(
     target?: { id: string; name: number } | null;
   },
   now = Date.now(),
-): Promise<{ code: string; seed: string } | null> {
+): Promise<{ code: string; seed: string } | 'open_limit' | null> {
   let seed = randomSecret().slice(0, 16);
   if (o.games.some((g) => g.ex === 'sudoku')) seed = markSeed(seed, now);
   const owner = await ghostOwner(env, me.id);
@@ -502,12 +506,20 @@ export async function insertDuel(
   const id = crypto.randomUUID();
   const group = o.group ?? null;
   const counted = { kind: o.kind, grp: group, target: o.target?.id, games: o.games };
-  await db.batch([
+  // The duel and its challenger go in together, or neither does when an open challenge finds no room.
+  const [added] = await db.batch([
     db.prepare(
-      'INSERT INTO duels (id, code, kind, games, seed, created, expires, net, lang, ghost, seats, grp, target, target_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    ).bind(id, code, o.kind, JSON.stringify(o.games), seed, now, now + CHALLENGER_TIME, o.net, o.lang, ghost, o.seats ?? null, group, o.target?.id ?? null, o.target?.name ?? null),
-    db.prepare('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) VALUES (?, ?, ?, ?, ?)')
-      .bind(id, o.seats ? 'a1' : 'a', me.id, me.nameCode, now),
+      `INSERT INTO duels (id, code, kind, games, seed, created, expires, net, lang, ghost, seats, grp, target, target_name)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ? <> 'open' OR (${OPEN_WAITING_SQL}) < ?`,
+    ).bind(
+      id, code, o.kind, JSON.stringify(o.games), seed, now, now + CHALLENGER_TIME, o.net, o.lang, ghost, o.seats ?? null, group, o.target?.id ?? null, o.target?.name ?? null,
+      o.kind, ...openWaitingArgs(me.id, now), OPEN_WAITING,
+    ),
+    db.prepare('INSERT INTO duel_players (duel_id, role, player_id, name_code, started) SELECT id, ?, ?, ?, ? FROM duels WHERE id = ?')
+      .bind(o.seats ? 'a1' : 'a', me.id, me.nameCode, now, id),
+  ]);
+  if (!added.meta.changes) return 'open_limit';
+  await db.batch([
     seenBy(env, seed, o.games, o.lang, owner, me.nameCode, now),
     ...countDuel(db, counted, 'created', now),
     // A rematch (the app says so) shows whether a duel makes people want another.
