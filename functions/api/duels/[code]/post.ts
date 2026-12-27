@@ -3,6 +3,7 @@ import { countDuel } from '../../../../server/duelStats';
 import {
   ANSWER_TIME,
   OPEN_WAITING,
+  OPEN_WAITING_SQL,
   authenticateDueler,
   fail,
   isDuelCode,
@@ -10,6 +11,7 @@ import {
   loadDuel,
   normalizeDuelCode,
   openWaiting,
+  openWaitingArgs,
   status,
   view,
 } from '../../../../server/duels';
@@ -38,15 +40,18 @@ export const onRequestPost: Handler = async ({ request, env, params }) => {
   if (status(duel, players, now) !== 'waiting') return fail(409, 'expired');
   if ((await openWaiting(env, me.id, now)) >= OPEN_WAITING) return fail(429, 'open_limit');
   const res = await env.DB.prepare(
-    `UPDATE duels SET kind = 'open', expires = ?1 WHERE id = ?2 AND kind = 'duel' AND closed IS NULL
-       AND NOT EXISTS (SELECT 1 FROM duel_players b WHERE b.duel_id = ?2 AND b.role = 'b')`,
+    `UPDATE duels SET kind = 'open', expires = ? WHERE id = ? AND kind = 'duel' AND closed IS NULL
+       AND NOT EXISTS (SELECT 1 FROM duel_players b WHERE b.duel_id = duels.id AND b.role = 'b')
+       AND (${OPEN_WAITING_SQL}) < ?`,
   )
-    .bind(now + ANSWER_TIME, duel.id)
+    .bind(now + ANSWER_TIME, duel.id, ...openWaitingArgs(me.id, now), OPEN_WAITING)
     .run();
   const fresh = await loadDuel(env, code);
   if (!fresh) return fail(404, 'not_found');
-  // Someone took it from the link in the meantime.
-  if (!res.meta.changes && fresh.duel.kind !== 'open') return fail(409, 'taken');
+  if (!res.meta.changes && fresh.duel.kind !== 'open') {
+    // Someone took it from the link in the meantime, or other challenges sent at the same moment filled the places.
+    return fresh.duel.closed || fresh.players.some((p) => p.role === 'b') ? fail(409, 'taken') : fail(429, 'open_limit');
+  }
   // Counted under the kind it was created as: how many link challenges end up on the board.
   if (res.meta.changes) await env.DB.batch(countDuel(env.DB, duel, 'posted', now));
   return json(view(fresh.duel, fresh.players, me.id));

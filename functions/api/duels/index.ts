@@ -96,6 +96,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     now,
   );
   if (!created) return fail(500, 'code_generation_failed');
+  if (created === 'open_limit') return fail(429, 'open_limit');
   const { code, seed } = created;
   if (after) await countStat(env.DB, 'direct', after, now).run();
   return json({ code, seed }, 201);

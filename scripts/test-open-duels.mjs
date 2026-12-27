@@ -254,6 +254,26 @@ console.log('✓ a place frees up when a challenge is taken, expires or is given
   console.log('✓ a link challenge nobody took can be put on the board');
 }
 
+// Requests sent all at once never pass the 5 together, whether they create open challenges or post link ones.
+{
+  const [M, N] = [await member(), await member()];
+  const tally = (all) => [201, 200, 429].map((s) => all.filter((r) => r.status === s).length);
+  const made = await Promise.all(Array.from({ length: 9 }, () => open(M, 'rotate', 3)));
+  assert.deepStrictEqual(tally(made), [5, 0, 4], 'created at once');
+  assert.ok(made.every((r) => r.status === 201 || r.data.error === 'open_limit'));
+  assert.strictEqual(waitingOf(M), 5);
+  assert.strictEqual(sql(`SELECT COUNT(*) AS n FROM duels d WHERE NOT EXISTS (SELECT 1 FROM duel_players p WHERE p.duel_id = d.id)`)[0].n, 0, 'no duel left without its challenger');
+  const links = [];
+  for (let i = 0; i < 8; i++) links.push((await api('POST', '/api/duels', N, { kind: 'duel', games: [{ ex: 'rotate', level: 9 }], lang: 'it' })).data.code);
+  await sleep(GAME_MS);
+  for (const code of links) assert.strictEqual((await api('POST', `/api/duels/${code}/finish`, N, { results: [trials(12, 16)] })).status, 200);
+  const sent = await Promise.all(links.map((code) => api('POST', `/api/duels/${code}/post`, N, {})));
+  assert.deepStrictEqual(tally(sent), [0, 5, 3], 'posted at once');
+  assert.ok(sent.every((r) => r.status === 200 || r.data.error === 'open_limit'));
+  assert.strictEqual(waitingOf(N), 5);
+  console.log('✓ at most 5 even when the requests arrive together');
+}
+
 // Word games: only between people with the same language, on the board and by link.
 const d1 = await open(D, 'anagrams', 2, 'it');
 await sleep(GAME_MS);

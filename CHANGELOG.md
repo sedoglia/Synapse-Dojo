@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.60.2] - 2026-12-27
+
+### Fixed
+
+- **Limit of 5 open challenges**: requests sent at the same moment can no longer pass it together, whether they create a challenge, put a link challenge on the board or play the duel of the day (718f5f6).
+
 ## [0.60.1] - 2026-12-27
 
 ### Changed
