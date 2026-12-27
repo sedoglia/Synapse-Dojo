@@ -6,6 +6,16 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.60.0] - 2026-12-27
+
+### Changed
+
+- **Simpler pages of challenges**: Sudoku and Train your mind are built the same way, with three boxes (who or what waits for you, a new challenge, your challenges), each in its own colour (50d8aff).
+- **What waits for you on top**: rematches, results to reveal, seats in a team, the grid left halfway and the challenges to accept, each with its button (50d8aff).
+- **Challenge someone** is the main button; friend, teams, couch, duel of the day and Arena are right below (50d8aff).
+- **Shorter times** in the lists of Train your mind: the minutes show only with less than 3 hours to go (50d8aff).
+- **Taller buttons** in the rivalries (50d8aff).
+
 ## [0.59.0] - 2026-12-27
 
 ### Changed
