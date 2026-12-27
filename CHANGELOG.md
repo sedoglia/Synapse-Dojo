@@ -6,6 +6,19 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.61.0] - 2026-12-27
+
+### Changed
+
+- **"Waiting for you" on the Home**: the challenges waiting are all at the top, at most one for Sudoku and one for Train your mind, each in its own colour; one used to be at the top and the others in the "Challenges" box (17750e5).
+- **"Not now"** is the ✕ of the line and brings the next challenge of the same kind (17750e5).
+- **The bin of "Finish your challenge"** sits in the corner of the line, with "Resume" at full width (17750e5).
+- **Guide and documents** updated, in 25 languages (17750e5).
+
+### Fixed
+
+- **Sudoku challenges on the Home**: the card is no longer violet and no longer says "at your level" for a nearby belt (17750e5).
+
 ## [0.60.3] - 2026-12-27
 
 ### Fixed
