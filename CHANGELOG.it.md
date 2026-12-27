@@ -6,6 +6,18 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.64.0] - 2026-12-27
+
+### Modificato
+
+- **Pagina di benvenuto nello stile della Home** (`src/screens/onboarding.ts`): chi non ha mai giocato trova per primo il Synapse Dojo del Sudoku, poi Allena la mente, la sfida del giorno, le sfide, il Neuro Score e la classifica, negli stessi riquadri e temi della Home; su quasi tutti i telefoni i due pulsanti principali stanno nella prima schermata (55fa066).
+- **«Aa» nella pagina di benvenuto**: tema, luminosità e dimensione del testo si scelgono prima della prima partita (55fa066).
+- **Motori di ricerca**: titolo, descrizione, anteprime dei link e dati strutturati del sito citano il Sudoku, e così le pagine «Tutti i giochi» in 25 lingue, la guida e il manifest (55fa066).
+
+### Corretto
+
+- **Nei risultati di ricerca il titolo era solo «Synapse Dojo»**: l'app, avviandosi, sostituiva quello della pagina; ora è «Synapse Dojo: Sudoku & Brain Training» (55fa066).
+
 ## [0.63.0] - 2026-12-27
 
 ### Aggiunto

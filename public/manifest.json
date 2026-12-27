@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Synapse Dojo",
   "short_name": "Synapse Dojo",
-  "description": "Source-available brain-training game, for fun only",
+  "description": "Free sudoku and 40 brain games, for fun only",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

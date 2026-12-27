@@ -6,6 +6,18 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.64.0] - 2026-12-27
+
+### Changed
+
+- **Welcome page in the Home's style** (`src/screens/onboarding.ts`): whoever has never played finds the Synapse Sudoku Dojo first, then the brain training, the daily challenge, the challenges, the Neuro Score and the leaderboard, in the same boxes and themes as the Home; on most phones both main buttons are on the first screen (55fa066).
+- **«Aa» on the welcome page**: theme, brightness and text size can be chosen before the first game (55fa066).
+- **Search engines**: title, description, link previews and structured data of the site name the Sudoku, and so do the «All games» pages in 25 languages, the guide and the manifest (55fa066).
+
+### Fixed
+
+- **The title in search results was only «Synapse Dojo»**: the app replaced the page's own when it started; now it says «Synapse Dojo: Sudoku & Brain Training» (55fa066).
+
 ## [0.63.0] - 2026-12-27
 
 ### Added

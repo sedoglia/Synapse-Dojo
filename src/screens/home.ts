@@ -205,6 +205,15 @@ export function communityLine(): HTMLElement {
   return line;
 }
 
+/** Every game, one by one: with a few of their icons, or nobody would guess what is behind the button. */
+export const allGamesButton = () =>
+  h(
+    'button',
+    { class: 'btn home-all', type: 'button', onClick: showTraining },
+    h('span', {}, `${t('seo.all')} (${EXERCISES.length})`),
+    h('span', { class: 'home-all-icons', 'aria-hidden': 'true' }, ...['tangram', 'memoria', 'reflex', 'flanker', 'span'].map((id) => h('span', {}, byId(id)!.icon))),
+  );
+
 export function showHome() {
   const { name } = store.data;
   const streak = store.streak();
@@ -270,13 +279,7 @@ export function showHome() {
           h('p', { class: 'home-lead' }, planSub),
           trainedToday ? null : h('p', { class: 'home-lead today-hook' }, streak >= 1 ? t('home.keepStreak', { n: streak + 1 }) : t('reward.welcome', { xp: XP.welcome })),
           h('button', { class: 'btn home-train', onClick: playPlan }, plan.complete ? `${planTitle} ✓ · ${t('plan.again')}` : planTitle),
-          // Every game, one by one: with a few of their icons, or nobody would guess what is behind the button.
-          h(
-            'button',
-            { class: 'btn home-all', onClick: showTraining },
-            h('span', {}, `${t('seo.all')} (${EXERCISES.length})`),
-            h('span', { class: 'home-all-icons', 'aria-hidden': 'true' }, ...['tangram', 'memoria', 'reflex', 'flanker', 'span'].map((id) => h('span', {}, byId(id)!.icon))),
-          ),
+          allGamesButton(),
           h(
             'div',
             { class: 'home-tiles' },

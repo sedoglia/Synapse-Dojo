@@ -998,6 +998,20 @@ test('sudoku: the grid in progress can be deleted from the home card', async () 
   assert.ok(!text().includes('Resume'));
 });
 
+test('welcome: a newcomer finds the Sudoku and the games, and what a search engine reads names both', async () => {
+  const { load, store } = await app();
+  store.data.name = '';
+  const { showStart } = await load('/src/screens/onboarding.ts');
+  showStart();
+  assert.match(document.querySelector('h1').textContent, /Sudoku.*40 games/);
+  for (const label of ['Start', 'Play now, free', 'Aa']) assert.ok(button(label), label);
+  button('Start').click();
+  await until(() => text().includes('Where do you start'), 'the first choice of the Dojo');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const [, words] of html.matchAll(/(?:<title>|(?:description|og:title|twitter:title)" content=")([^"<]*)/g)) assert.match(words, /Sudoku/);
+  assert.match(readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8'), /document\.title = .*Sudoku/);
+});
+
 test('daily: given up and played again, its clock starts from the time already spent', async () => {
   const daily = (today) => ({ game: almostDone({ kind: 'daily', date: today, ref: `daily:${today}`, errors: 3, hints: 2 }) });
   const again = async (store) => {
