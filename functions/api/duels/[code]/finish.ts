@@ -19,6 +19,7 @@ import { anyView } from '../../../../server/teams';
 import { countDuel } from '../../../../server/duelStats';
 import { settleDuel } from '../../../../server/duelPoints';
 import { challengeReminder } from '../../../../server/push';
+import { addChallengePoints } from '../../../../server/sudoku';
 
 /**
  * POST /api/duels/:code/finish { results } — a player's results, accepted once and only within a plausible time
@@ -78,6 +79,9 @@ export const onRequestPost: Handler = async ({ request, env, params, waitUntil }
   const fresh = await loadDuel(env, code);
   // Challenge points and rivalries, once the duel (or both teams) has results to settle.
   if (fresh) await settleDuel(env, fresh.duel, fresh.players, now);
+  // A Sudoku challenge solved counts for the championship, won or lost. Never at the cost of the result just saved.
+  if (games[0]?.ex === 'sudoku' && results[0].ok && done[0].meta.changes)
+    waitUntil(addChallengePoints(env, me, duel.id, games[0].level, results[0].h ?? 0, now).catch((e) => console.error('championship points', e)));
   // A Sudoku challenge answered: the challenger may have asked for a reminder (at most one a day).
   if (closing && !team && games[0]?.ex === 'sudoku' && other && mine.role === 'b') waitUntil(challengeReminder(env, other.player_id, now));
   return fresh ? json(anyView(fresh.duel, fresh.players, me.id, now)) : fail(404, 'not_found');

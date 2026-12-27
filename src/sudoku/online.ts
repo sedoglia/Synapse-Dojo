@@ -1,5 +1,5 @@
 /**
- * The Synapse Sudoku Dojo online: challenges (the duels' tables and API, game 'sudoku'), the weekly belt leagues, the daily
+ * The Synapse Sudoku Dojo online: challenges (the duels' tables and API, game 'sudoku'), the championship, the daily
  * board of each belt and the roll of belts (functions/api/sudoku, server/sudoku.ts). Everything is optional and
  * goes with the duel identity: a leaderboard member, or a duel guest made after the human check.
  */
@@ -10,6 +10,7 @@ import { todayKey } from '../dom';
 import { suitsLevel } from '../duelMatch';
 import { BELT_LIST } from './belts';
 import { LIGHTNING } from './deal';
+import { POINTS_FIRST, gridPoints, variantPoints } from './league';
 import {
   createDuel,
   failure,
@@ -68,16 +69,25 @@ export const penalisedMs = (r: Pick<SudokuResult, 'ms' | 'errors' | 'hints'>) =>
 
 const body = (r: SudokuResult) => ({ grid: r.grid, raw: Math.round(r.ms), errors: r.errors, hints: r.hints, seq: r.seq });
 
+/** The points of the championship a grid is worth (src/sudoku/league.ts), the first of the day; 0 if it does not count. */
+export function worth(game: SudokuGameSave, r: SudokuResult, own = store.data.sudoku?.belt ?? 0): number {
+  if (game.kind === 'variant') return variantPoints(game.vlevel ?? 1, own, r.hints) + POINTS_FIRST;
+  if (game.kind !== 'daily' && !counts(game)) return 0;
+  return gridPoints(game.belt, own, r.hints, game.puzzle.length === 16) + POINTS_FIRST;
+}
+/** Grids the server can rebuild from their ref: the banks' and the white belt's small ones, exams included. */
+const counts = (game: SudokuGameSave) => ['free', 'practice', 'exam', 'placement'].includes(game.kind) && /^(b[1-7]:\d+|s[46]:[01]):[0-9a-z]+$/.test(game.ref);
+
 /**
- * Sends a solved grid for the league (free grids of the bank and the daily sudoku); for the daily sudoku, answers its
- * board with the duel of the day. Quietly does nothing without an identity or offline: the game never waits on it.
+ * Sends a solved grid for the championship; for the daily sudoku, answers its board with the duel of the day. `week` is
+ * the week's total. Quietly does nothing without an identity or offline: the game never waits on it.
  */
-export async function reportSolved(game: SudokuGameSave, r: SudokuResult): Promise<{ pts: number; daily?: DailyBoard } | null> {
+export async function reportSolved(game: SudokuGameSave, r: SudokuResult): Promise<{ pts: number; week?: number; daily?: DailyBoard } | null> {
   if (!onlineAvailable() || !hasIdentity()) return null;
   const own = store.data.sudoku?.belt ?? 0;
   let payload: Record<string, unknown> | null = null;
   if (game.kind === 'daily' && game.date) payload = { kind: 'daily', belt: own, dbelt: game.belt, date: game.date, ...body(r) };
-  else if ((game.kind === 'free' || game.kind === 'practice') && /^b[1-7]:\d+:[0-9a-z]+$/.test(game.ref)) payload = { kind: 'free', belt: own, ref: game.ref, ...body(r) };
+  else if (counts(game)) payload = { kind: 'free', belt: own, ref: game.ref, ...body(r) };
   else if (game.kind === 'variant' && game.ref) payload = { kind: 'variant', belt: own, ref: game.ref, ...body(r) };
   if (!payload) return null;
   try {
@@ -85,7 +95,7 @@ export async function reportSolved(game: SudokuGameSave, r: SudokuResult): Promi
     // A leaderboard identity the server no longer knows is dropped by the call: the duel guest, if any, tries once.
     if (res.status === 401 && hasIdentity()) res = await sudokuCall('POST', '/solved', payload);
     if (!res.ok) return null;
-    return (await res.json()) as { pts: number; daily?: DailyBoard };
+    return (await res.json()) as { pts: number; week?: number; daily?: DailyBoard };
   } catch {
     return null;
   }
@@ -95,10 +105,36 @@ export interface LeagueView {
   week: string;
   ends: number;
   size: number;
-  promoted: number;
+  /** Points of the week that take anyone up a division. */
+  goal: number;
   division: number;
-  belt: number | null;
-  group: { name: number; pts: number; me: boolean }[] | null;
+  /** `up`: goes up a division if the week ends like this. */
+  group: { name: number; pts: number; up: boolean; me: boolean }[] | null;
+  /** The player's week before this one, if they played it. */
+  last: { rank: number; pts: number; up: boolean; division: number } | null;
+  season: SeasonView | null;
+}
+
+export interface SeasonRow {
+  rank: number;
+  name: number;
+  pts: number;
+  division: number;
+  me: boolean;
+}
+export interface SeasonView {
+  n: number;
+  stage: number;
+  stages: number;
+  /** How many of the stages count, each player's best. */
+  best: number;
+  ends: number;
+  count: number;
+  pts: number;
+  rank: number | null;
+  top: SeasonRow[];
+  near: SeasonRow[];
+  badges: { n: number; division: number; pts: number }[];
 }
 
 export async function fetchLeague(): Promise<LeagueView> {

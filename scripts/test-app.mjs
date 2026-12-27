@@ -3,6 +3,7 @@
 //
 //   npm run test:app                 all of them
 //   npm run test:app -- challenge    only those whose name contains "challenge"
+//   npm run test:app -- 2/4          the second of four parts, to run them side by side
 //
 // The real screens run on a minimal page (scripts/test-dom.mjs), their modules served by Vite as in development, and
 // are played with clicks and keys. No network and no production service is ever reached: `fetch` is always replaced.
@@ -315,7 +316,7 @@ test('Dojo menu: every way in is there, and only one button is filled at a time'
   const filled = () => buttons().filter((b) => /home-train|featured/.test(b.className)).map((b) => b.textContent);
   // Today's grid first, then the belt's next step; what was left halfway comes before both.
   await dojo(() => ({}));
-  for (const label of ['All the belts', 'Free play', 'Variants', 'Challenges', 'Leagues and boards', 'Technique guide', 'Reminder', 'Settings']) button(label);
+  for (const label of ['All the belts', 'Free play', 'Variants', 'Challenges', 'Championship and boards', 'Technique guide', 'Reminder', 'Settings']) button(label);
   assert.deepStrictEqual(filled(), ["Play today's grid"]);
   await dojo((today) => ({ daily: { date: today, belt: 2, secs: 300, hints: 0, errors: 0 }, dailyDays: [today] }));
   assert.strictEqual(filled().length, 1);
@@ -1125,7 +1126,8 @@ test('screen reader: each cell says what it holds, and a placed digit is said', 
 
 const only = process.argv[2] ?? '';
 let failed = 0;
-for (const [name, run] of cases.filter(([n]) => n.includes(only))) {
+const part = /^(\d+)\/(\d+)$/.exec(only);
+for (const [name, run] of cases.filter(([n], i) => (part ? i % part[2] === part[1] - 1 : n.includes(only)))) {
   try {
     await run();
     console.log(`✓ ${name}`);

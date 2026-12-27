@@ -5,7 +5,9 @@
 //
 // 1. A solved grid is checked against the bank (a wrong grid, a made-up ref, a time faster than typing: refused),
 //    pays league points once, within the daily cap.
-// 2. Leagues: groups of 20 by belt and division in the order people joined; the first 5 go up next week.
+// 2. The championship: groups of 20 by division in the order people joined, every belt together; the goal or a place
+//    in the first 5 goes up, even after weeks away; seasons of four weeks, best three, each from Bronze, with a badge;
+//    challenges count.
 // 3. The daily board inside a belt, with the duel of the day.
 // 4. A Sudoku challenge through the duel API: the grid comes from the seed, the server checks it, the faster wins,
 //    the Arena row is credited, a given-up grid loses.
@@ -42,7 +44,10 @@ const { sudokuDayCap } = await import('../server/duelStats.ts');
 const { encryptPayload, b64u, dailyReminders, localDay, privateJwk, PER_RUN } = await import('../server/push.ts');
 const { bankPuzzle, challengePuzzle, dailyPuzzle, variantPuzzle, variantSolution } = await import('../src/sudoku/deal.ts');
 const { solution } = await import('../src/sudoku/grid.ts');
-const { LEAGUE_DAY_CAP, BELT_POINTS, sudokuCleanup } = await import('../server/sudoku.ts');
+const { sudokuCleanup } = await import('../server/sudoku.ts');
+const { LEAGUE_DAY_CAP, seasonAt, gridPoints, variantPoints } = await import('../src/sudoku/league.ts');
+const { smallPuzzle } = await import('../src/sudoku/generator.ts');
+const { seededStream } = await import('../src/trials.ts');
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -102,7 +107,7 @@ const ref = 'b2:10:abc';
 const puzzle = bankPuzzle(b1, 10, 'abc');
 let r = await call(solved, 'sudoku/solved', a.auth, { belt: 2, kind: 'free', ref, ...play(puzzle) });
 assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-assert.strictEqual(r.body.pts, BELT_POINTS[2], 'a grid at one’s belt pays its belt’s points');
+assert.deepStrictEqual(r.body, { pts: 5, week: 5 }, 'a grid of one’s belt pays 3, the first of the day 2 more');
 r = await call(solved, 'sudoku/solved', a.auth, { belt: 2, kind: 'free', ref, ...play(puzzle) });
 assert.strictEqual(r.body.pts, 0, 'the same grid never pays twice');
 const bad = play(puzzle);
@@ -115,42 +120,132 @@ assert.strictEqual((await call(solved, 'sudoku/solved', null, { belt: 2, kind: '
 r = await call(solved, 'sudoku/solved', a.auth, { belt: 2, kind: 'free', ref: 'b1:3:x', ...play(bankPuzzle(bank(1), 3, 'x')) });
 assert.strictEqual(r.body.pts, 1);
 r = await call(solved, 'sudoku/solved', a.auth, { belt: 2, kind: 'free', ref: 'b3:3:x', ...play(bankPuzzle(bank(3), 3, 'x'), { hints: 2 }) });
-assert.strictEqual(r.body.pts, Math.ceil(BELT_POINTS[3] / 2));
+assert.strictEqual(r.body.pts, 3, 'above one’s belt 5, halved with hints');
+// The white belt's small grids, rebuilt from the seed in their ref: a 6×6 is a grid of the belt, a 4×4 a warm-up.
+const small = (size, easy, seed) => smallPuzzle(size, seededStream(seed), !!easy).puzzle;
+r = await call(solved, 'sudoku/solved', a.auth, { belt: 0, kind: 'free', ref: 's6:0:abc', ...play(small(6, 0, 'abc')) });
+assert.strictEqual(r.body.pts, 3);
+r = await call(solved, 'sudoku/solved', a.auth, { belt: 0, kind: 'free', ref: 's4:1:abd', ...play(small(4, 1, 'abd')) });
+assert.strictEqual(r.body.pts, 1);
+assert.strictEqual((await call(solved, 'sudoku/solved', a.auth, { belt: 0, kind: 'free', ref: 's6:0:abe', ...play(small(6, 0, 'abc')) })).status, 400, 'a small grid of another seed is refused');
 // The daily cap.
-let total = BELT_POINTS[2] + 1 + Math.ceil(BELT_POINTS[3] / 2);
+let total = 5 + 1 + 3 + 3 + 1;
 for (let i = 20; i < 40; i++) total += (await call(solved, 'sudoku/solved', a.auth, { belt: 2, kind: 'free', ref: `b7:${i}:q`, ...play(bankPuzzle(bank(7), i, 'q')) })).body.pts;
 assert.strictEqual(total, LEAGUE_DAY_CAP, 'never more than the daily cap');
 assert.strictEqual(db.q('SELECT pts FROM sudoku_league WHERE player_id = ?', a.id)[0].pts, LEAGUE_DAY_CAP);
 clock += DAY;
 r = await call(solved, 'sudoku/solved', a.auth, { belt: 2, kind: 'free', ref: 'b7:50:q', ...play(bankPuzzle(bank(7), 50, 'q')) });
-assert.strictEqual(r.body.pts, BELT_POINTS[7], 'a new day, a new cap');
+assert.deepStrictEqual(r.body, { pts: 7, week: 27 }, 'a new day, a new cap');
+// Every belt earns the same for a grid of its own; a variant is never below one's belt.
+for (let b = 0; b < 8; b++) assert.strictEqual(gridPoints(b, b, 0), 3);
+assert.deepStrictEqual([variantPoints(1, 7, 0), variantPoints(2, 2, 0), variantPoints(3, 7, 1)], [3, 5, 2]);
 console.log('✓ solved grids checked, counted once, capped per day');
 
-// ---------- 2. leagues ----------
+// ---------- 2. the championship ----------
+const row = (p, week) => db.q('SELECT * FROM sudoku_league WHERE week = ? AND player_id = ?', week, p.id)[0];
+const setPts = (p, week, pts) => db.q('UPDATE sudoku_league SET pts = ? WHERE week = ? AND player_id = ?', pts, week, p.id);
+let gridNo = 0;
+const solveOne = async (p, belt = 2) => {
+  const seed = `z${++gridNo}`;
+  const lines = bank(belt);
+  const res = await call(solved, 'sudoku/solved', p.auth, { belt, kind: 'free', ref: `b${belt}:${gridNo % 100}:${seed}`, ...play(bankPuzzle(lines, gridNo % 100, seed)) });
+  assert.strictEqual(res.status, 200, JSON.stringify(res.body));
+  return res.body;
+};
+const view = async (p) => (await call(league, 'sudoku/league', p.auth)).body;
 const people = [a, ...Array.from({ length: 24 }, () => guest())];
 for (const [i, p] of people.entries()) {
   if (i === 0) continue;
   clock += 60_000;
-  // Fewer points the later they joined: the first of each group are the earliest.
-  const k = 25 - i;
-  for (let j = 0; j < Math.min(5, Math.ceil(k / 5)); j++) {
-    await call(solved, 'sudoku/solved', p.auth, { belt: 2, kind: 'free', ref: `b2:${100 + j}:p${i}`, ...play(bankPuzzle(b1, 100 + j, `p${i}`)) });
-  }
+  await solveOne(p, 1 + (i % 7));
+  setPts(p, '2026-W52', i <= 6 ? 26 - i : i === 21 ? 12 : i === 22 ? 9 : 3);
 }
-const lgA = await call(league, 'sudoku/league', a.auth);
-assert.strictEqual(lgA.body.group.length, 20, 'a group holds 20 people');
-assert.strictEqual(lgA.body.division, 0);
-assert.ok(lgA.body.group[0].me, 'the most points first');
-const late = await call(league, 'sudoku/league', people[24].auth);
-assert.strictEqual(late.body.group.length, 5, 'the 21st joins a second group');
-// Next week: the first 5 of each group go up a division, the others stay.
-clock = RealDate.UTC(2026, 11, 28, 10);
-for (const p of [a, people[10], people[22]]) (r = await call(solved, 'sudoku/solved', p.auth, { belt: 2, kind: 'free', ref: `b2:200:${p.id.slice(-4)}`, ...play(bankPuzzle(b1, 200, p.id.slice(-4))) })), assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-const division = (p) => db.q("SELECT division FROM sudoku_league WHERE week = '2026-W53' AND player_id = ?", p.id)[0]?.division;
-assert.strictEqual(division(a), 1, 'first of the group: promoted');
-assert.strictEqual(division(people[10]), 0, 'outside the first 5: stays');
-assert.strictEqual(division(people[22]), 1, 'first of the second group: promoted too');
-console.log('✓ leagues: groups of 20, promotions, nobody goes down');
+let v = await view(a);
+assert.strictEqual(v.group.length, 20, 'a group holds 20 people, of every belt');
+assert.ok(new Set(db.q("SELECT belt FROM sudoku_league WHERE week = '2026-W52' AND grp = 0").map((x) => x.belt)).size > 3);
+assert.strictEqual(v.division, 0);
+assert.ok(v.group[0].me, 'the most points first');
+assert.ok(v.group.every((m) => !m.up), 'before the first season nobody goes up: it starts from Bronze');
+assert.strictEqual(v.season, null, 'no season before the first one');
+assert.strictEqual((await view(people[24])).group.length, 5, 'the 21st joins a second group');
+// Groups made under the old rules (one per belt, migrations/0023): their division ends with them.
+const old = guest();
+db.q("INSERT INTO sudoku_league (week, player_id, name_code, belt, division, pts, joined, updated, grp) VALUES ('2026-W52', ?, 1, 1, 1, 30, 1, 1, 2000)", old.id);
+db.q("INSERT INTO sudoku_divisions (player_id, division, week) VALUES (?, 1, '2026-W52')", old.id);
+
+clock = RealDate.UTC(2026, 11, 28, 10); // Monday: season 1, stage 1
+v = await view(old);
+assert.deepStrictEqual([v.division, v.group, v.last.up, v.season.n, v.season.stage], [0, null, false, 1, 1], 'everyone starts from Bronze');
+for (const [i, p] of people.entries()) {
+  clock += 60_000;
+  await solveOne(p);
+  setPts(p, '2026-W53', i === 0 ? 27 : i <= 6 ? 26 - i : i === 21 ? 12 : i === 22 ? 9 : 3);
+}
+assert.ok(people.every((p) => row(p, '2026-W53').division === 0));
+// Going up: 27 and 25 reach the goal, then the first 5 with at least 10.
+v = await view(a);
+assert.deepStrictEqual(v.group.map((m) => m.up).slice(0, 8), [true, true, true, true, true, false, false, false]);
+assert.deepStrictEqual((await view(people[24])).group.map((m) => [m.pts, m.up]), [[12, true], [9, false], [3, false], [3, false], [3, false]], 'a small group: at least 10 points');
+setPts(people[5], '2026-W53', 25);
+setPts(people[6], '2026-W53', 25);
+assert.strictEqual((await view(a)).group.filter((m) => m.up).length, 5);
+setPts(people[4], '2026-W53', 25);
+setPts(people[3], '2026-W53', 25);
+setPts(people[2], '2026-W53', 25);
+assert.strictEqual((await view(a)).group.filter((m) => m.up).length, 7, 'the goal takes up everyone who reaches it');
+clock = RealDate.UTC(2027, 0, 4, 10); // stage 2
+assert.deepStrictEqual([(await view(a)).last.up, (await view(people[22])).last.up], [true, false]);
+for (const p of [a, people[10], people[21], people[22]]) await solveOne(p);
+assert.deepStrictEqual([a, people[10], people[21], people[22]].map((p) => row(p, '2027-W01').division), [1, 0, 1, 0]);
+setPts(a, '2027-W01', 25);
+// Weeks away within the season, with the nightly cleanup in between: the promotion is still there.
+clock = RealDate.UTC(2027, 0, 18, 10); // stage 4
+await db.batch(sudokuCleanup(db, clock));
+assert.strictEqual((await view(people[1])).division, 1, 'back after two weeks');
+assert.strictEqual((await view(a)).division, 2);
+await solveOne(a);
+setPts(a, '2027-W03', 25);
+// A new season: Bronze again for everyone; the badge counts the promotion of the last stage too, however often settled.
+clock = RealDate.UTC(2027, 0, 25, 10);
+await db.batch(sudokuCleanup(db, clock));
+await db.batch(sudokuCleanup(db, clock));
+v = await view(a);
+assert.deepStrictEqual([v.division, v.last.up, v.season.n, v.season.badges[0].division], [0, false, 2, 3], 'Gold in the last stage, up to Diamond on the badge');
+assert.deepStrictEqual([people[1], people[10]].map((p) => db.q('SELECT division FROM sudoku_season WHERE season = 1 AND player_id = ?', p.id)[0].division), [1, 0]);
+await solveOne(a);
+assert.strictEqual(row(a, '2027-W04').division, 0);
+await db.batch(sudokuCleanup(db, RealDate.UTC(2027, 1, 16, 10)));
+assert.strictEqual(db.q('SELECT division FROM sudoku_season WHERE season = 1 AND player_id = ?', a.id)[0].division, 3, 'the badge stays once the weeks are gone');
+db.q('DELETE FROM sudoku_season');
+
+// The season: the best 3 of 4 stages, places shared by equal points, the badge once it is over.
+clock = RealDate.UTC(2026, 11, 28, 11);
+const s1 = guest();
+const weeks = ['2026-W53', '2027-W01', '2027-W02', '2027-W03'];
+for (const [i, w] of [10, 4, 12, 5].entries()) {
+  clock = RealDate.UTC(2026, 11, 28 + 7 * i, 11);
+  await solveOne(s1);
+  assert.ok(row(s1, weeks[i]), weeks[i]);
+  setPts(s1, weeks[i], w);
+}
+await solveOne(s1); // 5 + 3 = 8 in the last stage: 10 + 12 + 8, the 4 left out
+v = await view(s1);
+assert.deepStrictEqual([v.season.pts, v.season.stage, v.season.stages, v.season.best], [30, 4, 4, 3]);
+assert.strictEqual(v.season.rank, 1);
+for (let i = 0; i < 9; i++) {
+  const p = guest();
+  db.q('INSERT INTO sudoku_season (season, player_id, name_code, division, pts, updated) VALUES (1, ?, 5, 0, ?, 0)', p.id, 60 - 5 * i);
+}
+v = await view(s1);
+assert.strictEqual(v.season.top.length, 5);
+assert.deepStrictEqual(v.season.near.map((x) => [x.rank, x.pts, x.me]), [[6, 35, false], [7, 30, true], [7, 30, false], [9, 25, false]].filter((x) => x), 'the places around one’s own');
+assert.strictEqual(v.season.rank, 7);
+clock = RealDate.UTC(2027, 0, 25, 11);
+v = await view(s1);
+assert.deepStrictEqual(v.season.badges, [{ n: 1, division: row(s1, '2027-W03').division, pts: 30 }], 'the badge of the season over');
+assert.deepStrictEqual([seasonAt(RealDate.UTC(2026, 11, 27, 23, 59)), seasonAt(clock).n, seasonAt(clock).stage], [null, 2, 1]);
+clock = RealDate.UTC(2026, 11, 28, 12);
+console.log('✓ championship: mixed groups of 20, goal and first 5, promotions kept, seasons from Bronze, badges');
 
 // ---------- 3. the daily board ----------
 const day = '2026-12-28';
@@ -192,6 +287,10 @@ assert.strictEqual(r.body.status, 'done');
 assert.ok(r.body.results.b[0].ms < r.body.results.a[0].ms, 'the faster time with penalties wins');
 assert.ok(Array.isArray(r.body.results.a[0].seq), 'the moves are kept for the reveal');
 await Promise.all(pending);
+// The challenge counts for the championship, won or lost, once each: for a white belt a green grid pays 5 (3 with a
+// hint), 2 for the challenge and 2 for the first of the day.
+assert.deepStrictEqual([x, y].map((p) => db.q('SELECT pts FROM sudoku_league WHERE player_id = ?', p.id)[0].pts), [7, 9]);
+assert.strictEqual(db.q('SELECT pts FROM sudoku_season WHERE player_id = ?', y.id)[0].pts, 9, 'and for the season');
 // Guests have no Arena row (members only), but the duel was settled.
 assert.ok(db.q('SELECT pts FROM duel_players WHERE player_id = ?', x.id)[0].pts !== null);
 // Members (not guests) get the Arena row: the challenge points of the Sudoku, apart from the other duels.
@@ -226,6 +325,8 @@ c = await call(createDuel, 'duels', m1.auth, { kind: 'duel', games: [{ ex: 'sudo
 r = await call(finishDuel, `duels/${c.body.code}/finish`, m1.auth, { results: [{ m: 'solve', ok: 0, n: 1, ms: 0, marks: [0] }] }, { code: c.body.code });
 assert.strictEqual(r.status, 200, JSON.stringify(r.body));
 assert.strictEqual(r.body.results.a[0].ok, 0, 'a given-up grid counts as not solved');
+await Promise.all(pending);
+assert.strictEqual(db.q('SELECT COUNT(*) AS n FROM sudoku_counted WHERE player_id = ?', m1.id)[0].n, 1, 'and earns nothing');
 console.log('✓ challenges: same grid from the seed, checked, penalties, reveal moves');
 
 // ---------- 5. variants, belts, push ----------
@@ -234,7 +335,7 @@ const vp = variantPuzzle(vline, 4, 'zz');
 const vs = variantSolution(vp.puzzle, vp.variant);
 r = await call(solved, 'sudoku/solved', a.auth, { belt: 2, kind: 'variant', ref: 'vk2:4:zz', grid: vs, raw: empty(vp.puzzle) * 2000, errors: 0, hints: 0, seq: [] });
 assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-assert.strictEqual(r.body.pts, 6);
+assert.strictEqual(r.body.pts, 7, 'a level 2 killer is above an orange belt: 5, and the first of the day');
 r = await call(solved, 'sudoku/solved', a.auth, { belt: 2, kind: 'variant', ref: 'vk2:5:zz', grid: vs, raw: 999_999, errors: 0, hints: 0, seq: [] });
 assert.strictEqual(r.status, 400, 'a variant grid of another puzzle is refused');
 
@@ -326,7 +427,8 @@ console.log('✓ variants, roll of belts, push encryption, reminders once a day'
   clock = RealDate.UTC(2027, 0, 11, 10); // Monday
   for (let i = 0; i < 6; i++) await call(solved, 'sudoku/solved', g.auth, { belt: 0, kind: 'free', ref: `b7:${60 + i}:c`, ...play(bankPuzzle(bank(7), 60 + i, 'c')) });
   const counted = db.q('SELECT COUNT(*) AS n FROM sudoku_counted WHERE player_id = ?', g.id)[0].n;
-  assert.strictEqual(counted, Math.ceil(LEAGUE_DAY_CAP / BELT_POINTS[7]), 'grids past the cap are not stored');
+  assert.strictEqual(counted, 4, // 7 + 5 + 5 + 3
+    'grids past the cap are not stored');
 }
 // The daily board answers only for the days it keeps.
 assert.strictEqual((await call(daily, 'sudoku/daily?belt=3&date=2020-01-01')).status, 400, 'no reading of old dates');

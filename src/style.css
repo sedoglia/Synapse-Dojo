@@ -8805,7 +8805,12 @@ html {
 .sdk-league li:last-child { border-bottom: 0; }
 .sdk-league li.me { font-weight: 800; color: var(--accent); }
 .sdk-league li.gap { justify-content: center; color: var(--muted); }
-.sdk-promote-line { justify-content: center !important; font-size: 0.8rem; color: var(--good-ink); border-bottom: 2px dashed var(--good) !important; }
+.sdk-boards-body > .card { margin: 0.75rem 0 0; }
+.sdk-league li b { white-space: nowrap; }
+.sdk-goal .sdk-progress { margin: 0.5rem 0; }
+.sdk-goal p { margin: 0.35rem 0 0; }
+.card > .sdk-league { padding: 0; margin: 0.5rem 0 0; }
+.sdk-join { margin: 0.75rem 0; padding-top: 0.75rem; border-top: 1px solid var(--border); }
 .sdk-roll li { flex-wrap: wrap; }
 .sdk-board-list { list-style: none; padding: 0; margin: 0.5rem auto; max-width: 22rem; text-align: left; }
 .sdk-board-list li { padding: 0.2rem 0; }

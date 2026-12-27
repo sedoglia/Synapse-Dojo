@@ -38,11 +38,12 @@ import { loadLessons } from '../sudoku/lessonsLoad';
 import { fillDigit, gridView, playSudoku, type SudokuResult } from './sudokuGame';
 import { burstConfetti } from './play';
 import { asDueler } from '../duel';
-import { nickname } from '../board';
+import { boardErrorText, nickname } from '../board';
+import { WEEK_GOAL } from '../sudoku/league';
 import { pushDenied, pushSupported, saveReminder, stopReminder } from '../push';
 import { showSettings } from './settings';
 import { festeToday, festeHomeChip, festeHungLine, festeSeason } from './sudokuFeste';
-import { currentChallenge, hasIdentity, onlineAvailable, reportSolved, sendBelts, fetchDaily, type DailyBoard } from '../sudoku/online';
+import { currentChallenge, hasIdentity, onlineAvailable, reportSolved, worth, sendBelts, fetchDaily, type DailyBoard } from '../sudoku/online';
 import { bigDigitsToggle } from './look';
 
 const sd = (): SudokuSave => (store.data.sudoku ??= newSudoku());
@@ -467,6 +468,7 @@ function finish(game: SudokuGameSave, r: SudokuResult) {
   const badges = checkBadges();
   // The league and the daily board, when this device already plays online (never blocks the result).
   const report = reportSolved(game, r);
+  const offer = joinOffer(game, r);
 
   if (game.kind === 'exam' && s.exam) return examGridDone(clean, r, gained);
   if (game.kind === 'placement' && s.placement) return placementGridDone(r.hints <= 1, r, gained);
@@ -485,7 +487,42 @@ function finish(game: SudokuGameSave, r: SudokuResult) {
         ? null
         : () => void (game.kind === 'practice' && game.belt > 0 && game.tech ? practiceGrid(game.belt, game.tech as TechId) : playBelt(game.belt, game.kind === 'practice' ? 'practice' : 'free', game.tech as TechId | undefined)),
     report,
+    offer,
   });
+}
+
+/** The points a grid earned in the championship, and the way to the week's goal. */
+const pointChips = (res: { pts: number; week?: number }) => [
+  h('span', { class: 'xp-chip' }, `🏅 +${t('sudoku.lg.pts', { n: res.pts })}`),
+  ...(res.week !== undefined ? [h('span', { class: 'xp-chip', 'aria-label': t('sudoku.lg.goal', { p: res.week, g: WEEK_GOAL }) }, `🎯 ${res.week}/${WEEK_GOAL}`)] : []),
+];
+
+/** Under a grid solved by someone with no identity online: its points, theirs if they join the championship now. */
+function joinOffer(game: SudokuGameSave, r: SudokuResult): HTMLElement | null {
+  const n = onlineAvailable() && !hasIdentity() ? worth(game, r) : 0;
+  if (!n) return null;
+  const human = h('div', { class: 'turnstile-box' });
+  const error = h('p', { class: 'error small', role: 'alert' });
+  const join = h('button', { class: 'btn' }, `🏆 ${t('sudoku.lg.join')}`);
+  const box = h('div', { class: 'sdk-join' }, h('p', { class: 'small' }, t('sudoku.lg.offer', { p: t('sudoku.lg.pts', { n }) })), join, h('p', { class: 'small muted' }, t('sudoku.lg.joinSub')), human, error);
+  join.addEventListener('click', async () => {
+    join.disabled = true;
+    error.textContent = '';
+    try {
+      await asDueler(human, async () => undefined);
+    } catch (e) {
+      error.textContent = boardErrorText(e);
+      join.disabled = false;
+      return;
+    }
+    void sendBelts();
+    const res = await reportSolved(game, r);
+    box.replaceChildren(
+      ...(res && res.pts > 0 ? [h('div', { class: 'xp-gain' }, ...pointChips(res))] : []),
+      h('button', { class: 'btn', onClick: () => void import('./sudokuBoards').then((m) => m.showBoards(hub)) }, `🏆 ${t('sudoku.lg.title')}`),
+    );
+  });
+  return box;
 }
 
 /** A time that counts as quick at each belt, for the adaptive level inside the belt. */
@@ -505,12 +542,13 @@ function resultScreen(o: {
   extra?: HTMLElement | null;
   icon?: string;
   quiet?: boolean;
-  report?: Promise<{ pts: number } | null>;
+  report?: Promise<{ pts: number; week?: number } | null>;
+  offer?: HTMLElement | null;
 }) {
   const gain = o.gained ? h('div', { class: 'xp-gain' }, h('span', { class: 'xp-chip' }, `+${o.gained} XP`), o.badges ? h('span', { class: 'xp-chip' }, o.badges) : null) : null;
   // The league points arrive with the server's answer: shown when there are some (online, at the belt or above).
   void o.report?.then((res) => {
-    if (gain && res && res.pts > 0 && gain.isConnected) gain.append(h('span', { class: 'xp-chip' }, `🏅 +${t('sudoku.lg.pts', { n: res.pts })}`));
+    if (gain && res && res.pts > 0 && gain.isConnected) gain.append(...pointChips(res));
   });
   const card = h(
     'div',
@@ -521,6 +559,7 @@ function resultScreen(o: {
     o.text ? h('p', {}, o.text) : null,
     gain,
     o.extra ?? null,
+    o.offer ?? null,
     o.again ? h('button', { class: 'btn primary big', onClick: o.again }, `▶ ${t('sudoku.again')}`) : null,
     h('button', { class: 'btn', onClick: hub }, t('sudoku.backHub')),
   );
@@ -689,6 +728,7 @@ function finishVariant(game: SudokuGameSave, r: SudokuResult) {
     badges: badges.map((b) => b.icon).join(' '),
     again: () => void playVariant(game.variant === 'x' ? 'x' : 'killer', level),
     report: reportSolved(game, r),
+    offer: joinOffer(game, r),
   });
 }
 
