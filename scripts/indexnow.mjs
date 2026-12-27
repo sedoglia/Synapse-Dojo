@@ -26,7 +26,8 @@ export const fileOf = (path) => (path.endsWith('/') ? `${path}index.html` : `${p
 export function fingerprint(html) {
   const text = html
     .replace(/\r\n/g, '\n')
-    .replace(/<script(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/script[^>]*>/gi, '')
+    .split(/<script(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/script[^>]*>/i)
+    .join(' ')
     .replace(/<link[^>]+rel="(?:modulepreload|stylesheet)"[^>]*>/gi, '')
     .replace(/(\/assets\/[^"')\s]+?)-[\w-]{8}(\.\w+)/g, '$1$2')
     .replace(/\s+/g, ' ');
