@@ -196,7 +196,7 @@ Per compilare e pubblicare un aggiornamento:
 npm run deploy
 ```
 
-Lo script `scripts/deploy-web.mjs` esegue la build ottimizzata (`npm run build:web`), applica le migrazioni in sospeso al database D1 remoto e carica `dist/`, le API di `functions/` e il Worker con cron di `cleanup/` tramite [Wrangler](https://developers.cloudflare.com/workers/wrangler/). Il file `public/_headers` garantisce header di sicurezza HTTP rigidi (CSP, Permissions-Policy, HSTS) e cache immutabile sugli asset con hash.
+Lo script `scripts/deploy-web.mjs` esegue la build ottimizzata (`npm run build:web`), applica le migrazioni in sospeso al database D1 remoto e carica `dist/`, le API di `functions/` e il Worker con cron di `cleanup/` tramite [Wrangler](https://developers.cloudflare.com/workers/wrangler/). Il file `public/_headers` garantisce header di sicurezza HTTP rigidi (CSP, Permissions-Policy, HSTS) e cache immutabile sugli asset con hash. Prima e dopo il caricamento, `scripts/indexnow.mjs` confronta ogni pagina con quelle online e segnala a Bing e agli altri motori di [IndexNow](https://www.indexnow.org) quali sono state aggiunte, cambiate o tolte.
 
 Configurazione da fare una sola volta per classifica e duelli:
 

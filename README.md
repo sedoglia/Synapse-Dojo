@@ -195,7 +195,7 @@ To build and deploy updates to production:
 npm run deploy
 ```
 
-The script `scripts/deploy-web.mjs` executes an optimized production build (`npm run build:web`), applies pending migrations to the remote D1 database and deploys `dist/` together with the `functions/` API and the `cleanup/` cron Worker via [Wrangler](https://developers.cloudflare.com/workers/wrangler/). The `public/_headers` file enforces strict HTTP security headers (CSP, Permissions-Policy, HSTS) and immutable caching on hashed static assets.
+The script `scripts/deploy-web.mjs` executes an optimized production build (`npm run build:web`), applies pending migrations to the remote D1 database and deploys `dist/` together with the `functions/` API and the `cleanup/` cron Worker via [Wrangler](https://developers.cloudflare.com/workers/wrangler/). The `public/_headers` file enforces strict HTTP security headers (CSP, Permissions-Policy, HSTS) and immutable caching on hashed static assets. Around the upload, `scripts/indexnow.mjs` compares every page with the ones online and tells Bing and the other [IndexNow](https://www.indexnow.org) search engines which were added, changed or removed.
 
 One-time setup for the leaderboard and duels:
 

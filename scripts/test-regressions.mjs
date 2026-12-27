@@ -555,6 +555,18 @@ test('reminders: a push service has ten seconds, and its unread answer is closed
   assert.strictEqual(p.db.q('SELECT fails FROM push_subs')[0].fails, 0);
 });
 
+test('IndexNow: only the pages whose content has changed are reported', async () => {
+  const { changes, fileOf, fingerprint } = await import('./indexnow.mjs');
+  assert.deepStrictEqual(['/', '/it/', '/it/games/stroop'].map(fileOf), ['index.html', 'it/index.html', 'it/games/stroop.html']);
+  const page = (hash, title) =>
+    `<title>${title}</title><script type="module" crossorigin src="/assets/index-${hash}.js"></script><link rel="stylesheet" href="/assets/index-${hash}.css"><img src="/assets/logo-${hash}.png">`;
+  assert.strictEqual(fingerprint(page('AbCd1234', 'Sudoku')), fingerprint(page('Zy_x-987', 'Sudoku')));
+  assert.notStrictEqual(fingerprint(page('AbCd1234', 'Sudoku')), fingerprint(page('AbCd1234', 'Memory')));
+  const data = (n) => `<script type="application/ld+json">{"n":${n}}</script>`;
+  assert.notStrictEqual(fingerprint(data(1)), fingerprint(data(2)));
+  assert.deepStrictEqual(changes({ '/': 'a', '/old': 'b', '/same': 'c' }, { '/': 'x', '/new': 'd', '/same': 'c' }), ['/', '/new', '/old']);
+});
+
 const only = process.argv[2] ?? '';
 let failed = 0;
 const realError = console.error;

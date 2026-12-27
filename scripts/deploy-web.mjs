@@ -33,10 +33,18 @@ if (!process.env.VITE_TURNSTILE_SITE_KEY?.trim() && !/^\s*VITE_TURNSTILE_SITE_KE
   console.warn('Warning: VITE_TURNSTILE_SITE_KEY is not set, so joining the leaderboard will fail on the public site.');
 }
 
+// Telling the search engines about the changed pages is an extra: if it fails the site is published all the same.
+const tryRun = (cmd) => {
+  console.log(`> ${cmd}`);
+  if (spawnSync(cmd, { stdio: 'inherit', shell: true }).status !== 0) console.warn('Warning: the search engines of IndexNow were not told.');
+};
+
 run('npm run build:web');
+tryRun('node scripts/indexnow.mjs prepare');
 run('npx wrangler d1 migrations apply synapse-board --remote');
 // --branch main makes it a production deployment; --commit-dirty silences the warning about uncommitted files.
 run(`npx wrangler pages deploy dist --project-name ${project} --branch main --commit-dirty=true`);
 // The nightly cleanup is a separate Worker sharing server/board.ts, so it ships with the site.
 run('npx wrangler deploy --config cleanup/wrangler.toml');
+tryRun('node scripts/indexnow.mjs send');
 console.log('Deployed.');

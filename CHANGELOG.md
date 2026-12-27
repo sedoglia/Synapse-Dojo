@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.65.1] - 2026-12-27
+
+### Added
+
+- **Bing is told about the changed pages** (`scripts/indexnow.mjs`): every deploy compares the pages with the ones online and reports those added, changed or removed to the IndexNow search engines, Bing included. Cloudflare's Crawler Hints does not do it for the pages, which are not cached. If the report fails, the site is published all the same and the addresses are sent the next time (16074ab).
+
 ## [0.65.0] - 2026-12-27
 
 ### Added
