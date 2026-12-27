@@ -56,7 +56,7 @@ Free cognitive training and bilateral coordination web application (source-avail
 - **Native Localization (25 Languages)**: English, Spanish, Chinese (Simplified and Traditional), Hindi, Arabic, Urdu and Persian (with native RTL mirroring), Bengali, Portuguese, French, Russian, German, Japanese, Indonesian, Italian, Turkish, Vietnamese, Korean, Thai, Polish, Ukrainian, Marathi, Telugu and Tamil. The word games use each language's own letters (Hangul syllables and initial consonants in Korean, grapheme clusters in Indic scripts and Thai, Turkish dotted and dotless i). Language files are split and loaded asynchronously on-demand.
 - **Accessibility & Wellbeing**: Relaxed pace mode (adds 40% more time), light, sepia, dark and high-contrast themes, adjustable brightness, large and very large text, vibration separate from sounds, big digits in the sudoku, which also works with screen readers, and offline **Progressive Web App (PWA)** installation.
 - **Standalone Static Pages**:
-  - [`index.html`](index.html): The complete interactive PWA game.
+  - [`index.html`](index.html): The complete interactive PWA game. The build writes it once per language, `/` in English and `/<lang>/` in the other 24, each with its own title and description for search engines; on a first visit the address sets the language, afterwards the saved one wins.
   - [`guide.html`](guide.html): Comprehensive illustrated guide to all 40 games, paradigms, and FAQs.
   - [`privacy.html`](privacy.html): Privacy policy, local data terms, and zero-cookie statement.
   - [`license.html`](license.html): Official PolyForm Noncommercial 1.0.0 license terms and copyright notices.

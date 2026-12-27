@@ -24,6 +24,8 @@ self.addEventListener('activate', (e) =>
 
 /** A page without its parameters: ?play, ?duel or ?sudoku open the same file, which is kept once. */
 const pageOf = (url) => url.split(/[?#]/)[0];
+/** The app's own page, in any language ("/", "/it/", "/zh-tw/"): the same app, so each can stand in for another offline. */
+const isHome = (url) => url.startsWith(self.registration.scope) && /^([a-z]{2}(-tw)?\/)?$/.test(pageOf(url).slice(self.registration.scope.length));
 /** The hashed files a page asks for. */
 const assetsIn = (html) => [...html.matchAll(/assets\/([\w.-]+)/g)].map((m) => m[1]);
 
@@ -50,7 +52,14 @@ async function prune(cache, home) {
 
 /** The kept copy of a page. One opened with parameters (a notification, a shared link) is the one kept without them. */
 const keptPage = async (cache, request) =>
-  (await cache.match(pageOf(request.url))) || (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }));
+  (await cache.match(pageOf(request.url))) || (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true })) || keptHome(cache, request);
+
+/** Another language's Home, when the one asked for was never opened or went with an older version. */
+async function keptHome(cache, request) {
+  if (!isHome(request.url)) return undefined;
+  const other = (await cache.keys()).find((r) => isHome(r.url));
+  return other && cache.match(other);
+}
 
 /** The kept copy of a page once PATIENCE is over; without a copy it never answers, and the network is waited for. */
 function keptIfSlow(cache, request) {
@@ -83,7 +92,7 @@ self.addEventListener('fetch', (e) => {
         const html = (res.headers.get('content-type') ?? '').includes('text/html');
         if (res.ok && !(html && (hashed || ['script', 'style'].includes(destination)))) {
           const copy = res.clone();
-          const home = page && pageOf(url) === self.registration.scope ? res.clone() : null;
+          const home = page && isHome(url) ? res.clone() : null;
           // Out of the answer's way; a full storage only means no offline copy.
           e.waitUntil(
             (async () => {

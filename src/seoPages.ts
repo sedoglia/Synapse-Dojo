@@ -56,6 +56,11 @@ export const SOCIAL = [
   { name: 'YouTube', url: 'https://www.youtube.com/@SynapseDojoApp' },
 ] as const;
 
+/** The app's own address in a language: "/" in English (and for whoever has another one), "/it/", "/zh-tw/". */
+export function homePath(lang: string): string {
+  return lang === 'en' ? '/' : `/${lang.toLowerCase()}/`;
+}
+
 /** The path of a language's game pages: "/games/" for English, "/it/games/", "/zh-tw/games/". */
 export function gamesPath(lang: string): string {
   return lang === 'en' ? '/games/' : `/${lang.toLowerCase()}/games/`;

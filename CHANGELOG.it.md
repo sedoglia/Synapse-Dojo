@@ -6,6 +6,19 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.65.0] - 2026-12-27
+
+### Aggiunto
+
+- **Una pagina iniziale per ogni lingua** (`scripts/build-seo-pages.mjs`, `index.html`): l'app è in `/` in inglese e in `/it/`, `/de/`, `/fr/`… nelle altre 24 lingue, ognuna con titolo, descrizione, anteprima dei link e testo senza JavaScript propri, collegata alle altre per i motori di ricerca ed elencata nella mappa del sito (87d8204).
+
+### Modificato
+
+- **Lingua della prima visita**: quella dell'indirizzo, o quella del browser in `/`; chi ha già giocato tiene quella salvata (87d8204).
+- **Il testo di `/` per i motori di ricerca è in inglese**, non più in italiano, e il titolo messo dall'app è nella lingua in uso (87d8204).
+- **Senza rete** la pagina iniziale di una lingua può sostituirne un'altra mai aperta (87d8204).
+- **I link di invito e di trasferimento** partono sempre dalla radice (87d8204).
+
 ## [0.64.0] - 2026-12-27
 
 ### Modificato

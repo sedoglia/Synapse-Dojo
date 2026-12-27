@@ -1,3 +1,4 @@
+import { appRoot } from './config';
 import { h, todayKey, clamp } from './dom';
 import { store, type BoardAccount } from './storage';
 import { levelScore, DETRAIN_DAYS } from './adaptive';
@@ -664,7 +665,7 @@ export async function previewGroup(code: string): Promise<{ name: string; member
 }
 
 /** The link that opens the game with an invitation to the group. */
-export const inviteLink = (code: string) => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}?group=${code}`;
+export const inviteLink = (code: string) => `${appRoot()}?group=${code}`;
 
 /**
  * An invite link (?group=CODE) is remembered until the player joins or declines it, even across a reload,

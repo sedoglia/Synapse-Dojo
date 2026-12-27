@@ -6,6 +6,19 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.65.0] - 2026-12-27
+
+### Added
+
+- **A home page for every language** (`scripts/build-seo-pages.mjs`, `index.html`): the app is at `/` in English and at `/it/`, `/de/`, `/fr/`… in the other 24 languages, each with its own title, description, link preview and text without JavaScript, linked to the others for search engines and listed in the sitemap (87d8204).
+
+### Changed
+
+- **Language of a first visit**: the one of the address, or the browser's at `/`; whoever has already played keeps the saved one (87d8204).
+- **The text of `/` for search engines is in English**, no longer in Italian, and the title the app sets is in the language in use (87d8204).
+- **Offline**, the home page of one language can stand in for another that was never opened (87d8204).
+- **Invitation and transfer links** always start from the root (87d8204).
+
 ## [0.64.0] - 2026-12-27
 
 ### Changed

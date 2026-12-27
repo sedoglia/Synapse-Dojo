@@ -1,4 +1,5 @@
-// Writes the standalone game pages after `vite build`: one page per exercise in every language
+// Writes, after `vite build`, the app's own page in every language ("/" in English, "/it/"…, from index.html) and the
+// standalone game pages: one page per exercise in every language
 // (/games/<slug>, /<lang>/games/<slug>) and one index of all the games per language (/games/, /<lang>/games/).
 //
 // The pages are plain HTML, readable without JavaScript and by search engines: name, rules, the study behind the
@@ -12,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SEO_SLUGS, SOCIAL, SUDOKU_TECH_SLUGS, challengePath, dailyPath, gamePath, gamesPath, sudokuPath } from '../src/seoPages.ts';
+import { SEO_SLUGS, SOCIAL, SUDOKU_TECH_SLUGS, challengePath, dailyPath, gamePath, gamesPath, homePath, sudokuPath } from '../src/seoPages.ts';
 import { BELT_LIST } from '../src/sudoku/belts.ts';
 import { LESSON_LANGS, PAGE_TEXTS, lessonText, registerLessons } from '../src/sudoku/lessons.ts';
 
@@ -186,9 +187,9 @@ const template = readFileSync(join(DIST, 'game.html'), 'utf8')
   .replace(/(href|src)="\.\//g, '$1="/');
 if (!template.includes('<!--seo-head-->') || !template.includes('<!--seo-body-->')) fail('placeholders missing in dist/game.html');
 
-function pageHtml({ lang, title, description, path, alternates, ld, body, langs = LANGS, image = null }) {
-  const { rtl } = LANGS.find((l) => l.code === lang);
-  const head = [
+/** The <head> of a page: title, description, address, the same page in the other languages, preview and structured data. */
+function headHtml({ lang, title, description, path, alternates, ld, langs = LANGS, image = null }) {
+  return [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
     `<link rel="canonical" href="${abs(path)}" />`,
@@ -203,6 +204,11 @@ function pageHtml({ lang, title, description, path, alternates, ld, body, langs 
     `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
     jsonLd(ld),
   ].join('\n    ');
+}
+
+function pageHtml({ lang, title, description, path, alternates, ld, body, langs = LANGS, image = null }) {
+  const { rtl } = LANGS.find((l) => l.code === lang);
+  const head = headHtml({ lang, title, description, path, alternates, ld, langs, image });
   return template
     .replace('<html lang="en"', `<html lang="${tag(lang)}" dir="${rtl ? 'rtl' : 'ltr'}"`)
     .replace('<!--seo-head-->', head)
@@ -213,7 +219,7 @@ function pageHtml({ lang, title, description, path, alternates, ld, body, langs 
 function topbar(lang, back) {
   return `<header class="topbar">
         <a class="icon-btn" href="${back}" aria-label="${esc(t(lang, 'common.back'))}">${LANGS.find((l) => l.code === lang).rtl ? '→' : '←'}</a>
-        <a class="seo-brand" href="/">🧠 Synapse Dojo</a>
+        <a class="seo-brand" href="${homePath(lang)}">🧠 Synapse Dojo</a>
         <span></span>
       </header>`;
 }
@@ -258,6 +264,84 @@ const app = (lang) => ({
   inLanguage: tag(lang),
   sameAs: SOCIAL.map((s) => s.url),
 });
+
+// ---------- the app's own page ----------
+
+/** What the page says without JavaScript, the only thing the app needs. */
+const NO_JS = {
+  en: 'To play, turn on JavaScript in your browser.',
+  it: 'Per giocare, attiva JavaScript nel browser.',
+  es: 'Para jugar, activa JavaScript en el navegador.',
+  fr: 'Pour jouer, activez JavaScript dans votre navigateur.',
+  de: 'Zum Spielen bitte JavaScript im Browser aktivieren.',
+  pt: 'Para jogar, ative o JavaScript no navegador.',
+  ru: 'Чтобы играть, включите JavaScript в браузере.',
+  uk: 'Щоб грати, увімкни JavaScript у браузері.',
+  pl: 'Aby grać, włącz JavaScript w przeglądarce.',
+  id: 'Untuk bermain, aktifkan JavaScript di browser.',
+  tr: 'Oynamak için tarayıcında JavaScript’i etkinleştir.',
+  vi: 'Để chơi, hãy bật JavaScript trong trình duyệt.',
+  zh: '要玩游戏，请在浏览器中启用 JavaScript。',
+  ja: '遊ぶには、ブラウザでJavaScriptを有効にしてください。',
+  ko: '플레이하려면 브라우저에서 JavaScript를 켜세요.',
+  th: 'หากต้องการเล่น โปรดเปิดใช้ JavaScript ในเบราว์เซอร์',
+  ar: 'للعب، فعّل JavaScript في متصفحك.',
+  fa: 'برای بازی، JavaScript را در مرورگر فعال کنید.',
+  ur: 'کھیلنے کے لیے براؤزر میں JavaScript فعال کریں۔',
+  hi: 'खेलने के लिए अपने ब्राउज़र में JavaScript चालू करें।',
+  bn: 'খেলতে আপনার ব্রাউজারে JavaScript চালু করুন।',
+  mr: 'खेळण्यासाठी तुमच्या ब्राउझरमध्ये JavaScript सुरू करा.',
+  te: 'ఆడటానికి మీ బ్రౌజర్‌లో JavaScript ఆన్ చేయండి.',
+  ta: 'விளையாட உங்கள் உலாவியில் JavaScript-ஐ இயக்கவும்.',
+  'zh-TW': '要玩遊戲，請在瀏覽器中啟用 JavaScript。',
+};
+
+const HOME_MARKS = ['<html lang="en"', '<!--home-base-->', '<!--home-head-->', '<!--home-body-->'];
+const homeTemplate = readFileSync(join(DIST, 'index.html'), 'utf8').replace(/<!--\s*The app's own page[\s\S]*?-->\s*/, '');
+for (const mark of HOME_MARKS) if (homeTemplate.split(mark).length !== 2) fail(`dist/index.html must have ${mark} exactly once`);
+
+/**
+ * The app in a language: whoever comes from a search finds the title and the first screen in their own (src/main.ts reads
+ * it from the address on a first visit). The files are those of the root, which <base> points every relative address to.
+ */
+function homePage(lang) {
+  const { rtl } = LANGS.find((l) => l.code === lang);
+  const path = homePath(lang);
+  const title = `Synapse Dojo: ${t(lang, 'landing.heroTitle')}`;
+  const description = `${t(lang, 'home.chSudoku')} · ${t(lang, 'sudoku.homeSub')} · ${t(lang, 'landing.mindLead')} ${t(lang, 'landing.heroSub')}`;
+  const link = (href, text) => `<a href="${href}">${esc(text)}</a>`;
+  const domains = DOMAINS.map(
+    (d) => `<h3>${esc(t(lang, `domain.${d}`))}</h3>
+        <ul>${EXERCISES.filter((e) => e.domain === d).map((e) => `<li>${link(gamePath(lang, e.id), heading(lang, e))}: ${esc(t(lang, `ex.${e.id}.desc`))}</li>`).join('')}</ul>`,
+  );
+  const body = `<noscript>
+      <h1>${esc(title)}</h1>
+      <p>${esc(t(lang, 'landing.heroSub'))}</p>
+      <p><b>${esc(NO_JS[lang])}</b></p>
+      <h2>${esc(t(lang, 'sudoku.title'))}</h2>
+      <p>${esc(t(lang, 'sudoku.pageLead'))}</p>
+      <p>${link(sudokuPath(lang), t(lang, 'sudoku.pageTitle'))}</p>
+      <h2>${esc(t(lang, 'home.secMind'))}</h2>
+      <p>${esc(t(lang, 'landing.mindLead'))} ${link(gamesPath(lang), t(lang, 'seo.all'))}</p>
+      ${domains.join('\n      ')}
+      <p>${link(dailyPath(lang), t(lang, 'daily.pageTitle'))} · ${link(challengePath(lang), t(lang, 'challenge.pageTitle'))}</p>
+      ${langLinks(lang, homePath)}
+      ${footer(lang)}
+    </noscript>`;
+  const head = headHtml({
+    lang,
+    title,
+    description,
+    path,
+    alternates: homePath,
+    ld: { '@context': 'https://schema.org', ...app(lang), url: abs(path), description, inLanguage: tag(lang), author: { '@type': 'Person', name: 'Sergio Dogliani' }, sameAs: ['https://github.com/sedoglia/Synapse-Dojo', ...SOCIAL.map((s) => s.url)] },
+  });
+  return homeTemplate
+    .replace('<html lang="en"', () => `<html lang="${tag(lang)}" dir="${rtl ? 'rtl' : 'ltr'}"`)
+    .replace('<!--home-base-->', () => (lang === 'en' ? '' : '<base href="/" />'))
+    .replace('<!--home-head-->', () => head)
+    .replace('<!--home-body-->', () => body);
+}
 
 // ---------- one page per exercise ----------
 
@@ -340,7 +424,7 @@ function hubPage(lang) {
         </section>`;
   });
   const body = `<div id="app"><div class="page seo-page">
-      ${topbar(lang, '/')}
+      ${topbar(lang, homePath(lang))}
       <main class="content">
         <header class="card seo-game seo-hub">
           <div class="intro-icon" aria-hidden="true">🧠</div>
@@ -726,7 +810,7 @@ function pressPage(lang) {
           </section>`,
   );
   const body = `<div id="app"><div class="page seo-page press-page">
-      ${topbar(lang, '/')}
+      ${topbar(lang, homePath(lang))}
       <main class="content">
         <header class="card seo-game">
           <img class="press-icon" src="${KIT}/synapse-dojo-icon-512.png" width="96" height="96" alt="" />
@@ -891,6 +975,8 @@ function write(path, html) {
 
 const urls = [];
 for (const { code } of LANGS) {
+  write(homePath(code), homePage(code));
+  if (code !== 'en') urls.push(homePath(code)); // "/" is already in public/sitemap.xml
   write(gamesPath(code), hubPage(code));
   urls.push(gamesPath(code));
   write(dailyPath(code), dailyPage(code));
@@ -920,7 +1006,7 @@ rmSync(join(DIST, 'game.html'));
 /** The last change to what the pages are made of, as the sitemap's date (today if git is not available). */
 let lastmod = new Date().toISOString().slice(0, 10);
 try {
-  const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src/locales', 'src/exercises', 'src/seoPages.ts', 'src/sudoku/lessons.ts', 'src/sudoku/lessons', 'src/sudoku/belts.ts', 'scripts/build-seo-pages.mjs', 'game.html'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src/locales', 'src/exercises', 'src/seoPages.ts', 'src/sudoku/lessons.ts', 'src/sudoku/lessons', 'src/sudoku/belts.ts', 'scripts/build-seo-pages.mjs', 'game.html', 'index.html'], { cwd: ROOT, encoding: 'utf8' }).trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(out)) lastmod = out;
 } catch {
   /* not a git checkout */
@@ -945,9 +1031,9 @@ for (const { code } of LANGS) {
 const sitemapFile = join(DIST, 'sitemap.xml');
 const sitemap = readFileSync(sitemapFile, 'utf8');
 const entries = urls
-  .map((u) => `  <url>\n    <loc>${abs(u)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${u.endsWith('/') ? '0.8' : '0.7'}</priority>\n  </url>`)
+  .map((u) => `  <url>\n    <loc>${abs(u)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${/^\/[a-z-]+\/$/.test(u) && u !== '/games/' ? '0.9' : u.endsWith('/') ? '0.8' : '0.7'}</priority>\n  </url>`)
   .join('\n');
 if (!sitemap.includes('</urlset>')) fail('dist/sitemap.xml has no </urlset>');
 writeFileSync(sitemapFile, sitemap.replace('</urlset>', `${entries}\n</urlset>`));
 
-console.log(`build-seo-pages: ${urls.length} pages (${EXERCISES.length} games × ${LANGS.length} languages + indexes, daily challenge, challenges and press kit), sitemap updated.`);
+console.log(`build-seo-pages: ${urls.length} pages (${EXERCISES.length} games × ${LANGS.length} languages + home pages, indexes, daily challenge, challenges and press kit), sitemap updated.`);

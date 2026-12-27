@@ -3,7 +3,7 @@ import { store, parseSave, type SaveData } from './storage';
 import { syncBoard, nickname } from './board';
 import { setLang } from './ui';
 import { t, dateText } from './i18n';
-import { SITE_URL } from './config';
+import { appRoot } from './config';
 import { BELT_LIST } from './sudoku/belts';
 
 export class TransferError extends Error {
@@ -103,11 +103,7 @@ export async function completeTransfer(code: string, data: SaveData): Promise<vo
 }
 
 /** The link that opens the game with the transfer code ready to import. */
-export const transferLink = (code: string) => {
-  const origin = location.origin || SITE_URL;
-  const path = location.pathname.replace(/[^/]*$/, '');
-  return `${origin}${path}?transfer=${encodeURIComponent(code)}`;
-};
+export const transferLink = (code: string) => `${appRoot()}?transfer=${encodeURIComponent(code)}`;
 
 /**
  * Dialog to generate and show an online transfer code with copy and share buttons.

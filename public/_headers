@@ -35,6 +35,8 @@ https://:version.:project.pages.dev/*
 # Entry points and the service worker are always revalidated, so updates show up at once.
 /
   Cache-Control: no-cache
+/:lang/
+  Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
 /privacy

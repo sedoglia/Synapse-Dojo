@@ -3,7 +3,7 @@ import { isMinor } from './ageSignal';
 import './style.css';
 import { store } from './storage';
 import { APP_NAME, SITE_URL } from './config';
-import { deviceLang, isLang, loadLang, startLang } from './i18n';
+import { LANGS, deviceLang, isLang, loadLang, startLang, t, type Lang } from './i18n';
 import { byId, type Exercise } from './exercises';
 import { playPractice } from './screens/play';
 import { showDaily } from './screens/daily';
@@ -15,7 +15,7 @@ import { refreshReminder } from './push';
 import { watchForUpdates } from './update';
 import { showTransferImportDialog } from './transfer';
 import { inApp, startBackNavigation } from './nav';
-import { challengePath, dailyPath, gamePath, sudokuPath } from './seoPages';
+import { challengePath, dailyPath, gamePath, homePath, sudokuPath } from './seoPages';
 import { showSudoku } from './screens/sudoku';
 import { takeDuelFromUrl } from './duel';
 import { showDuelLink, showDuels } from './screens/duels';
@@ -64,9 +64,8 @@ function pointCanonicalAt(ex: Exercise | null, daily: boolean, challenge: boolea
   if (path && link) link.href = `${SITE_URL}${path}`;
 }
 
-// Search engines run the app and take the title from here, not from index.html: it says what is inside, in words that
-// read the same in most languages. Installed, the window needs only the name.
-document.title = inApp() ? APP_NAME : `${APP_NAME}: Sudoku & Brain Training`;
+/** The language of an address like "/it/", where a search engine sends whoever searches in Italian; null at "/". */
+const pageLang = (Object.keys(LANGS) as Lang[]).find((l) => l !== 'en' && homePath(l) === location.pathname) ?? null;
 const incomingPlay = takePlayFromUrl();
 // A duel link (/d/CODE → /?duel=CODE): private to two people, never to be indexed.
 const incomingDuel = takeDuelFromUrl();
@@ -79,11 +78,15 @@ if (isMinor()) {
   if (store.data.board) leaveBoard().catch(() => {});
 }
 const incomingTransfer = takeTransferFromUrl();
-// The saved language (on a first visit the device's, if supported) is loaded before the first screen is drawn.
-loadLang(store.fresh && isLang(incomingPlay.lang) ? incomingPlay.lang : startLang()).then((lang) => {
+// The saved language is loaded before the first screen is drawn; on a first visit the link's, the address's or the device's.
+const firstLang = isLang(incomingPlay.lang) ? incomingPlay.lang : pageLang;
+loadLang(store.fresh && firstLang ? firstLang : startLang()).then((lang) => {
   store.data.settings.lang = lang;
   // A first visit already starts in the device's language: nothing to offer later.
   if (store.fresh) store.data.langOffer = deviceLang();
+  // Search engines run the app and take the title from here: the same that scripts/build-seo-pages.mjs writes in the page.
+  // Installed, the window needs only the name.
+  document.title = inApp() ? APP_NAME : `${APP_NAME}: ${t('landing.heroTitle')}`;
   applySettings();
   watchLook();
   // From a game page: that exercise first, then the usual first screen (a newcomer who finished it can pick a name).
