@@ -1459,6 +1459,7 @@ const ui: Locale['ui'] = {
   'langOffer.text': 'Synapse Dojo artık senin dilinde de kullanılabilir. Hangi dili kullanmak istersin?',
   'duel.title': 'Meydan okumalar',
   'duel.toReveal': '{n|other:Açılacak # sonuç}',
+  'duel.moreWaiting': "{n|other:# tane daha seni bekliyor}",
   'duel.note': 'Bir düello tek bir oyunu ölçer, zihnini değil.',
   'duel.new': "Yeni meydan okuma",
   'duel.lead': "İkiniz için aynı görevler, herkes kendi zamanında. Daha iyi sonuç kazanır.",

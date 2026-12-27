@@ -1459,6 +1459,7 @@ const ui: Locale['ui'] = {
   'langOffer.text': 'Synapse Dojo nay đã có bằng ngôn ngữ của bạn. Bạn muốn dùng ngôn ngữ nào?',
   'duel.title': 'Thử thách',
   'duel.toReveal': '{n|other:# kết quả đang chờ mở}',
+  'duel.moreWaiting': "{n|other:# thử thách nữa đang chờ bạn}",
   'duel.note': 'Một trận đấu đo một ván chơi, không đo trí óc của bạn.',
   'duel.new': "Thử thách mới",
   'duel.lead': "Cùng bài cho cả hai, mỗi người chơi vào lúc của mình. Ai làm tốt hơn thì thắng.",

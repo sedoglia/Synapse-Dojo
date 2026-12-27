@@ -26,6 +26,7 @@ import {
   BoardError,
   challengeUntil,
   createChallenge,
+  SUDOKU_BOARD,
   currentChallenge,
   dropChallenge,
   finishChallenge,
@@ -141,7 +142,7 @@ export function showChallenges(back: () => void) {
       [
         ...goingRow(),
         ...toReveal.map((d) => challengeRow(d, self)),
-        ...open.slice(0, 5).map((c) =>
+        ...open.slice(0, SUDOKU_BOARD).map((c) =>
           chRow(
             c.games[0].level === LIGHTNING ? '⚡' : BELT_LIST[c.games[0].level].emoji,
             nickname(c.a),

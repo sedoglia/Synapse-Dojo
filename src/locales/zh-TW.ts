@@ -1426,6 +1426,7 @@ const ui: Locale['ui'] = {
   'langOffer.text': 'Synapse Dojo 現在也支援你的語言了。你想使用哪種語言？',
   'duel.title': '挑戰',
   'duel.toReveal': '{n|other:# 個結果待揭曉}',
+  'duel.moreWaiting': "{n|other:還有 # 個等你應戰}",
   'duel.note': '一場對決衡量的是一局遊戲，而不是你的頭腦。',
   'duel.new': "新挑戰",
   'duel.lead': "兩人題目相同，各自找時間完成。成績較好者獲勝。",

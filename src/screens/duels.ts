@@ -34,6 +34,7 @@ import {
   duelLang,
   openAvailable,
   openBoard,
+  BOARD_SIZE,
   openLeft,
   ownLevel,
   knowsGame,
@@ -82,7 +83,7 @@ import {
   type IncomingRematch,
 } from '../duel';
 import { LANGS, isLang } from '../i18n';
-import { currentChallenge, levelLabel, openChallenges } from '../sudoku/online';
+import { SUDOKU_BOARD, currentChallenge, levelLabel, openChallenges } from '../sudoku/online';
 import { burstConfetti, levelText, practiceDone, runExercise, whyBox, playPractice } from './play';
 import { showHome } from './home';
 
@@ -711,6 +712,10 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
       });
   }
 
+  // How many more wait beyond the one at the top, where they all are; those set aside with «Not now» are not counted.
+  const more = { sudoku: h('small', { class: 'home-more', hidden: true }), games: h('small', { class: 'home-more', hidden: true }) };
+  sudoku.append(more.sudoku);
+  games.append(more.games);
   const you = waitingBox();
   // Each kind oldest first, the rematches before the others. No answer (offline, server busy) is nobody waiting.
   Promise.all([
@@ -718,6 +723,11 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
     openBoard(Infinity).catch(() => [] as OpenChallenge[]),
     openChallenges().catch(() => [] as OpenChallenge[]),
   ]).then(([mine, brain, sudokus]) => {
+    const count = (el: HTMLElement, listed: { code: string }[], top?: { code: string }) => {
+      const n = listed.filter((x) => x.code !== top?.code && !notNow.has(x.code)).length;
+      el.textContent = n ? t('duel.moreWaiting', { n }) : '';
+      el.hidden = !n;
+    };
     const line = (kind: 'sudoku' | 'games', code: string, row: HTMLElement) => {
       const el = withSide(row, '✕', t('duel.decline'), () => {
         notNow.add(code);
@@ -740,6 +750,8 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
         : [];
       // After a rematch, first the kind this player plays: the Sudoku for those who have started the Dojo.
       you.fill(!r && (save?.start ?? null) !== null ? [...sudoku, ...games] : [...games, ...sudoku], false);
+      count(more.games, [...mine, ...brain.slice(0, BOARD_SIZE)], r ?? g);
+      count(more.sudoku, sudokus.slice(0, SUDOKU_BOARD), s);
     };
     draw();
   });
