@@ -1,5 +1,5 @@
 // The Synapse Sudoku Dojo online (migrations/0017_sudoku.sql, docs/basi-scientifiche.md §2.12): grids checked against the
-// seed, the daily sudoku of each belt, the weekly belt leagues and the roll of belts.
+// seed, the daily sudoku of each belt, the championship and the roll of belts.
 //
 // The server never trusts a grid from the phone: it rebuilds the puzzle from the bank, the date or the challenge
 // seed (src/sudoku/deal.ts, the same code the app runs) and checks that the grid sent solves it. Times can still be
@@ -14,6 +14,9 @@ import b6 from '../src/sudoku/banks/belt-6.json';
 import b7 from '../src/sudoku/banks/belt-7.json';
 import variants from '../src/sudoku/banks/variants.json';
 import { LIGHTNING, bankPuzzle, challengePuzzle, dailyPuzzle, emptyCells, solves, variantPuzzle } from '../src/sudoku/deal';
+import { smallPuzzle } from '../src/sudoku/generator';
+import { DIVISIONS, GROUP_SIZE, LEAGUE_DAY_CAP, MIN_POINTS, POINTS_CHALLENGE, POINTS_FIRST, PROMOTED, SEASON_ONE, STAGES, BEST, WEEK_GOAL, goesUp, gridPoints, seasonAt } from '../src/sudoku/league';
+import { seededStream } from '../src/trials';
 import { keepsVariant } from '../src/sudoku/variants';
 import { isoWeek, shiftDay, type Env } from './board';
 
@@ -92,6 +95,13 @@ export function bankGrid(ref: unknown): { puzzle: string; belt: number } | null 
   return { puzzle: bankPuzzle(lines, index, m[3]), belt };
 }
 
+/** A small grid of the white belt, from its ref "s<4|6>:<1 easy|0>:<seed>" (src/sudoku/bank.ts dealSmall). */
+export function smallGrid(ref: unknown): { puzzle: string; tiny: boolean } | null {
+  const m = typeof ref === 'string' ? /^s([46]):([01]):([0-9a-z]{1,12})$/.exec(ref) : null;
+  if (!m) return null;
+  return { puzzle: smallPuzzle(m[1] === '4' ? 4 : 6, seededStream(m[3]), m[2] === '1').puzzle, tiny: m[1] === '4' };
+}
+
 /**
  * A variant grid from its ref "v<x|k><level>:<index>:<symmetry seed>" (src/sudoku/bank.ts dealVariant), and whether
  * a grid solves it: the usual rules, then the variant's own (diagonals, cage sums).
@@ -104,24 +114,11 @@ export function variantGrid(ref: unknown): { puzzle: string; level: number; chec
   if (!made) return null;
   return { puzzle: made.puzzle, level: Number(m[2]), check: (grid) => keepsVariant(grid, made.variant) };
 }
-/** League points of a variant grid by level: like a belt of the middle. */
-export const VARIANT_POINTS = [0, 4, 6, 8];
 
-// ---------- Leagues ----------
+// ---------- The championship: weekly groups, four divisions, seasons of four weeks (rules: src/sudoku/league.ts) ----------
 
-export const GROUP_SIZE = 20;
-export const PROMOTED = 5;
-export const DIVISIONS = 4;
-/** League points a day: about a handful of grids. Spread over the week, not crammed into one evening. */
-export const LEAGUE_DAY_CAP = 40;
-/** Points of a grid of each belt: harder grids count more, but never so much that one long session decides a week. */
-export const BELT_POINTS = [2, 3, 4, 5, 6, 7, 8, 9];
-
-/** League points of a solved grid: at or above one's belt, by its belt; below it, 1; halved with hints. */
-export function gridPoints(gridBelt: number, ownBelt: number, hints: number): number {
-  const base = gridBelt >= ownBelt ? BELT_POINTS[gridBelt] : 1;
-  return hints > 0 ? Math.ceil(base / 2) : base;
-}
+/** Groups made when each belt had its own (migrations/0023) are numbered from here up: nobody new joins them. */
+const OLD_GROUPS = 1000;
 
 interface LeagueRow {
   player_id: string;
@@ -130,84 +127,202 @@ interface LeagueRow {
   joined: number;
 }
 
+export interface Group {
+  division: number;
+  members: (LeagueRow & { up: boolean })[];
+}
+
 /**
- * The group of 20 a player sits in for a week: people of the same belt and division, in the order they joined. The
- * group is fixed when they join (joinWeek), so only its own rows are read, however many play that belt.
+ * The group of 20 a player sits in for a week: people of the same division, in the order they joined. The group is
+ * fixed when they join (joinWeek), so only its own rows are read, however many play. `up`: goes up a division if the
+ * week ends like this.
  */
-export async function groupOf(env: Env, week: string, playerId: string): Promise<{ belt: number; division: number; members: LeagueRow[] } | null> {
-  const me = await env.DB.prepare('SELECT belt, division, grp FROM sudoku_league WHERE week = ? AND player_id = ?')
+export async function groupOf(env: Env, week: string, playerId: string): Promise<Group | null> {
+  const me = await env.DB.prepare('SELECT division, grp FROM sudoku_league WHERE week = ? AND player_id = ?')
     .bind(week, playerId)
-    .first<{ belt: number; division: number; grp: number }>();
+    .first<{ division: number; grp: number }>();
   if (!me) return null;
   const { results } = await env.DB.prepare(
-    'SELECT player_id, name_code, pts, joined FROM sudoku_league WHERE week = ? AND belt = ? AND division = ? AND grp = ? LIMIT ?',
+    'SELECT player_id, name_code, pts, joined FROM sudoku_league WHERE week = ? AND division = ? AND grp = ? LIMIT ?',
   )
-    .bind(week, me.belt, me.division, me.grp, GROUP_SIZE * 2)
+    .bind(week, me.division, me.grp, GROUP_SIZE * 2)
     .all<LeagueRow>();
-  const members = results.sort((a, b) => b.pts - a.pts || a.joined - b.joined);
-  return { belt: me.belt, division: me.division, members };
+  // The weeks before the first season lead nowhere: it starts from Bronze for everyone.
+  const open = me.division < DIVISIONS - 1 && week >= isoWeek(new Date(SEASON_ONE));
+  const members = results
+    .sort((a, b) => b.pts - a.pts || a.joined - b.joined)
+    .map((m, i) => ({ ...m, up: open && goesUp(i + 1, m.pts) }));
+  return { division: me.division, members };
 }
 
-/** The ISO week before `week`. */
-const weekBefore = (now: number) => isoWeek(new Date(now - 7 * DAY));
+/** The ISO week before the one of `now`. */
+export const weekBefore = (now: number) => isoWeek(new Date(now - 7 * DAY));
 
 /**
- * The division a player starts a week in: one up if they finished last week in the first PROMOTED of their group
- * with some points, otherwise the one they had. Nobody ever goes down: the leagues reward coming back.
+ * The division a player starts this week in. Every season starts from Bronze; within it, one up if they earned it in
+ * the last week they played, however long ago, otherwise the one they had: nobody goes down.
  */
-async function divisionFor(env: Env, playerId: string, now: number): Promise<number> {
-  // Played last week: the place in that group decides (the first 5 go up). Otherwise the division last held stays.
-  const group = await groupOf(env, weekBefore(now), playerId);
-  if (group) {
-    const rank = group.members.findIndex((m) => m.player_id === playerId);
-    if (rank >= 0 && rank < PROMOTED && group.members[rank].pts > 0) return Math.min(DIVISIONS - 1, group.division + 1);
-    return group.division;
-  }
-  const kept = await env.DB.prepare('SELECT division FROM sudoku_divisions WHERE player_id = ?').bind(playerId).first<{ division: number }>();
-  return kept?.division ?? 0;
+export async function divisionFor(env: Env, playerId: string, now: number): Promise<number> {
+  const kept = await env.DB.prepare('SELECT division, week FROM sudoku_divisions WHERE player_id = ?').bind(playerId).first<{ division: number; week: string }>();
+  if (!kept) return 0;
+  const season = seasonAt(now);
+  if (season && kept.week < isoWeek(new Date(season.start))) return 0;
+  if (kept.week >= isoWeek(new Date(now))) return kept.division;
+  const group = await groupOf(env, kept.week, playerId); // still there: the cleanup keeps as many weeks as a season has
+  return kept.division + (group?.members.find((m) => m.player_id === playerId)?.up ? 1 : 0);
 }
 
-/** Joins this week's league if not in it yet (with the belt the player has now). */
+/**
+ * The badges of the season just over: the highest division reached, the promotions earned in its last stages included.
+ * Run every night before the old weeks are deleted; running it again changes nothing.
+ */
+function settleSeason(db: D1Database, now: number) {
+  const season = seasonAt(now);
+  if (!season || season.n === 1) return [];
+  const rows = 'l.player_id = sudoku_season.player_id AND l.week IN (?2, ?3, ?4, ?5)';
+  return [
+    db
+      .prepare(
+        `UPDATE sudoku_season SET division = MAX(division, (
+           SELECT MAX(l.division + (l.division < ?6 AND (l.pts >= ?7 OR (l.pts >= ?8 AND ?9 > (
+             SELECT COUNT(*) FROM sudoku_league o WHERE o.week = l.week AND o.division = l.division AND o.grp = l.grp
+                AND (o.pts > l.pts OR (o.pts = l.pts AND o.joined < l.joined)))))))
+             FROM sudoku_league l WHERE ${rows}))
+          WHERE season = ?1 AND EXISTS (SELECT 1 FROM sudoku_league l WHERE ${rows})`,
+      )
+      .bind(season.n - 1, ...seasonWeeks(season.start - STAGES * 7 * DAY), DIVISIONS - 1, WEEK_GOAL, MIN_POINTS, PROMOTED),
+  ];
+}
+
+/** Joins this week's stage if not in it yet. The belt is only noted: groups mix every belt. */
 export async function joinWeek(env: Env, playerId: string, nameCode: number, belt: number, now = Date.now()): Promise<string> {
   const week = isoWeek(new Date(now));
   const there = await env.DB.prepare('SELECT 1 FROM sudoku_league WHERE week = ? AND player_id = ?').bind(week, playerId).first();
   if (there) return week;
   const division = await divisionFor(env, playerId, now);
   await env.DB.batch([
-    // The group is the next one with room: those already in this belt and division this week, by 20 (cast: a number
-    // bound from JavaScript may arrive as a real, and the group must be a whole one).
+    // The group is the next one with room: those already in this division this week, by 20 (cast: a number bound from
+    // JavaScript may arrive as a real, and the group must be a whole one).
     env.DB.prepare(
       `INSERT OR IGNORE INTO sudoku_league (week, player_id, name_code, belt, division, joined, updated, grp)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6, CAST((SELECT COUNT(*) FROM sudoku_league WHERE week = ?1 AND belt = ?4 AND division = ?5) / ?7 AS INTEGER))`,
-    ).bind(week, playerId, nameCode, belt, division, now, GROUP_SIZE),
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6, CAST((SELECT COUNT(*) FROM sudoku_league WHERE week = ?1 AND division = ?5 AND grp < ?8) / ?7 AS INTEGER))`,
+    ).bind(week, playerId, nameCode, belt, division, now, GROUP_SIZE, OLD_GROUPS),
     env.DB.prepare('INSERT INTO sudoku_divisions (player_id, division, week) VALUES (?, ?, ?) ON CONFLICT (player_id) DO UPDATE SET division = excluded.division, week = excluded.week')
       .bind(playerId, division, week),
   ]);
   return week;
 }
 
+/** The four ISO weeks of a season. */
+const seasonWeeks = (start: number) => Array.from({ length: STAGES }, (_, i) => isoWeek(new Date(start + i * 7 * DAY)));
+
+/** A player's row in the season's standings, worked out again from their weeks (all still there: cleanup keeps four). */
+function seasonRow(env: Env, playerId: string, nameCode: number, now: number) {
+  const season = seasonAt(now);
+  if (!season) return null;
+  return env.DB.prepare(
+    `INSERT INTO sudoku_season (season, player_id, name_code, division, pts, updated)
+     SELECT ?1, ?2, ?3, MAX(division), SUM(pts) - CASE WHEN COUNT(*) > ?4 THEN MIN(pts) ELSE 0 END, ?5
+       FROM sudoku_league WHERE player_id = ?2 AND week IN (?6, ?7, ?8, ?9) HAVING COUNT(*) > 0
+     ON CONFLICT (season, player_id) DO UPDATE SET name_code = excluded.name_code, division = excluded.division, pts = excluded.pts, updated = excluded.updated`,
+  ).bind(season.n, playerId, nameCode, BEST, now, ...seasonWeeks(season.start));
+}
+
 /**
- * Adds a grid's points to this week's league, within the daily cap, once per grid (`ref`). The player's day of the
- * week (0 Monday) comes from the app; the cap is per day of the week, as in the leaderboard (server/board.ts).
- * Returns the points actually added.
+ * Adds a grid's points to this week's stage and to the season, within the daily cap, once per grid (`ref`); the first
+ * of the day (UTC) earns POINTS_FIRST more. Returns the points actually added and the week's total.
  */
-export async function addPoints(env: Env, playerId: string, nameCode: number, belt: number, ref: string, pts: number, now = Date.now()): Promise<number> {
+export async function addPoints(env: Env, playerId: string, nameCode: number, belt: number, ref: string, pts: number, now = Date.now()): Promise<{ pts: number; week: number }> {
   const db = env.DB;
   const week = await joinWeek(env, playerId, nameCode, belt, now);
   const slot = `$[${(new Date(now).getUTCDay() + 6) % 7}]`;
-  const row = await db.prepare('SELECT json_extract(day_counts, ?) AS today FROM sudoku_league WHERE week = ? AND player_id = ?')
+  const row = await db.prepare('SELECT pts, json_extract(day_counts, ?) AS today FROM sudoku_league WHERE week = ? AND player_id = ?')
     .bind(slot, week, playerId)
-    .first<{ today: number }>();
-  const add = Math.max(0, Math.min(pts, LEAGUE_DAY_CAP - (row?.today ?? 0)));
+    .first<{ pts: number; today: number }>();
+  const today = row?.today ?? 0;
+  const had = row?.pts ?? 0;
+  const add = Math.max(0, Math.min(pts + (today === 0 ? POINTS_FIRST : 0), LEAGUE_DAY_CAP - today));
   // With the day's points already full nothing is written: grids sent past the cap cost no rows.
-  if (!add) return 0;
+  if (!add) return { pts: 0, week: had };
   const fresh = await db.prepare('INSERT OR IGNORE INTO sudoku_counted (player_id, ref, created) VALUES (?, ?, ?)').bind(playerId, ref, now).run();
-  if (!fresh.meta.changes) return 0;
-  await db
-    .prepare('UPDATE sudoku_league SET pts = pts + ?1, day_counts = json_set(day_counts, ?2, json_extract(day_counts, ?2) + ?1), updated = ?3 WHERE week = ?4 AND player_id = ?5')
-    .bind(add, slot, now, week, playerId)
-    .run();
-  return add;
+  if (!fresh.meta.changes) return { pts: 0, week: had };
+  const season = seasonRow(env, playerId, nameCode, now);
+  await db.batch([
+    db
+      .prepare('UPDATE sudoku_league SET pts = pts + ?1, day_counts = json_set(day_counts, ?2, json_extract(day_counts, ?2) + ?1), updated = ?3 WHERE week = ?4 AND player_id = ?5')
+      .bind(add, slot, now, week, playerId),
+    ...(season ? [season] : []),
+  ]);
+  return { pts: add, week: had + add };
+}
+
+/**
+ * A sudoku challenge played to the end, won or lost: its grid's points and POINTS_CHALLENGE more, once per challenge.
+ * The player's belt comes from the roll of belts (a row is an exam passed, so they hold the next one).
+ */
+export async function addChallengePoints(env: Env, me: { id: string; nameCode: number }, duelId: string, level: number, hints: number, now = Date.now()) {
+  const roll = await env.DB.prepare('SELECT MAX(belt) AS top FROM sudoku_belts WHERE player_id = ?').bind(me.id).first<{ top: number | null }>();
+  const own = Math.min(7, (roll?.top ?? -1) + 1);
+  const gridBelt = level === LIGHTNING ? 0 : level;
+  return addPoints(env, me.id, me.nameCode, own, `duel:${duelId}`, gridPoints(gridBelt, own, hints) + POINTS_CHALLENGE, now);
+}
+
+interface SeasonRow {
+  player_id: string;
+  name_code: number;
+  pts: number;
+  division: number;
+}
+/** The first places of the season shown to everyone, and the places shown on each side of the player. */
+const SEASON_TOP = 5;
+const SEASON_NEAR = 2;
+
+/**
+ * The season's standings as a player sees them: the first places, those around their own, how many take part, and the
+ * badges of the seasons over. Never the whole list: most people would only read how far down they are.
+ */
+export async function seasonView(env: Env, playerId: string, now: number) {
+  const season = seasonAt(now);
+  if (!season) return null;
+  const db = env.DB;
+  const cols = 'player_id, name_code, pts, division';
+  const [{ results: mineAll }, { results: first }, count] = await Promise.all([
+    db.prepare('SELECT season, division, pts FROM sudoku_season WHERE player_id = ? ORDER BY season DESC LIMIT 13').bind(playerId).all<{ season: number; division: number; pts: number }>(),
+    db.prepare(`SELECT ${cols} FROM sudoku_season WHERE season = ? ORDER BY pts DESC LIMIT ?`).bind(season.n, SEASON_TOP).all<SeasonRow>(),
+    db.prepare('SELECT COUNT(*) AS n FROM sudoku_season WHERE season = ?').bind(season.n).first<{ n: number }>(),
+  ]);
+  const mine = mineAll.find((r) => r.season === season.n);
+  // People with the same points share the place.
+  const place = async (pts: number) => 1 + ((await db.prepare('SELECT COUNT(*) AS n FROM sudoku_season WHERE season = ? AND pts > ?').bind(season.n, pts).first<{ n: number }>())?.n ?? 0);
+  const view = (r: SeasonRow, rank: number) => ({ rank, name: r.name_code, pts: r.pts, division: r.division, me: r.player_id === playerId });
+  const top = first.map((r) => view(r, 1 + first.filter((o) => o.pts > r.pts).length));
+  let near: typeof top = [];
+  let rank: number | null = null;
+  if (mine) {
+    rank = await place(mine.pts);
+    if (!top.some((r) => r.me)) {
+      const [{ results: above }, { results: below }] = await Promise.all([
+        db.prepare(`SELECT ${cols} FROM sudoku_season WHERE season = ? AND pts > ? ORDER BY pts LIMIT ?`).bind(season.n, mine.pts, SEASON_NEAR).all<SeasonRow>(),
+        db.prepare(`SELECT ${cols} FROM sudoku_season WHERE season = ? AND pts <= ? AND player_id != ? ORDER BY pts DESC LIMIT ?`).bind(season.n, mine.pts, playerId, SEASON_NEAR).all<SeasonRow>(),
+      ]);
+      const inTop = new Set(first.map((r) => r.player_id));
+      const around: SeasonRow[] = [...above.reverse(), { player_id: playerId, name_code: 0, pts: mine.pts, division: mine.division }, ...below].filter((r) => !inTop.has(r.player_id));
+      near = await Promise.all(around.map(async (r) => view(r, r.pts === mine.pts ? rank! : await place(r.pts))));
+    }
+  }
+  return {
+    n: season.n,
+    stage: season.stage,
+    stages: STAGES,
+    best: BEST,
+    ends: season.ends,
+    count: count?.n ?? 0,
+    pts: mine?.pts ?? 0,
+    rank,
+    top,
+    near,
+    badges: mineAll.filter((r) => r.season < season.n).map((r) => ({ n: r.season, division: r.division, pts: r.pts })),
+  };
 }
 
 /** When the week ends (next Monday 00:00 UTC). */
@@ -247,6 +362,7 @@ export function sudokuCleanup(db: D1Database, now: number) {
   return [
     ...sudokuSnapshots(db, now),
     db.prepare('DELETE FROM sudoku_daily WHERE day < ?').bind(dayKey(now - 3 * DAY)),
+    ...settleSeason(db, now),
     db.prepare('DELETE FROM sudoku_league WHERE week < ?').bind(oldWeek),
     db.prepare('DELETE FROM sudoku_counted WHERE created < ?').bind(now - 8 * DAY),
     // A division is kept for someone who comes back after a while; gone after 90 days away, like an idle player.
@@ -260,6 +376,7 @@ export function sudokuCleanup(db: D1Database, now: number) {
     // Whoever the nightly cleanup removed as idle (players, duel guests) leaves nothing behind here.
     db.prepare(`DELETE FROM sudoku_belts WHERE ${GONE}`),
     db.prepare(`DELETE FROM sudoku_divisions WHERE ${GONE}`),
+    db.prepare(`DELETE FROM sudoku_season WHERE ${GONE}`),
     db.prepare(`UPDATE push_subs SET player_id = NULL WHERE player_id IS NOT NULL AND ${GONE}`),
   ];
 }
@@ -269,6 +386,7 @@ export const deleteSudokuOf = (db: D1Database, id: string) => [
   db.prepare('DELETE FROM sudoku_daily WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM sudoku_league WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM sudoku_divisions WHERE player_id = ?').bind(id),
+  db.prepare('DELETE FROM sudoku_season WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM sudoku_belts WHERE player_id = ?').bind(id),
   db.prepare('DELETE FROM sudoku_counted WHERE player_id = ?').bind(id),
   db.prepare('UPDATE push_subs SET player_id = NULL WHERE player_id = ?').bind(id),

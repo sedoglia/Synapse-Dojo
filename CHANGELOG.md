@@ -6,6 +6,24 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.63.0] - 2026-12-27
+
+### Added
+
+- **Sudoku championship** (`src/sudoku/league.ts`, `server/sudoku.ts`, `migrations/0023_sudoku_championship.sql`), in place of the belt leagues: weekly groups of 20 people of every belt, seasons of four stages of which the best three count, standings with the first five and the people nearby, and a badge for each season (2081cf6).
+- **Weekly goal**: whoever reaches 25 points goes up a division, and so do the first five with at least 10; the page shows the way to the goal, the points to the next place and how last week went (2081cf6).
+- **Invitation after a grid**: whoever has no online identity sees what the grid is worth and can join there and then (2081cf6).
+
+### Changed
+
+- **Points measured on one's own belt**: 3 for a grid of the belt, 5 for a harder one, 1 for an easier one or a 4×4, half with hints; 2 more for the first of the day and for every challenge solved; at most 20 a day. The white belt's grids and the exams count too (2081cf6).
+- **Every season starts from Bronze** for everyone, the first one on 28 December (2081cf6).
+- **Privacy, guide documents and tests** updated, texts in 25 languages; `npm run test:app -- 1/4` runs a part of the tests (2081cf6).
+
+### Fixed
+
+- **A promotion was lost by skipping a week**: within a season it now stays (2081cf6).
+
 ## [0.62.0] - 2026-12-27
 
 ### Added

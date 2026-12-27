@@ -127,11 +127,14 @@ function pickUnseen(prefix: string, fit: readonly number[], distance: (i: number
 const withSolution = (puzzle: string, ref: string): Deal => ({ puzzle, solution: format(solution(puzzle)!), ref });
 const newSeed = () => Math.floor(secureRandom() * 2 ** 32).toString(36);
 
-/** A small grid of the white belt: 4×4 for the first ones, then 6×6. */
+/**
+ * A small grid of the white belt: 4×4 for the first ones, then 6×6. Like the bank's, a grid to play carries the seed
+ * it was made from in its ref, so the server can rebuild it (server/sudoku.ts smallGrid); the lessons' grids do not.
+ */
 export function dealSmall(n: 4 | 6, easy: boolean, seed?: string): Deal {
-  const rng = seed ? seededStream(seed) : () => secureRandom();
-  const m = smallPuzzle(n, rng, easy);
-  return { puzzle: m.puzzle, solution: m.solution, ref: `s${n}` };
+  const own = seed ?? newSeed();
+  const m = smallPuzzle(n, seededStream(own), easy);
+  return { puzzle: m.puzzle, solution: m.solution, ref: seed ? `s${n}` : `s${n}:${easy ? 1 : 0}:${own}` };
 }
 
 /**
