@@ -8,7 +8,7 @@ import { sfx } from '../audio';
 import { store } from '../storage';
 import { t } from '../i18n';
 import { APP_NAME, SITE_URL } from '../config';
-import { page, render } from '../ui';
+import { homeTile, page, render } from '../ui';
 import { clock, dailyNumber } from '../daily';
 import { XP, addXp, checkBadges } from '../rewards';
 import { countSolved, countSudoku, syncBoard, type SudokuMetric } from '../board';
@@ -41,7 +41,7 @@ import { asDueler } from '../duel';
 import { nickname } from '../board';
 import { pushDenied, pushSupported, saveReminder, stopReminder } from '../push';
 import { showSettings } from './settings';
-import { festeCard, festeHomeChip, festeHungLine, festeSeason } from './sudokuFeste';
+import { festeToday, festeHomeChip, festeHungLine, festeSeason } from './sudokuFeste';
 import { currentChallenge, hasIdentity, onlineAvailable, reportSolved, sendBelts, fetchDaily, type DailyBoard } from '../sudoku/online';
 import { bigDigitsToggle } from './look';
 
@@ -143,26 +143,54 @@ function hub() {
   const g = s.game && s.game.kind !== 'lesson' ? s.game : null;
   const daily = s.daily?.date === todayKey() ? s.daily : null;
 
-  const beltCard = h(
+  // One filled button at a time: what is in progress, then today's grid, then the next step of the belt.
+  const busy = !!(g || s.exam || s.placement);
+  const strong = busy ? null : daily ? 'belt' : 'today';
+  const cta = (k: 'belt' | 'today') => `btn ${strong === k ? 'home-train' : 'home-all'}`;
+
+  // Today's grid; during the holidays it carries the little tree it decorates.
+  const fe = festeToday(s.dailyDays);
+  const todayBox = h(
     'section',
-    { class: 'card sdk-belt-card', style: { '--belt': belt.color } as unknown as Record<string, string> },
-    h('div', { class: 'sdk-belt-band', 'aria-hidden': 'true' }),
+    { class: 'home-box' },
+    h(
+      'div',
+      { class: 'sdk-today' },
+      fe ? fe.tree : h('div', { class: 'sdk-today-icon', 'aria-hidden': 'true' }, '📅'),
+      h(
+        'div',
+        { class: 'sdk-today-text' },
+        fe ? h('p', { class: 'sdk-today-feste' }, `🎄 ${t('sudoku.fe.title')}`) : null,
+        h('h2', {}, t('sudoku.daily', { n: sudokuNumber() })),
+        daily ? h('p', { class: 'home-lead' }, `✅ ${t('sudoku.dailyDone', { time: clock(daily.secs) })}`) : fe?.line ? null : h('p', { class: 'home-lead' }, t('sudoku.dailySub')),
+        fe?.count ? h('p', { class: 'home-lead' }, fe.count) : null,
+      ),
+    ),
+    fe?.line ? h('p', { class: 'home-lead' }, fe.line) : null,
+    h('button', { class: cta('today'), onClick: () => showDailySudoku() }, daily ? t('sudoku.hub.result') : t('sudoku.hub.play')),
+  );
+
+  const beltBox = h(
+    'section',
+    { class: 'home-box' },
     h('h2', {}, beltLabel(b)),
     h(
       'p',
-      { class: 'small muted' },
+      { class: 'home-lead' },
       b < 7
         ? `${t('sudoku.progressLessons', { done: doneLessons, n: belt.lessons.length })} · ${t('sudoku.progressGrids', { done: Math.min(EXAM_AFTER, s.solved[b]), n: EXAM_AFTER })}`
         : t('sudoku.danLine', { n: s.solved[7] }),
     ),
     h('div', { class: 'sdk-progress' }, h('div', { style: { width: `${Math.round(beltProgress() * 100)}%` } })),
-    h('button', { class: 'btn primary big', onClick: next.run }, next.label),
+    h('button', { class: cta('belt'), onClick: next.run }, next.label),
+    h('button', { class: 'home-row', onClick: showPath }, h('b', {}, t('sudoku.hub.belts')), h('span', { class: 'chev', 'aria-hidden': 'true' }, '›')),
   );
 
-  const menu = (icon: string, title: string, sub: string, onClick: () => void, cls = '') =>
+  /** What was left halfway, above everything else. */
+  const menu = (icon: string, title: string, sub: string, onClick: () => void) =>
     h(
       'button',
-      { class: `menu-card ${cls}`, onClick },
+      { class: 'menu-card featured', onClick },
       h('span', { class: 'menu-icon' }, icon),
       h('span', { class: 'menu-text' }, h('b', {}, title), h('small', {}, sub)),
       h('span', { class: 'chev' }, '›'),
@@ -171,27 +199,43 @@ function hub() {
   /** Something in progress, with its bin. */
   const going = (what: Stop, card: HTMLElement) => h('div', { class: 'duel-row' }, card, binButton(what, hub));
 
+  const playing = currentChallenge();
   render(
     page(
       t('sudoku.title'),
       exitTo,
-      g ? going(stopOf(g), menu('▶️', t('sudoku.resume'), `${titleOf(g)} · ${t('sudoku.resumeSub', { n: cellsLeft(g.values) })}`, () => resume(), 'featured')) : null,
-      s.exam ? going('exam', menu('📝', t('sudoku.examGoing', { n: s.exam.results.length + 1 }), beltLabel(s.exam.belt), () => void examNext(), 'featured')) : null,
-      s.placement ? going('placement', menu('🎯', t('sudoku.placementGoing', { n: s.placement.length + 1 }), t('sudoku.startGoodSub'), () => void placementNext(), 'featured')) : null,
-      // The holiday tree (24/12 → 6/1, announced a few days before): above the belt while it runs.
-      festeCard(s.dailyDays, showDailySudoku),
-      beltCard,
-      menu(daily ? '✅' : '📅', t('sudoku.daily', { n: sudokuNumber() }), daily ? t('sudoku.dailyDone', { time: clock(daily.secs) }) : t('sudoku.dailySub'), () => showDailySudoku(), daily ? 'done' : ''),
-      menu('🥋', t('sudoku.path'), t('sudoku.pathSub'), showPath),
-      menu('🎲', t('sudoku.free'), t('sudoku.freeSub'), showFree),
-      menu('⚔️', t('sudoku.ch.title'), t('sudoku.chSub'), () => void import('./sudokuChallenge').then((m) => m.showChallenges(hub)), currentChallenge() ? 'featured' : ''),
-      menu('🏆', t('sudoku.lg.title'), t('sudoku.lgSub'), () => void import('./sudokuBoards').then((m) => m.showBoards(hub))),
-      menu('🧩', t('sudoku.vr.title'), t('sudoku.vrSub'), () => showVariants()),
-      menu('🔔', t('sudoku.rm.title'), s.reminder ? t('sudoku.rm.on', { time: hhmm(s.reminder.at) }) : t('sudoku.rm.off'), () => openSudokuReminders(hub)),
-      menu('📖', t('sudoku.techniques'), t('sudoku.techniquesSub'), showTechniques),
-      // The Dojo's options live in Settings with all the others, one tap away.
-      h('p', { class: 'center' }, h('button', { class: 'btn ghost', onClick: () => showSettings('sudoku', hub) }, `⚙️ ${t('sudoku.settingsLink')}`)),
-      h('p', { class: 'center small muted' }, t('sudoku.honest')),
+      h(
+        'div',
+        { class: 'sdk-hub' },
+        g ? going(stopOf(g), menu('▶️', t('sudoku.resume'), `${titleOf(g)} · ${t('sudoku.resumeSub', { n: cellsLeft(g.values) })}`, () => resume())) : null,
+        s.exam ? going('exam', menu('📝', t('sudoku.examGoing', { n: s.exam.results.length + 1 }), beltLabel(s.exam.belt), () => void examNext())) : null,
+        s.placement ? going('placement', menu('🎯', t('sudoku.placementGoing', { n: s.placement.length + 1 }), t('sudoku.startGoodSub'), () => void placementNext())) : null,
+        // Three boxes like the Home's: today, the belt, and everything else to play.
+        todayBox,
+        beltBox,
+        h(
+          'section',
+          { class: 'home-box' },
+          h('h2', {}, t('sudoku.hub.more')),
+          h(
+            'div',
+            { class: 'home-tiles' },
+            homeTile('🎲', t('sudoku.free'), t('sudoku.hub.free'), showFree),
+            homeTile('🧩', t('sudoku.vr.title'), t('sudoku.vrSub'), () => showVariants()),
+            homeTile('⚔️', t('duel.title'), playing ? t('sudoku.ch.resume') : t('sudoku.hub.ch'), () => void import('./sudokuChallenge').then((m) => m.showChallenges(hub))),
+            homeTile('🏆', t('sudoku.lg.title'), `${t('sudoku.lg.league')} · ${t('sudoku.lg.arena')} · ${t('sudoku.lg.today')}`, () => void import('./sudokuBoards').then((m) => m.showBoards(hub))),
+          ),
+        ),
+        h(
+          'div',
+          { class: 'sdk-quiet' },
+          h('button', { class: 'btn', onClick: showTechniques }, `📖 ${t('sudoku.techniques')}`),
+          h('button', { class: 'btn', onClick: () => openSudokuReminders(hub) }, `🔔 ${t('sudoku.rm.title')}${s.reminder ? ` · ${hhmm(s.reminder.at)}` : ''}`),
+          // The Dojo's options live in Settings with all the others, one tap away.
+          h('button', { class: 'btn', onClick: () => showSettings('sudoku', hub) }, `⚙️ ${t('home.settings')}`),
+        ),
+        h('p', { class: 'center small muted' }, t('sudoku.honest')),
+      ),
     ),
   );
 }

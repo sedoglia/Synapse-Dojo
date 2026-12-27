@@ -6,6 +6,15 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.59.0] - 2026-12-27
+
+### Modificato
+
+- **Menù del Sudoku più semplice**: tre riquadri come nella Home (sudoku del giorno, la tua cintura, «Gioca ancora») al posto di otto voci uguali, in ambra; è lungo poco più della metà (c5ac015).
+- **Sudoku delle Feste**: l'albero sta nel riquadro del sudoku del giorno, che prima compariva due volte (c5ac015).
+- **Un solo pulsante pieno alla volta**: quello che hai lasciato a metà, poi il sudoku di oggi, poi il prossimo passo della cintura (c5ac015).
+- **Cestino più grande** accanto a una griglia in corso, nel menù del Sudoku (c5ac015).
+
 ## [0.58.0] - 2026-12-27
 
 ### Aggiunto
