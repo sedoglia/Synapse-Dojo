@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.60.3] - 2026-12-27
+
+### Fixed
+
+- **Sudoku buttons**: names such as “Candidates” no longer break in the middle on most phones; each button is as wide as its name needs. In languages with very long words some may still wrap (168b0bf).
+
 ## [0.60.2] - 2026-12-27
 
 ### Fixed

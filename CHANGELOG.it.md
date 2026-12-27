@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.60.3] - 2026-12-27
+
+### Corretto
+
+- **Pulsanti del Sudoku**: le scritte come «Candidates» non si spezzano più a metà parola sui telefoni più comuni; ogni pulsante è largo quanto serve al suo nome. Nelle lingue con parole molto lunghe alcune possono ancora andare a capo (168b0bf).
+
 ## [0.60.2] - 2026-12-27
 
 ### Corretto

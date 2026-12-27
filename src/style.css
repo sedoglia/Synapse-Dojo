@@ -8595,16 +8595,18 @@ html {
 .sdk-note.hot { color: var(--accent); font-weight: 900; }
 .sdk-note.same { color: var(--accent); }
 .sdk-note.elim { color: var(--bad-ink); text-decoration: line-through; font-weight: 900; }
+/* One row, each tool as wide as its name asks while there is room: with equal columns «Candidates» broke in the middle on most phones. */
 .sdk-tools {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   gap: 4px;
 }
 .sdk-tool {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 0;
+  min-width: 44px;
   min-height: 48px;
   padding: 4px 0;
   border: 1px solid var(--border);
@@ -8615,7 +8617,7 @@ html {
   font-size: 1.15rem;
   cursor: pointer;
 }
-.sdk-tool small { max-width: 100%; font-size: min(0.75rem, 13px); color: var(--muted); overflow-wrap: anywhere; line-height: 1.15; }
+.sdk-tool small { max-width: 100%; font-size: min(0.75rem, 13px); color: var(--muted); overflow-wrap: anywhere; hyphens: auto; line-height: 1.15; }
 .sdk-tool.on { background: var(--accent-soft); border-color: var(--accent); }
 .sdk-tool:disabled { opacity: 0.4; cursor: default; }
 .sdk-pad {
