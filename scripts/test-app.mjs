@@ -1132,6 +1132,56 @@ test('look: the brightness darkens the app within its limit, and is kept', async
   assert.strictEqual(root.style.getPropertyValue('--dim'), '0.4', 'the dark theme is darkened less');
 });
 
+test('look: the full screen is offered where the phone allows it, and comes back at the first tap', async () => {
+  const { load, store } = await app();
+  const { lookChoices } = await load('/src/screens/look.ts');
+  const { applyFullscreen, watchLook } = await load('/src/look.ts');
+  const { parseSave } = await load('/src/storage.ts');
+  const root = document.documentElement;
+  const settings = (s) => parseSave({ ...JSON.parse(JSON.stringify(store.data)), settings: s }).settings.fullscreen;
+  assert.deepStrictEqual([settings({}), settings({ fullscreen: true }), settings({ fullscreen: 'yes' })], [false, true, false]);
+  const box = () => {
+    const el = document.createElement('div');
+    el.append(...lookChoices());
+    return el.querySelectorAll('input').find((i) => i.getAttribute('name') === 'look-fullscreen');
+  };
+  assert.ok(!box(), 'not where a page has no full screen, like an iPhone');
+  const agent = Object.getOwnPropertyDescriptor(navigator, 'userAgent');
+  const listen = document.addEventListener;
+  const taps = [];
+  let asked = 0;
+  try {
+    document.fullscreenEnabled = true;
+    assert.ok(!box(), 'nor on a computer that has a full screen');
+    Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Linux; Android 12)', configurable: true });
+    root.requestFullscreen = async () => (asked++, (document.fullscreenElement = root));
+    document.exitFullscreen = async () => (document.fullscreenElement = null);
+    document.addEventListener = (type, f) => type === 'click' && taps.push(f);
+    watchLook();
+    const set = (on) => {
+      const input = box();
+      input.checked = on;
+      input.dispatchEvent({ type: 'change', target: input });
+    };
+    set(true);
+    assert.deepStrictEqual([store.data.settings.fullscreen, document.fullscreenElement], [true, root]);
+    document.fullscreenElement = null; // the app opened again, or Android's back button
+    taps.forEach((f) => f({}));
+    await new Promise((r) => setTimeout(r, 350));
+    assert.deepStrictEqual([asked, document.fullscreenElement], [2, root], 'the next tap hides the bars again');
+    set(false);
+    assert.deepStrictEqual([store.data.settings.fullscreen, document.fullscreenElement], [false, null]);
+    applyFullscreen();
+    assert.strictEqual(asked, 2, 'never asked when it is off');
+  } finally {
+    if (agent) Object.defineProperty(navigator, 'userAgent', agent);
+    else delete navigator.userAgent;
+    document.addEventListener = listen;
+    delete document.fullscreenEnabled;
+    delete document.fullscreenElement;
+  }
+});
+
 test('screen reader: each cell says what it holds, and a placed digit is said', async () => {
   const s = await dojo(() => ({ lookOffered: true }));
   const { playSudoku } = await vite.ssrLoadModule('/src/screens/sudokuGame.ts');

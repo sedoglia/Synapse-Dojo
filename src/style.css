@@ -8886,6 +8886,8 @@ html[data-theme='contrast'] .home-tile { border-color: var(--line); }
 .look-swatch.look-dark { background: #1b1d29; color: #9a9aff; }
 .look-swatch.look-contrast { background: #ffffff; color: #000000; border: 2px solid #000000; }
 /* Brightness: a thumb and a track large enough for unsteady fingers. */
+.look-full { min-height: 48px; }
+.form label.look-full input, .look-full input { flex: none; width: 28px; height: 28px; margin-top: 2px; accent-color: var(--accent-fill); }
 .look-bright { display: block; }
 .look-bright-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; }
 .look-bright-row { display: flex; align-items: center; gap: 10px; }

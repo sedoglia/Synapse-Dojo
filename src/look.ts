@@ -54,10 +54,44 @@ export function applyLook() {
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', dimmed(BAR[theme], dim));
 }
 
+/** Android, whose bars a page can hide. Not every phone says «pointer: coarse», so it is known by its name. */
+export const canFullscreen = () => !!document.fullscreenEnabled && /Android/i.test(navigator.userAgent);
+
+/** The page in full screen is drawn over an open dialog: put back in its place, the dialog is on top again, as it was. */
+function raiseDialogs() {
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[open]:not(.no-modal)')) {
+    const { parentNode, nextSibling, scrollTop } = dialog;
+    const focused = document.activeElement;
+    dialog.remove(); // taken away rather than closed: closing would end what it is for
+    dialog.removeAttribute('open');
+    parentNode?.insertBefore(dialog, nextSibling);
+    dialog.showModal();
+    dialog.scrollTop = scrollTop;
+    if (focused instanceof HTMLElement && dialog.contains(focused)) focused.focus({ preventScroll: true });
+  }
+}
+
+/**
+ * Hides the phone's bars, or shows them again, as chosen. The bar with Android's buttons has a colour of its own, which no
+ * theme nor brightness of the app can change: next to a darkened page it dazzles. Only a tap can ask for the full screen.
+ */
+export function applyFullscreen() {
+  const on = store.data.settings.fullscreen && canFullscreen();
+  if (on === !!document.fullscreenElement) return;
+  const done = on ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(raiseDialogs) : store.data.settings.fullscreen ? undefined : document.exitFullscreen();
+  done?.catch(() => {});
+}
+
 /** Follows the phone when it goes dark or light, or comes back from its settings with another text size. */
 export function watchLook() {
   darkPhone()?.addEventListener?.('change', applyLook);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && applyLook());
+  // A page always opens with the phone's bars: the first tap hides them. A little later, since asking uses up the tap,
+  // which sharing or opening another page may need.
+  const tapped = () => {
+    if (store.data.settings.fullscreen && !document.fullscreenElement) setTimeout(applyFullscreen, 300);
+  };
+  document.addEventListener('click', tapped, true); // before a button that keeps the tap to itself
 }
 
 /** Whether this player chose a look of their own: only a yes, never which one, reaches the anonymous counts. */

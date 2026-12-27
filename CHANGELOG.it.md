@@ -6,6 +6,16 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.66.0] - 2026-12-28
+
+### Aggiunto
+
+- **«Schermo intero» su Android**: accanto alla luminosità, nelle Impostazioni e nel pannello «Aa» del sudoku, nasconde le barre e i tasti del telefono. La barra dei tasti ha un colore suo, che né i temi né la luminosità dell'app cambiano, e accanto a una pagina scurita abbagliava. È spento finché non lo si sceglie e torna attivo al primo tocco quando si riapre l'app, in 25 lingue (1770d6b).
+
+### Modificato
+
+- **Guida, README e documenti** aggiornati (1770d6b).
+
 ## [0.65.1] - 2026-12-27
 
 ### Aggiunto
