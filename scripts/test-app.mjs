@@ -286,10 +286,24 @@ const confetti = () => document.querySelectorAll('.confetti-particle').length;
 
 test('daily: opening a sudoku already solved today does not celebrate again', async () => {
   await dojo((today) => ({ daily: { date: today, belt: 2, secs: 300, hints: 0, errors: 0 }, dailyDays: [today] }));
-  button('✅').click();
-  await until(() => text().includes('5:00'), 'the result');
+  button("See today's result").click();
+  await until(() => !text().includes('Play more') && text().includes('5:00'), 'the result');
   await wait(300);
   assert.strictEqual(confetti(), 0);
+});
+
+test('Dojo menu: every way in is there, and only one button is filled at a time', async () => {
+  const filled = () => buttons().filter((b) => /home-train|featured/.test(b.className)).map((b) => b.textContent);
+  // Today's grid first, then the belt's next step; what was left halfway comes before both.
+  await dojo(() => ({}));
+  for (const label of ['All the belts', 'Free play', 'Variants', 'Challenges', 'Leagues and boards', 'Technique guide', 'Reminder', 'Settings']) button(label);
+  assert.deepStrictEqual(filled(), ["Play today's grid"]);
+  await dojo((today) => ({ daily: { date: today, belt: 2, secs: 300, hints: 0, errors: 0 }, dailyDays: [today] }));
+  assert.strictEqual(filled().length, 1);
+  assert.match(filled()[0], /^▶ Lesson/);
+  await dojo((today) => ({ game: almostDone({ kind: 'daily', date: today, ref: `daily:${today}` }) }));
+  assert.strictEqual(filled().length, 1);
+  assert.match(filled()[0], /Resume/);
 });
 
 test('daily: a sudoku finished after midnight still shows its result', async () => {
@@ -967,8 +981,8 @@ test('sudoku: the grid in progress can be deleted from the home card', async () 
 test('daily: given up and played again, its clock starts from the time already spent', async () => {
   const daily = (today) => ({ game: almostDone({ kind: 'daily', date: today, ref: `daily:${today}`, errors: 3, hints: 2 }) });
   const again = async (store) => {
-    button('Daily sudoku').click();
-    button('Play').click();
+    button("Play today's grid").click();
+    button('▶ Play').click();
     await until(() => store.data.sudoku.game?.kind === 'daily', 'the daily sudoku');
     const { ms, secs, errors, hints, values, puzzle } = store.data.sudoku.game;
     assert.ok(ms >= 100_000 && ms < 110_000, `its clock: ${ms}`);
@@ -995,8 +1009,8 @@ test('daily: given up and played again, its clock starts from the time already s
   // Another day, or another belt: another grid, from zero.
   for (const change of [{ date: '2026-12-20' }, { belt: 1 }]) {
     const s = await dojo((today) => ({ dailySpent: { date: today, belt: 2, ms: 100_000, ...change } }));
-    button('Daily sudoku').click();
-    button('Play').click();
+    button("Play today's grid").click();
+    button('▶ Play').click();
     await until(() => s.data.sudoku.game, 'the daily sudoku');
     assert.ok(s.data.sudoku.game.ms < 5000);
   }

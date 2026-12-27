@@ -174,3 +174,15 @@ export function howBox(how: I18nKey): HTMLElement {
     h('ol', { class: 'how-steps' }, ...steps.map((s) => h('li', {}, s))),
   );
 }
+
+/** One of the ways in, on a small tile (Home and Sudoku Dojo): what it is and, under it, where one stands or what waits there. */
+export function homeTile(icon: string, title: string, sub: string, onClick: () => void, bar: HTMLElement | null = null): HTMLElement {
+  return h(
+    'button',
+    { class: 'home-tile', onClick },
+    h('span', { class: 'home-tile-icon', 'aria-hidden': 'true' }, icon),
+    h('b', {}, title),
+    h('small', {}, sub),
+    bar,
+  );
+}

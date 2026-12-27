@@ -2,7 +2,7 @@ import { h, todayKey } from '../dom';
 import { store } from '../storage';
 import { num, t, tIn, deviceLang, LANGS, type Lang } from '../i18n';
 import { ANDROID_PACKAGE } from '../config';
-import { render, rankName, langPicker, setLang, tipLine } from '../ui';
+import { render, rankName, langPicker, setLang, tipLine, homeTile } from '../ui';
 import { currentPlan } from '../stats';
 import { XP, playerLevel } from '../rewards';
 import { playDailyCheck, playPlan } from './play';
@@ -151,18 +151,6 @@ function inviteCard(): HTMLElement | null {
       } else error.textContent = boardErrorText(e);
     });
   return card;
-}
-
-/** One of the brain training's ways in: what it is and, under it, where one stands or what waits there. */
-function homeTile(icon: string, title: string, sub: string, onClick: () => void, bar: HTMLElement | null = null): HTMLElement {
-  return h(
-    'button',
-    { class: 'home-tile', onClick },
-    h('span', { class: 'home-tile-icon', 'aria-hidden': 'true' }, icon),
-    h('b', {}, title),
-    h('small', {}, sub),
-    bar,
-  );
 }
 
 /**

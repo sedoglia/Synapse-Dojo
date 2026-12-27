@@ -53,8 +53,11 @@ export function festeHungLine(dailyDays: string[]): string | null {
   return n >= FESTE_TOTAL ? t('sudoku.fe.full') : t('sudoku.fe.hung', { n, total: FESTE_TOTAL });
 }
 
-/** The tree card at the top of the Dojo; null outside the season. `playDaily` opens the daily sudoku. */
-export function festeCard(dailyDays: string[], playDaily: () => void): HTMLElement | null {
+/**
+ * The holiday part of the Dojo's box of the day: the little tree, and what to say about it (the days before, during and
+ * after). Null outside the season.
+ */
+export function festeToday(dailyDays: string[]): { tree: HTMLElement; count: string | null; line: string | null } | null {
   const s = festeSeason();
   if (!s) return null;
   const done = new Set(dailyDays);
@@ -84,23 +87,18 @@ export function festeCard(dailyDays: string[], playDaily: () => void): HTMLEleme
     h('div', { class: 'fe-trunk', 'aria-hidden': 'true' }),
   );
   const todayDone = s.phase === 'on' && done.has(s.days[s.index]);
-  const line =
-    s.phase === 'soon'
-      ? t('sudoku.fe.soon')
-      : s.phase === 'over'
-        ? t('sudoku.fe.over', { n: count, total: FESTE_TOTAL })
-        : full
-          ? t('sudoku.fe.full')
-          : todayDone
-            ? t('sudoku.fe.doneToday')
-            : t('sudoku.fe.sub');
-  return h(
-    'section',
-    { class: 'card fe-card' },
-    h('h2', {}, `🎄 ${t('sudoku.fe.title')}`),
+  return {
     tree,
-    s.phase !== 'soon' ? h('p', { class: 'fe-count' }, t('sudoku.fe.count', { n: count, total: FESTE_TOTAL })) : null,
-    h('p', { class: 'small' }, line),
-    s.phase === 'on' && !todayDone ? h('button', { class: 'btn primary big', onClick: playDaily }, `🎁 ${t('sudoku.fe.today')}`) : null,
-  );
+    count: s.phase === 'on' && !full ? t('sudoku.fe.count', { n: count, total: FESTE_TOTAL }) : null,
+    line:
+      s.phase === 'soon'
+        ? t('sudoku.fe.soon')
+        : s.phase === 'over'
+          ? t('sudoku.fe.over', { n: count, total: FESTE_TOTAL })
+          : full
+            ? t('sudoku.fe.full')
+            : todayDone
+              ? null
+              : t('sudoku.fe.sub'),
+  };
 }
