@@ -1007,9 +1007,23 @@ test('welcome: a newcomer finds the Sudoku and the games, and what a search engi
   for (const label of ['Start', 'Play now, free', 'Aa']) assert.ok(button(label), label);
   button('Start').click();
   await until(() => text().includes('Where do you start'), 'the first choice of the Dojo');
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  for (const [, words] of html.matchAll(/(?:<title>|(?:description|og:title|twitter:title)" content=")([^"<]*)/g)) assert.match(words, /Sudoku/);
-  assert.match(readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8'), /document\.title = .*Sudoku/);
+  // The title in the page and the one the app sets, both made of that heading.
+  for (const file of ['src/main.ts', 'scripts/build-seo-pages.mjs']) assert.match(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /'landing\.heroTitle'/);
+});
+
+test('service worker: the Home of a language updates the files, and stands in offline for the one never opened', async () => {
+  const sw = worker(['main-new.js'], { '': OLD_HOME, 'assets/main-old.js': 'old' }, { 'it/': NEW_HOME, '': new Promise(() => {}) });
+  assert.strictEqual(await sw.open('it/'), NEW_HOME);
+  assert.deepStrictEqual(sw.kept(), ['it/']);
+  assert.strictEqual(await sw.open('?sudoku'), NEW_HOME, 'the installed app opens "/"');
+});
+
+test('links to send start from the root, also from the page of a language', async () => {
+  const { load } = await app();
+  document.baseURI = 'https://test.invalid/';
+  globalThis.location.pathname = '/it/';
+  assert.strictEqual((await load('/src/board.ts')).inviteLink('ABC'), 'https://test.invalid/?group=ABC');
+  assert.strictEqual((await load('/src/transfer.ts')).transferLink('XYZ'), 'https://test.invalid/?transfer=XYZ');
 });
 
 test('daily: given up and played again, its clock starts from the time already spent', async () => {

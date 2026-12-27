@@ -22,3 +22,6 @@ export const CONTACT = 'Sergio Dogliani, sedoglia@gmail.com';
 export const CONTACT_EMAIL = CONTACT.slice(CONTACT.lastIndexOf(' ') + 1);
 /** The Android app's package; `market://` opens its page in the phone's store (Google Play, AppGallery…). */
 export const ANDROID_PACKAGE = 'com.synapsedojo.app';
+
+/** The address the app lives at, without the language of a page like "/it/" (whose <base> is the root): for links to send. */
+export const appRoot = () => new URL('./', document.baseURI ?? location.href).href;

@@ -57,7 +57,7 @@ Gioco gratuito di allenamento cognitivo e coordinazione bilaterale (source-avail
 - **Multilingua Nativo (25 Lingue)**: localizzato in inglese, italiano, spagnolo, francese, tedesco, portoghese, russo, cinese (semplificato e tradizionale), giapponese, arabo, urdu e persiano (con layout RTL), hindi, bengalese, indonesiano, turco, vietnamita, coreano, thai, polacco, ucraino, marathi, telugu e tamil. I giochi di parole usano le lettere di ogni lingua (sillabe e consonanti iniziali hangul in coreano, gruppi di grafemi nelle scritture indiane e in thai, la i con e senza punto del turco). I file linguistici sono separati e caricati dinamicamente on-demand.
 - **Accessibilità & Benessere**: modalità a ritmo rilassato (tempi maggiorati del 40%), temi chiaro, seppia, scuro e ad alto contrasto, luminosità regolabile, testo grande e molto grande, vibrazione separata dai suoni, numeri grandi nel sudoku, leggibile anche con i lettori di schermo, e installabilità come **PWA offline**.
 - **Pagine Dedicate del Progetto**:
-  - [`index.html`](index.html): l'applicazione completa PWA.
+  - [`index.html`](index.html): l'applicazione completa PWA. La build la scrive una volta per lingua, `/` in inglese e `/<lingua>/` nelle altre 24, ognuna con titolo e descrizione propri per i motori di ricerca; alla prima visita la lingua è quella dell'indirizzo, poi vale quella salvata.
   - [`guide.html`](guide.html): guida approfondita e illustrata alle sezioni, a tutti i 40 giochi e alle FAQ.
   - [`privacy.html`](privacy.html): informativa su privacy, zero tracciamento e assenza di cookie.
   - [`license.html`](license.html): dettagli ufficiali della licenza PolyForm Noncommercial 1.0.0.
