@@ -4,7 +4,7 @@ import { MIN_BRIGHTNESS, store, type TextSize, type Theme } from '../storage';
 import { t, type I18nKey } from '../i18n';
 import { newSudoku } from '../sudoku/save';
 import { countSudoku } from '../board';
-import { applyLook } from '../look';
+import { applyFullscreen, applyLook, canFullscreen } from '../look';
 
 const THEMES: readonly Theme[] = ['auto', 'light', 'sepia', 'dark', 'contrast'];
 const SIZES: readonly TextSize[] = ['auto', 'normal', 'large', 'xlarge'];
@@ -75,12 +75,32 @@ function brightness(): HTMLElement {
   );
 }
 
+/** The phone's own bars hidden, on the phones that allow it. */
+function fullscreen(): HTMLElement {
+  return h(
+    'label',
+    { class: 'look-group sdk-toggle look-full' },
+    h('input', {
+      type: 'checkbox',
+      name: 'look-fullscreen',
+      checked: store.data.settings.fullscreen,
+      onChange: (e: Event) => {
+        store.data.settings.fullscreen = (e.target as HTMLInputElement).checked;
+        store.save();
+        applyFullscreen();
+      },
+    }),
+    h('span', {}, h('b', {}, t('look.fullscreen')), h('br'), h('small', { class: 'muted' }, t('look.fullscreenSub'))),
+  );
+}
+
 /** Theme, brightness and text size, applied as soon as they are chosen. */
 export function lookChoices(): HTMLElement[] {
   const s = store.data.settings;
   return [
     choice('look-theme', t('look.theme'), THEMES, s.theme, (o) => (store.data.settings.theme = o)),
     brightness(),
+    ...(canFullscreen() ? [fullscreen()] : []),
     choice('look-text', t('look.textSize'), SIZES, s.textSize, (o) => (store.data.settings.textSize = o)),
   ];
 }

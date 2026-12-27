@@ -231,7 +231,7 @@ const full = {
   plan: { date: '2026-12-26', ids: ['flanker'], done: ['flanker'], round: 2 },
   history: { flanker: [{ date: '2026-12-26', level: 7 }] },
   practiced: ['flanker'], xp: 1540, badges: { first: '2026-12-01' }, bestStreak: 12, counters: { plans: 5 },
-  settings: { lang: 'it', sound: false, relaxed: true, theme: 'sepia', textSize: 'xlarge', brightness: 65, haptics: false, shareOffer: false, community: false, rivals: false },
+  settings: { lang: 'it', sound: false, relaxed: true, theme: 'sepia', textSize: 'xlarge', brightness: 65, haptics: false, fullscreen: true, shareOffer: false, community: false, rivals: false },
   board: { id: uuid(1), secret: 'b'.repeat(43), nameCode: 5, ageBand: '30-49', pending: true },
   boardInvite: 'ABCDEFGHJK', boardPrompt: { snoozed: '2026-12-30', never: true }, communityDay: '2026-12-26', communityAt: 1_798_000_000_000, langOffer: 'it',
   balance: BLANK.balance, bestFrom: { pilot: '2026-12-02' },

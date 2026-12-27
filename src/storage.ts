@@ -39,6 +39,8 @@ export interface Settings {
   brightness: number;
   /** Vibration, on its own: with the sounds off it is what is left to who cannot hear them. */
   haptics: boolean;
+  /** The phone's own bars hidden while playing (src/look.ts). */
+  fullscreen: boolean;
   /** Offer to share a milestone when one is earned (sharing from Progress always stays available). */
   shareOffer: boolean;
   /** Count this device, anonymously, in the weekly total of people who trained (shown on the home screen). */
@@ -177,7 +179,7 @@ function defaults(): SaveData {
     badges: {},
     bestStreak: 0,
     counters: {},
-    settings: { lang, sound: true, relaxed: false, theme: 'auto', textSize: 'auto', brightness: 100, haptics: true, shareOffer: true, community: true, rivals: true },
+    settings: { lang, sound: true, relaxed: false, theme: 'auto', textSize: 'auto', brightness: 100, haptics: true, fullscreen: false, shareOffer: true, community: true, rivals: true },
     board: null,
     boardInvite: null,
     boardPrompt: {},
@@ -273,7 +275,7 @@ function cleanSettings(saved: unknown): Partial<Settings> {
   const s = saved as Record<string, unknown>;
   const out: Partial<Settings> = {};
   if (typeof s.lang === 'string') out.lang = s.lang as Lang;
-  for (const k of ['sound', 'relaxed', 'haptics', 'shareOffer', 'community', 'rivals'] as const) if (typeof s[k] === 'boolean') out[k] = s[k];
+  for (const k of ['sound', 'relaxed', 'haptics', 'fullscreen', 'shareOffer', 'community', 'rivals'] as const) if (typeof s[k] === 'boolean') out[k] = s[k];
   if (['auto', 'light', 'sepia', 'dark', 'contrast'].includes(s.theme as string)) out.theme = s.theme as Theme;
   if (['auto', 'normal', 'large', 'xlarge'].includes(s.textSize as string)) out.textSize = s.textSize as TextSize;
   // Before 0.52.0: large text was a yes or no, and the vibration went with the sounds.
