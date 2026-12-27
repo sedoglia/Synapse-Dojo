@@ -7,7 +7,8 @@ import { h, secureRandom } from '../dom';
 import { sfx } from '../audio';
 import { store } from '../storage';
 import { t } from '../i18n';
-import { render, page, howBox } from '../ui';
+import { render, page, homeTile, howBox } from '../ui';
+import { chHub, chRow, waitingBox, withSide } from './challengeParts';
 import { boardOffer, linkUnopened, withSend } from './linkSent';
 import { DOMAINS, byId, type Exercise } from '../exercises';
 import { exampleCard } from '../examples';
@@ -88,10 +89,12 @@ import { showHome } from './home';
 type Kind = DuelKind;
 type Where = 'online' | 'couch';
 
-/** "5 h 12 min" until a moment (ms). */
+/** "23 h", "2 h 12 min", "8 min" until a moment (ms): the minutes only when they start to matter. */
 function timeLeft(until: number): string {
   const mins = Math.max(1, Math.ceil((until - Date.now()) / 60000));
-  return mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
+  if (mins < 60) return `${mins} min`;
+  const hours = Math.floor(mins / 60);
+  return hours >= 3 || mins % 60 === 0 ? `${hours} h` : `${hours} h ${mins % 60} min`;
 }
 
 const exOf = (g: DuelGame) => byId(g.ex);
@@ -113,91 +116,75 @@ function errorLine(): HTMLElement {
 
 // ---- The tab ----
 
-/** The "Challenges" tab: the two ways to challenge, then this device's online duels. */
+/** The "Challenges" tab of the brain training: what waits for this player, a new challenge, this device's duels. */
 export function showDuels(onBack: () => void = showHome) {
-  const back = () => onBack();
-  // Redrawn once the list has said which challenges were taken meanwhile (openLeft).
-  const openLeftLine = h('small', {}, t('duel.openSub', { n: openLeft() }));
-  const list = h('div', { class: 'duel-list' }, h('p', { class: 'muted small' }, '…'));
-  const board = h('section', { class: 'card duel-board', hidden: true });
-  const rivals = h('section', { class: 'card duel-rivals', hidden: true });
+  const self = () => showDuels(onBack);
   const online = onlineDuelsAvailable();
+  // Redrawn once the list has said which challenges were taken meanwhile (openLeft).
+  const left = h('p', { class: 'home-lead' }, t('duel.openSub', { n: openLeft() }));
+  const list = h('div', { class: 'ch-rows' }, h('p', { class: 'home-lead' }, '…'));
+  const rivals = h('section', { class: 'home-box duel-rivals', hidden: true });
+  const you = waitingBox();
+  const daily = online ? dailyDuelEx() : null;
+  const played = !!daily && dailyDuelDone();
+  // Offline or server busy: no board, no rivalries and no rematches this time; the list says what went wrong.
+  const board = online ? openBoard().catch(() => [] as OpenChallenge[]) : null;
+  const mine = online ? Promise.all([myDuels(), incomingRematches().catch(() => [] as IncomingRematch[])]) : null;
+  const found = online ? fetchRivals().catch(() => [] as Rivalry[]) : null;
   render(
     page(
       t('duel.title'),
-      back,
-      h(
-        'section',
-        { class: 'card duel-hero' },
-        // Only the brain training's games here: the Sudoku challenges are all on a page of their own, in the Dojo.
-        h('h2', { class: 'duel-kind ch-games' }, `🧠 ${t('home.secMind')}`),
-        h('p', { class: 'muted' }, t('duel.note')),
-        online
-          ? h(
-              'button',
-              { class: 'menu-card featured', onClick: () => pickKind('online', () => showDuels(onBack)) },
-              h('span', { class: 'menu-icon' }, '🔗'),
-              h('span', { class: 'menu-text' }, h('b', {}, t('sudoku.ch.friend')), h('small', {}, t('duel.challengeSub', { h: DUEL_HOURS }))),
-              h('span', { class: 'chev' }, '›'),
-            )
-          : null,
-        online
-          ? h(
-              'button',
-              { class: 'menu-card', onClick: () => pickTeamGame({ home: () => showDuels(onBack) }, () => showDuels(onBack)) },
-              h('span', { class: 'menu-icon' }, '👥'),
-              h('span', { class: 'menu-text' }, h('b', {}, t('duel.team')), h('small', {}, t('duel.teamSub'))),
-              h('span', { class: 'chev' }, '›'),
-            )
-          : null,
+      () => onBack(),
+      // Only the brain training's games here: the Sudoku challenges are all on a page of their own, in the Dojo.
+      chHub(
+        'games',
+        `🧠 ${t('home.secMind')}`,
+        t('duel.lead'),
+        board && mine ? [board, mine] : [],
+        you.box,
         h(
-          'button',
-          { class: 'menu-card', onClick: () => pickKind('couch', () => showDuels(onBack)) },
-          h('span', { class: 'menu-icon' }, '🛋️'),
-          h('span', { class: 'menu-text' }, h('b', {}, t('duel.couch')), h('small', {}, t('duel.couchSub'))),
-          h('span', { class: 'chev' }, '›'),
+          'section',
+          { class: 'home-box ch-new' },
+          h('h2', {}, t('duel.new')),
+          online ? left : null,
+          online ? h('button', { class: 'btn home-train ch-launch', onClick: () => pickOpenGame(self) }, `⚔️ ${t('duel.challenge')}`) : null,
+          h(
+            'div',
+            { class: 'home-tiles' },
+            daily
+              ? homeTile(played ? '✅' : '📅', t('duel.daily'), played ? t('duel.dailyDoneSub') : t(daily.name), () => (played ? message(t('duel.dailyDone'), self) : showDailyDuel(self)))
+              : null,
+            online ? homeTile('🔗', t('duel.with.friend'), t('duel.with.friendSub', { h: DUEL_HOURS }), () => pickKind('online', self)) : null,
+            online ? homeTile('👥', t('duel.with.teams'), t('duel.with.teamsSub'), () => pickTeamGame({ home: self }, self)) : null,
+            homeTile('🛋️', t('duel.with.couch'), t('duel.with.couchSub'), () => pickKind('couch', self)),
+          ),
+          isMinor() ? h('p', { class: 'muted small' }, t('duel.minorNote')) : null,
         ),
-        openAvailable() ? dailyDuelCard(() => showDuels(onBack)) : null,
-        openAvailable()
-          ? h(
-              'button',
-              { class: 'menu-card', onClick: () => pickOpenGame(() => showDuels(onBack)) },
-              h('span', { class: 'menu-icon' }, '🌍'),
-              h('span', { class: 'menu-text' }, h('b', {}, t('duel.open')), openLeftLine),
-              h('span', { class: 'chev' }, '›'),
-            )
-          : null,
-        isMinor() ? h('p', { class: 'muted small' }, t('duel.minorNote')) : null,
+        online ? h('section', { class: 'home-box' }, h('h2', {}, t('sudoku.ch.mine')), list) : null,
+        rivals,
+        h('p', { class: 'center small muted' }, t('duel.note')),
       ),
-      board,
-      rivals,
-      online ? h('section', { class: 'card' }, h('h3', {}, t('duel.mine')), list) : null,
     ),
   );
-  if (!online) return;
-  // The board shows up only when there is at least one challenge suited to this player.
-  openBoard()
-    .then((open) => {
-      if (open.length) board.replaceChildren(h('h3', {}, t('duel.board')), h('p', { class: 'muted small' }, t('duel.boardSub')), ...open.map((c) => boardRow(c, () => showDuels(onBack))));
-      board.hidden = !open.length;
-    })
-    .catch(() => {
-      /* offline or server busy: no board this time */
-    });
+  if (!board || !mine || !found) return;
+  // On top: the direct rematches, the results to reveal and the seats to take, then the board's challenges for this player.
+  void Promise.all([board, mine.catch(() => null)]).then(([open, own]) => {
+    const [duels, incoming] = own ?? [[] as DuelInfo[], [] as IncomingRematch[]];
+    const todo = listed(duels).filter((d) => sectionOf(d) === 'todo');
+    you.fill(
+      [...incoming.map((r) => rematchRow(r, self)), ...todo.map((d) => duelRow(d, self)), ...open.map((c) => boardRow(c, self))],
+      incoming.length + todo.length > 0,
+    );
+  });
   // The private rivalries, only when there is one (two duels finished with the same person).
-  fetchRivals()
-    .then((found) => {
-      if (found.length) rivals.replaceChildren(...rivalsSection(found, () => showDuels(onBack)));
-      rivals.hidden = !found.length;
-    })
-    .catch(() => {
-      /* offline or server busy: no rivalries this time */
-    });
-  // Direct rematches waiting for this player go to «Your turn»; without them (offline, or none) the list is as before.
-  Promise.all([myDuels(), incomingRematches().catch(() => [] as IncomingRematch[])])
-    .then(([duels, incoming]) => {
-      openLeftLine.textContent = t('duel.openSub', { n: openLeft() });
-      renderMine(list, duels, () => showDuels(onBack), incoming);
+  void found.then((all) => {
+    if (all.length) rivals.replaceChildren(...rivalsSection(all, self));
+    rivals.hidden = !all.length;
+  });
+  mine
+    .then(([duels]) => {
+      left.textContent = t('duel.openSub', { n: openLeft() });
+      renderMine(list, duels, self);
     })
     .catch((e: unknown) => list.replaceChildren(h('p', { class: 'small board-error' }, duelErrorText(e))));
 }
@@ -278,7 +265,7 @@ function rivalsSection(list: Rivalry[], back: () => void): HTMLElement[] {
           t('duel.rivalsMore', { n: sorted.length }),
         )
       : null;
-  return [h('h3', {}, t('duel.rivals')), rows, ...(more ? [more] : []), h('p', { class: 'muted small' }, t('duel.rivalsNote'))];
+  return [h('h2', {}, t('duel.rivals')), rows, ...(more ? [more] : []), h('p', { class: 'muted small' }, t('duel.rivalsNote'))];
 }
 
 /** Mutes a rivalry after asking: it disappears here, and the other player is never told. */
@@ -379,24 +366,20 @@ function record(over: DuelInfo[]) {
   return r;
 }
 
-/**
- * One's challenges in three parts: «Your turn» first (with the direct rematches waiting for this player), then
- * «Waiting», then «Finished», closed, with a summary.
- */
-function renderMine(list: HTMLElement, duels: DuelInfo[], back: () => void, incoming: IncomingRematch[] = []) {
-  const redraw = () => renderMine(list, duels, back, incoming);
+/** The challenges this page lists: the Sudoku's live in the Dojo's own section. */
+const listed = (duels: DuelInfo[]) => {
   const now = Date.now();
-  // The Sudoku challenges live in the Dojo's own section.
-  const shown = duels.filter((d) => !leftOut(d, now) && d.games[0]?.ex !== 'sudoku');
-  if (!shown.length && !incoming.length) return list.replaceChildren(h('p', { class: 'muted small' }, t('duel.none')));
-  const part = (s: 'todo' | 'waiting' | 'over') => shown.filter((d) => sectionOf(d) === s);
-  const todo = part('todo');
-  const waiting = part('waiting');
-  const over = part('over');
-  const items: HTMLElement[] = [];
-  if (todo.length || incoming.length)
-    items.push(h('h4', { class: 'duel-sec' }, t('duel.secTodo')), ...incoming.map((r) => rematchRow(r, back)), ...todo.map((d) => duelRow(d, back)));
-  if (waiting.length) items.push(h('h4', { class: 'duel-sec' }, t('duel.secWaiting')), ...waiting.map((d) => duelRow(d, back)));
+  return duels.filter((d) => !leftOut(d, now) && d.games[0]?.ex !== 'sudoku');
+};
+
+/** One's challenges: those waiting for the others, then «Finished», closed, with a summary. What to do now is on top of the page. */
+function renderMine(list: HTMLElement, duels: DuelInfo[], back: () => void) {
+  const redraw = () => renderMine(list, duels, back);
+  const shown = listed(duels);
+  const waiting = shown.filter((d) => sectionOf(d) === 'waiting');
+  const over = shown.filter((d) => sectionOf(d) === 'over');
+  const items = waiting.map((d) => duelRow(d, back));
+  if (!shown.length) items.push(h('p', { class: 'home-lead' }, t('sudoku.ch.none')));
   if (over.length) {
     const r = record(over);
     const visible = overAll ? over : over.slice(0, OVER_SHOWN);
@@ -405,14 +388,7 @@ function renderMine(list: HTMLElement, duels: DuelInfo[], back: () => void, inco
       'details',
       { class: 'duel-over', open: overOpen },
       h('summary', {}, h('b', {}, t('duel.secOver', { n: over.length })), r.w + r.l + r.d ? h('small', { class: 'muted' }, t('duel.record', r)) : null),
-      ...visible.map((d) =>
-        h(
-          'div',
-          { class: 'duel-row' },
-          duelRow(d, back),
-          h('button', { class: 'duel-hide', type: 'button', title: t('duel.hide'), 'aria-label': t('duel.hide'), onClick: () => (hideDuel(d.code), redraw()) }, '✕'),
-        ),
-      ),
+      h('div', { class: 'ch-rows' }, ...visible.map((d) => withSide(duelRow(d, back), '✕', t('duel.hide'), () => (hideDuel(d.code), redraw())))),
       more > 0 ? h('button', { class: 'btn ghost small', onClick: () => ((overAll = true), redraw()) }, t('duel.showMore', { n: more })) : null,
     );
     details.addEventListener('toggle', () => (overOpen = details.open));
@@ -429,17 +405,17 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
   const other = me === 'a' ? d.b : d.a;
   // A direct rematch nobody has started yet: the one it was sent to.
   const otherOrTarget = other ?? (d.direct && me === 'a' ? (d.to ?? null) : null);
-  const otherName = otherOrTarget === null ? '…' : d.ghost ? t('duel.ghostName', { name: nickname(otherOrTarget) }) : nickname(otherOrTarget);
+  const otherName = otherOrTarget === null ? '' : d.ghost ? t('duel.ghostName', { name: nickname(otherOrTarget) }) : nickname(otherOrTarget);
   const mine = d.results[me];
   const theirs = d.results[me === 'a' ? 'b' : 'a'];
   let sub: string;
-  let cls = '';
-  let open: () => void = () => {};
+  let act = '';
+  let open: (() => void) | null = null;
   if (d.status === 'done' && mine && theirs) {
     const { mine: w, theirs: l } = tally(mine, theirs);
     if (local && !local.seen) {
-      sub = `🎁 ${t('duel.reveal')}`;
-      cls = 'featured';
+      sub = t('duel.reveal');
+      act = t('duel.see');
     } else sub = w > l ? t('duel.won', { s: `${w}-${l}` }) : w < l ? t('duel.lost', { s: `${w}-${l}` }) : t('duel.draw', { s: `${w}-${l}` });
     open = () => showReveal(d, back);
   } else if (d.status === 'waiting' && me === 'a' && d.kind === 'open') {
@@ -456,37 +432,17 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
   } else {
     sub = t('duel.expired');
   }
-  const row = h(
-    'button',
-    { class: `menu-card ${cls}`, onClick: open },
-    d.games.length > 1
-      ? h('span', { class: 'menu-icon duel-icons' }, ...d.games.map((g) => h('span', {}, exOf(g)?.icon ?? '🧩')))
-      : h('span', { class: 'menu-icon' }, icons(d.games)),
-    h(
-      'span',
-      { class: 'menu-text' },
-      h('b', {}, `${duelTitle(d.kind, d.code)} · ${otherName}`),
-      h('small', {}, sub),
-    ),
-    h('span', { class: 'chev' }, '›'),
-  );
+  const game = d.games.length > 1 ? `${duelTitle(d.kind, d.code)} · ${icons(d.games)}` : names(d.games);
+  // A result to reveal says who it is with first; the others say the game, then with whom and where they stand.
+  const row = act
+    ? chRow('🎁', otherName, `${game} · ${sub}`, open, act)
+    : chRow(d.games.length > 1 ? '🎲' : icons(d.games), game, otherName ? `${otherName} · ${sub}` : sub, open);
   return linkUnopened(d) ? withSend(row, () => inviteText(d.kind, d.games, d.code)) : row;
 }
 
 /** A direct rematch waiting for this player: who asks, the game the app chose, until when. Opens the usual page. */
 function rematchRow(r: IncomingRematch, back: () => void): HTMLElement {
-  return h(
-    'button',
-    { class: 'menu-card featured', onClick: () => void showDuelLink(r.code, back) },
-    h('span', { class: 'menu-icon' }, icons(r.games)),
-    h(
-      'span',
-      { class: 'menu-text' },
-      h('b', {}, t('duel.rematchFrom', { name: nickname(r.a) })),
-      h('small', {}, t('duel.rematchFromSub', { game: names(r.games), time: timeLeft(r.expires) })),
-    ),
-    h('span', { class: 'chev' }, '›'),
-  );
+  return chRow(icons(r.games), t('duel.rematchFrom', { name: nickname(r.a) }), t('duel.rematchFromSub', { game: names(r.games), time: timeLeft(r.expires) }), () => void showDuelLink(r.code, back), t('duel.accept'));
 }
 
 // ---- Setting up a challenge ----
@@ -584,54 +540,18 @@ function pickOpenGame(back: () => void) {
 }
 
 /**
- * A challenge on the board: game, level, who posted it and when it ends; a level other than one's own is said in
- * words, never as a rank. Opening it shows the usual accept page.
+ * A challenge on the board: who posted it, the game and when it ends; a level other than one's own is said in words,
+ * never as a rank. Opening it shows the usual accept page, with the level.
  */
 function boardRow(c: OpenChallenge, back: () => void): HTMLElement {
   const g = c.games[0];
   const ex = exOf(g);
   const own = ex ? ownLevel(ex) : g.level;
-  return h(
-    'button',
-    { class: 'menu-card', onClick: () => void showDuelLink(c.code, back) },
-    h('span', { class: 'menu-icon' }, ex?.icon ?? '🧩'),
-    h(
-      'span',
-      { class: 'menu-text' },
-      h('b', {}, ex ? t(ex.name) : g.ex),
-      ex?.levels
-        ? h(
-            'small',
-            {},
-            `${t('common.level')}: ${levelText(ex, g.level)}${g.level > own ? ` · ${t('duel.harderForYou')}` : g.level < own ? ` · ${t('duel.easierForYou')}` : ''}`,
-          )
-        : null,
-      h('small', {}, `${nickname(c.a)} · ⏳ ${t('duel.endsIn', { time: timeLeft(c.expires) })}`),
-    ),
-    h('span', { class: 'chev' }, '›'),
-  );
+  const level = !ex?.levels || g.level === own ? '' : ` · ${t(g.level > own ? 'duel.harderForYou' : 'duel.easierForYou')}`;
+  return chRow(ex?.icon ?? '🧩', nickname(c.a), `${names(c.games)}${level} · ${t('duel.endsIn', { time: timeLeft(c.expires) })}`, () => void showDuelLink(c.code, back), t('duel.accept'));
 }
 
 // ---- The duel of the day ----
-
-/** The Challenges tab's entry for the duel of the day: today's game, or that it has been played. */
-function dailyDuelCard(back: () => void): HTMLElement | null {
-  const ex = dailyDuelEx();
-  if (!ex) return null;
-  const done = dailyDuelDone();
-  return h(
-    'button',
-    { class: `menu-card ${done ? 'done' : ''}`, onClick: () => (done ? message(t('duel.dailyDone'), back) : showDailyDuel(back)) },
-    h('span', { class: 'menu-icon' }, done ? '✅' : '📅'),
-    h(
-      'span',
-      { class: 'menu-text' },
-      h('b', {}, t('duel.daily')),
-      h('small', {}, done ? t('duel.dailyDoneSub') : t('duel.dailySub', { game: `${ex.icon} ${t(ex.name)}` })),
-    ),
-    h('span', { class: 'chev' }, '›'),
-  );
-}
 
 /**
  * The duel of the day: one game for everyone today. The server finds someone of this player's level who has already
@@ -1749,18 +1669,18 @@ function teamRow(d: DuelInfo, back: () => void, inGroup = false): HTMLElement {
   const local = store.data.duels.find((x) => x.code === d.code);
   const outcome = teamOutcome(d);
   let sub: string;
-  let cls = '';
+  let act = '';
   let open: () => void;
   if (d.status === 'done' && outcome) {
     if (local && !local.seen) {
-      sub = `🎁 ${t('duel.reveal')}`;
-      cls = 'featured';
+      sub = t('duel.reveal');
+      act = t('duel.see');
     } else sub = outcome.v > 0 ? t('duel.teamWon') : outcome.v < 0 ? t('duel.teamLost') : t('duel.teamDraw');
     open = () => showTeamReveal(d, back);
   } else if (d.status === 'waiting' && !d.role) {
     // A group challenge this member has not played yet: open seats to take.
-    sub = `⚔️ ${t('duel.teamOpenSeats', { time: timeLeft(d.expires) })}`;
-    cls = 'featured';
+    sub = t('duel.teamOpenSeats', { time: timeLeft(d.expires) });
+    act = t('duel.accept');
     open = () => showTeamLink(d, back);
   } else if (d.status === 'waiting') {
     sub = linkUnopened(d) ? t('duel.linkUnopened', { time: timeLeft(d.expires) }) : t('duel.teamWaiting', { n: playedCount(d), total: 2 * (d.seats ?? 0), time: timeLeft(d.expires) });
@@ -1773,13 +1693,7 @@ function teamRow(d: DuelInfo, back: () => void, inGroup = false): HTMLElement {
     open = () => showTeamStatus(d, back);
   }
   const where = d.group && !inGroup ? ` · ${t('duel.groupTag')}` : '';
-  const row = h(
-    'button',
-    { class: `menu-card ${cls}`, onClick: open },
-    h('span', { class: 'menu-icon' }, icons(d.games)),
-    h('span', { class: 'menu-text' }, h('b', {}, `${t('duel.teamVs', { n: d.seats ?? 0 })} · ${names(d.games)}${where}`), h('small', {}, sub)),
-    h('span', { class: 'chev' }, '›'),
-  );
+  const row = chRow(d.status === 'done' && act ? '🎁' : icons(d.games), `${t('duel.teamVs', { n: d.seats ?? 0 })} · ${names(d.games)}${where}`, sub, open, act);
   return linkUnopened(d) ? withSend(row, () => teamInviteText(d.seats ?? 0, d.games, d.code)) : row;
 }
 
@@ -1883,7 +1797,7 @@ function showTeamReveal(d: DuelInfo, back: () => void) {
  */
 export function groupChallengesBox(group: GroupRef, back: () => void): HTMLElement | null {
   if (!onlineDuelsAvailable()) return null;
-  const list = h('div', { class: 'duel-list' }, h('p', { class: 'muted small' }, '…'));
+  const list = h('div', { class: 'ch-rows' }, h('p', { class: 'muted small' }, '…'));
   groupChallenges(group.id)
     .then((items) => {
       list.replaceChildren(...(items.length ? items.map((d) => teamRow(d, back, true)) : [h('p', { class: 'muted small' }, t('duel.groupNone'))]));

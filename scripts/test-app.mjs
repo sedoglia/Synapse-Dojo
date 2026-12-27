@@ -86,7 +86,7 @@ test('challenge: starting another one asks before losing the grid in progress', 
   let asked = 0;
   let answer = false;
   globalThis.confirm = () => (asked++, answer);
-  button('Challenge a friend').click();
+  button('A friend').click();
   button('Lightning').click();
   await wait(300);
   assert.deepStrictEqual([asked, store.data.sudoku.duel.code], [1, 'ABCDEFGH'], 'refused: the grid stays');
@@ -141,10 +141,10 @@ test('link challenge never opened: the list says so, and it can go on the board'
   await load('/src/screens/home.ts'); // first, as in the app
   const { showDuels } = await load('/src/screens/duels.ts');
   showDuels();
-  assert.ok(button('Challenge a friend'), 'the link challenge is named after the friend it goes to');
+  assert.ok(button('A friend'), 'the link challenge is named after the friend it goes to');
   await until(() => text().includes('Link not opened yet'), 'the list');
   assert.strictEqual(document.querySelectorAll('.duel-unsent').length, 1, 'only the one nobody has opened');
-  document.querySelector('.duel-unsent').querySelector('.menu-card').click();
+  document.querySelector('.duel-unsent').querySelector('.ch-one').click();
   assert.ok(text().includes('No one to send it to?'));
   button('Put it on the board').click();
   await until(() => text().includes('Your challenge is on the board'), 'the challenge posted');
@@ -154,7 +154,7 @@ test('link challenge never opened: the list says so, and it can go on the board'
   store.data.sudoku = { ...(await load('/src/sudoku/save.ts')).newSudoku(), start: 'good', belt: 2 };
   (await load('/src/screens/sudokuChallenge.ts')).showChallenges(() => {});
   await until(() => text().includes('Link not opened yet'), 'the Sudoku list');
-  document.querySelector('.duel-unsent').querySelector('.menu-card').click();
+  document.querySelector('.duel-unsent').querySelector('.ch-one').click();
   button('Put it on the board').click();
   await until(() => asked.includes('POST duels/CCCCCCCC/post') && text().includes('on the board'), 'the Sudoku challenge posted');
 });
@@ -212,15 +212,15 @@ test('home: with nobody waiting, the box still leads to every challenge and to t
   assert.deepStrictEqual([all('ch-sudoku'), all('ch-games')].map((r) => r.textContent.replace('›', '')), ['Sudoku: All challenges', 'Train your mind: All challenges']);
   all('ch-sudoku').click();
   await until(() => !document.querySelector('.challenge-home') && text().includes('Sudoku challenges'), 'the Sudoku ones');
-  assert.ok(text().includes('Sudoku Arena') && !text().includes('Duel of the day'), 'only the Sudoku there, the Arena too');
+  assert.ok(button('Weekly leaderboard') && !text().includes('Duel of the day'), 'only the Sudoku there, the Arena too');
   (await load('/src/screens/home.ts')).showHome();
   document.querySelector('.ch-games').querySelector('.home-row').click();
   await until(() => text().includes('Duel of the day'), 'the brain training ones');
   assert.ok(text().includes('Train your mind') && !text().includes('Sudoku'), 'no Sudoku among them');
   (await load('/src/screens/home.ts')).showHome();
   document.querySelector('.ch-sudoku').querySelector('.home-row').click();
-  await until(() => text().includes('Sudoku Arena'), 'the Arena');
-  button('Sudoku Arena').click();
+  await until(() => text().includes('Weekly leaderboard'), 'the Arena');
+  button('Weekly leaderboard').click();
   await until(() => text().includes('Join the leaderboard'), 'the way into the Arena');
 });
 

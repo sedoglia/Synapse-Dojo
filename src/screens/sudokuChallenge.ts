@@ -11,12 +11,13 @@ import { sfx, haptic } from '../audio';
 import { store } from '../storage';
 import { t } from '../i18n';
 import { APP_NAME } from '../config';
-import { page, render } from '../ui';
+import { homeTile, page, render } from '../ui';
 import { clock } from '../daily';
 import { XP, addXp, checkBadges } from '../rewards';
 import { countSolved, countSudoku, nickname, boardErrorText, syncBoard } from '../board';
-import { asDueler, duelLink, hideDuel, markSeen, shareText, type DuelInfo } from '../duel';
+import { DUEL_HOURS, asDueler, duelLink, hideDuel, markSeen, shareText, type DuelInfo } from '../duel';
 import { geometry, parse } from '../sudoku/grid';
+import { chHub, chRow, waitingBox, withSide } from './challengeParts';
 import { boardOffer, linkUnopened, withSend } from './linkSent';
 import { newSudoku, type SudokuGameSave, type SudokuSave } from '../sudoku/save';
 import { BELT_LIST, dealChallenge, dealFromBank, type Deal } from '../sudoku/bank';
@@ -84,64 +85,91 @@ function rewardGrid(game: SudokuGameSave, r: SudokuResult): number {
 // ---------- the challenges' hub ----------
 
 export function showChallenges(back: () => void) {
+  const self = () => showChallenges(back);
+  const title = `🔢 ${t('home.chSudoku')}`;
+  const couchTile = () => homeTile('🛋️', t('duel.with.couch'), t('duel.with.couchSub'), () => pickLevel('couch', self));
   if (!onlineAvailable()) {
     return render(
-      page(
-        t('sudoku.ch.title'),
-        back,
-        h('section', { class: 'card intro' }, h('div', { class: 'intro-icon' }, '🛋️'), h('p', {}, t('sudoku.ch.offline'))),
-        menu('🛋️', t('sudoku.ch.couch'), t('sudoku.ch.couchSub'), () => pickLevel('couch', () => showChallenges(back))),
-      ),
+      page(t('sudoku.ch.title'), back, chHub('sudoku', title, t('sudoku.ch.rules'), [], h('section', { class: 'home-box' }, h('p', { class: 'home-lead' }, t('sudoku.ch.offline')), h('div', { class: 'home-tiles' }, couchTile())))),
     );
   }
-  const list = h('div', { class: 'sdk-ch-list' }, h('p', { class: 'muted small' }, '…'));
-  const board = h('div', { class: 'sdk-ch-board' });
-  const self = () => showChallenges(back);
+  const list = h('div', { class: 'ch-rows' }, h('p', { class: 'home-lead' }, '…'));
+  const you = waitingBox();
   const going = currentChallenge();
+  const board = openChallenges().catch(() => []);
+  const mine = myChallenges().catch(() => [] as DuelInfo[]);
+  // The challenge being played is on this device: on top at once, before the server answers.
+  const goingRow = () => (going ? [withSide(chRow('▶️', t('sudoku.ch.resume'), levelLabel(going.level), () => resumeDuel(self), t('sudoku.resume')), '🗑️', t('sudoku.discard'), () => giveUp(self))] : []);
+  you.fill(goingRow(), true);
   render(
     page(
       t('sudoku.ch.title'),
       back,
-      going
-        ? h(
+      chHub(
+        'sudoku',
+        title,
+        t('sudoku.ch.rules'),
+        [board, mine],
+        you.box,
+        h(
+          'section',
+          { class: 'home-box ch-new' },
+          h('h2', {}, t('duel.new')),
+          h('p', { class: 'home-lead' }, t('sudoku.ch.openSub')),
+          h('button', { class: 'btn home-train ch-launch', onClick: () => pickLevel('open', self) }, `⚔️ ${t('duel.challenge')}`),
+          h(
             'div',
-            { class: 'duel-row' },
-            menu('▶️', t('sudoku.ch.resume'), levelLabel(going.level), () => resumeDuel(self), 'featured'),
-            h('button', { class: 'duel-hide', type: 'button', title: t('sudoku.discard'), 'aria-label': t('sudoku.discard'), onClick: () => giveUp(self) }, '🗑️'),
-          )
-        : null,
-      h('section', { class: 'card intro' }, h('h2', { class: 'duel-kind ch-sudoku' }, `🔢 ${t('home.chSudoku')}`), h('p', { class: 'small' }, t('sudoku.ch.rules'))),
-      menu('🤝', t('sudoku.ch.friend'), t('sudoku.ch.friendSub'), () => pickLevel('duel', self)),
-      menu('📋', t('sudoku.ch.open'), t('sudoku.ch.openSub'), () => pickLevel('open', self)),
-      menu('🛋️', t('sudoku.ch.couch'), t('sudoku.ch.couchSub'), () => pickLevel('couch', self)),
-      menu('🏟️', t('home.arena'), '', () => void import('./sudokuBoards').then((m) => m.showBoards(self, 'arena'))),
-      h('h3', { class: 'duel-sec' }, `📋 ${t('sudoku.ch.boardTitle')}`),
-      board,
-      h('h3', { class: 'duel-sec' }, `⚔️ ${t('sudoku.ch.mine')}`),
-      list,
+            { class: 'home-tiles' },
+            homeTile('🔗', t('duel.with.friend'), t('duel.with.friendSub', { h: DUEL_HOURS }), () => pickLevel('duel', self)),
+            couchTile(),
+            homeTile('🏟️', t('sudoku.lg.arena'), t('home.board'), () => void import('./sudokuBoards').then((m) => m.showBoards(self, 'arena'))),
+          ),
+        ),
+        h('section', { class: 'home-box' }, h('h2', {}, t('sudoku.ch.mine')), list),
+      ),
     ),
   );
-  openChallenges()
-    .then((open) => {
-      const fits = open.slice(0, 5);
-      board.replaceChildren(
-        ...(fits.length
-          ? fits.map((c) =>
-              menu('⚔️', `${nickname(c.a)} · ${levelLabel(c.games[0].level)}`, t('sudoku.ch.endsIn', { time: timeLeft(c.expires) }), () => void acceptLink(c.code, self)),
-            )
-          : [h('p', { class: 'muted small' }, t('sudoku.ch.boardEmpty'))]),
+  void Promise.all([board, mine]).then(([open, all]) => {
+    // One this player never played has nothing to show: the one being played is at the top of the page.
+    const played = (d: DuelInfo) => d.status === 'waiting' || d.status === 'done' || !!d.results[d.role === 'b' ? 'b' : 'a'];
+    const local = (d: DuelInfo) => store.data.duels.find((x) => x.code === d.code);
+    const shown = all.filter((d) => played(d) && !local(d)?.hidden);
+    const toReveal = shown.filter((d) => d.status === 'done' && local(d)?.seen === false);
+    const waiting = shown.filter((d) => d.status === 'waiting');
+    const over = shown.filter((d) => d.status !== 'waiting' && !toReveal.includes(d)).slice(0, 12);
+    you.fill(
+      [
+        ...goingRow(),
+        ...toReveal.map((d) => challengeRow(d, self)),
+        ...open.slice(0, 5).map((c) =>
+          chRow(
+            c.games[0].level === LIGHTNING ? '⚡' : BELT_LIST[c.games[0].level].emoji,
+            nickname(c.a),
+            `${levelName(c.games[0].level)} · ${t('sudoku.ch.endsIn', { time: timeLeft(c.expires) })}`,
+            () => void acceptLink(c.code, self),
+            t('duel.accept'),
+          ),
+        ),
+      ],
+      !!going || toReveal.length > 0,
+    );
+    const rows = waiting.map((d) => challengeRow(d, self));
+    if (!waiting.length && !over.length) rows.push(h('p', { class: 'home-lead' }, t('sudoku.ch.none')));
+    if (over.length)
+      rows.push(
+        h(
+          'details',
+          { class: 'duel-over' },
+          h('summary', {}, h('b', {}, t('duel.secOver', { n: over.length }))),
+          h('div', { class: 'ch-rows' }, ...over.map((d) => withSide(challengeRow(d, self), '✕', t('duel.hide'), () => (hideDuel(d.code), self())))),
+        ),
       );
-    })
-    .catch(() => board.replaceChildren(h('p', { class: 'muted small' }, t('sudoku.ch.boardEmpty'))));
-  myChallenges()
-    .then((mine) => {
-      // One this player never played has nothing to show: the one being played is at the top of the page.
-      const played = (d: DuelInfo) => d.status === 'waiting' || d.status === 'done' || !!d.results[d.role === 'b' ? 'b' : 'a'];
-      const shown = mine.filter((d) => played(d) && !store.data.duels.find((x) => x.code === d.code)?.hidden).slice(0, 12);
-      list.replaceChildren(...(shown.length ? shown.map((d) => challengeRow(d, self)) : [h('p', { class: 'muted small' }, t('sudoku.ch.none'))]));
-    })
-    .catch(() => list.replaceChildren(h('p', { class: 'muted small' }, t('sudoku.ch.none'))));
+    list.replaceChildren(...rows);
+  });
 }
+
+/** A level's name without its emoji, where that is the line's icon already. */
+const levelName = (level: number) => levelLabel(level).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
 
 function menu(icon: string, title: string, sub: string, onClick: () => void, cls = '') {
   return h(
@@ -158,26 +186,27 @@ function timeLeft(until: number): string {
   return mins >= 60 ? t('sudoku.ch.hours', { n: Math.round(mins / 60) }) : t('sudoku.ch.minutes', { n: mins });
 }
 
+/** One of this player's challenges: the grid's belt, with whom, and where it stands; one tapped opens its page. */
 function challengeRow(d: DuelInfo, back: () => void): HTMLElement {
   const me = d.role === 'b' ? 'b' : 'a';
   const other = me === 'a' ? d.b : d.a;
-  const name = other === null ? '…' : d.ghost ? t('duel.ghostName', { name: nickname(other) }) : nickname(other);
-  const local = store.data.duels.find((x) => x.code === d.code);
+  const name = other === null ? '' : d.ghost ? t('duel.ghostName', { name: nickname(other) }) : nickname(other);
   const level = d.games[0].level;
+  const icon = level === LIGHTNING ? '⚡' : BELT_LIST[level].emoji;
+  const line = (sub: string, open: (() => void) | null) => chRow(icon, levelName(level), name ? `${name} · ${sub}` : sub, open);
   if (d.status === 'done') {
-    const mine = scoreOf(d, me);
-    const theirs = scoreOf(d, me === 'a' ? 'b' : 'a');
-    const v = outcome(mine, theirs);
-    const sub = local && !local.seen ? `🎁 ${t('sudoku.ch.reveal')}` : v > 0 ? t('sudoku.ch.won') : v < 0 ? t('sudoku.ch.lost') : t('sudoku.ch.draw');
-    return menu(local && !local.seen ? '🎁' : v > 0 ? '🏆' : '⚔️', `${name} · ${levelLabel(level)}`, sub, () => showSudokuReveal(d, back), local && !local.seen ? 'featured' : '');
+    const open = () => showSudokuReveal(d, back);
+    if (store.data.duels.find((x) => x.code === d.code)?.seen === false) return chRow('🎁', name, `${levelName(level)} · ${t('duel.reveal')}`, open, t('duel.see'));
+    const v = outcome(scoreOf(d, me), scoreOf(d, me === 'a' ? 'b' : 'a'));
+    return line(v > 0 ? t('sudoku.ch.won') : v < 0 ? t('sudoku.ch.lost') : t('sudoku.ch.draw'), open);
   }
   if (d.status === 'waiting' && me === 'a') {
     const unsent = linkUnopened(d);
     const sub = d.b === null ? t(unsent ? 'duel.linkUnopened' : 'sudoku.ch.waiting', { time: timeLeft(d.expires) }) : t('sudoku.ch.playing');
-    const row = menu('⏳', `${name} · ${levelLabel(level)}`, sub, () => (d.kind === 'open' ? showPosted(back, undefined, 0, d.ghostReady !== false) : showSent(d.code, level, back)));
+    const row = line(sub, () => (d.kind === 'open' ? showPosted(back, undefined, 0, d.ghostReady !== false) : showSent(d.code, level, back)));
     return unsent ? withSend(row, () => shareInvite(d.code, level)) : row;
   }
-  return menu('⌛', `${name} · ${levelLabel(level)}`, d.status === 'waiting' ? t('sudoku.ch.playing') : t('sudoku.ch.expired'), () => (hideDuel(d.code), back()));
+  return line(d.status === 'waiting' ? t('sudoku.ch.playing') : t('sudoku.ch.expired'), null);
 }
 
 /** Who did better: solved, then the time with penalties (the same rule as the server's). */
