@@ -1,17 +1,25 @@
 import { h } from '../dom';
 import { store } from '../storage';
-import { t, type I18nKey } from '../i18n';
+import { t } from '../i18n';
 import { APP_NAME, GITHUB_REPO } from '../config';
-import { render, langPicker, socialLinks } from '../ui';
-import { byId, DOMAINS } from '../exercises';
-import { communityLine, showHome } from './home';
+import { render, homeTile, langPicker, socialLinks } from '../ui';
+import { byId } from '../exercises';
+import { allGamesButton, communityLine, showHome } from './home';
+import { sudokuHomeCard } from './sudoku';
+import { showDaily } from './daily';
+import { showDuels } from './duels';
+import { showBoard } from './board';
+import { showBoardJoin } from './boardJoin';
+import { showLookDialog } from './look';
 import { showPrivacy } from './privacy';
 import { showGuide } from './guide';
 import { showLicense } from './license';
-import { playPractice } from './play';
+import { playDailyCheck, playPractice } from './play';
 import { showTraining } from './training';
 import { showTransferImportDialog } from '../transfer';
-import { gamesPath } from '../seoPages';
+import { gamesPath, sudokuPath } from '../seoPages';
+import { dailyNumber } from '../daily';
+import { socialAvailable } from '../board';
 
 /**
  * Footer link to a standalone page: a real <a href> that crawlers can follow and that opens in a new tab with
@@ -93,154 +101,73 @@ function showAskName() {
   );
 }
 
+/**
+ * The first page of who never played, often from a search engine: the Home's own cards, so that what comes after the first
+ * game looks the same. The two ways in, the Sudoku in amber and the brain training in violet, fit on a phone's first screen.
+ */
 export function showOnboarding() {
   const playFirst = () => {
     const ex = byId(FIRST_GAME);
     if (ex) void playPractice(ex, showAfterGame, 'welcome');
     else showTraining();
   };
+  const row = (label: string, open: () => void) =>
+    h('button', { class: 'home-row', type: 'button', onClick: open }, h('b', {}, label), h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'));
 
   render(
     h(
       'div',
-      { class: 'page onboard' },
-      // Top Navigation Bar
+      { class: 'page home welcome' },
       h(
         'header',
-        { class: 'onboard-topbar' },
-        langPicker(showOnboarding),
-        h(
-          'button',
-          {
-            class: 'btn subtle small',
-            type: 'button',
-            onClick: () => showGuide(showOnboarding),
-          },
-          t('landing.guideBtn'),
-        ),
-      ),
-
-      // Main Hero Presentation
-      h(
-        'header',
-        { class: 'hero onboard-hero' },
+        { class: 'hero' },
         h(
           'div',
-          { class: 'logo' },
-          h('img', { class: 'onboard-logo-img', src: './icon.svg', alt: 'Synapse Dojo Logo' }),
-          h('span', {}, APP_NAME),
+          { class: 'hero-topbar' },
+          langPicker(showOnboarding),
+          h(
+            'div',
+            { class: 'hero-actions' },
+            h('button', { class: 'icon-btn sdk-look', type: 'button', 'aria-label': t('look.title'), title: t('look.title'), onClick: () => showLookDialog() }, 'Aa'),
+            h('button', { class: 'icon-btn guide-btn', type: 'button', 'aria-label': t('guide.title'), title: t('guide.title'), onClick: () => showGuide(showOnboarding) }, '📖'),
+          ),
         ),
-        h('h1', { class: 'landing-title' }, t('landing.heroTitle')),
-        // Right under the title: in most languages the texts below would push it off a phone's first screen.
-        h(
-          'div',
-          { class: 'start-input-group landing-start' },
-          h('button', { class: 'btn primary big', type: 'button', onClick: playFirst }, `🚀 ${t('seo.play')}`),
-          h('button', { class: 'btn ghost', type: 'button', onClick: showTraining }, t('seo.all')),
-        ),
-        h('p', { class: 'landing-sub' }, t('landing.heroSub')),
-        h(
-          'div',
-          { class: 'trust-chips' },
-          h('span', { class: 'trust-chip' }, `✨ ${t('landing.badgeFree')}`),
-          h('span', { class: 'trust-chip' }, `🔒 ${t('landing.badgePrivacy')}`),
-        ),
+        h('div', { class: 'logo' }, h('img', { src: './icon.svg', alt: '' }), h('span', {}, APP_NAME)),
+        h('h1', {}, t('landing.heroTitle')),
+        h('p', { class: 'muted' }, t('landing.heroSub')),
         communityLine(),
       ),
-
       h(
         'main',
-        { class: 'content onboard-content' },
-        h(
-          'div',
-          { class: 'center small' },
-          h('span', { class: 'muted' }, `${t('transfer.onboardPrompt')} `),
-          h(
-            'button',
-            {
-              class: 'link-btn',
-              type: 'button',
-              onClick: () => showTransferImportDialog('', showHome),
-            },
-            `📥 ${t('transfer.onboardBtn')}`,
-          ),
-        ),
-
-        // How it works / 3 Pillars
+        { class: 'content menu' },
+        sudokuHomeCard(showAfterGame),
         h(
           'section',
-          { class: 'landing-section' },
-          h('h2', { class: 'landing-section-title' }, t('landing.howItWorks')),
+          { class: 'home-box mind-home' },
+          h('h2', {}, t('home.secMind')),
+          h('p', { class: 'home-lead' }, t('landing.mindLead')),
+          h('button', { class: 'btn home-train', type: 'button', onClick: playFirst }, t('seo.play')),
+          allGamesButton(),
+        ),
+        h(
+          'section',
+          { class: 'home-box' },
+          h('h2', {}, t('landing.more')),
           h(
             'div',
-            { class: 'pillars-grid' },
-            h(
-              'div',
-              { class: 'card pillar-card' },
-              h('div', { class: 'pillar-icon' }, '🏋️'),
-              h('h3', {}, t('landing.pillar1Title')),
-              h('p', { class: 'muted small' }, t('landing.pillar1Desc')),
-            ),
-            h(
-              'div',
-              { class: 'card pillar-card' },
-              h('div', { class: 'pillar-icon' }, '📏'),
-              h('h3', {}, t('landing.pillar2Title')),
-              h('p', { class: 'muted small' }, t('landing.pillar2Desc')),
-            ),
-            h(
-              'div',
-              { class: 'card pillar-card' },
-              h('div', { class: 'pillar-icon' }, '🥋'),
-              h('h3', {}, t('landing.pillar3Title')),
-              h('p', { class: 'muted small' }, t('landing.pillar3Desc')),
-            ),
-            h(
-              'div',
-              { class: 'card pillar-card' },
-              h('div', { class: 'pillar-icon' }, '🏆'),
-              h('h3', {}, t('landing.pillar4Title')),
-              h('p', { class: 'muted small' }, t('landing.pillar4Desc')),
-            ),
+            { class: 'home-tiles' },
+            homeTile('🔓', t('daily.number', { n: dailyNumber() }), t('daily.play'), () => showDaily(showAfterGame)),
+            homeTile('⚔️', t('duel.title'), t('challenge.pageTitle'), () => showDuels(showAfterGame)),
+            homeTile('📏', t('home.check'), '10-15 min', playDailyCheck),
+            socialAvailable() ? homeTile('🏆', t('home.board'), t('home.boardSub'), () => showBoardJoin(showStart, () => showBoard(showStart))) : null,
           ),
-        ),
-
-        // 8 Cognitive Domains
-        h(
-          'section',
-          { class: 'landing-section' },
-          h('h2', { class: 'landing-section-title' }, t('landing.domainsTitle')),
           h(
             'div',
-            { class: 'domains-grid' },
-            ...DOMAINS.map((domain) =>
-              h(
-                'div',
-                { class: `domain-pill chip domain-${domain}` },
-                t(`domain.${domain}` as I18nKey),
-              ),
-            ),
+            {},
+            row(t('guide.title'), () => showGuide(showOnboarding)),
+            row(t('transfer.onboardBtn'), () => showTransferImportDialog('', showHome)),
           ),
         ),
-
-        // Guide CTA Card
-        h(
-          'section',
-          { class: 'card guide-cta-card' },
-          h('h3', {}, t('landing.guideCtaTitle')),
-          h('p', { class: 'muted small' }, t('landing.guideCtaDesc')),
-          h(
-            'button',
-            {
-              class: 'btn secondary',
-              type: 'button',
-              onClick: () => showGuide(showOnboarding),
-            },
-            t('landing.guideCtaBtn'),
-          ),
-        ),
-
-        // Footer links
         h(
           'footer',
           { class: 'landing-footer center small' },
@@ -248,23 +175,17 @@ export function showOnboarding() {
             'p',
             {},
             pageLink('./privacy', t('privacy.title'), () => showPrivacy(showOnboarding)),
-            h('span', {}, ' · '),
+            ' · ',
             pageLink('./guide', t('guide.title'), () => showGuide(showOnboarding)),
-            h('span', {}, ' · '),
+            ' · ',
             pageLink('./license', t('license.title'), () => showLicense(showOnboarding)),
-            h('span', {}, ' · '),
+            ' · ',
+            // The standalone pages, which crawlers reach from here.
+            h('a', { class: 'link-btn', href: sudokuPath(store.data.settings.lang) }, t('home.chSudoku')),
+            ' · ',
             h('a', { class: 'link-btn', href: gamesPath(store.data.settings.lang) }, t('seo.all')),
-            h('span', {}, ' · '),
-            h(
-              'a',
-              {
-                class: 'link-btn',
-                href: GITHUB_REPO,
-                target: '_blank',
-                rel: 'noopener noreferrer',
-              },
-              'GitHub',
-            ),
+            ' · ',
+            h('a', { class: 'link-btn', href: GITHUB_REPO, target: '_blank', rel: 'noopener noreferrer' }, 'GitHub'),
           ),
           socialLinks(),
           h('p', { class: 'muted' }, t('landing.footerTagline')),

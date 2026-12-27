@@ -14,7 +14,7 @@ import { clearInvite, countFunnel, countSudoku, leaveBoard, resumeBoardSync, tak
 import { refreshReminder } from './push';
 import { watchForUpdates } from './update';
 import { showTransferImportDialog } from './transfer';
-import { startBackNavigation } from './nav';
+import { inApp, startBackNavigation } from './nav';
 import { challengePath, dailyPath, gamePath, sudokuPath } from './seoPages';
 import { showSudoku } from './screens/sudoku';
 import { takeDuelFromUrl } from './duel';
@@ -64,7 +64,9 @@ function pointCanonicalAt(ex: Exercise | null, daily: boolean, challenge: boolea
   if (path && link) link.href = `${SITE_URL}${path}`;
 }
 
-document.title = APP_NAME;
+// Search engines run the app and take the title from here, not from index.html: it says what is inside, in words that
+// read the same in most languages. Installed, the window needs only the name.
+document.title = inApp() ? APP_NAME : `${APP_NAME}: Sudoku & Brain Training`;
 const incomingPlay = takePlayFromUrl();
 // A duel link (/d/CODE → /?duel=CODE): private to two people, never to be indexed.
 const incomingDuel = takeDuelFromUrl();

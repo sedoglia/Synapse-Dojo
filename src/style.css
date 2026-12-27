@@ -2779,64 +2779,11 @@ html[data-theme='dark'] .level-up {
   transform: scaleX(-1);
 }
 
-/* ---------- Landing Page (Onboarding Redesign) ---------- */
+/* ---------- the first name asked, after the first game ---------- */
 .page.onboard {
   display: block;
   min-height: 100dvh;
   padding-bottom: 40px;
-}
-.onboard-topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-}
-.onboard-hero {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 18px 16px 20px;
-  text-align: center;
-}
-.onboard-logo-img {
-  width: 48px;
-  height: 48px;
-}
-.landing-title {
-  font-size: 2rem;
-  line-height: 1.25;
-  margin: 8px 0 10px;
-  background: linear-gradient(135deg, var(--text) 30%, var(--accent) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.landing-sub {
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 580px;
-  margin: 0 auto 16px;
-}
-.trust-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 8px auto 16px;
-}
-.trust-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 12px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text);
 }
 .onboard-content {
   max-width: 680px;
@@ -2863,64 +2810,6 @@ html[data-theme='dark'] .level-up {
   margin: 16px auto 4px;
   max-width: 380px;
   width: 100%;
-}
-.landing-start {
-  margin-bottom: 20px;
-}
-.landing-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.landing-section-title {
-  font-size: 1.2rem;
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: 4px;
-}
-.pillars-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
-}
-.pillar-card {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  text-align: left;
-}
-.pillar-icon {
-  font-size: 1.8rem;
-  margin-bottom: 4px;
-}
-.pillar-card h3 {
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 0;
-}
-.domains-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-}
-.domain-pill {
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 6px 14px;
-}
-.guide-cta-card {
-  text-align: center;
-  padding: 20px 16px;
-  border: 1px dashed var(--accent);
-  background: var(--surface);
-}
-.guide-cta-card h3 {
-  margin-bottom: 6px;
-}
-.guide-cta-card p {
-  margin-bottom: 12px;
 }
 .landing-footer {
   margin-top: 16px;
@@ -7764,16 +7653,10 @@ html {
 :is(p, small, li):not(.stage *) {
   text-wrap: pretty;
 }
-.hero h1,
-.landing-title {
+.hero h1 {
   letter-spacing: -0.02em;
   font-weight: 900;
 }
-.landing-title {
-  font-size: clamp(2rem, 1.4rem + 2.6vw, 2.75rem);
-  line-height: 1.12;
-}
-.landing-section-title,
 .landing-start-card h2 {
   letter-spacing: -0.01em;
   font-weight: 800;
@@ -7809,24 +7692,8 @@ html {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-/* Landing topbar: the guide button keeps to two short lines on phones. */
-.onboard-topbar .btn {
-  line-height: 1.25;
-  text-wrap: balance;
-  padding: 9px 14px;
-}
-@media (max-width: 420px) {
-  .onboard-topbar .btn {
-    font-size: 0.82rem;
-    padding: 8px 12px;
-  }
-  .onboard-topbar .lang-picker select {
-    max-width: 8.5em;
-  }
-}
-
 /* Cards and buttons answer the pointer (desktop only, never inside a game). */
-:is(.menu-card, .ex-card, .pillar-card, .btn, .icon-btn):not(.stage *) {
+:is(.menu-card, .ex-card, .btn, .icon-btn):not(.stage *) {
   transition:
     transform 0.18s var(--ease-out),
     box-shadow 0.18s var(--ease-out),
@@ -7856,10 +7723,6 @@ html {
   [dir='rtl'] .menu-card:hover .chev {
     transform: scaleX(-1) translateX(3px);
   }
-  .pillar-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lift);
-  }
   .btn:not(.stage *):not(:disabled):hover {
     filter: brightness(1.06);
     border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
@@ -7880,7 +7743,7 @@ html {
   }
 }
 
-/* Landing hero: enters once on load (opacity and a short rise, nothing else). */
+/* The card that asks the name: enters once on load (opacity and a short rise, nothing else). */
 @keyframes polish-rise {
   from {
     opacity: 0;
@@ -7891,29 +7754,15 @@ html {
     transform: none;
   }
 }
-.onboard-hero > *,
 .landing-start-card {
   animation: polish-rise 0.55s var(--ease-out) both;
 }
-.onboard-hero > :nth-child(2) {
-  animation-delay: 0.06s;
-}
-.onboard-hero > :nth-child(3) {
-  animation-delay: 0.12s;
-}
-.onboard-hero > :nth-child(n + 4) {
-  animation-delay: 0.18s;
-}
-.landing-start-card {
-  animation-delay: 0.24s;
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .onboard-hero > *,
   .landing-start-card {
     animation: none;
   }
-  :is(.menu-card, .ex-card, .pillar-card, .btn, .icon-btn, .chev):not(.stage *) {
+  :is(.menu-card, .ex-card, .btn, .icon-btn, .chev):not(.stage *) {
     transition: none;
   }
 }
@@ -8841,6 +8690,15 @@ html[data-theme='dark'][data-dim] { --amber-ink: #fcd9a8; --violet-ink: #c0c0ff;
 .home .hero-topbar .lang-picker { flex: 0 1 auto; min-width: 0; }
 .home .hero-topbar .lang-picker select { min-width: 0; max-width: 100%; }
 .home .hero-actions { flex: none; }
+/* The welcome: the Home's cards for who never played. Kept short, so both ways in are on a phone's first screen. */
+.welcome .hero { padding-bottom: 12px; }
+.welcome .hero-topbar { margin-bottom: 8px; }
+.welcome .logo { margin-bottom: 0; }
+.welcome .hero p { margin-bottom: 0; }
+.welcome .sdk-look { color: var(--text); }
+.welcome .landing-footer { overflow-wrap: anywhere; }
+/* Very large text: the longest word of the title still fits on a line. */
+html[data-text='xlarge'] .welcome .hero h1 { font-size: 1.45rem; }
 .home-state { margin: 0 auto; font-weight: 700; text-wrap: balance; }
 .home-box,
 .sdk-home {
@@ -8952,7 +8810,7 @@ html[data-theme='contrast'] .home-tile { border-color: var(--line); }
 .sdk-hub .home-all { justify-content: center; }
 .sdk-hub .duel-hide { min-width: 48px; min-height: 48px; }
 /* The longest word of a tile still fits on the narrowest phones with very large text. */
-@media (max-width: 340px) { .sdk-hub .home-box { padding-inline: 9px; } }
+@media (max-width: 340px) { :is(.sdk-hub, .welcome) .home-box { padding-inline: 9px; } }
 .sdk-hub .sdk-progress { margin: 0; }
 .sdk-hub .sdk-progress div { background: var(--amber-fill); }
 .sdk-hub .home-box:has(> .home-row) { padding-bottom: 6px; }

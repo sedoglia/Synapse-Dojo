@@ -104,8 +104,8 @@ export function bigDigitsToggle(changed: () => void = () => {}): HTMLElement {
   );
 }
 
-/** The «Appearance» dialog over the sudoku, which changes behind it while choosing. */
-export function showLookDialog(changed: () => void) {
+/** The «Appearance» dialog over the sudoku, which changes behind it while choosing, or over the welcome (without the digits). */
+export function showLookDialog(changed?: () => void) {
   countSudoku('look_open');
   const close = () => {
     dialog.close?.();
@@ -116,7 +116,7 @@ export function showLookDialog(changed: () => void) {
     { class: 'share-dialog look-dialog', 'aria-label': t('look.title'), onClose: () => dialog.remove() },
     h('div', { class: 'share-head' }, h('b', {}, `Aa ${t('look.title')}`), h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('share.close'), onClick: close }, '✕')),
     ...lookChoices(),
-    bigDigitsToggle(changed),
+    changed ? bigDigitsToggle(changed) : null,
   ) as HTMLDialogElement;
   document.body.append(dialog);
   if (dialog.showModal) dialog.showModal();

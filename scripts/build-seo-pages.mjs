@@ -347,9 +347,9 @@ function hubPage(lang) {
           <h1>${esc(t(lang, 'seo.hubTitle'))}</h1>
           <p class="seo-lead">${esc(t(lang, 'seo.hubLead'))}</p>
           <a class="btn primary big seo-play" rel="nofollow" href="/?lang=${lang}">🚀 ${esc(t(lang, 'guide.ctaBtn'))}</a>
+          <a class="btn" href="${sudokuPath(lang)}">🔢 ${esc(t(lang, 'sudoku.title'))}</a>
           <a class="btn" href="${dailyPath(lang)}">🔓 ${esc(t(lang, 'daily.pageTitle'))}</a>
           <a class="btn" href="${challengePath(lang)}">⚔️ ${esc(t(lang, 'challenge.pageTitle'))}</a>
-          <a class="btn" href="${sudokuPath(lang)}">🔢 ${esc(t(lang, 'sudoku.title'))}</a>
           <p class="seo-store" data-store-link><a class="btn" href="${storeHref(lang, 'indice-giochi')}" rel="noopener">▶ ${esc(t(lang, 'seo.android'))}</a></p>
         </header>
         ${sections.join('\n        ')}
