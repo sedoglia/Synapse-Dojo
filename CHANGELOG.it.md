@@ -6,6 +6,19 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.61.0] - 2026-12-27
+
+### Modificato
+
+- **«Ti aspettano» nella Home**: le sfide in attesa stanno tutte in cima, al massimo una per il Sudoku e una per Allena la mente, ognuna nel suo colore; prima una era in alto e le altre nel riquadro «Sfide» (17750e5).
+- **«Non ora»** è la ✕ della riga e porta la sfida successiva dello stesso tipo (17750e5).
+- **Cestino di «Finisci la tua sfida»** nell'angolo della riga, con «Riprendi» a tutta larghezza (17750e5).
+- **Guida e documenti** aggiornati, in 25 lingue (17750e5).
+
+### Corretto
+
+- **Sfide Sudoku nella Home**: la scheda non è più viola e non dice più «al tuo livello» per una cintura vicina (17750e5).
+
 ## [0.60.3] - 2026-12-27
 
 ### Corretto

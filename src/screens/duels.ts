@@ -441,8 +441,8 @@ function duelRow(d: DuelInfo, back: () => void): HTMLElement {
 }
 
 /** A direct rematch waiting for this player: who asks, the game the app chose, until when. Opens the usual page. */
-function rematchRow(r: IncomingRematch, back: () => void): HTMLElement {
-  return chRow(icons(r.games), t('duel.rematchFrom', { name: nickname(r.a) }), t('duel.rematchFromSub', { game: names(r.games), time: timeLeft(r.expires) }), () => void showDuelLink(r.code, back), t('duel.accept'));
+function rematchRow(r: IncomingRematch, back: () => void, open = () => void showDuelLink(r.code, back)): HTMLElement {
+  return chRow(icons(r.games), t('duel.rematchFrom', { name: nickname(r.a) }), t('duel.rematchFromSub', { game: names(r.games), time: timeLeft(r.expires) }), open, t('duel.accept'));
 }
 
 // ---- Setting up a challenge ----
@@ -543,12 +543,12 @@ function pickOpenGame(back: () => void) {
  * A challenge on the board: who posted it, the game and when it ends; a level other than one's own is said in words,
  * never as a rank. Opening it shows the usual accept page, with the level.
  */
-function boardRow(c: OpenChallenge, back: () => void): HTMLElement {
+function boardRow(c: OpenChallenge, back: () => void, open = () => void showDuelLink(c.code, back)): HTMLElement {
   const g = c.games[0];
   const ex = exOf(g);
   const own = ex ? ownLevel(ex) : g.level;
   const level = !ex?.levels || g.level === own ? '' : ` · ${t(g.level > own ? 'duel.harderForYou' : 'duel.easierForYou')}`;
-  return chRow(ex?.icon ?? '🧩', nickname(c.a), `${names(c.games)}${level} · ${t('duel.endsIn', { time: timeLeft(c.expires) })}`, () => void showDuelLink(c.code, back), t('duel.accept'));
+  return chRow(ex?.icon ?? '🧩', nickname(c.a), `${names(c.games)}${level} · ${t('duel.endsIn', { time: timeLeft(c.expires) })}`, open, t('duel.accept'));
 }
 
 // ---- The duel of the day ----
@@ -635,30 +635,16 @@ export function homeRow(title: string, status: string, onClick: () => void, cls 
   );
 }
 
-/** Every challenge this player can answer now: the brain games and the Sudoku taken in turn, each oldest first. */
-async function waitingChallenges(): Promise<OpenChallenge[]> {
-  const [games, sudoku] = await Promise.all([openBoard(Infinity), openChallenges()]);
-  // First the kind this player plays: the Sudoku for those who have started the Dojo.
-  const [first, second] = (store.data.sudoku?.start ?? null) !== null ? [sudoku, games] : [games, sudoku];
-  const all: OpenChallenge[] = [];
-  for (let i = 0; i < Math.max(first.length, second.length); i++) all.push(...first.slice(i, i + 1), ...second.slice(i, i + 1));
-  return all.filter((c) => !notNow.has(c.code));
-}
-
-/** What an open challenge is played on: "🎯 Flanker", "🔢 Sudoku challenge · 🟡 Yellow belt". */
-const gameOf = (c: OpenChallenge) =>
-  c.games[0].ex === 'sudoku' ? `🔢 ${t('sudoku.ch.shareTitle')} · ${levelLabel(c.games[0].level)}` : `${icons(c.games)} ${names(c.games)}`;
-
 /** Opens a challenge from the Home: accepting it says so, for the anonymous daily counts. */
 const openFromHome = (code: string, back: () => void) => (fromHome.add(code), void showDuelLink(code, back));
 
 /**
- * The challenges on the Home, Sudoku and brain games together. `card`, at the very top: someone waiting for an
- * answer (a direct rematch first, it is for this player only), who, which game, until when, and Accept; shown only
- * when the app is opened, never as a notification, and only while such a challenge exists. `box`, always there: a
- * button to post one of each kind and the way to all of that kind, the Sudoku in the Dojo's amber and the other games in
- * the brain training's violet. The next one waiting of each kind has a line of its own; a Sudoku challenge to finish or
- * a result to reveal is told where it leads.
+ * The challenges on the Home, Sudoku and brain games together. `card`, at the very top: who waits for an answer, one
+ * line of each kind in its colour (a direct rematch first, it is for this player only), with Accept and «Not now», which
+ * brings the next one; shown only when the app is opened, never as a notification, and only while such a challenge
+ * exists. `box`, always there: a button to post one of each kind and the way to all of that kind, the Sudoku in the
+ * Dojo's amber and the other games in the brain training's violet; a Sudoku challenge to finish or a result to reveal is
+ * told where it leads.
  */
 export function homeChallenges(back: () => void): { card: HTMLElement | null; box: HTMLElement } {
   const online = openAvailable();
@@ -673,16 +659,14 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
   const games = every(t('home.secMind'), t('home.secMind'), '', () => showDuels(back));
   // What the two buttons under it do.
   const lead = h('p', { class: 'home-lead', hidden: !online }, t('home.chLead'));
-  const waiting = { sudoku: h('div', { hidden: true }), games: h('div', { hidden: true }) };
-  /** One kind of challenge, apart from the other and in its colour: what it is, who waits, a new one, all of them. */
-  const side = (cls: string, icon: string, title: string, sub: string, next: HTMLElement, launch: () => void, all: HTMLElement) =>
+  /** One kind of challenge, apart from the other and in its colour: what it is, a new one, all of them. */
+  const side = (cls: string, icon: string, title: string, sub: string, launch: () => void, all: HTMLElement) =>
     h(
       'section',
       { class: `home-side ${cls}` },
       h('span', { class: 'home-side-icon', 'aria-hidden': 'true' }, icon),
       h('h3', {}, title),
       h('p', { class: 'home-side-sub' }, sub),
-      next,
       online ? h('button', { class: 'btn home-launch', 'aria-label': `${title}: ${t('duel.challenge')}`, onClick: launch }, t('duel.challenge')) : null,
       all,
     );
@@ -700,11 +684,10 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
         '🔢',
         t('home.chSudoku'),
         save && save.start !== null ? levelLabel(Math.max(1, save.belt)) : '6×6 · 9×9',
-        waiting.sudoku,
         () => void import('./sudokuChallenge').then((m) => m.postOpen(back)),
         sudoku,
       ),
-      side('ch-games', '🧠', t('home.secMind'), `${DOMAINS.length} ${t('guide.statSkills')}`, waiting.games, () => pickOpenGame(back), games),
+      side('ch-games', '🧠', t('home.secMind'), `${DOMAINS.length} ${t('guide.statSkills')}`, () => pickOpenGame(back), games),
     ),
   );
   if (!online) return { card: null, box };
@@ -728,34 +711,39 @@ export function homeChallenges(back: () => void): { card: HTMLElement | null; bo
       });
   }
 
-  const card = h('section', { class: 'card board-prompt', hidden: true });
-  const fill = (title: string, text: string, code: string) => {
-    card.replaceChildren(
-      h('h3', {}, title),
-      h('p', { class: 'small' }, text),
-      h(
-        'div',
-        { class: 'row left' },
-        h('button', { class: 'btn primary', onClick: () => openFromHome(code, back) }, t('duel.accept')),
-        h('button', { class: 'btn ghost', onClick: () => (notNow.add(code), card.remove()) }, t('duel.decline')),
-      ),
-    );
-    card.hidden = false;
-  };
-  Promise.all([incomingRematches().catch(() => [] as IncomingRematch[]), waitingChallenges().catch(() => [] as OpenChallenge[])]).then(([mine, open]) => {
-    const r = mine.find((x) => !notNow.has(x.code));
-    const c = r ? undefined : open.shift();
-    if (r) fill(`🎲 ${t('duel.rematchFrom', { name: nickname(r.a) })}`, t('duel.rematchFromSub', { game: `${icons(r.games)} ${names(r.games)}`, time: timeLeft(r.expires) }), r.code);
-    if (c) fill(`⚔️ ${t('duel.waitingTitle', { name: nickname(c.a) })}`, t('duel.waitingText', { game: gameOf(c), time: timeLeft(c.expires) }), c.code);
-    // The next one waiting of each kind, on a line in its colour.
-    for (const kind of ['sudoku', 'games'] as const) {
-      const x = open.find((o) => (o.games[0].ex === 'sudoku') === (kind === 'sudoku'));
-      if (!x) continue;
-      const what = kind === 'sudoku' ? levelLabel(x.games[0].level) : `${icons(x.games)} ${names(x.games)}`;
-      waiting[kind].replaceWith(homeRow(t('duel.waitingTitle', { name: nickname(x.a) }), what, () => openFromHome(x.code, back), `waiting ch-${kind}`));
-    }
+  const you = waitingBox();
+  // Each kind oldest first, the rematches before the others. No answer (offline, server busy) is nobody waiting.
+  Promise.all([
+    incomingRematches().catch(() => [] as IncomingRematch[]),
+    openBoard(Infinity).catch(() => [] as OpenChallenge[]),
+    openChallenges().catch(() => [] as OpenChallenge[]),
+  ]).then(([mine, brain, sudokus]) => {
+    const line = (kind: 'sudoku' | 'games', code: string, row: HTMLElement) => {
+      const el = withSide(row, '✕', t('duel.decline'), () => {
+        notNow.add(code);
+        draw();
+        // The line is gone: to whoever uses the keyboard or a screen reader, the next one, or the challenges below.
+        (you.box.querySelector<HTMLElement>('.ch-one') ?? box.querySelector<HTMLElement>('button'))?.focus();
+      });
+      el.classList.add(`ch-${kind}`);
+      return el;
+    };
+    const draw = () => {
+      const left = <T extends { code: string }>(list: T[]) => list.find((x) => !notNow.has(x.code));
+      const r = left(mine);
+      const g = r ? undefined : left(brain);
+      const s = left(sudokus);
+      const open = (code: string) => () => openFromHome(code, back);
+      const games = r ? [line('games', r.code, rematchRow(r, back, open(r.code)))] : g ? [line('games', g.code, boardRow(g, back, open(g.code)))] : [];
+      const sudoku = s
+        ? [line('sudoku', s.code, chRow('🔢', nickname(s.a), `${t('home.chSudoku')} · ${levelLabel(s.games[0].level)} · ${t('duel.endsIn', { time: timeLeft(s.expires) })}`, open(s.code), t('duel.accept')))]
+        : [];
+      // After a rematch, first the kind this player plays: the Sudoku for those who have started the Dojo.
+      you.fill(!r && (save?.start ?? null) !== null ? [...sudoku, ...games] : [...games, ...sudoku], false);
+    };
+    draw();
   });
-  return { card, box };
+  return { card: you.box, box };
 }
 
 /** After playing an open challenge: it is on the board now; a ghost answers it if nobody does in time. */

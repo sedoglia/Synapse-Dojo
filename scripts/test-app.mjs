@@ -178,23 +178,33 @@ async function home(open, setup = () => {}) {
 }
 const waitingOn = (code, ex, level) => ({ code, games: [{ ex, level }], expires: Date.now() + 5 * 3_600_000, a: 3, lang: 'en' });
 
-test('home: a Sudoku challenge waiting is announced, and the others are listed in the box', async () => {
+test('home: who waits is all at the top, one line of each kind', async () => {
   const { asked } = await home([waitingOn('AAAAAAAA', 'flanker', 1), waitingOn('BBBBBBBB', 'sudoku', 2), waitingOn('CCCCCCCC', 'sudoku', 7)]);
-  const card = document.querySelector('.board-prompt');
-  assert.ok(card.textContent.includes('Sudoku challenge'), card.textContent);
-  const rows = document.querySelectorAll('.home-row').filter((x) => x.className.includes('waiting'));
-  assert.strictEqual(rows.length, 1, 'the flanker one; the green-to-black belts are not for an orange belt');
-  assert.ok(rows[0].className.includes('ch-games') && rows[0].textContent.includes('Flanker'), 'in the other games’ colour');
+  const card = document.querySelector('.ch-you');
+  const rows = () => card.querySelectorAll('.duel-row');
+  assert.deepStrictEqual(rows().map((x) => x.className), ['duel-row ch-sudoku', 'duel-row ch-games'], 'one of each kind, in its colour; the green-to-black belts are not for an orange belt');
+  assert.ok(rows()[0].textContent.includes('Sudoku') && rows()[1].textContent.includes('Flanker'), card.textContent);
+  assert.strictEqual(document.querySelector('.challenge-home').querySelectorAll('.waiting').length, 0, 'in one place only');
   assert.strictEqual(asked.filter((a) => a.includes('duels/open')).length <= 2, true);
   button('Accept').click();
   await wait(50);
   assert.ok(asked.includes('GET duels/BBBBBBBB'), asked.join());
 });
 
+test('home: «Not now» brings the next one of that kind, then the box goes', async () => {
+  await home([waitingOn('AAAAAAAA', 'flanker', 1), waitingOn('BBBBBBBB', 'flanker', 1)]);
+  const card = document.querySelector('.ch-you');
+  for (const left of [1, 0]) {
+    card.querySelector('.duel-hide').click();
+    assert.strictEqual(card.querySelectorAll('.duel-row').length, left);
+  }
+  assert.strictEqual(card.hidden, true);
+});
+
 test('home: a Sudoku challenge two belts away shows only after 8 hours of waiting', async () => {
   const shown = async (level, waited) => {
     await home([{ ...waitingOn('BBBBBBBB', 'sudoku', level), expires: Date.now() + (24 - waited) * 3_600_000 }]);
-    return text().includes('is waiting for you');
+    return !document.querySelector('.ch-you').hidden;
   };
   assert.strictEqual(await shown(3, 1), true, 'one belt away, at once');
   assert.strictEqual(await shown(4, 7.9), false, 'two belts away, too early');
