@@ -6,6 +6,16 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.60.1] - 2026-12-27
+
+### Changed
+
+- **Guide and README**: how the pages of challenges are laid out and where an open challenge is posted, in 25 languages (b890059).
+
+### Fixed
+
+- **Challenge headings** in Russian, Ukrainian, Persian and Portuguese: "Your turn" and "Waiting for you" now address the person the same way (b890059).
+
 ## [0.60.0] - 2026-12-27
 
 ### Changed
