@@ -8140,35 +8140,12 @@ html {
 }
 
 /* ---------- duels (src/screens/duels.ts) ---------- */
-.duel-hero {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  text-align: center;
-}
-.duel-hero .menu-card {
-  text-align: start;
-}
-.duel-list,
-.duel-board {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.duel-board[hidden],
 .duel-rivals[hidden] {
   display: none;
 }
-.duel-board h3,
-.duel-board p,
-.duel-rivals h3,
+.duel-rivals h2,
 .duel-rivals p {
   margin: 0;
-}
-.duel-rivals {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 /* The private rivalry under a duel's result: the running score of the two players' last duels. */
 /* A rivalry: a compact line (name and score) that opens on a tap to show the detail, the rematch and the mute. */
@@ -8257,10 +8234,6 @@ html {
   font-size: 0.88rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-}
-.duel-list .menu-icon {
-  font-size: 1.1rem;
-  letter-spacing: 2px;
 }
 .duel-games {
   display: grid;
@@ -8448,18 +8421,11 @@ html {
   cursor: pointer;
   margin-bottom: 8px;
 }
-.group-challenges .duel-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.group-challenges .ch-rows {
   margin-bottom: 8px;
 }
 
-/* The list of one's challenges: «Your turn», «Waiting», then «Finished», closed, with a hide button per row. */
-.duel-sec {
-  margin: 14px 0 6px;
-  font-size: 0.95rem;
-}
+/* The finished challenges, closed, with a hide button per row. */
 .duel-over {
   margin-top: 14px;
 }
@@ -8481,9 +8447,6 @@ html {
 }
 .duel-over[open] > summary::before {
   transform: rotate(90deg);
-}
-.duel-over .duel-row + .duel-row {
-  margin-top: 10px;
 }
 .duel-row {
   display: flex;
@@ -8929,7 +8892,6 @@ html[data-theme='contrast'] .home-tile { border-color: var(--line); }
 .ch-sudoku { --side: var(--amber-ink); --side-fill: var(--amber-fill); }
 .ch-games { --side: var(--violet-ink); --side-fill: var(--violet-fill); }
 .page:has(.duel-kind.ch-sudoku) .menu-card.featured { background: var(--amber-fill); }
-.page .sdk-ch-list, .page .sdk-ch-board { display: flex; flex-direction: column; gap: 10px; }
 .duel-kind { margin: 0; color: var(--side); font-size: 1.3rem; font-weight: 800; }
 
 /* What is only a way in: one line each. */
@@ -8947,6 +8909,31 @@ html[data-theme='contrast'] .home-tile { border-color: var(--line); }
 .home-row.waiting .chev { inset-inline-end: 8px; }
 .home-side .home-row.waiting { padding-inline: 8px 18px; border-width: 1px; background: var(--surface); color: var(--text); }
 .home-side .home-row.waiting .chev { inset-inline-end: 5px; }
+
+/* The two pages of challenges: the same three boxes, violet for the brain training and amber for the Sudoku. */
+.ch-hub { display: flex; flex-direction: column; gap: 14px; }
+.ch-hub.ch-sudoku { --violet-ink: var(--amber-ink); --violet-fill: var(--amber-fill); }
+.ch-hub.loading > .home-box { visibility: hidden; }
+.ch-hub > .home-box[hidden] { display: none; }
+.ch-hub p { margin: 0; }
+.ch-hub .rival-actions .btn { min-height: 44px; }
+/* One filled button at a time: a new challenge gives way to what already waits. */
+.ch-you:not([hidden]) ~ .ch-new .ch-launch { border: 2px solid var(--side); background: color-mix(in srgb, var(--side) 8%, var(--surface)); color: var(--side); }
+.ch-new .home-tile:last-child:nth-child(odd) { flex-basis: 100%; }
+/* A challenge on a line: what a tap does stays beside the words, or goes under them when there is no room. */
+.ch-rows { display: flex; flex-direction: column; }
+.ch-rows > * + *, .ch-rows > * + .ch-one { border-top: 1px solid var(--border); }
+.ch-one { --side-ink: var(--side, var(--violet-ink)); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; min-height: 64px; padding: 10px 0; border: 0; border-radius: 0; background: none; color: var(--text); text-align: start; line-height: 1.3; }
+.ch-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--side-ink) 14%, var(--surface)); font-size: 22px; }
+.ch-text { flex: 9 1 9em; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ch-text b { overflow-wrap: break-word; font-weight: 800; }
+.ch-text small { color: var(--muted); font-size: 0.92rem; font-weight: 600; }
+.ch-act { flex: 1 1 auto; display: grid; place-items: center; min-height: 48px; padding: 6px 16px; border: 2px solid var(--side-ink); border-radius: 14px; color: var(--side-ink); font-weight: 800; text-align: center; }
+.ch-you .ch-rows > :first-child .ch-act { border-color: transparent; background: var(--side-fill); color: #fff; }
+.duel-row > .ch-one { flex: 1; width: auto; min-width: 0; }
+.ch-rows .duel-hide { width: 48px; height: 48px; }
+.duel-unsent > .ch-one { padding-bottom: 4px; }
+.duel-unsent > .ch-send { min-height: 48px; margin-bottom: 12px; border: 2px solid var(--side, var(--violet-ink)); background: transparent; color: var(--side, var(--violet-ink)); font-weight: 800; }
 
 /* The Dojo's menu: the Home's boxes and tiles, in the sudoku's amber. */
 .sdk-hub { --violet-ink: var(--amber-ink); --violet-fill: var(--amber-fill); display: flex; flex-direction: column; gap: 14px; }

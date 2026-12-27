@@ -28,8 +28,8 @@ export const linkUnopened = (d: DuelInfo) => d.status === 'waiting' && d.opened 
 
 /** Its row in the list, with the button to send the link right under it. */
 export function withSend(row: HTMLElement, text: () => string): HTMLElement {
-  const label = `📤 ${t('duel.shareLink')}`;
-  const send = h('button', { class: 'btn' }, label);
+  const label = t('duel.shareLink');
+  const send = h('button', { class: 'btn ch-send' }, label);
   send.addEventListener('click', async () => {
     const how = await shareText(text());
     // Neither sharing nor copying here: the row opens the page with the link to copy by hand.

@@ -92,7 +92,7 @@ synapse-dojo/
 ├── scripts/                build e deploy (deploy-web.mjs), verifica dizionari (check-anagrams.mjs), coerenza i18n (verify-i18n.mjs), pagine pubbliche (build-seo-pages.mjs), elenco dei file per la cache offline (build-sw.mjs), banche del sudoku (sudoku-generate.mjs, sudoku-variants.mjs), icone PNG (make-icons.mjs) e test (test-*.mjs)
 ├── src/
 │   ├── exercises/          i 40 esercizi (uno per file), index.ts (catalogo e batteria), types.ts e dataset dei puzzle
-│   ├── screens/            schermate dell'app: home, onboarding, training, play, daily, progress, settings, board, boardJoin, groups, duels, linkSent (link non aperti e bacheca), guide, privacy, license, look (aspetto), remind (proposta del promemoria) e il Synapse Dojo del Sudoku (sudoku, sudokuGame, sudokuBoards, sudokuChallenge, sudokuFeste)
+│   ├── screens/            schermate dell'app: home, onboarding, training, play, daily, progress, settings, board, boardJoin, groups, duels, challengeParts (i riquadri comuni alle due pagine delle sfide), linkSent (link non aperti e bacheca), guide, privacy, license, look (aspetto), remind (proposta del promemoria) e il Synapse Dojo del Sudoku (sudoku, sudokuGame, sudokuBoards, sudokuChallenge, sudokuFeste)
 │   ├── sudoku/             motore del sudoku: griglie, risolutore logico a tecniche, generatore, banche per cintura, varianti, lezioni nelle 25 lingue, salvataggio e client delle API
 │   ├── push.ts             iscrizione ai promemoria facoltativi dal browser o dall'app Android
 │   ├── community.ts        riga della Home con chi si è allenato nelle ultime 24 ore (segnale anonimo)
