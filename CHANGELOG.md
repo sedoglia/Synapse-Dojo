@@ -6,6 +6,16 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.66.0] - 2026-12-28
+
+### Added
+
+- **"Full screen" on Android**: next to the brightness, in Settings and in the sudoku's "Aa" panel, it hides the phone's bars and buttons. The button bar has a colour of its own, which neither the themes nor the app's brightness change, and it dazzled next to a darkened page. It is off until chosen and comes back at the first tap when the app is opened again, in 25 languages (1770d6b).
+
+### Changed
+
+- **Guide, README and documents** updated (1770d6b).
+
 ## [0.65.1] - 2026-12-27
 
 ### Added
