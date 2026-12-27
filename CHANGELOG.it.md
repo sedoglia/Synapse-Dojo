@@ -6,6 +6,16 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.60.1] - 2026-12-27
+
+### Modificato
+
+- **Guida e README**: come sono fatte le pagine delle sfide e dove si lancia una sfida aperta, in 25 lingue (b890059).
+
+### Corretto
+
+- **Titoli delle sfide** in russo, ucraino, persiano e portoghese: «Tocca a te» e «Ti aspettano» si rivolgono alla persona allo stesso modo (b890059).
+
 ## [0.60.0] - 2026-12-27
 
 ### Modificato
