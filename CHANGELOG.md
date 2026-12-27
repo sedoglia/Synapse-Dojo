@@ -6,6 +6,15 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.59.0] - 2026-12-27
+
+### Changed
+
+- **A simpler Sudoku menu**: three boxes like the Home's (daily sudoku, your belt, "Play more") instead of eight equal entries, in amber; it is little more than half as long (c5ac015).
+- **Holiday Sudoku**: the tree sits in the box of the daily sudoku, which used to appear twice (c5ac015).
+- **One filled button at a time**: what you left halfway, then today's sudoku, then the next step of the belt (c5ac015).
+- **A larger bin** next to a grid in progress, in the Sudoku menu (c5ac015).
+
 ## [0.58.0] - 2026-12-27
 
 ### Added
