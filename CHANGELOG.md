@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.62.0] - 2026-12-27
+
+### Added
+
+- **"2 more waiting for you"**: on the Home, under "All challenges", how many more challenges wait beyond the one at the top, for Sudoku and for Train your mind, in 25 languages (bcec4ff).
+
 ## [0.61.0] - 2026-12-27
 
 ### Changed

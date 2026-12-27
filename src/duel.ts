@@ -570,7 +570,7 @@ export interface OpenChallenge {
 }
 
 /** How many open challenges the board shows at once. */
-const BOARD_SIZE = 3;
+export const BOARD_SIZE = 3;
 /** The board is asked again after this long: the Home and the Challenges tab share one answer meanwhile. */
 const BOARD_CACHE_MS = 3 * 60_000;
 let boardCache: { at: number; lang: string; list: OpenChallenge[] } | null = null;

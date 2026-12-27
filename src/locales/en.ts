@@ -1466,6 +1466,7 @@ export const ui = {
   'langOffer.text': 'Synapse Dojo is now also available in your language. Which language would you like to use?',
   'duel.title': 'Challenges',
   'duel.toReveal': '{n|one:# result to reveal|other:# results to reveal}',
+  'duel.moreWaiting': "{n|one:# more waiting for you|other:# more waiting for you}",
   'duel.note': 'A duel measures one game, not your mind.',
   'duel.new': "New challenge",
   'duel.lead': "The same trials for both, each at their own time. The better result wins.",

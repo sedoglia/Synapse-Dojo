@@ -191,6 +191,15 @@ test('home: who waits is all at the top, one line of each kind', async () => {
   assert.ok(asked.includes('GET duels/BBBBBBBB'), asked.join());
 });
 
+test('home: under «All challenges», how many more wait beyond the one at the top', async () => {
+  await home([waitingOn('AAAAAAAA', 'flanker', 1), ...['BBBBBBBB', 'CCCCCCCC', 'DDDDDDDD'].map((c) => waitingOn(c, 'sudoku', 2))]);
+  const more = (kind) => document.querySelector('.challenge-home').querySelector(`.${kind}`).querySelector('.home-more');
+  assert.strictEqual(more('ch-sudoku').textContent, '2 more waiting for you');
+  assert.strictEqual(more('ch-games').hidden, true, 'the only one is at the top');
+  document.querySelector('.ch-you').querySelector('.duel-hide').click();
+  assert.strictEqual(more('ch-sudoku').textContent, '1 more waiting for you', 'one set aside, the next one at the top');
+});
+
 test('home: «Not now» brings the next one of that kind, then the box goes', async () => {
   await home([waitingOn('AAAAAAAA', 'flanker', 1), waitingOn('BBBBBBBB', 'flanker', 1)]);
   const card = document.querySelector('.ch-you');

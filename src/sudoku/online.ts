@@ -163,6 +163,9 @@ export async function myChallenges(): Promise<DuelInfo[]> {
 /** A challenge's level as the player reads it: the lightning grid or a belt. */
 export const levelLabel = (level: number) => (level === LIGHTNING ? `⚡ ${t('sudoku.ch.lightning')}` : `${BELT_LIST[level].emoji} ${t(`sudoku.belt.${level}` as 'sudoku.belt.0')}`);
 
+/** The open challenges listed on the page of the Sudoku ones. */
+export const SUDOKU_BOARD = 5;
+
 /** The open challenges suited to this player: the lightning grids and those within one belt, two after 8 hours of waiting (src/duelMatch.ts). */
 export async function openChallenges(): Promise<OpenChallenge[]> {
   const own = Math.max(1, store.data.sudoku?.belt ?? 0);

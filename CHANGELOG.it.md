@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.62.0] - 2026-12-27
+
+### Aggiunto
+
+- **«Altre 2 ti aspettano»**: nella Home, sotto «Tutte le sfide», quante altre sfide aspettano oltre a quella in alto, per il Sudoku e per Allena la mente, in 25 lingue (bcec4ff).
+
 ## [0.61.0] - 2026-12-27
 
 ### Modificato

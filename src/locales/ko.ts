@@ -1459,6 +1459,7 @@ const ui: Locale['ui'] = {
   'langOffer.text': '이제 Synapse Dojo를 사용자의 언어로도 이용할 수 있어요. 어떤 언어를 사용할까요?',
   'duel.title': '도전',
   'duel.toReveal': '{n|other:확인할 결과 #개}',
+  'duel.moreWaiting': "{n|other:#개 더 기다리고 있어요}",
   'duel.note': '대결은 한 판의 게임을 잴 뿐, 당신의 머리를 재지 않습니다.',
   'duel.new': "새 대결",
   'duel.lead': "둘 다 같은 문제를, 각자 원하는 때에. 더 잘한 사람이 이겨요.",

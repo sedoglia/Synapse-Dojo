@@ -8906,7 +8906,8 @@ html[data-theme='contrast'] .home-tile { border-color: var(--line); }
 .home-side .home-row { border-top: 0; color: var(--side); }
 .home-side .home-row b { overflow-wrap: break-word; }
 .home-side .chev { color: inherit; }
-.home-row.news small { color: var(--pink-ink); font-weight: 800; }
+.home-row.news small:not(.home-more) { color: var(--pink-ink); font-weight: 800; }
+.home-row .home-more { flex-basis: 100%; }
 
 /* The two pages of challenges: the same three boxes, violet for the brain training and amber for the Sudoku. */
 .ch-hub { display: flex; flex-direction: column; gap: 14px; }

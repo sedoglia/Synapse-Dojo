@@ -1464,6 +1464,7 @@ const ui: Locale['ui'] = {
   'langOffer.text': 'Synapse Dojo ora è disponibile anche nella tua lingua. Quale lingua vuoi usare?',
   'duel.title': 'Sfide',
   'duel.toReveal': '{n|one:# risultato da scoprire|many:# risultati da scoprire|other:# risultati da scoprire}',
+  'duel.moreWaiting': "{n|one:Un’altra ti aspetta|many:Altre # ti aspettano|other:Altre # ti aspettano}",
   'duel.note': 'Un duello misura una partita, non la tua mente.',
   'duel.new': "Nuova sfida",
   'duel.lead': "Le stesse prove per entrambi, ognuno quando vuole. Vince chi fa meglio.",
