@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.65.1] - 2026-12-27
+
+### Aggiunto
+
+- **Le pagine cambiate vengono segnalate a Bing** (`scripts/indexnow.mjs`): ogni pubblicazione confronta le pagine con quelle online e segnala ai motori di ricerca di IndexNow, Bing compreso, quelle aggiunte, cambiate o tolte. Crawler Hints di Cloudflare non lo fa per le pagine, che non passano dalla cache. Se la segnalazione non riesce il sito viene pubblicato comunque e gli indirizzi si inviano la volta dopo (16074ab).
+
 ## [0.65.0] - 2026-12-27
 
 ### Aggiunto
