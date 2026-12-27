@@ -6,6 +6,24 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.63.0] - 2026-12-27
+
+### Aggiunto
+
+- **Campionato del Sudoku** (`src/sudoku/league.ts`, `server/sudoku.ts`, `migrations/0023_sudoku_championship.sql`), al posto delle leghe per cintura: gruppi settimanali di 20 persone di ogni cintura, stagioni di quattro tappe di cui contano le tre migliori, classifica con i primi cinque e chi sta vicino, e un distintivo per ogni stagione (2081cf6).
+- **Obiettivo settimanale**: chi arriva a 25 punti sale di divisione, e così i primi cinque con almeno 10; la pagina mostra quanto manca all'obiettivo e al posto sopra, e com'è andata la settimana scorsa (2081cf6).
+- **Invito dopo una griglia**: chi non ha un'identità online vede quanto vale la griglia e può entrare subito (2081cf6).
+
+### Modificato
+
+- **Punti misurati sulla propria cintura**: 3 per una griglia della cintura, 5 per una più difficile, 1 per una più facile o 4×4, la metà con gli aiuti; 2 in più per la prima del giorno e per ogni sfida risolta; al massimo 20 al giorno. Contano anche le griglie della cintura bianca e gli esami (2081cf6).
+- **Ogni stagione parte dal Bronzo** per tutti, la prima il 28 dicembre (2081cf6).
+- **Informativa, documenti e prove** aggiornati, testi in 25 lingue; `npm run test:app -- 1/4` esegue una parte delle prove (2081cf6).
+
+### Corretto
+
+- **Una promozione si perdeva saltando una settimana**: durante la stagione ora resta (2081cf6).
+
 ## [0.62.0] - 2026-12-27
 
 ### Aggiunto
