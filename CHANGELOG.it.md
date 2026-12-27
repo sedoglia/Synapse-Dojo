@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.60.2] - 2026-12-27
+
+### Corretto
+
+- **Tetto di 5 sfide aperte**: più richieste inviate nello stesso istante non possono più superarlo, né creando una sfida, né mettendo in bacheca una sfida nata da un link, né con il duello del giorno (718f5f6).
+
 ## [0.60.1] - 2026-12-27
 
 ### Modificato
