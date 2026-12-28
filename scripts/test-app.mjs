@@ -1071,9 +1071,55 @@ test('welcome: a newcomer finds the Sudoku and the games, and what a search engi
   assert.match(document.querySelector('h1').textContent, /Sudoku.*40 games/);
   for (const label of ['Start', 'Play now, free', 'Aa']) assert.ok(button(label), label);
   button('Start').click();
-  await until(() => text().includes('Where do you start'), 'the first choice of the Dojo');
+  await until(() => text().includes('Play right away'), 'the first choice of the Dojo');
   // The title in the page and the one the app sets, both made of that heading.
   for (const file of ['src/main.ts', 'scripts/build-seo-pages.mjs']) assert.match(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /'landing\.heroTitle'/);
+});
+
+test('sudoku: the first visit plays at once, and the level is chosen under the first grid', async () => {
+  const { load, store } = await app();
+  const { showSudoku } = await load('/src/screens/sudoku.ts');
+  const { newSudoku } = await load('/src/sudoku/save.ts');
+  const first = async (saved = null) => {
+    store.data.sudoku = saved;
+    showSudoku(() => {});
+    await until(() => text().includes('Play right away'), 'the first visit');
+  };
+  await first();
+  button('▶ Play').click();
+  button('▶ Play').click();
+  await until(() => store.data.sudoku.game && document.querySelectorAll('.sdk-cell').length === 81, 'a 9×9 grid, with one tap');
+  const { game, belt, start, lessons } = store.data.sudoku;
+  assert.deepStrictEqual([game.kind, game.belt, belt, start, lessons.rules], ['free', 1, 1, 'rules', 2]);
+  assert.ok(!text().includes('Play right away'));
+
+  // Solved: the level is asked now, once.
+  const solve = async () => {
+    showSudoku(() => {}, 'resume');
+    await until(() => document.querySelectorAll('.sdk-cell').length === 81, 'the grid');
+    fillLastCell();
+    await until(() => text().includes('Another grid'), 'the result');
+  };
+  store.data.sudoku.game = almostDone({ kind: 'free', belt: 1 });
+  await solve();
+  for (const s of ['Choose how to go on', "Play today's grid", "I'm good: place me"]) assert.ok(text().includes(s), s);
+  store.data.sudoku.game = almostDone({ kind: 'free', belt: 1 });
+  await solve();
+  assert.ok(!text().includes('Choose how to go on'), 'only after the first grid');
+
+  // Someone who chose the placement test is not asked again.
+  store.data.sudoku = { ...newSudoku(), start: 'good', belt: 2, game: almostDone({ kind: 'free' }) };
+  await solve();
+  assert.ok(!text().includes('Choose how to go on'));
+
+  // The other two ways in.
+  await first();
+  buttons().find((b) => b.textContent.includes("I've never played")).click();
+  assert.deepStrictEqual([store.data.sudoku.start, store.data.sudoku.belt], ['new', 0]);
+  await first();
+  buttons().find((b) => b.textContent.includes("I'm good")).click();
+  assert.strictEqual(store.data.sudoku.start, 'good');
+  assert.ok(text().includes('Skip') || button('▶ Start'), 'the placement test');
 });
 
 test('service worker: the Home of a language updates the files, and stands in offline for the one never opened', async () => {

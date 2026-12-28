@@ -264,6 +264,14 @@ function nextAction(): { label: string; run: () => void } {
 
 // ---------- first visit ----------
 
+const option = (icon: string, title: string, sub: string | null, onClick: () => void) =>
+  h('button', { class: 'menu-card', onClick }, h('span', { class: 'menu-icon' }, icon), h('span', { class: 'menu-text' }, h('b', {}, title), sub ? h('small', {}, sub) : null), h('span', { class: 'chev' }, '›'));
+
+/**
+ * The first thing a newcomer meets is a grid, not a question about their level: one button deals an easy 9×9 with the
+ * yellow belt's aids, and the level is chosen under its result (firstGridNext). Those who have never played, and those
+ * who want to be placed at once, have their own way in below.
+ */
 function showStartChoice() {
   const choose = (start: 'new' | 'rules' | 'good') => {
     const s = sd();
@@ -274,21 +282,40 @@ function showStartChoice() {
       s.lessons.rules = 2;
     }
     store.save();
-    if (start === 'new') return void showLesson('rules', hub);
-    if (start === 'good') return placementIntro();
-    hub();
   };
-  const option = (icon: string, title: string, sub: string, start: 'new' | 'rules' | 'good') =>
-    h('button', { class: 'menu-card', onClick: () => choose(start) }, h('span', { class: 'menu-icon' }, icon), h('span', { class: 'menu-text' }, h('b', {}, title), h('small', {}, sub)), h('span', { class: 'chev' }, '›'));
+  const play = h('button', { class: 'btn primary big' }, `▶ ${t('sudoku.play')}`);
+  play.addEventListener('click', async () => {
+    play.disabled = true;
+    choose('rules');
+    try {
+      await playBelt(1);
+    } catch {
+      // The grids could not be loaded (offline on the very first visit): the Dojo, where everything can be tried again.
+      hub();
+    }
+  });
   render(
     page(
       t('sudoku.title'),
       exitTo,
-      h('div', { class: 'card intro' }, h('div', { class: 'intro-icon' }, '🔢'), h('h2', {}, t('sudoku.startTitle')), h('p', {}, t('sudoku.startLead'))),
-      option('⚪', t('sudoku.startNew'), t('sudoku.startNewSub'), 'new'),
-      option('🟡', t('sudoku.startRules'), t('sudoku.startRulesSub'), 'rules'),
-      option('🎯', t('sudoku.startGood'), t('sudoku.startGoodSub'), 'good'),
+      h('div', { class: 'card intro' }, h('div', { class: 'intro-icon' }, '🔢'), h('h2', {}, t('sudoku.startTitle')), h('p', {}, t('sudoku.startLead')), play),
+      option('⚪', t('sudoku.startNew'), t('sudoku.startNewSub'), () => (choose('new'), void showLesson('rules', hub))),
+      option('🎯', t('sudoku.startGood'), t('sudoku.startGoodSub'), () => (choose('good'), placementIntro())),
     ),
+  );
+}
+
+/** The very first grid of someone who started by playing: it is under its result that the level is chosen. */
+const isFirstGrid = (game: SudokuGameSave) => game.kind === 'free' && sd().start === 'rules' && sd().solved.reduce((a, b) => a + b, 0) === 1;
+
+/** Under the first grid, beside another one: today's sudoku or the placement test. The lessons wait in the Dojo. */
+function firstGridNext(): HTMLElement {
+  return h(
+    'div',
+    { class: 'sdk-first' },
+    h('p', {}, t('sudoku.startNext')),
+    sd().daily?.date === todayKey() ? null : option('📅', t('sudoku.hub.play'), t('sudoku.dailySub'), () => showDailySudoku()),
+    option('🎯', t('sudoku.startGood'), t('sudoku.startGoodSub'), placementIntro),
   );
 }
 
@@ -468,7 +495,9 @@ function finish(game: SudokuGameSave, r: SudokuResult) {
   const badges = checkBadges();
   // The league and the daily board, when this device already plays online (never blocks the result).
   const report = reportSolved(game, r);
-  const offer = joinOffer(game, r);
+  // The first grid of a newcomer asks only how to go on: the championship comes from the next one.
+  const first = isFirstGrid(game);
+  const offer = first ? null : joinOffer(game, r);
 
   if (game.kind === 'exam' && s.exam) return examGridDone(clean, r, gained);
   if (game.kind === 'placement' && s.placement) return placementGridDone(r.hints <= 1, r, gained);
@@ -488,6 +517,7 @@ function finish(game: SudokuGameSave, r: SudokuResult) {
         : () => void (game.kind === 'practice' && game.belt > 0 && game.tech ? practiceGrid(game.belt, game.tech as TechId) : playBelt(game.belt, game.kind === 'practice' ? 'practice' : 'free', game.tech as TechId | undefined)),
     report,
     offer,
+    extra: first ? firstGridNext() : null,
   });
 }
 

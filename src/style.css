@@ -8818,6 +8818,10 @@ html[data-theme='contrast'] .home-tile { border-color: var(--line); }
 .sdk-today-text { flex: 1 1 9em; display: flex; flex-direction: column; gap: 6px; }
 .sdk-today-icon { font-size: 3rem; line-height: 1.1; }
 .sdk-hub .sdk-today-feste { color: var(--amber-ink); font-size: 0.95rem; font-weight: 700; }
+/* Under the very first grid: how to go on, one choice a row. */
+.sdk-first { display: grid; gap: 10px; width: 100%; }
+.sdk-first p { margin: 0; }
+.sdk-first .menu-card { padding: 12px; box-shadow: none; background: var(--surface-2); }
 .sdk-quiet { display: flex; flex-wrap: wrap; gap: 8px; }
 .sdk-quiet .btn { flex: 1 1 auto; min-height: 48px; padding-inline: 8px; font-size: 0.95rem; font-weight: 700; }
 
