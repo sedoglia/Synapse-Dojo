@@ -499,6 +499,11 @@ export type SudokuMetric =
   | 'rm_yes'
   | 'rm_no'
   | 'rm_denied'
+  // "Turn on" tapped, and what stopped it: no network, the server, the browser's own push service.
+  | 'rm_tap'
+  | 'rm_err_offline'
+  | 'rm_err_server'
+  | 'rm_err_push'
   | 'rm_seen_sdk'
   | 'from_mind'
   // The look of the app (theme, sizes): the dialog opened, a choice made, a grid begun with a look of one's own, and

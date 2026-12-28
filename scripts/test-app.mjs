@@ -611,7 +611,7 @@ test('reminder: offered after a game, once a day, and turned on for the daily ch
   assert.deepStrictEqual([sent.daily, sent.tomorrow, sent.days], ['mind', true, 127]);
   assert.ok(store.data.sudoku.reminder.mind);
   const steps = posts.filter(([path]) => path === 'funnel').map(([, b]) => b.step);
-  assert.deepStrictEqual(steps, ['rm_seen', 'rm_yes']);
+  assert.deepStrictEqual(steps, ['rm_seen', 'rm_tap', 'rm_yes']);
   // After a reload it is still about the daily challenge, and a save goes on saying so.
   const { cleanSudoku } = await load('/src/sudoku/save.ts');
   assert.ok(cleanSudoku(JSON.parse(JSON.stringify(store.data.sudoku))).reminder.mind);
@@ -624,6 +624,30 @@ test('reminder: offered after a game, once a day, and turned on for the daily ch
   Object.assign(store.data.sudoku, { rmAsk: 0, rmDays: ['2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04', '2026-01-05'] });
   assert.strictEqual(remindAsk(), null, 'ignored five days');
   assert.deepStrictEqual([[17, 40], [3, 0], [23, 50], [21, 50]].map(([hh, mm]) => proposedTime(new Date(2026, 11, 23, hh, mm))), ['17:30', '19:00', '19:00', '22:00']);
+});
+
+test('reminder: what stops it is counted by cause', async () => {
+  for (const [cause, expected] of [['offline', 'rm_err_offline'], ['server', 'rm_err_server'], ['push', 'rm_err_push'], ['denied', 'rm_denied']]) {
+    const steps = [];
+    const { load } = await app();
+    pushBrowser();
+    if (cause === 'denied') Notification.requestPermission = async () => 'denied';
+    if (cause === 'push') {
+      const refuse = async () => Promise.reject(new Error('Registration failed - push service error'));
+      Object.assign(navigator, { serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription: async () => null, subscribe: refuse } }) } });
+    }
+    globalThis.fetch = async (url, init = {}) => {
+      if (String(url).includes('funnel')) return steps.push(JSON.parse(init.body).step), reply(204, null);
+      if (cause === 'offline') throw new TypeError('Failed to fetch');
+      return init.method === 'POST' ? reply(500, {}) : reply(200, { key: 'AAAA' });
+    };
+    const { remindAsk } = await load('/src/screens/remind.ts');
+    document.getElementById('app').replaceChildren(remindAsk());
+    button('Turn on').click();
+    await until(() => steps.length >= 3, `the count for ${cause}`);
+    assert.deepStrictEqual(steps, ['rm_seen', 'rm_tap', expected], cause);
+    assert.ok(!button('Turn on').disabled, 'it can be tried again');
+  }
 });
 
 test('Dojo count: «back» only when a grid was begun on an earlier day, once a day', async () => {

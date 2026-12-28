@@ -137,6 +137,10 @@ if (sdk.length) {
   console.log(
     `  offered after a game to ${of('rm_seen')} device-days: ${of('rm_yes')} yes (${pct(of('rm_yes'), of('rm_seen'))}), ${of('rm_no')} no, ${of('rm_denied')} permission refused; after the daily sudoku to ${of('rm_seen_sdk')}`,
   );
+  // From version 0.66.1. Each at most once a day per device: someone who tries again can be in two counts.
+  console.log(
+    `  "Turn on" tapped by ${of('rm_tap')}; stopped by the network ${of('rm_err_offline')}, by the server ${of('rm_err_server')}, by the browser's push service ${of('rm_err_push')}`,
+  );
   // From version 0.52.0. A share of returning devices among those with a look of their own, against all the others.
   const own = of('look_on') + of('look_back');
   console.log(
