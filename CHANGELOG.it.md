@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.67.0] - 2026-12-28
+
+### Modificato
+
+- **La prima visita al Dojo del Sudoku fa giocare subito**: invece di chiedere il livello propone una griglia 9×9 facile con gli aiuti attivi, a un tocco; «Non ho mai giocato» e la prova di livello restano sotto. Il livello si sceglie sotto la prima griglia risolta, accanto al sudoku di oggi, e il campionato viene proposto dalla seconda griglia in poi; in 25 lingue (ce60bc9).
+
 ## [0.66.2] - 2026-12-28
 
 ### Aggiunto

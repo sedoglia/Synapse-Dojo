@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.67.0] - 2026-12-28
+
+### Changed
+
+- **The first visit to the Sudoku Dojo plays at once**: instead of asking for a level, it offers an easy 9×9 grid with the aids on, one tap away; "I've never played" and the placement test stay below. The level is chosen under the first solved grid, beside today's sudoku, and the championship is offered from the second grid on; in 25 languages (ce60bc9).
+
 ## [0.66.2] - 2026-12-28
 
 ### Added
