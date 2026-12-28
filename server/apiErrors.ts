@@ -16,7 +16,7 @@ const TRIES = [0, 2_000, 8_000, 15_000];
 
 /** The names in the API's paths (a test checks them against functions/api/); anything else is a code or an id. */
 export const ROUTE_NAMES: ReadonlySet<string> = new Set([
-  'api', 'board', 'funnel', 'join', 'me', 'ping', 'push', 'stats', 'submit', 'transfer',
+  'api', 'active', 'board', 'funnel', 'join', 'me', 'ping', 'push', 'stats', 'submit', 'transfer',
   'duels', 'daily', 'ghosts', 'guest', 'mine', 'open', 'rematch', 'rematches', 'rivals', 'finish', 'start', 'post',
   'groups', 'preview', 'bans', 'challenges', 'code', 'members',
   'sudoku', 'belts', 'league', 'solved',

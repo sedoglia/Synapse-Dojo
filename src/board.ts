@@ -5,7 +5,7 @@ import { levelScore, DETRAIN_DAYS } from './adaptive';
 import { EXERCISES, type Exercise } from './exercises';
 import { t, nicknames } from './i18n';
 import { isMinor } from './ageSignal';
-import { communityDue, returnStep, type ReturnMark } from './community';
+import { activeStep, communityDue, returnStep, weekOf, type ActiveMark, type ReturnMark } from './community';
 import { ownLook } from './look';
 import { inApp } from './nav';
 
@@ -280,6 +280,7 @@ async function flush() {
 export function syncBoard() {
   pingCommunity();
   countReturn();
+  countActive();
   const acc = store.data.board;
   if (!acc || isMinor()) return;
   changes++;
@@ -294,6 +295,7 @@ export function syncBoard() {
 export function resumeBoardSync() {
   pingCommunity();
   countReturn();
+  countActive();
   schedule();
   window.addEventListener('online', schedule);
 }
@@ -505,6 +507,52 @@ export function countReturn() {
     .finally(() => (returning = false));
 }
 
+const ACTIVE_KEY = 'synapse_active_counted';
+/** Search engines and test browsers open the app too: they are not devices in use. */
+const ROBOT = /bot|crawl|spider|headless|lighthouse/i;
+const activating = new Set<string>();
+
+/**
+ * Tells the server that this device opened the app and, apart, that it trained, each once a week (src/community.ts),
+ * for an anonymous count of the devices in use: the app or the browser, and whether it was already used in an earlier
+ * week, no id. Off with the anonymous count in Settings; what doesn't arrive is tried again at the next activity or start.
+ */
+export function countActive() {
+  if (!store.data.settings.community || !boardAvailable() || navigator.webdriver || ROBOT.test(navigator.userAgent)) return;
+  const week = weekOf(Date.now());
+  const read = (): ActiveMark | null => {
+    const kept = JSON.parse(localStorage.getItem(ACTIVE_KEY) ?? 'null') as ActiveMark | null;
+    return typeof kept?.first === 'string' ? kept : null;
+  };
+  let mark: ActiveMark;
+  try {
+    // No mark yet: new if there was no save when the app started, otherwise used before this count existed. Kept at
+    // once, so a first opening offline is still a new device when the signal gets through.
+    mark = read() ?? { first: store.fresh ? week : '' };
+    localStorage.setItem(ACTIVE_KEY, JSON.stringify(mark));
+  } catch {
+    // Broken or not writable: this device would be counted at every start, so it isn't counted.
+    return;
+  }
+  for (const action of ['open', 'play'] as const) {
+    if (activating.has(action) || (action === 'play' && !store.activeDays().has(todayKey()))) continue;
+    const step = activeStep(mark, action, week, inApp() ? 'app' : 'web');
+    if (!step) continue;
+    activating.add(action);
+    fetch(`${API}active/${step}`, { method: 'POST', keepalive: true })
+      .then((res) => {
+        if (!res.ok) return;
+        // Read again: the other action may have been counted meanwhile. Gone if the data was deleted: it stays so.
+        const now = read();
+        if (now) localStorage.setItem(ACTIVE_KEY, JSON.stringify({ ...now, [action]: week }));
+      })
+      .catch(() => {
+        /* offline: try again later */
+      })
+      .finally(() => activating.delete(action));
+  }
+}
+
 /** A step of a visit that opened a game from its page on the site: the app opened, the first round begun, finished. */
 export type FunnelStep = 'arrived' | 'started' | 'done';
 
@@ -609,6 +657,7 @@ export function forgetSudokuCount() {
   try {
     localStorage.removeItem(SUDOKU_SENT_KEY);
     localStorage.removeItem(RETURN_KEY);
+    localStorage.removeItem(ACTIVE_KEY);
   } catch {
     /* storage not available: nothing was kept */
   }

@@ -30,7 +30,7 @@ function sql(command) {
 const all = sql(`SELECT day, kind, metric, n FROM duel_stats WHERE day BETWEEN '${from}' AND '${to}' ORDER BY day`);
 // Kinds 'page' and 'sudoku' are not challenges of their own: visits from a game's page on the site and the Synapse
 // Sudoku Dojo (whose challenges are also counted under their usual kind), printed at the end.
-const rows = all.filter((r) => r.kind !== 'page' && r.kind !== 'sudoku' && r.kind !== 'return');
+const rows = all.filter((r) => r.kind !== 'page' && r.kind !== 'sudoku' && r.kind !== 'return' && r.kind !== 'active');
 const sum = (metric, kinds) => rows.filter((r) => r.metric === metric && (!kinds || kinds.includes(r.kind))).reduce((s, r) => s + r.n, 0);
 const KINDS = ['duel', 'series', 'team', 'open', 'group', 'direct'];
 const METRICS = ['created', 'rematches', 'opened', 'posted', 'accepted', 'home', 'newcomers', 'done', 'ghost', 'expired'];
@@ -100,6 +100,31 @@ if (returns.length) {
       ? `  complete days together: app ${tot('app', 'back')} of ${tot('app', 'new')} (${pct(tot('app', 'back'), tot('app', 'new'))}), browser ${tot('web', 'back')} of ${tot('web', 'new')} (${pct(tot('web', 'back'), tot('web', 'new'))})`
       : '  no complete day yet: the percentages can only grow',
   );
+}
+
+// The devices in use each week (server/duelStats.ts, kind 'active'): each counted once a week, so a week's sum is
+// devices. Always the last 8 weeks, Monday to Sunday (UTC).
+const { weekOf } = await import('../src/community.ts');
+const active = sql(`SELECT day, metric, n FROM duel_stats WHERE kind = 'active' AND day >= '${weekOf(Date.now() - 49 * DAY)}'`);
+if (active.length) {
+  const weeks = {};
+  for (const { day, metric, n } of active) {
+    const w = (weeks[weekOf(Date.parse(day))] ??= {});
+    w[metric] = (w[metric] ?? 0) + n;
+  }
+  const row = (w, where) => {
+    const [oNew = 0, oBack = 0, pNew = 0, pBack = 0] = ['open', 'play'].flatMap((a) => ['new', 'back'].map((s) => w[`${a}_${where}_${s}`]));
+    return { [`${where} open`]: oNew + oBack, [`${where} back`]: oBack, [`${where} trained`]: pNew + pBack, [`${where} trained back`]: pBack };
+  };
+  console.log('\nDevices in use each week (each counted once; back: already used in an earlier week):');
+  console.table(
+    Object.fromEntries(
+      Object.entries(weeks)
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([w, v]) => [w, { ...row(v, 'app'), ...row(v, 'web'), complete: Date.parse(w) + 7 * DAY <= Date.now() ? 'yes' : 'not yet' }]),
+    ),
+  );
+  console.log('  "app open" of a complete week against the installed base on Google Play: the installs really in use');
 }
 
 // Visits from a game's page on the site (/games/<slug> → "Play"): the app opened, the first round begun, finished.
