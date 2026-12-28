@@ -5,8 +5,9 @@ import { levelScore, DETRAIN_DAYS } from './adaptive';
 import { EXERCISES, type Exercise } from './exercises';
 import { t, nicknames } from './i18n';
 import { isMinor } from './ageSignal';
-import { communityDue } from './community';
+import { communityDue, returnStep, type ReturnMark } from './community';
 import { ownLook } from './look';
+import { inApp } from './nav';
 
 /**
  * Opt-in weekly leaderboard (API in functions/api/). It ranks showing up and getting better, not raw ability:
@@ -278,6 +279,7 @@ async function flush() {
 /** Call after every saved result. Uploads in the background; never blocks or fails the game. */
 export function syncBoard() {
   pingCommunity();
+  countReturn();
   const acc = store.data.board;
   if (!acc || isMinor()) return;
   changes++;
@@ -291,6 +293,7 @@ export function syncBoard() {
 /** At start-up: sends anything left over from an offline session. */
 export function resumeBoardSync() {
   pingCommunity();
+  countReturn();
   schedule();
   window.addEventListener('online', schedule);
 }
@@ -457,6 +460,51 @@ export function pingCommunity() {
     .finally(() => (pinging = false));
 }
 
+const RETURN_KEY = 'synapse_return_counted';
+let returning = false;
+
+/**
+ * Tells the server that this device trained for the first time, and once more if it trains again 7 to 13 days later
+ * (src/community.ts), for an anonymous count of how many come back: the app or the browser and the number of days,
+ * no id. Off with the anonymous count in Settings; what doesn't arrive is tried again at the next activity.
+ */
+export function countReturn() {
+  if (returning || !store.data.settings.community || !boardAvailable()) return;
+  const trained = store.activeDays();
+  if (!trained.has(todayKey())) return;
+  let mark: ReturnMark | null = null;
+  try {
+    const kept = JSON.parse(localStorage.getItem(RETURN_KEY) ?? 'null') as Partial<{ first: string; where: string; old: boolean }> | null;
+    if (kept) mark = !kept.old && /^\d{4}-\d{2}-\d{2}$/.test(kept.first ?? '') ? { first: kept.first!, where: kept.where === 'app' ? 'app' : 'web' } : { old: true };
+  } catch {
+    // Broken or not readable: this device can't be followed, so it isn't counted.
+    return;
+  }
+  const { send, keep } = returnStep(mark, trained.size, new Date().toISOString().slice(0, 10), inApp() ? 'app' : 'web');
+  const remember = () => {
+    try {
+      if (keep) localStorage.setItem(RETURN_KEY, JSON.stringify(keep));
+    } catch {
+      /* storage full: at worst counted again */
+    }
+  };
+  if (!send) return remember();
+  returning = true;
+  fetch(`${API}funnel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ flow: 'return', step: send }),
+    keepalive: true,
+  })
+    .then((res) => {
+      if (res.ok) remember();
+    })
+    .catch(() => {
+      /* offline: try again later */
+    })
+    .finally(() => (returning = false));
+}
+
 /** A step of a visit that opened a game from its page on the site: the app opened, the first round begun, finished. */
 export type FunnelStep = 'arrived' | 'started' | 'done';
 
@@ -560,6 +608,7 @@ export function countSudoku(metric: SudokuMetric) {
 export function forgetSudokuCount() {
   try {
     localStorage.removeItem(SUDOKU_SENT_KEY);
+    localStorage.removeItem(RETURN_KEY);
   } catch {
     /* storage not available: nothing was kept */
   }

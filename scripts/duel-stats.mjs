@@ -30,7 +30,7 @@ function sql(command) {
 const all = sql(`SELECT day, kind, metric, n FROM duel_stats WHERE day BETWEEN '${from}' AND '${to}' ORDER BY day`);
 // Kinds 'page' and 'sudoku' are not challenges of their own: visits from a game's page on the site and the Synapse
 // Sudoku Dojo (whose challenges are also counted under their usual kind), printed at the end.
-const rows = all.filter((r) => r.kind !== 'page' && r.kind !== 'sudoku');
+const rows = all.filter((r) => r.kind !== 'page' && r.kind !== 'sudoku' && r.kind !== 'return');
 const sum = (metric, kinds) => rows.filter((r) => r.metric === metric && (!kinds || kinds.includes(r.kind))).reduce((s, r) => s + r.n, 0);
 const KINDS = ['duel', 'series', 'team', 'open', 'group', 'direct'];
 const METRICS = ['created', 'rematches', 'opened', 'posted', 'accepted', 'home', 'newcomers', 'done', 'ghost', 'expired'];
@@ -72,6 +72,35 @@ console.log(`Accepted from Home:   ${sum('home')} (${pct(sum('home'), sum('accep
 // itself, kept 2 weeks: only counted here, never listed).
 const board = sql(`SELECT week, COUNT(*) AS players FROM entries WHERE ex = '_duels' GROUP BY week ORDER BY week DESC LIMIT 2`);
 for (const w of board) console.log(`Challenges leaderboard ${w.week}: ${w.players} players with points`);
+
+// Who comes back (server/duelStats.ts, kind 'return'): of the devices that trained for the first time on a day, how
+// many trained again 7 to 13 days later. Always the last 5 weeks; a day is complete once its 13 days are over.
+const DAY = 86_400_000;
+const returns = sql(`SELECT day, metric, n FROM duel_stats WHERE kind = 'return' AND day >= '${dayOf(Date.now() - 35 * DAY)}'`);
+if (returns.length) {
+  const starts = {};
+  const startOf = (d) => (starts[d] ??= { app: { new: 0, back: 0 }, web: { new: 0, back: 0 } });
+  for (const { day, metric, n } of returns) {
+    const [what, where, after] = metric.split('_');
+    startOf(what === 'new' ? day : dayOf(Date.parse(day) - after * DAY))[where][what] += n;
+  }
+  const list = Object.entries(starts).sort(([a], [b]) => (a < b ? -1 : 1));
+  // The day still open counts too: complete from the 14th day after the start.
+  const complete = (d) => Date.parse(d) + 14 * DAY <= Date.now();
+  console.log('\nWho comes back (by first day of training: devices new → trained again 7 to 13 days later):');
+  console.table(
+    Object.fromEntries(
+      list.map(([d, { app, web }]) => [d, { 'app new': app.new, 'app back': app.back, 'app %': pct(app.back, app.new), 'web new': web.new, 'web back': web.back, 'web %': pct(web.back, web.new), complete: complete(d) ? 'yes' : 'not yet' }]),
+    ),
+  );
+  const done = list.filter(([d]) => complete(d)).map(([, v]) => v);
+  const tot = (where, what) => done.reduce((s, v) => s + v[where][what], 0);
+  console.log(
+    done.length
+      ? `  complete days together: app ${tot('app', 'back')} of ${tot('app', 'new')} (${pct(tot('app', 'back'), tot('app', 'new'))}), browser ${tot('web', 'back')} of ${tot('web', 'new')} (${pct(tot('web', 'back'), tot('web', 'new'))})`
+      : '  no complete day yet: the percentages can only grow',
+  );
+}
 
 // Visits from a game's page on the site (/games/<slug> → "Play"): the app opened, the first round begun, finished.
 const page = all.filter((r) => r.kind === 'page');

@@ -472,6 +472,13 @@ console.log('✓ free-plan limits: nothing written past the cap, dates checked, 
   db.q("UPDATE duel_stats SET n = ? WHERE kind = 'sudoku' AND metric = 'solved'", sudokuDayCap('solved'));
   await call(funnel, 'funnel', null, { flow: 'sudoku', step: 'solved' });
   assert.strictEqual(stat('solved'), sudokuDayCap('solved'), 'nothing past the day’s cap');
+  // Who comes back: its own metrics only, up to their cap.
+  for (const step of ['new_app', 'back_web_13']) assert.strictEqual((await call(funnel, 'funnel', null, { flow: 'return', step })).status, 204, step);
+  for (const step of ['back_app_6', 'back_app_14', 'solved', 'toString', 7]) assert.strictEqual((await call(funnel, 'funnel', null, { flow: 'return', step })).status, 400, `${step} refused`);
+  assert.deepStrictEqual([stat('new_app', 'return'), stat('back_web_13', 'return')], [1, 1]);
+  db.q("UPDATE duel_stats SET n = 200 WHERE kind = 'return' AND metric = 'back_web_13'");
+  await call(funnel, 'funnel', null, { flow: 'return', step: 'back_web_13' });
+  assert.strictEqual(stat('back_web_13', 'return'), 200, 'nothing past the day’s cap');
   // The Sudoku challenges are counted twice: under their kind (totals unchanged) and under 'sudoku' with ch_.
   assert.ok(stat('ch_created') >= 1, 'sudoku challenges created');
   assert.ok(stat('ch_accepted') >= 1 && stat('ch_done') >= 1, 'accepted and finished');
