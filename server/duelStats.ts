@@ -36,6 +36,9 @@
 //     (countDuel), so the totals of every challenge stay as they were; push_on, push_off, push_sent (server/push.ts);
 //   - set by the nightly cleanup (server/sudoku.ts sudokuSnapshots): board_players (the daily boards of the day before),
 //     league_players (the week's leagues), roll0…roll7 (the roll of belts, as the app shows it), ch_challengers / ch_challengers7.
+// - kind 'return', who comes back (src/community.ts, RETURN_METRICS): new_app / new_web (a device's first day of
+//   training, in the Android or installed app or in a browser) and back_app_7…back_web_13 (that device trained again
+//   for the first time in its second week, that many days later: they belong to the day of the new_ ones that many days before).
 
 export type StatMetric =
   | 'created'
@@ -56,6 +59,7 @@ export type StatMetric =
   | 'matched'
   | FunnelStep
   | SudokuMetric
+  | ReturnMetric
   | `ch_${string}`
   | 'push_on'
   | 'push_off'
@@ -104,7 +108,8 @@ export type SudokuMetric = (typeof SUDOKU_METRICS)[number];
  * At most this many a day for each Dojo metric: one device sends each once a day. Opening the Dojo comes from every
  * visit (656 in the first 8 hours, on 2026-12-20), the rest only from those who play (111 began a grid that day): each
  * cap stays well above its real count, and all 35 together at most 34,000 writes even in a loop. With the page funnel
- * and the reminders (server/push.ts) the requests without an identity stay near half of the database's daily writes.
+ * (14,000), the returns (4,800) and the reminders (server/push.ts) the requests without an identity stay under two
+ * thirds of the database's daily writes.
  */
 const SUDOKU_VISIT_CAP = 3_000;
 const SUDOKU_PLAY_CAP = 1_000;
@@ -112,6 +117,12 @@ const SUDOKU_PLAY_CAP = 1_000;
 const REMINDER_CAP = 500;
 export const sudokuDayCap = (metric: SudokuMetric) =>
   metric === 'opened' || metric === 'from_site' ? SUDOKU_VISIT_CAP : (metric.startsWith('rm_') && metric !== 'rm_seen') || metric === 'look_open' || metric === 'look_set' ? REMINDER_CAP : SUDOKU_PLAY_CAP;
+
+/** Who comes back, sent by the app (kind 'return'): each device once as new and at most once as back. */
+export type ReturnMetric = `new_${'app' | 'web'}` | `back_${'app' | 'web'}_${7 | 8 | 9 | 10 | 11 | 12 | 13}`;
+export const RETURN_METRICS: readonly ReturnMetric[] = (['app', 'web'] as const).flatMap((w) => [`new_${w}` as const, ...([7, 8, 9, 10, 11, 12, 13] as const).map((d) => `back_${w}_${d}` as const)]);
+/** A day's cap for each, well above the 160 or so devices that train in a day: at most 4,800 writes in all. */
+export const returnDayCap = (metric: ReturnMetric) => (metric.startsWith('new_') ? 1_000 : 200);
 
 /** The steps of a visit from a game's page to its first finished round (functions/api/funnel.ts). */
 export const FUNNEL_STEPS = ['arrived', 'started', 'done'] as const;

@@ -36,7 +36,7 @@ globalThis.localStorage = {
 const { onRequestPost: ping } = await import('../functions/api/ping.ts');
 const { onRequestGet: stats } = await import('../functions/api/stats.ts');
 const { cleanUp } = await import('../server/board.ts');
-const { communityDue, COMMUNITY_EVERY_MS } = await import('../src/community.ts');
+const { communityDue, COMMUNITY_EVERY_MS, returnStep } = await import('../src/community.ts');
 const { parseSave, store } = await import('../src/storage.ts');
 
 const HOUR = 3_600_000;
@@ -359,6 +359,25 @@ const pct = (x) => `${(100 * x).toFixed(1)}%`;
   for (const bad of ['x', -1, 0, Number.NaN, null, Infinity]) assert.strictEqual(parseSave({ ...base, communityAt: bad }).communityAt, null);
   console.log('4d. Saved field communityAt: kept in a save, invalid values dropped: ok');
   summary.push('rule', 'migration 0015', 'saved field');
+}
+
+// ---- 5. Who comes back: when a device is counted as new, and as back ----
+{
+  const first = '2026-12-29';
+  const mark = { first, where: 'app' };
+  const old = { old: true };
+  assert.deepStrictEqual(returnStep(null, 1, first, 'app'), { send: 'new_app', keep: mark });
+  assert.deepStrictEqual(returnStep(null, 2, first, 'web'), { send: null, keep: old }, 'it had already trained: not new, never followed');
+  const at = (day, m = mark) => returnStep(m, 5, day, 'web');
+  assert.deepStrictEqual(at('2026-12-30'), { send: null, keep: null }, 'the first week: nothing');
+  assert.deepStrictEqual(at('2027-01-04'), { send: null, keep: null }, 'day 6');
+  assert.deepStrictEqual(at('2027-01-05'), { send: 'back_app_7', keep: old }, 'day 7, under where it started');
+  assert.deepStrictEqual(at('2027-01-11'), { send: 'back_app_13', keep: old }, 'day 13');
+  assert.deepStrictEqual(at('2027-01-12'), { send: null, keep: old }, 'too late');
+  assert.deepStrictEqual(at('2027-01-05', old), { send: null, keep: null }, 'once only');
+  assert.deepStrictEqual(at('2026-12-01'), { send: null, keep: null }, 'a clock set back');
+  console.log('5. Who comes back: new on the first day, back once from day 7 to day 13: ok');
+  summary.push('returns');
 }
 
 console.log(`=== ALL COMMUNITY TESTS PASSED (${summary.join(', ')}) ===`);

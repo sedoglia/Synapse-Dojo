@@ -677,6 +677,47 @@ test('Dojo count: «back» only when a grid was begun on an earlier day, once a 
   assert.strictEqual(localStorage.getItem(KEY), null);
 });
 
+test('who comes back: new once, back once in the second week, tried again when offline', async () => {
+  const sent = [];
+  const { load, store } = await app();
+  const { countReturn, forgetSudokuCount } = await load('/src/board.ts');
+  const { todayKey } = await load('/src/dom.ts');
+  const KEY = 'synapse_return_counted';
+  const utc = (days) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  let online = false;
+  globalThis.fetch = async (_url, init) => {
+    if (!online) throw new TypeError('Failed to fetch');
+    return sent.push(JSON.parse(init.body)), new Response(null, { status: 204 });
+  };
+  const go = async () => (countReturn(), await wait(10));
+  await go();
+  assert.strictEqual(localStorage.getItem(KEY), null, 'nobody trained yet');
+  const run = { ex: 'stroop', date: todayKey(), ts: Date.now(), level: 1, score: 1, accuracy: 1 };
+  store.data.runs = [run];
+  await go();
+  assert.strictEqual(localStorage.getItem(KEY), null, 'offline: to be tried again');
+  online = true;
+  await go();
+  await go();
+  assert.deepStrictEqual(sent, [{ flow: 'return', step: 'new_web' }], 'new, once');
+  store.data.runs = [{ ...run, date: '2026-01-01' }, run];
+  localStorage.setItem(KEY, JSON.stringify({ first: utc(9), where: 'app' }));
+  await go();
+  await go();
+  assert.deepStrictEqual(sent.slice(1), [{ flow: 'return', step: 'back_app_9' }], 'back, once');
+  // A device that trained before the count existed, and one with the count off, send nothing.
+  localStorage.removeItem(KEY);
+  await go();
+  assert.deepStrictEqual(JSON.parse(localStorage.getItem(KEY)), { old: true });
+  localStorage.setItem(KEY, JSON.stringify({ first: utc(8), where: 'web' }));
+  store.data.settings.community = false;
+  await go();
+  assert.strictEqual(sent.length, 2);
+  // «Delete all data» forgets it.
+  forgetSudokuCount();
+  assert.strictEqual(localStorage.getItem(KEY), null);
+});
+
 test('another grid: always one that uses the technique practised, the ones seen longest ago first', async () => {
   const { load, store } = await app();
   const { dealFromBank, loadBelt } = await load('/src/sudoku/bank.ts');
