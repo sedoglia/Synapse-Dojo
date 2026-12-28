@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.66.2] - 2026-12-28
+
+### Added
+
+- **How many come back to train**, counted anonymously (`src/community.ts`): a device's first day and, once only, its first training 7 to 13 days later, with the app and the browser apart; one number a day per item, no identifier, and nothing with the count off. Privacy notice updated in 25 languages and a table in `scripts/duel-stats.mjs` (11113c7).
+
 ## [0.66.1] - 2026-12-28
 
 ### Added
