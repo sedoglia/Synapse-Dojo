@@ -6,6 +6,12 @@ Qui sono elencate tutte le modifiche rilevanti a Synapse Dojo (chiamato Synapse 
 
 I numeri di versione vengono da `package.json` e ogni data è il giorno del commit che ha impostato quella versione. Un commit fatto dopo un cambio di versione è elencato sotto la versione successiva, la prima a includerlo. Il codice breve tra parentesi è il commit Git.
 
+## [0.66.1] - 2026-12-28
+
+### Aggiunto
+
+- **Il motivo per cui un promemoria non si attiva**, contato in modo anonimo: i tocchi su «Attiva» nell'invito dopo un gioco e, se non riesce, se dipende dalla rete, dal server o dal browser; un numero al giorno per voce, come per le altre misure, e niente se il conteggio è spento. Informativa aggiornata in 25 lingue e una riga in più in `scripts/duel-stats.mjs` (7da02ec).
+
 ## [0.66.0] - 2026-12-28
 
 ### Aggiunto

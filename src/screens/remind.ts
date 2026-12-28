@@ -50,6 +50,7 @@ export function remindAsk(): HTMLElement | null {
     const at = time.value || proposedTime();
     const [hh, mm] = at.split(':').map(Number);
     yes.disabled = true;
+    countSudoku('rm_tap');
     try {
       await saveReminder({ at: hh * 60 + mm, days: 127, daily: true, mind: true, duels: true }, true);
       countSudoku('rm_yes');
@@ -59,6 +60,10 @@ export function remindAsk(): HTMLElement | null {
     } catch (e) {
       const code = e instanceof Error ? e.message : 'server';
       if (code === 'denied') countSudoku('rm_denied');
+      else if (code === 'offline') countSudoku('rm_err_offline');
+      else if (code === 'server' || code === 'not_configured') countSudoku('rm_err_server');
+      // Any other error comes from the browser: no push service, or a subscription it refused.
+      else countSudoku('rm_err_push');
       say(t(`sudoku.rm.err.${['denied', 'unsupported', 'not_configured', 'offline'].includes(code) ? code : 'server'}` as 'sudoku.rm.err.server'));
       yes.disabled = false;
     }

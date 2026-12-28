@@ -6,6 +6,12 @@ All notable changes to Synapse Dojo (called Synapse Gym until 0.6.0) are listed 
 
 Version numbers come from `package.json`, and each date is the day of the commit that set that version. A commit made after a version bump is listed under the next version, which is the first one to include it. The short code in parentheses is the Git commit.
 
+## [0.66.1] - 2026-12-28
+
+### Added
+
+- **Why a reminder could not be turned on**, counted anonymously: the taps on "Turn on" in the offer after a game and, when it fails, whether the cause was the network, the server or the browser; one number a day per item, like the other measures, and nothing with the count off. Privacy notice updated in 25 languages and one more line in `scripts/duel-stats.mjs` (7da02ec).
+
 ## [0.66.0] - 2026-12-28
 
 ### Added

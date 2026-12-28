@@ -27,6 +27,8 @@
 //     free, learn, exam, variant, challenge, couch), belt1…belt7 (a belt reached), from_push / from_site (the Dojo
 //     opened from a reminder or from the site's sudoku pages); and, for the reminders of the whole app: rm_seen (the
 //     offer shown after a game, screens/remind.ts), rm_yes, rm_no, rm_denied (yes, then no to the browser's question),
+//     rm_tap ("Turn on" tapped), rm_err_offline, rm_err_server, rm_err_push (then stopped by the network, by the
+//     server or by the browser's push service; a tap with no outcome was left waiting),
 //     rm_seen_sdk (the offer shown after the daily sudoku), from_mind (the app opened from a daily challenge reminder);
 //     look_open (the Appearance dialog opened), look_set (a theme or a size chosen), look_on / look_back (a grid begun
 //     with a look of one's own, by a device new to the sudoku / back from an earlier day: against started and back);
@@ -86,6 +88,10 @@ export const SUDOKU_METRICS = [
   'rm_yes',
   'rm_no',
   'rm_denied',
+  'rm_tap',
+  'rm_err_offline',
+  'rm_err_server',
+  'rm_err_push',
   'rm_seen_sdk',
   'from_mind',
   'look_open',
@@ -97,7 +103,7 @@ export type SudokuMetric = (typeof SUDOKU_METRICS)[number];
 /**
  * At most this many a day for each Dojo metric: one device sends each once a day. Opening the Dojo comes from every
  * visit (656 in the first 8 hours, on 2026-12-20), the rest only from those who play (111 began a grid that day): each
- * cap stays well above its real count, and all 31 together under 32,000 writes even in a loop. With the page funnel
+ * cap stays well above its real count, and all 35 together at most 34,000 writes even in a loop. With the page funnel
  * and the reminders (server/push.ts) the requests without an identity stay near half of the database's daily writes.
  */
 const SUDOKU_VISIT_CAP = 3_000;
