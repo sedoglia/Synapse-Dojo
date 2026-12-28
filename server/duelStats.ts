@@ -39,6 +39,9 @@
 // - kind 'return', who comes back (src/community.ts, RETURN_METRICS): new_app / new_web (a device's first day of
 //   training, in the Android or installed app or in a browser) and back_app_7…back_web_13 (that device trained again
 //   for the first time in its second week, that many days later: they belong to the day of the new_ ones that many days before).
+// - kind 'active', the devices in use each week (src/community.ts, ACTIVE_METRICS): open_* (the app opened) and play_*
+//   (trained), each at most once a week per device, on the day it happened: the sum of a week, Monday to Sunday, is
+//   devices. _app / _web as above; _new the first week on that device, _back it had been used in an earlier one.
 
 export type StatMetric =
   | 'created'
@@ -60,6 +63,7 @@ export type StatMetric =
   | FunnelStep
   | SudokuMetric
   | ReturnMetric
+  | ActiveMetric
   | `ch_${string}`
   | 'push_on'
   | 'push_off'
@@ -108,8 +112,8 @@ export type SudokuMetric = (typeof SUDOKU_METRICS)[number];
  * At most this many a day for each Dojo metric: one device sends each once a day. Opening the Dojo comes from every
  * visit (656 in the first 8 hours, on 2026-12-20), the rest only from those who play (111 began a grid that day): each
  * cap stays well above its real count, and all 35 together at most 34,000 writes even in a loop. With the page funnel
- * (14,000), the returns (4,800) and the reminders (server/push.ts) the requests without an identity stay under two
- * thirds of the database's daily writes.
+ * (14,000), the returns (4,800), the weekly devices (8,000) and the reminders (server/push.ts) the requests without an identity
+ * stay around two thirds of the database's daily writes.
  */
 const SUDOKU_VISIT_CAP = 3_000;
 const SUDOKU_PLAY_CAP = 1_000;
@@ -123,6 +127,15 @@ export type ReturnMetric = `new_${'app' | 'web'}` | `back_${'app' | 'web'}_${7 |
 export const RETURN_METRICS: readonly ReturnMetric[] = (['app', 'web'] as const).flatMap((w) => [`new_${w}` as const, ...([7, 8, 9, 10, 11, 12, 13] as const).map((d) => `back_${w}_${d}` as const)]);
 /** A day's cap for each, well above the 160 or so devices that train in a day: at most 4,800 writes in all. */
 export const returnDayCap = (metric: ReturnMetric) => (metric.startsWith('new_') ? 1_000 : 200);
+
+/** The devices in use each week, sent by the app (kind 'active'): each at most once a week per device. */
+export type ActiveMetric = `${'open' | 'play'}_${'app' | 'web'}_${'new' | 'back'}`;
+export const ACTIVE_METRICS: readonly ActiveMetric[] = (['open', 'play'] as const).flatMap((a) => (['app', 'web'] as const).flatMap((w) => (['new', 'back'] as const).map((s) => `${a}_${w}_${s}` as const)));
+/**
+ * A day's cap for each. The fullest day is Monday, when every device in use is at its first of the week: about 270 open
+ * the app and 160 train in a day (December 2026). At most 8,000 writes in all.
+ */
+export const activeDayCap = (metric: ActiveMetric) => (metric.startsWith('open_') ? 1_500 : 500);
 
 /** The steps of a visit from a game's page to its first finished round (functions/api/funnel.ts). */
 export const FUNNEL_STEPS = ['arrived', 'started', 'done'] as const;

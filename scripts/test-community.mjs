@@ -36,7 +36,7 @@ globalThis.localStorage = {
 const { onRequestPost: ping } = await import('../functions/api/ping.ts');
 const { onRequestGet: stats } = await import('../functions/api/stats.ts');
 const { cleanUp } = await import('../server/board.ts');
-const { communityDue, COMMUNITY_EVERY_MS, returnStep } = await import('../src/community.ts');
+const { communityDue, COMMUNITY_EVERY_MS, returnStep, activeStep, weekOf } = await import('../src/community.ts');
 const { parseSave, store } = await import('../src/storage.ts');
 
 const HOUR = 3_600_000;
@@ -378,6 +378,21 @@ const pct = (x) => `${(100 * x).toFixed(1)}%`;
   assert.deepStrictEqual(at('2026-12-01'), { send: null, keep: null }, 'a clock set back');
   console.log('5. Who comes back: new on the first day, back once from day 7 to day 13: ok');
   summary.push('returns');
+}
+
+// ---- 6. The devices in use each week: once for each action, new in the first week only ----
+{
+  assert.strictEqual(weekOf(Date.parse('2026-12-28T00:00:00Z')), '2026-12-28', 'Monday');
+  assert.strictEqual(weekOf(Date.parse('2027-01-03T23:59:59Z')), '2026-12-28', 'Sunday, across the year');
+  assert.strictEqual(weekOf(Date.parse('2027-01-04T00:00:00Z')), '2027-01-04');
+  const w = '2026-12-28';
+  assert.strictEqual(activeStep({ first: w }, 'open', w, 'app'), 'open_app_new');
+  assert.strictEqual(activeStep({ first: w, open: w }, 'open', w, 'app'), null, 'once a week');
+  assert.strictEqual(activeStep({ first: w, open: w }, 'play', w, 'app'), 'play_app_new', 'training apart');
+  assert.strictEqual(activeStep({ first: w, open: w }, 'open', '2027-01-04', 'web'), 'open_web_back', 'the next week');
+  assert.strictEqual(activeStep({ first: '' }, 'open', w, 'web'), 'open_web_back', 'used before this count');
+  console.log('6. Devices in use: opening and training once a week each, new only in the first: ok');
+  summary.push('devices in use');
 }
 
 console.log(`=== ALL COMMUNITY TESTS PASSED (${summary.join(', ')}) ===`);

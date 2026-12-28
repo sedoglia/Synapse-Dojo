@@ -40,6 +40,7 @@ const { onRequestPost: startDuel } = await import('../functions/api/duels/[code]
 const { onRequestPost: finishDuel } = await import('../functions/api/duels/[code]/finish.ts');
 const push = await import('../functions/api/push.ts');
 const { onRequestPost: funnel } = await import('../functions/api/funnel.ts');
+const { onRequestPost: active } = await import('../functions/api/active/[step].ts');
 const { sudokuDayCap } = await import('../server/duelStats.ts');
 const { encryptPayload, b64u, dailyReminders, localDay, privateJwk, PER_RUN } = await import('../server/push.ts');
 const { bankPuzzle, challengePuzzle, dailyPuzzle, variantPuzzle, variantSolution } = await import('../src/sudoku/deal.ts');
@@ -479,6 +480,14 @@ console.log('✓ free-plan limits: nothing written past the cap, dates checked, 
   db.q("UPDATE duel_stats SET n = 200 WHERE kind = 'return' AND metric = 'back_web_13'");
   await call(funnel, 'funnel', null, { flow: 'return', step: 'back_web_13' });
   assert.strictEqual(stat('back_web_13', 'return'), 200, 'nothing past the day’s cap');
+  // The devices in use each week: the step in the address, its own metrics only, up to their cap.
+  const use = async (step) => (await call(active, `active/${step}`, null, undefined, { step }, 'POST')).status;
+  for (const step of ['open_app_new', 'open_app_new', 'play_web_back']) assert.strictEqual(await use(step), 204, step);
+  for (const step of ['open_app', 'new_app', 'open_app_old', 'toString']) assert.strictEqual(await use(step), 400, `${step} refused`);
+  assert.deepStrictEqual([stat('open_app_new', 'active'), stat('play_web_back', 'active')], [2, 1]);
+  db.q("UPDATE duel_stats SET n = 500 WHERE kind = 'active' AND metric = 'play_web_back'");
+  await use('play_web_back');
+  assert.strictEqual(stat('play_web_back', 'active'), 500, 'nothing past the day’s cap');
   // The Sudoku challenges are counted twice: under their kind (totals unchanged) and under 'sudoku' with ch_.
   assert.ok(stat('ch_created') >= 1, 'sudoku challenges created');
   assert.ok(stat('ch_accepted') >= 1 && stat('ch_done') >= 1, 'accepted and finished');

@@ -718,6 +718,53 @@ test('who comes back: new once, back once in the second week, tried again when o
   assert.strictEqual(localStorage.getItem(KEY), null);
 });
 
+test('devices in use: opening and training once a week each, new or back, tried again when offline', async () => {
+  const sent = [];
+  const { load, store } = await app();
+  const { countActive, forgetSudokuCount } = await load('/src/board.ts');
+  const { weekOf } = await load('/src/community.ts');
+  const { todayKey } = await load('/src/dom.ts');
+  const KEY = 'synapse_active_counted';
+  const week = weekOf(Date.now());
+  let online = false;
+  globalThis.fetch = async (url, init) => {
+    if (!online) throw new TypeError('Failed to fetch');
+    return sent.push(`${init.method} ${String(url).replace(/^.*api\//, '')}`), new Response(null, { status: 204 });
+  };
+  const go = async () => (countActive(), await wait(10));
+  const take = () => sent.splice(0);
+  localStorage.removeItem(KEY);
+  store.fresh = true;
+  await go();
+  store.fresh = false;
+  assert.deepStrictEqual(JSON.parse(localStorage.getItem(KEY)), { first: week }, 'offline: new, to be tried again');
+  online = true;
+  await go();
+  await go();
+  assert.deepStrictEqual(take(), ['POST active/open_web_new'], 'opened, once');
+  store.data.runs = [{ ex: 'stroop', date: todayKey(), ts: Date.now(), level: 1, score: 1, accuracy: 1 }];
+  countActive();
+  await go();
+  assert.deepStrictEqual(take(), ['POST active/play_web_new'], 'trained, once');
+  // Another week: both again, as back.
+  localStorage.setItem(KEY, JSON.stringify({ first: '2026-11-30', open: '2026-11-30', play: '2026-11-30' }));
+  await go();
+  await go();
+  assert.deepStrictEqual(take(), ['POST active/open_web_back', 'POST active/play_web_back']);
+  assert.deepStrictEqual(JSON.parse(localStorage.getItem(KEY)), { first: '2026-11-30', open: week, play: week });
+  // A device with a save from before the count is not new.
+  localStorage.removeItem(KEY);
+  store.data.runs = [];
+  await go();
+  assert.deepStrictEqual(take(), ['POST active/open_web_back']);
+  // «Delete all data» forgets it; with the count off nothing is sent or kept.
+  forgetSudokuCount();
+  assert.strictEqual(localStorage.getItem(KEY), null);
+  store.data.settings.community = false;
+  await go();
+  assert.deepStrictEqual([sent.length, localStorage.getItem(KEY)], [0, null]);
+});
+
 test('another grid: always one that uses the technique practised, the ones seen longest ago first', async () => {
   const { load, store } = await app();
   const { dealFromBank, loadBelt } = await load('/src/sudoku/bank.ts');

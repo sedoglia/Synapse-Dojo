@@ -29,6 +29,29 @@ export function returnStep(mark: ReturnMark | null, days: number, today: string,
   return { send: null, keep: after > RETURN_TO ? { old: true } : null };
 }
 
+/** Kept on the device: the week it was first used ('' if before this count), and the last week counted for each action. */
+export interface ActiveMark {
+  first: string;
+  open?: string;
+  play?: string;
+}
+
+/** The Monday (UTC) of the week of `now`, as "YYYY-MM-DD": the server's days are UTC too. */
+export function weekOf(now: number): string {
+  const d = new Date(now);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * The devices in use each week: what opening the app (`open`) or training (`play`) adds to the count, if this device
+ * hasn't been counted for it this week. New in the first week it was used, back in the later ones.
+ */
+export function activeStep(mark: ActiveMark, action: 'open' | 'play', week: string, where: 'app' | 'web'): string | null {
+  if (mark[action] === week) return null;
+  return `${action}_${where}_${mark.first === week ? 'new' : 'back'}`;
+}
+
 const daysBetween = (a: string, b: string) => (new Date(b).getTime() - new Date(a).getTime()) / 86_400_000;
 
 /**
